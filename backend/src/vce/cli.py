@@ -1,0 +1,63 @@
+"""`vce` command: load chains, seed sample data, ingest SEC filings, serve the app."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+from . import chains, config, db, ingest
+
+
+def cmd_load(args) -> None:
+    con = db.connect(config.db_path())
+    for ch in chains.load_dir(config.chains_dir()):
+        chains.store(con, ch)
+        print(f"Loaded chain '{ch.id}': {len(ch.links)} links over {ch.depth} levels")
+    if not args.no_sample:
+        n = ingest.load_sample(con, config.sample_file())
+        print(f"Sample values loaded for companies without SEC data: {n} rows")
+
+
+def cmd_ingest(args) -> None:
+    from finkit.edgar import EdgarClient, EdgarError
+
+    agent = args.user_agent or config.sec_user_agent()
+    try:
+        client = EdgarClient(agent or "", cache_dir=config.cache_dir())
+    except EdgarError as e:
+        sys.exit(f"{e}. Set SEC_USER_AGENT='Your Name you@domain' or pass --user-agent.")
+    con = db.connect(config.db_path())
+    tickers = [t.upper() for t in args.tickers] or None
+    failed = ingest.ingest_sec(con, client, tickers, years=args.years)
+    print(f"Done. {len(failed)} failed" + (": " + ", ".join(failed) if failed else ""))
+
+
+def cmd_serve(args) -> None:
+    import uvicorn
+
+    from .api import create_app
+
+    uvicorn.run(create_app(), host=args.host, port=args.port)
+
+
+def main(argv: list[str] | None = None) -> None:
+    p = argparse.ArgumentParser(prog="vce", description="Value Chain Explorer")
+    sub = p.add_subparsers(required=True)
+    s = sub.add_parser("load", help="load chain YAML files (and sample values) into the database")
+    s.add_argument("--no-sample", action="store_true", help="skip the bundled sample values")
+    s.set_defaults(fn=cmd_load)
+    s = sub.add_parser("ingest", help="compute metrics from SEC filings via finkit")
+    s.add_argument("tickers", nargs="*", help="limit to these tickers (default: every company in the chains)")
+    s.add_argument("--years", type=int, default=5)
+    s.add_argument("--user-agent", help="SEC User-Agent, 'Name you@domain' (default: $SEC_USER_AGENT)")
+    s.set_defaults(fn=cmd_ingest)
+    s = sub.add_parser("serve", help="run the API and the built web app")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=8000)
+    s.set_defaults(fn=cmd_serve)
+    args = p.parse_args(argv)
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()

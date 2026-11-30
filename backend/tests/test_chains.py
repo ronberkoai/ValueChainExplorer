@@ -1,0 +1,91 @@
+import pytest
+from conftest import DATA
+
+from vce import chains
+
+
+def cos(n):
+    return [{"ticker": f"T{i}", "name": f"Co {i}"} for i in range(n)]
+
+
+def test_bundled_chain_meets_rules():
+    ch = chains.load_file(DATA / "chains" / "semiconductors.yaml")
+    assert ch.depth == 3
+    by_level = {lv: [x for x in ch.links if x["level"] == lv] for lv in (1, 2, 3)}
+    assert [len(v) for v in by_level.values()] == [4, 8, 11]
+    assert all(len(x["companies"]) >= 5 for x in by_level[3])
+    assert [x["ord"] for x in by_level[2]] == list(range(8))
+
+
+def test_rejects_too_few_companies():
+    with pytest.raises(chains.ChainError, match="at least 5"):
+        chains.parse({"id": "x", "name": "X", "links": [{"id": "a", "name": "A", "companies": cos(4)}]})
+
+
+def test_rejects_uneven_depth():
+    doc = {
+        "id": "x",
+        "name": "X",
+        "links": [
+            {"id": "a", "name": "A", "companies": cos(5)},
+            {"id": "b", "name": "B", "children": [{"id": "b1", "name": "B1", "companies": cos(5)}]},
+        ],
+    }
+    with pytest.raises(chains.ChainError, match="same depth"):
+        chains.parse(doc)
+
+
+def test_rejects_duplicate_ids_and_mixed_nodes():
+    with pytest.raises(chains.ChainError, match="duplicate"):
+        chains.parse(
+            {
+                "id": "x",
+                "name": "X",
+                "links": [
+                    {"id": "a", "name": "A", "companies": cos(5)},
+                    {"id": "a", "name": "A2", "companies": cos(5)},
+                ],
+            }
+        )
+    with pytest.raises(chains.ChainError, match="both children and companies"):
+        chains.parse(
+            {
+                "id": "x",
+                "name": "X",
+                "links": [
+                    {
+                        "id": "a",
+                        "name": "A",
+                        "companies": cos(5),
+                        "children": [{"id": "b", "name": "B", "companies": cos(5)}],
+                    }
+                ],
+            }
+        )
+
+
+def test_manual_link_data_and_metric_defs_are_stored(con):
+    doc = {
+        "id": "y",
+        "name": "Y",
+        "metrics": [{"key": "market_size", "label": "Market size", "unit": "amount"}],
+        "links": [
+            {
+                "id": "y1",
+                "name": "Y1",
+                "companies": cos(5),
+                "data": {"market_size": {"value": 5e9, "period": "2025-12-31", "source": "Report X"}},
+                "attributes": {"note": "hello"},
+            }
+        ],
+    }
+    chains.store(con, chains.parse(doc))
+    row = con.execute("SELECT value, source FROM observation WHERE entity_id='y1'").fetchone()
+    assert tuple(row) == (5e9, "manual: Report X")
+    assert con.execute("SELECT source FROM metric_def WHERE key='market_size'").fetchone()[0] == "manual"
+
+
+def test_rejects_ticker_yaml_reads_as_boolean():
+    doc = {"id": "x", "name": "X", "links": [{"id": "a", "name": "A", "companies": [*cos(4), {"ticker": True}]}]}
+    with pytest.raises(chains.ChainError, match="quote it"):
+        chains.parse(doc)

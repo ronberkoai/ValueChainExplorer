@@ -1,0 +1,104 @@
+"""Fill `observation` rows: from SEC filings through finkit, or from the bundled sample file."""
+
+from __future__ import annotations
+
+import csv
+import logging
+import sqlite3
+from collections.abc import Callable
+from pathlib import Path
+
+from finkit import xbrl
+from finkit.edgar import EdgarClient, EdgarError
+
+from . import metrics
+
+log = logging.getLogger(__name__)
+SAMPLE_SOURCE = "sample"
+
+
+def load_sample(con: sqlite3.Connection, path: str | Path, *, overwrite: bool = False) -> int:
+    """Load sample observations for companies that have no SEC values yet. Returns rows written."""
+    have_sec = {r[0] for r in con.execute("SELECT DISTINCT entity_id FROM observation WHERE source = 'sec'")}
+    n = 0
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(line for line in f if not line.startswith("#")):
+            if row["ticker"] in have_sec and not overwrite:
+                continue
+            con.execute(
+                """INSERT OR REPLACE INTO observation (entity_type, entity_id, metric_key, period_end, value, source,
+                   detail) VALUES ('company',?,?,?,?,?,?)""",
+                (
+                    row["ticker"],
+                    row["metric"],
+                    row["period_end"],
+                    float(row["value"]),
+                    SAMPLE_SOURCE,
+                    "Approximate sample value for layout, not from a filing",
+                ),
+            )
+            n += 1
+    con.commit()
+    return n
+
+
+def store_company(con: sqlite3.Connection, ticker: str, profile: dict, results: dict) -> int:
+    """Write one company's SEC profile and computed metrics, replacing any sample values."""
+    con.execute(
+        """UPDATE company SET cik=?, sic=?, sic_description=?, country=?, fiscal_year_end=? WHERE ticker=?""",
+        (
+            profile.get("cik"),
+            profile.get("sic"),
+            profile.get("sic_description"),
+            profile.get("country"),
+            profile.get("fiscal_year_end"),
+            ticker,
+        ),
+    )
+    con.execute(
+        "DELETE FROM observation WHERE entity_type='company' AND entity_id=? AND source IN ('sample','sec')", (ticker,)
+    )
+    n = 0
+    for key, by_end in results.items():
+        for end, r in by_end.items():
+            con.execute(
+                """INSERT OR REPLACE INTO observation (entity_type, entity_id, metric_key, period_end, value, unit,
+                   source, detail) VALUES ('company',?,?,?,?,?,'sec',?)""",
+                (ticker, key, end.isoformat(), float(r.value), r.unit, "\n".join(f.quote() for f in r.facts)),
+            )
+            n += 1
+    con.commit()
+    return n
+
+
+def ingest_sec(
+    con: sqlite3.Connection,
+    client: EdgarClient,
+    tickers: list[str] | None = None,
+    *,
+    years: int = 5,
+    progress: Callable[[str], None] = print,
+) -> dict[str, str]:
+    """Fetch company facts for each ticker (all companies by default) and store the registry metrics.
+
+    Returns {ticker: error} for the companies that failed; the rest are stored.
+    """
+    if tickers is None:
+        tickers = [r[0] for r in con.execute("SELECT ticker FROM company ORDER BY ticker")]
+    flows = xbrl.FLOW_CONCEPTS | metrics.EXTRA_FLOWS
+    instants = xbrl.INSTANT_CONCEPTS | metrics.EXTRA_INSTANTS
+    failed: dict[str, str] = {}
+    for t in tickers:
+        try:
+            cik, _ = client.lookup_cik(t)
+            profile = client.company_profile(cik)
+            items = xbrl.annual_items(client.company_facts(cik), years=years, flows=flows, instants=instants)
+            results = metrics.compute(items, years)
+            if not results:
+                raise EdgarError("no annual figures found")
+            n = store_company(con, t, profile, results)
+            progress(f"{t}: {n} values")
+        except EdgarError as e:
+            failed[t] = str(e)
+            progress(f"{t}: failed ({e})")
+    return failed
