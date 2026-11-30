@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+# Generated data: database and SEC response cache
+backend/data/vce.sqlite3*
+backend/data/cache/
+# Web
+web/node_modules/
+web/dist/
+*.tsbuildinfo
+# Local settings
+.env
