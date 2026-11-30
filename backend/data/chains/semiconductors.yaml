@@ -1,0 +1,148 @@
+# Semiconductors & AI compute, upstream (left) to end customers (right).
+# Three resolutions: level 1 = coarse stages, level 2 = standard links, level 3 = fine links.
+# Companies sit on fine (level 3) links only; coarser views roll them up.
+# Each fine link lists at least 5 key companies (SEC filers: 10-K, 20-F or 40-F).
+id: semis
+name: Semiconductors & AI compute
+description: From materials and design tools to fabs, systems and the clouds that rent AI compute.
+links:
+  - id: c-in
+    name: Design & inputs
+    description: Materials, design software and chip design
+    children:
+      - id: s-mat
+        name: Materials
+        description: Wafers, gases, chemicals and photomasks
+        children:
+          - id: f-mat
+            name: Materials & chemicals
+            companies:
+              - {ticker: ENTG, name: Entegris}
+              - {ticker: LIN, name: Linde}
+              - {ticker: APD, name: Air Products}
+              - {ticker: DD, name: DuPont}
+              - {ticker: PLAB, name: Photronics}
+      - id: s-eda
+        name: EDA & IP
+        description: Design software and licensed processor and interface cores
+        children:
+          - id: f-eda
+            name: EDA & IP
+            companies:
+              - {ticker: SNPS, name: Synopsys}
+              - {ticker: CDNS, name: Cadence Design Systems}
+              - {ticker: ARM, name: Arm Holdings}
+              - {ticker: RMBS, name: Rambus}
+              - {ticker: CEVA, name: CEVA}
+      - id: s-des
+        name: Chip design
+        description: Fabless and integrated chip makers
+        children:
+          - id: f-ai
+            name: Compute & AI chips
+            description: GPUs, accelerators, CPUs and connectivity silicon
+            companies:
+              - {ticker: NVDA, name: NVIDIA}
+              - {ticker: AMD, name: Advanced Micro Devices}
+              - {ticker: AVGO, name: Broadcom}
+              - {ticker: MRVL, name: Marvell Technology}
+              - {ticker: QCOM, name: Qualcomm}
+          - id: f-an
+            name: Analog & power
+            description: Analog, mixed-signal, power and microcontrollers
+            companies:
+              - {ticker: TXN, name: Texas Instruments}
+              - {ticker: ADI, name: Analog Devices}
+              - {ticker: NXPI, name: NXP Semiconductors}
+              - {ticker: MCHP, name: Microchip Technology}
+              - {ticker: "ON", name: onsemi}
+  - id: c-mfg
+    name: Manufacturing
+    description: Tools, wafer fabrication and memory
+    children:
+      - id: s-eq
+        name: Equipment
+        description: Tools that make and check wafers
+        children:
+          - id: f-wfe
+            name: Wafer fab equipment
+            description: Lithography, deposition, etch and subsystems
+            companies:
+              - {ticker: AMAT, name: Applied Materials}
+              - {ticker: LRCX, name: Lam Research}
+              - {ticker: ASML, name: ASML Holding}
+              - {ticker: MKSI, name: MKS Instruments}
+              - {ticker: ACMR, name: ACM Research}
+          - id: f-ins
+            name: Inspection & test
+            description: Process control, metrology, probe cards and testers
+            companies:
+              - {ticker: KLAC, name: KLA}
+              - {ticker: TER, name: Teradyne}
+              - {ticker: ONTO, name: Onto Innovation}
+              - {ticker: NVMI, name: Nova}
+              - {ticker: FORM, name: FormFactor}
+      - id: s-fd
+        name: Foundry
+        description: Contract wafer manufacturing
+        children:
+          - id: f-fd
+            name: Foundry
+            companies:
+              - {ticker: TSM, name: TSMC}
+              - {ticker: INTC, name: Intel}
+              - {ticker: GFS, name: GlobalFoundries}
+              - {ticker: UMC, name: United Microelectronics}
+              - {ticker: TSEM, name: Tower Semiconductor}
+      - id: s-mem
+        name: Memory
+        description: DRAM, NAND and storage media
+        children:
+          - id: f-mem
+            name: Memory & storage
+            companies:
+              - {ticker: MU, name: Micron Technology}
+              - {ticker: WDC, name: Western Digital}
+              - {ticker: STX, name: Seagate Technology}
+              - {ticker: SNDK, name: Sandisk}
+              - {ticker: SIMO, name: Silicon Motion}
+  - id: c-sys
+    name: Systems
+    description: Servers, storage and networks
+    children:
+      - id: s-sys
+        name: Systems & networking
+        description: Servers, storage arrays, switches and optics
+        children:
+          - id: f-srv
+            name: Servers & storage
+            companies:
+              - {ticker: SMCI, name: Super Micro Computer}
+              - {ticker: DELL, name: Dell Technologies}
+              - {ticker: HPE, name: Hewlett Packard Enterprise}
+              - {ticker: NTAP, name: NetApp}
+              - {ticker: PSTG, name: Pure Storage}
+          - id: f-net
+            name: Networking & optics
+            companies:
+              - {ticker: ANET, name: Arista Networks}
+              - {ticker: CSCO, name: Cisco Systems}
+              - {ticker: CIEN, name: Ciena}
+              - {ticker: LITE, name: Lumentum}
+              - {ticker: CRDO, name: Credo Technology}
+  - id: c-cloud
+    name: Cloud
+    description: Platforms that rent compute
+    children:
+      - id: s-cl
+        name: Cloud
+        description: Hyperscale and enterprise cloud
+        children:
+          - id: f-cl
+            name: Cloud platforms
+            companies:
+              - {ticker: MSFT, name: Microsoft}
+              - {ticker: AMZN, name: Amazon}
+              - {ticker: GOOGL, name: Alphabet}
+              - {ticker: ORCL, name: Oracle}
+              - {ticker: IBM, name: IBM}
