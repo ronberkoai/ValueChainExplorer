@@ -1,0 +1,33 @@
+"""Settings from environment variables (the app reads them; finkit never does)."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+BACKEND = Path(__file__).resolve().parents[2]
+ROOT = BACKEND.parent
+
+
+def db_path() -> Path:
+    return Path(os.environ.get("VCE_DB", BACKEND / "data" / "vce.sqlite3"))
+
+
+def chains_dir() -> Path:
+    return Path(os.environ.get("VCE_CHAINS", BACKEND / "data" / "chains"))
+
+
+def sample_file() -> Path:
+    return BACKEND / "data" / "sample" / "observations.csv"
+
+
+def cache_dir() -> Path:
+    return Path(os.environ.get("VCE_CACHE", BACKEND / "data" / "cache" / "edgar"))
+
+
+def web_dist() -> Path:
+    return Path(os.environ.get("VCE_WEB_DIST", ROOT / "web" / "dist"))
+
+
+def sec_user_agent() -> str | None:
+    return os.environ.get("SEC_USER_AGENT")

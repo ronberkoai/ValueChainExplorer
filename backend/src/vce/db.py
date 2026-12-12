@@ -1,0 +1,86 @@
+"""SQLite storage. Structure (chains, links, memberships) is separate from values (observations).
+
+New data points never need a schema change: a metric is a row in `metric_def` and its values are rows in
+`observation`, keyed by (entity_type, entity_id, metric_key, period_end).
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from pathlib import Path
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS chain (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS link (
+  id TEXT PRIMARY KEY,
+  chain_id TEXT NOT NULL REFERENCES chain(id) ON DELETE CASCADE,
+  parent_id TEXT REFERENCES link(id) ON DELETE CASCADE,
+  level INTEGER NOT NULL,          -- 1 coarse .. N fine
+  ord INTEGER NOT NULL,            -- position along the chain within its level
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS link_chain_level ON link(chain_id, level, ord);
+CREATE TABLE IF NOT EXISTS company (
+  ticker TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  cik INTEGER,
+  sic INTEGER,
+  sic_description TEXT,
+  country TEXT,
+  fiscal_year_end TEXT
+);
+CREATE TABLE IF NOT EXISTS membership (
+  ticker TEXT NOT NULL REFERENCES company(ticker) ON DELETE CASCADE,
+  link_id TEXT NOT NULL REFERENCES link(id) ON DELETE CASCADE,
+  role TEXT NOT NULL DEFAULT 'key',
+  PRIMARY KEY (ticker, link_id)
+);
+CREATE TABLE IF NOT EXISTS metric_def (
+  key TEXT PRIMARY KEY,
+  label TEXT NOT NULL,
+  short TEXT NOT NULL,
+  unit TEXT NOT NULL,              -- 'ratio' (shown as %), 'amount', 'count', ...
+  description TEXT NOT NULL DEFAULT '',
+  higher_is_better INTEGER,        -- 1, 0 or NULL when neither
+  aggregation TEXT NOT NULL DEFAULT 'median',   -- how link values roll up from companies; 'none' to skip
+  visible INTEGER NOT NULL DEFAULT 1,
+  axis_min REAL,                   -- display range hints for bars and tracks
+  axis_max REAL,
+  ord INTEGER NOT NULL DEFAULT 100,
+  source TEXT NOT NULL DEFAULT 'registry'       -- 'registry' (computed) or 'manual' (entered values)
+);
+CREATE TABLE IF NOT EXISTS observation (
+  entity_type TEXT NOT NULL,       -- 'company' or 'link'
+  entity_id TEXT NOT NULL,
+  metric_key TEXT NOT NULL REFERENCES metric_def(key) ON DELETE CASCADE,
+  period_end TEXT NOT NULL,        -- ISO date of the fiscal year end
+  value REAL,
+  unit TEXT,
+  source TEXT NOT NULL,            -- 'sec', 'sample', 'manual: <where>'
+  detail TEXT,                     -- provenance, e.g. finkit Fact.quote() lines
+  computed_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (entity_type, entity_id, metric_key, period_end)
+);
+CREATE TABLE IF NOT EXISTS attribute (
+  entity_type TEXT NOT NULL,
+  entity_id TEXT NOT NULL,
+  key TEXT NOT NULL,
+  value TEXT NOT NULL,             -- JSON
+  PRIMARY KEY (entity_type, entity_id, key)
+);
+"""
+
+
+def connect(path: str | Path) -> sqlite3.Connection:
+    if str(path) != ":memory:":
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(path, check_same_thread=False)
+    con.row_factory = sqlite3.Row
+    con.execute("PRAGMA foreign_keys = ON")
+    con.executescript(SCHEMA)
+    return con
