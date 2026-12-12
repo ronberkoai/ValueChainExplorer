@@ -1,7 +1,7 @@
 # Value Chain Explorer
 
-Visual explorer of public-company value chains: start from a company, see it in its chain with each link's key
-companies and economics, move along the chain, change its resolution. README.md has setup and the data model.
+Visual explorer of the AI value chain backed by SEC financials: market map, chain view by pillar, segment and
+company panels, full tree; adjustable resolution and exposure rules. README.md has setup and the data model.
 
 ## Commands
 - Backend (from `backend/`): `uv sync` · tests `uv run pytest -q` · lint `uv run ruff check . && uv run ruff format .`
@@ -10,17 +10,20 @@ companies and economics, move along the chain, change its resolution. README.md 
 - Web (from `web/`): `npm install` · dev `npm run dev` (proxies /api to :8000) · `npm test` · `npm run typecheck`
 
 ## Layout
-- `backend/data/chains/*.yaml` - chain definitions (links as a tree; depth = resolution; companies on leaf links).
+- `backend/data/chains/ai.yaml` - the AI chain (links as a tree; depth = resolution; companies on leaf links with
+  a revenue `share`; `others` = leaders without SEC filings). `backend/data/fx.yaml` - FX rates.
 - `backend/src/vce/metrics.py` - metric registry and XBRL calculators. New data point = new `Metric` entry.
 - `backend/src/vce/db.py` - SQLite schema; values are rows in `observation`, never new columns.
-- `backend/src/vce/queries.py` - read side and link aggregation (median and middle half of key companies).
+- `backend/src/vce/queries.py` - read side: revenue pools, core companies (`Rules`), medians, search.
 - `backend/src/vce/ingest.py` - SEC ingest through finkit, and the sample-data loader.
-- `web/src/Explorer.tsx` - main view; page state lives in the URL. `trail.ts` - breadcrumb history.
+- `web/src/shell.tsx` - top bar, trail, settings; `MarketMap.tsx`, `Explorer.tsx` (chain view), `Tree.tsx`.
+  Page state lives in the URL. `trail.ts` - breadcrumb history.
 
 ## Rules
 - SEC access goes through finkit (pinned in `backend/pyproject.toml`); add missing XBRL concepts in
   `metrics.EXTRA_*` first, then upstream them to finkit with a release.
-- Every leaf link lists at least 5 key companies; `chains.parse` enforces it. Quote tickers YAML reads as booleans (ON).
+- Medians need at least 5 companies with the metric; fewer shows figures only. A company's shares must not add up
+  to more than 1 (`chains.parse` enforces it). Quote tickers YAML reads as booleans (ON).
 - Sample values are marked `source = 'sample'` and the UI says so; never present them as filed figures.
 - Every logic change gets an offline test; tests never call EDGAR (mark live ones `live`).
 - Never read, print or commit `.env` or `SEC_USER_AGENT` values.

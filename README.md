@@ -1,17 +1,36 @@
 # Value Chain Explorer
 
-Start from a public company, see it placed in its value chain, and move along the chain or jump to any
-company with a click. Every link and company shows gross margin, operating margin, capex % of revenue and
-operating working capital % of revenue, computed from SEC filings through
-[finkit](https://github.com/ronberkoai/finkit).
+A map of the AI economy backed by real financials. Start from the market map, open any segment of the AI value
+chain, see its key companies and economics, move along the chain, or jump to any company with a click. Figures
+are computed from SEC filings through [finkit](https://github.com/ronberkoai/finkit).
 
-- **Chains** are YAML files in `backend/data/chains/`. The first one, semiconductors and AI compute, has three
-  resolutions: 4 coarse stages, 8 standard links and 11 fine links, with 6 to 11 companies on every fine link
-  (99 companies, all SEC filers).
-- **Resolution**: Coarse / Standard / Fine in the top bar. Companies sit on fine links; coarser links roll them
-  up, so figures always add up.
-- **Navigation**: each view is a URL (`/chain/semis?level=2&link=s-fd&co=TSM`), so back/forward, bookmarks and the
-  breadcrumb trail of visited pages all work.
+- **The chain**: `backend/data/chains/ai.yaml`, built from the AI Value Chain Atlas. 6 pillars (raw materials to
+  applications), 23 segments and 49 fine segments, about 209 listed companies. The atlas's deeper floors are kept
+  as descriptive sub-segments with no figures. Leaders with no SEC filings (SK hynix, OpenAI...) are named only.
+- **Resolution**: Coarse / Standard / Fine in the top bar (6, 23 or 49 segments).
+- **Market map** (home): a treemap where area is each segment's revenue pool and colour a chosen metric's median,
+  next to a ranking of the 23 segments.
+- **Segment and company panels**: description and demand drivers, revenue pool, medians with the middle half, the
+  company table with each company's share and exposure, sub-segments; for a company, every segment it is in.
+- **Full tree**: every segment with its pool and margin, and the sub-segments below.
+- **Navigation**: each view is a URL (`/chain/ai?link=s-memory-and-storage-silicon&co=MU`), so back/forward,
+  bookmarks and the breadcrumb trail all work. `/` searches companies, segments, drivers and sub-segments;
+  arrow keys move along the chain and Esc zooms out.
+
+## Accuracy rules
+
+- **Revenue shares.** Each placement carries `share`: the estimated fraction of the company's revenue that comes
+  from that segment (a first pass from segment disclosures; edit it in the YAML). A segment's revenue pool is the
+  sum of revenue x share, in US dollars, so Microsoft adds only its cloud revenue to the cloud segment.
+- **Core companies.** A company is core in a segment when it is a pure play there (share at least 50% of its
+  revenue) or a major player (at least 15% of the segment's pool). Both thresholds are user settings (the sliders
+  button in the top bar).
+- **Medians.** A segment shows a median and middle half only when at least 5 companies have the metric: core
+  companies when there are 5 or more of them, else all. With 1 to 4 it lists their figures without a median; with
+  none it is qualitative. Figures are always company-wide, and partial players are greyed in the table.
+- **Freshness and outliers.** Every figure carries its fiscal year; a latest filing more than 18 months old is
+  flagged. Values far outside a metric's usual range (capex at 3x revenue) are underlined.
+- **Currency.** Revenue in EUR, CAD, TWD and others is converted at annual average rates from `data/fx.yaml`.
 
 ## Run it
 
@@ -34,8 +53,8 @@ For front-end work run `uv run vce serve` and, in `web/`, `npm run dev` (Vite on
 
 ### Sample values
 
-Until `vce ingest` runs, the app shows bundled sample figures for the original 55 companies (rough approximations
-typed in for layout, not taken from filings); the others show dashes. They are marked `sample` in the database and the UI shows a notice while any are on screen. A
+Until `vce ingest` runs, the app shows bundled sample margins for 55 companies (rough approximations typed in for
+layout, not taken from filings); the others show dashes, and revenue pools stay empty. They are marked `sample` in the database and the UI shows a notice while any are on screen. A
 successful ingest replaces a company's sample values.
 
 ## Data model
@@ -46,7 +65,8 @@ Structure and values are separate, so new data points never need a schema change
 | --- | --- |
 | `chain` | A value chain |
 | `link` | A node of a chain at any resolution: `parent_id`, `level` (1 = coarse), `ord` along the chain |
-| `company`, `membership` | Companies and the leaf links they belong to |
+| `company`, `membership` | Companies and the leaf links they belong to, with their revenue `share` there |
+| `fx_rate` | Annual average exchange rates to US dollars |
 | `metric_def` | The metric registry: label, unit, aggregation rule, display range |
 | `observation` | Every value: entity (company or link), metric, fiscal year end, value, source, provenance |
 | `attribute` | Free-form facts (JSON) for links and companies |
@@ -78,5 +98,16 @@ A value entered for a link wins over the median of its companies.
 | Operating margin | Operating income / revenue | Same |
 | Capex % of revenue | Purchases of PP&E / revenue | Same |
 | Operating working capital % of revenue | (Receivables + inventory - payables) at year end / revenue | Same |
+| Revenue growth | Revenue / prior fiscal year revenue - 1 | Same |
+| R&D % of revenue | R&D expense / revenue | Semis, models, applications |
+| Inventory days | Year-end inventory / cost of revenue x 365 | Semis |
+| Free cash flow margin | (Operating cash flow - capex) / revenue | Models, applications |
+| Stock compensation % of revenue | Share-based compensation / revenue | Models, applications |
+| Return on invested capital | Operating income x (1 - tax rate) / (debt + equity - cash) | Materials, energy, data centers |
+| Net debt / EBITDA | (Debt - cash - short-term investments) / (operating income + D&A) | Materials, energy |
+| Capex / depreciation | Capex / depreciation and amortization | Data centers |
 
-Companies that do not report an input (banks have no cost of revenue) show a dash and are left out of the median.
+Each pillar lists its extra metrics under `attributes.metrics` in the chain YAML. Revenue is the larger of
+contract revenue and total revenue, so lessors (tower and data center REITs) count their rental income.
+
+Companies that do not report an input (utilities have no cost of revenue) show a dash and are left out of the median.
