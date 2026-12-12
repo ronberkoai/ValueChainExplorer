@@ -321,12 +321,18 @@ function SegmentPanel(p: {
         </div>
       )}
       <div className="kpis">
-        <div className="kpi" title="Sum of each company's revenue in this segment (revenue × estimated share), in US dollars">
+        <div className="kpi" title="Sum of each company's revenue in this segment (revenue × share), in US dollars">
           <div className="l">Revenue pool</div>
           <div className="fig-n">{l.pool_usd > 0 ? usd(l.pool_usd) : "–"}</div>
           <div className="r">
             {l.company_count} listed {l.company_count === 1 ? "company" : "companies"} {"·"} {l.core_count} core ({l.pure_count} pure
             play)
+            {l.pool_usd > 0 && l.pool_estimated_usd ? (
+              <span title="Part of the pool that rests on estimated revenue shares rather than reported segment revenue">
+                {" · "}
+                {pct(l.pool_estimated_usd / l.pool_usd)} from estimated shares
+              </span>
+            ) : null}
           </div>
         </div>
         {p.defs.map((d) => {

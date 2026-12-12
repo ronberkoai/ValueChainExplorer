@@ -42,6 +42,7 @@ export type ModelLink = {
   subsegment_names: SubName[];
   child_count: number;
   pool_usd: number;
+  pool_estimated_usd?: number;
   company_count: number;
   core_count: number;
   pure_count: number;

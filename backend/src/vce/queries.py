@@ -299,6 +299,8 @@ def segment(
         metrics[key] = agg
     return {
         "pool_usd": pool,
+        # part of the pool whose shares are not estimates (reported segment revenue or whole-company placements)
+        "pool_estimated_usd": sum(v for t, v in seg_rev.items() if cos[t]["share_source"] in ("estimate", "mixed")),
         "company_count": len(shares),
         "core_count": sum(c["core"] for c in cos.values()),
         "pure_count": sum(c["pure"] for c in cos.values()),
@@ -318,6 +320,7 @@ def _link_summary(idx: ChainIndex, link: dict[str, Any], seg: dict[str, Any]) ->
         "subsegment_names": _sub_names(a.get("subsegments", [])),
         "child_count": len(idx.children.get(link["id"], [])),
         "pool_usd": seg["pool_usd"],
+        "pool_estimated_usd": seg["pool_estimated_usd"],
         "company_count": seg["company_count"],
         "core_count": seg["core_count"],
         "pure_count": seg["pure_count"],
