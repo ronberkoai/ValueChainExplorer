@@ -173,7 +173,7 @@ details.subs li{break-inside:avoid;margin-bottom:6px}
 @keyframes pulse{from{opacity:.55}to{opacity:1}}
 .others{font-size:13.5px;color:var(--mute);margin:-4px 0 12px}
 .others b{color:var(--ink);font-weight:600}
-.tablebar{display:flex;justify-content:flex-end;margin-bottom:4px}
+.tablebar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 4px}
 .tog{font-size:13px;color:var(--mute);display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 .ex{font-size:11px;border:1px solid var(--line);border-radius:10px;padding:0 6px;margin-left:4px;color:var(--mute);white-space:nowrap}
 .ex.pure-play{border-color:transparent;background:color-mix(in srgb,var(--co2) 16%,transparent);color:var(--co2)}
@@ -207,3 +207,20 @@ td.out,b.out{text-decoration:underline dotted var(--neg);text-underline-offset:3
 .tree .l1{justify-content:flex-start;width:auto}
 .sugg{min-width:min(460px,92vw)}
 @media(max-width:600px){.keys{display:none}}
+.scat{margin:4px 0 10px}
+.scat figcaption{font-size:13.5px;margin-bottom:2px}
+.scat .lg::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 6px;vertical-align:-1px}
+.scat .lg.core::before{background:var(--co2)}
+.scat .lg.part::before{border:1.5px solid var(--co2)}
+.scatw{position:relative}
+.scat svg{width:100%;height:auto;display:block;overflow:visible}
+.scat text{font-size:11px;fill:var(--mute);font-family:Inter,sans-serif}
+.scat .atitle{font-size:11.5px}
+.scat .grid{stroke:var(--line);stroke-width:1}
+.scat .ax0{stroke:var(--mute);stroke-width:1;opacity:.6}
+.scat .pt{fill:var(--card);stroke:var(--co2);stroke-width:1.5;cursor:pointer;fill-opacity:.9}
+.scat .pt.core{fill:color-mix(in srgb,var(--co2) 55%,var(--card));stroke:var(--card);stroke-width:2}
+.scat .pt.foc{stroke:var(--ink);stroke-width:2.5}
+.scat .pt.hov{stroke:var(--ink)}
+.scat .plab2{font:600 11.5px "Space Grotesk",sans-serif;fill:var(--ink);pointer-events:none}
+.tip{position:absolute;transform:translate(-50%,calc(-100% - 14px));background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0002;padding:7px 10px;font-size:12.5px;pointer-events:none;white-space:nowrap;z-index:5}

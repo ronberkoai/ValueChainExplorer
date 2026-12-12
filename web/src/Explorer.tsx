@@ -14,6 +14,7 @@ import {
 import { aggNote, Bar, ExposureTag, MetricCell, Spark } from "./components";
 import { aggValue, axisPos, delta, fiscalYear, fmt, isOutlier, PILLAR_COLORS, usd } from "./format";
 import { chainUrl, useShell, usePageLabel } from "./shell";
+import Scatter from "./Scatter";
 import { useData } from "./useData";
 
 export const CORE_METRICS = ["gross_margin", "operating_margin", "capex_pct_revenue", "owc_pct_revenue"];
@@ -345,7 +346,11 @@ function SegmentPanel(p: {
       )}
       {l.companies.length > 0 && (
         <>
+          <Scatter companies={l.companies} co={p.co} onCompany={p.onCompany} />
           <div className="tablebar">
+            <button className="chip" onClick={() => downloadCsv(l, p.defs)} title="Download this table as a CSV file">
+              Download CSV
+            </button>
             <label className="tog">
               <input type="checkbox" checked={coreOnly} onChange={(e) => setCoreOnly(e.target.checked)} /> Core companies only
             </label>
@@ -427,6 +432,24 @@ function SegmentPanel(p: {
       )}
     </div>
   );
+}
+
+/** The segment's company table as CSV: exposure, revenue and every metric with its fiscal year. */
+export function segmentCsv(l: LinkView, defs: MetricDef[]): string {
+  const q = (v: unknown) => (v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+  const head = ["ticker", "name", "share", "exposure", "segment_revenue_usd", "revenue_usd", "fiscal_year_end",
+    ...defs.map((d) => d.key)];
+  const rows = l.companies.map((c) => [c.ticker, c.name, c.share, c.pure ? "pure" : c.core ? "major" : "partial",
+    c.segment_revenue_usd == null ? null : Math.round(c.segment_revenue_usd), c.revenue_usd == null ? null : Math.round(c.revenue_usd),
+    c.period, ...defs.map((d) => c.metrics[d.key]?.value)]);
+  return [head, ...rows].map((r) => r.map(q).join(",")).join("\n") + "\n";
+}
+
+function downloadCsv(l: LinkView, defs: MetricDef[]) {
+  const url = URL.createObjectURL(new Blob([segmentCsv(l, defs)], { type: "text/csv" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: `${l.id}.csv` });
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 function SubList({ items }: { items: SubSegment[] }) {
