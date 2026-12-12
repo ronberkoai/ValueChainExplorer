@@ -13,14 +13,16 @@ def test_chain_view_levels_roll_up(con):
     coarse = queries.chain_view(con, "semis", 1)
     fine = queries.chain_view(con, "semis", 3)
     assert [x["name"] for x in coarse["links"]] == ["Design & inputs", "Manufacturing", "Systems", "Cloud"]
-    assert sum(x["company_count"] for x in coarse["links"]) == sum(x["company_count"] for x in fine["links"]) == 55
+    assert sum(x["company_count"] for x in coarse["links"]) == sum(x["company_count"] for x in fine["links"]) == 99
     assert queries.chain_view(con, "semis")["level"] == 2  # middle resolution by default
 
 
 def test_link_aggregate_is_median_of_companies(con):
     v = queries.link_view(con, "f-fd")
     gm = v["metrics"]["gross_margin"]
-    vals = sorted(c["metrics"]["gross_margin"]["value"] for c in v["companies"])
+    # companies without a value (no sample row for the newer ones) are left out of the median
+    vals = sorted(c["metrics"]["gross_margin"]["value"] for c in v["companies"] if "gross_margin" in c["metrics"])
+    assert len(v["companies"]) == 8 and len(vals) == 5
     assert gm["value"] == vals[2] and gm["n"] == 5 and gm["source"] == "sample"
     assert [p["id"] for p in v["path"]] == ["c-mfg", "s-fd", "f-fd"]
 

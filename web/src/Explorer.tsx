@@ -124,7 +124,7 @@ export default function Explorer() {
               {shownChain && (
                 <p>
                   {shownChain.links.length} links {"·"}{" "}
-                  {shownChain.links.reduce((s, l) => s + l.company_count, 0)} key companies {"·"} upstream to end
+                  {shownChain.links.reduce((s, l) => s + l.company_count, 0)} companies {"·"} upstream to end
                   customers
                 </p>
               )}
@@ -144,7 +144,7 @@ export default function Explorer() {
               <div className="rail skeleton" />
             )}
             <p className="note">
-              Each card shows the median of its key companies.{" "}
+              Each card shows the median of its companies.{" "}
               {ratioDefs.map((d) => `${d.short}: ${d.label.toLowerCase()}`).join("; ")}.
             </p>
           </section>

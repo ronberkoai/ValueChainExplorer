@@ -215,7 +215,7 @@ export function LinkPanel(p: { link: LinkView; defs: MetricDef[]; co: string | n
         <table>
           <thead>
             <tr>
-              <th>Key companies</th>
+              <th>Companies</th>
               {p.defs.map((d) => (
                 <th key={d.key} aria-sort={d.key === key ? "descending" : undefined}>
                   <button className={`th${d.key === key ? " on" : ""}`} onClick={() => setSortKey(d.key)} title={`Sort by ${d.label.toLowerCase()}`}>

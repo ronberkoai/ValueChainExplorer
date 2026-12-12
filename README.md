@@ -6,8 +6,8 @@ operating working capital % of revenue, computed from SEC filings through
 [finkit](https://github.com/ronberkoai/finkit).
 
 - **Chains** are YAML files in `backend/data/chains/`. The first one, semiconductors and AI compute, has three
-  resolutions: 4 coarse stages, 8 standard links and 11 fine links, with 5 key companies on every fine link
-  (55 companies).
+  resolutions: 4 coarse stages, 8 standard links and 11 fine links, with 6 to 11 companies on every fine link
+  (99 companies, all SEC filers).
 - **Resolution**: Coarse / Standard / Fine in the top bar. Companies sit on fine links; coarser links roll them
   up, so figures always add up.
 - **Navigation**: each view is a URL (`/chain/semis?level=2&link=s-fd&co=TSM`), so back/forward, bookmarks and the
@@ -34,8 +34,8 @@ For front-end work run `uv run vce serve` and, in `web/`, `npm run dev` (Vite on
 
 ### Sample values
 
-Until `vce ingest` runs, the app shows bundled sample figures (rough approximations typed in for layout, not taken
-from filings). They are marked `sample` in the database and the UI shows a notice while any are on screen. A
+Until `vce ingest` runs, the app shows bundled sample figures for the original 55 companies (rough approximations
+typed in for layout, not taken from filings); the others show dashes. They are marked `sample` in the database and the UI shows a notice while any are on screen. A
 successful ingest replaces a company's sample values.
 
 ## Data model
