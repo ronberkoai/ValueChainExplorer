@@ -1,4 +1,4 @@
-import type { MetricDef } from "./api";
+import type { Aggregate, MetricDef } from "./api";
 
 const MINUS = "−";
 
@@ -19,8 +19,24 @@ export function compact(v: number | null | undefined, unit?: string | null): str
   return `${pre}${n.replace("-", MINUS)}${suf}${post}`;
 }
 
+export const usd = (v: number | null | undefined) => compact(v, "USD");
+
+/** A metric value in its unit: 42% for ratios, 73d for days, 1.5x for multiples. */
 export function fmt(def: MetricDef, v: number | null | undefined, unit?: string | null): string {
-  return def.unit === "ratio" ? pct(v) : compact(v, unit);
+  if (v == null || Number.isNaN(v)) return "–";
+  if (def.unit === "ratio") return pct(v);
+  if (def.unit === "days") return `${Math.round(v)}d`;
+  if (def.unit === "multiple") return `${v < 0 ? MINUS : ""}${Math.abs(v).toFixed(1)}x`;
+  return compact(v, unit);
+}
+
+/** Difference between two values of a metric: "+23 pts" for ratios, "+12d", "+0.4x". */
+export function delta(def: MetricDef, a: number, b: number): string {
+  const d = a - b;
+  const sign = d >= 0 ? "+" : MINUS;
+  if (def.unit === "ratio") return `${sign}${Math.abs(Math.round(d * 100))} pts`;
+  if (def.unit === "days") return `${sign}${Math.abs(Math.round(d))}d`;
+  return `${sign}${Math.abs(d).toFixed(1)}x`;
 }
 
 /** Position of v on the metric's display axis, 0..100. */
@@ -37,12 +53,42 @@ export function barWidth(def: MetricDef, v: number): number {
   return Math.max(2, Math.min(100, (Math.abs(v) / (hi - lo)) * 100));
 }
 
-export function fiscalYear(period: string): string {
-  return "FY" + period.slice(0, 4);
+/** Far outside the metric's usual range (more than one axis span beyond it), e.g. capex at 3x revenue. */
+export function isOutlier(def: MetricDef, v: number | null | undefined): boolean {
+  if (v == null || def.axis_min == null || def.axis_max == null) return false;
+  const span = def.axis_max - def.axis_min;
+  return v > def.axis_max + span || v < def.axis_min - span;
 }
 
-/** Points-difference label, e.g. "+23 pts" for ratio metrics. */
-export function deltaPts(a: number, b: number): string {
-  const d = Math.round((a - b) * 100);
-  return `${d >= 0 ? "+" : MINUS}${Math.abs(d)} pts`;
+export function fiscalYear(period: string | null | undefined): string {
+  return period ? "FY" + period.slice(0, 4) : "";
+}
+
+/** The number to show for an aggregate, or null when it has none (too few companies). */
+export function aggValue(a: Aggregate | undefined): number | null {
+  return a && (a.mode === "median" || a.mode === "direct") ? a.value : null;
+}
+
+/** Fill colour for an operating-margin style value: coral for losses, pale to deep cobalt up to 45%. */
+export function heat(v: number | null | undefined, top = 0.45): string {
+  if (v == null) return "#8a93ad";
+  if (v < 0) return "#e5484d";
+  const t = Math.min(1, v / top);
+  return `color-mix(in srgb, #1240e0 ${Math.round(25 + t * 75)}%, #c9d4ff)`;
+}
+
+/** Text colour that reads on heat(v). */
+export const heatInk = (v: number | null | undefined, top = 0.45) =>
+  v != null && v >= 0 && v / top < 0.25 ? "#0b1020" : "#fff";
+
+export const PILLAR_COLORS = ["#b7791f", "#2f855a", "#1240e0", "#0e7490", "#6b46c1", "#be185d"];
+
+export const LEVEL_NAMES: Record<number, string> = { 1: "Coarse", 2: "Standard", 3: "Fine" };
+
+/** Exposure label for a company in a segment. */
+export function exposure(e: { pure: boolean; core: boolean; share: number }): { tag: string; title: string } {
+  const s = pct(e.share);
+  if (e.pure) return { tag: "pure play", title: `About ${s} of its revenue is in this segment` };
+  if (e.core) return { tag: "major", title: `About ${s} of its revenue, but a large part of this segment's revenue` };
+  return { tag: "partial", title: `About ${s} of its revenue is in this segment; company-wide figures` };
 }

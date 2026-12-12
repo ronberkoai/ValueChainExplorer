@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
@@ -16,19 +17,23 @@ def create_app(con: sqlite3.Connection | None = None, web_dist: Path | None = No
     con = con or db.connect(config.db_path())
     app = FastAPI(title="Value Chain Explorer", version="0.2.0")
 
+    # One SQLite connection is shared by the worker threads; reads are quick, so they take turns.
+    lock = threading.Lock()
+
     def guard(fn, *args, **kw):
         try:
-            return fn(con, *args, **kw)
+            with lock:
+                return fn(con, *args, **kw)
         except queries.NotFound as e:
             raise HTTPException(404, f"Not found: {e}") from e
 
     @app.get("/api/metrics")
     def metrics():
-        return queries.metric_defs(con)
+        return guard(queries.metric_defs)
 
     @app.get("/api/chains")
     def chains():
-        return queries.chains(con)
+        return guard(queries.chains)
 
     def rules(pure: float, sig: float) -> queries.Rules:
         return queries.Rules(pure=pure, sig=sig)
@@ -52,11 +57,11 @@ def create_app(con: sqlite3.Connection | None = None, web_dist: Path | None = No
 
     @app.get("/api/search")
     def search(q: str = "", limit: int = Query(8, ge=1, le=50)):
-        return queries.search(con, q, limit)
+        return guard(queries.search, q, limit)
 
     @app.get("/api/status")
     def status():
-        return queries.status(con)
+        return guard(queries.status)
 
     dist = web_dist if web_dist is not None else config.web_dist()
     if (dist / "index.html").exists():

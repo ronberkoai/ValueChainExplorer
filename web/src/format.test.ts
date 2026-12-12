@@ -1,5 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { compact, deltaPts, pct } from "./format";
+import type { MetricDef } from "./api";
+import { aggValue, compact, delta, exposure, fmt, heat, isOutlier, pct } from "./format";
+
+const def = (unit: string, axis: [number, number] = [0, 1]): MetricDef => ({
+  key: "k",
+  label: "K",
+  short: "K",
+  unit,
+  description: "",
+  higher_is_better: true,
+  aggregation: "median",
+  visible: true,
+  axis_min: axis[0],
+  axis_max: axis[1],
+  source: "registry",
+});
 
 describe("format", () => {
   it("formats ratios as percentages with a true minus", () => {
@@ -12,8 +27,33 @@ describe("format", () => {
     expect(compact(130_497_000_000, "USD")).toBe("$130B");
     expect(compact(2_894_300_000_000, "TWD")).toBe("2.9T TWD");
   });
-  it("labels point differences", () => {
-    expect(deltaPts(0.56, 0.33)).toBe("+23 pts");
-    expect(deltaPts(0.05, 0.1)).toBe("−5 pts");
+  it("formats each metric unit", () => {
+    expect(fmt(def("ratio"), 0.42)).toBe("42%");
+    expect(fmt(def("days"), 72.6)).toBe("73d");
+    expect(fmt(def("multiple"), -1.26)).toBe("−1.3x");
+    expect(fmt(def("ratio"), null)).toBe("–");
+  });
+  it("labels differences in the metric's unit", () => {
+    expect(delta(def("ratio"), 0.56, 0.33)).toBe("+23 pts");
+    expect(delta(def("ratio"), 0.05, 0.1)).toBe("−5 pts");
+    expect(delta(def("days"), 40, 52)).toBe("−12d");
+    expect(delta(def("multiple"), 2.4, 2)).toBe("+0.4x");
+  });
+  it("flags values far outside the usual range", () => {
+    const capex = def("ratio", [0, 0.5]);
+    expect(isOutlier(capex, 0.9)).toBe(false);
+    expect(isOutlier(capex, 1.2)).toBe(true);
+    expect(isOutlier(capex, null)).toBe(false);
+  });
+  it("reads aggregates and exposure", () => {
+    expect(aggValue({ mode: "figures", basis: "all", n: 3 })).toBeNull();
+    expect(aggValue({ mode: "median", basis: "core", value: 0.2, p25: 0.1, p75: 0.3, n: 6, sample: false })).toBe(0.2);
+    expect(exposure({ pure: true, core: true, share: 0.9 }).tag).toBe("pure play");
+    expect(exposure({ pure: false, core: true, share: 0.2 }).tag).toBe("major");
+    expect(exposure({ pure: false, core: false, share: 0.05 }).tag).toBe("partial");
+  });
+  it("colours losses coral and missing values grey", () => {
+    expect(heat(-0.1)).toBe("#e5484d");
+    expect(heat(null)).toBe("#8a93ad");
   });
 });

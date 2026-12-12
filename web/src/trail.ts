@@ -17,7 +17,9 @@ export function record(t: Trail, type: NavType, idx: number, url: string): Trail
     next[idx] = { url, label: "" };
     return trim({ entries: next, idx });
   }
-  entries[idx] = { url, label: keep(idx) };
+  // a replace refines the same page's URL (e.g. adds the focus company), so its label stays until the page
+  // names itself again; back/forward keeps a label only when it lands on the same URL
+  entries[idx] = { url, label: type === "REPLACE" ? (entries[idx]?.label ?? "") : keep(idx) };
   for (let i = 0; i < idx; i++) entries[i] ??= { url: "", label: "" };
   return trim({ entries, idx });
 }

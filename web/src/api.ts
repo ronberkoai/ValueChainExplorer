@@ -4,7 +4,7 @@ export type MetricDef = {
   key: string;
   label: string;
   short: string;
-  unit: string; // 'ratio' shows as %, 'amount' as a compact number
+  unit: string; // 'ratio' shows as %, 'days', 'multiple' (x), 'amount' as a compact number
   description: string;
   higher_is_better: boolean | null;
   aggregation: string;
@@ -14,43 +14,108 @@ export type MetricDef = {
   source: string;
 };
 
+/** Exposure rules: a company is core in a segment when the segment is >= pure of its revenue,
+ *  or it holds >= sig of the segment's revenue pool. */
+export type Rules = { pure: number; sig: number };
+
 export type Value = { value: number | null; period: string; unit?: string | null; source: string; detail?: string | null };
-export type Aggregate = { value: number; p25?: number; p75?: number; n?: number; source: string; direct?: boolean; period?: string };
+export type Aggregate =
+  | { mode: "median"; basis: "core" | "all"; value: number; p25: number; p75: number; n: number; sample: boolean }
+  | { mode: "figures"; basis: "all"; n: number }
+  | { mode: "none"; n: 0 }
+  | { mode: "direct"; value: number; period: string; source: string; n?: number; p25?: number; p75?: number };
 export type LinkRef = { id: string; name: string; level: number };
 
-export type ChainLink = {
+export type SubName = { name: string; children: SubName[] };
+export type ModelLink = {
   id: string;
   name: string;
   description: string;
   level: number;
   ord: number;
   parent_id: string | null;
+  drivers: string[];
+  others: string[];
+  added: boolean;
+  subsegment_count: number;
+  subsegment_names: SubName[];
+  child_count: number;
+  pool_usd: number;
   company_count: number;
+  core_count: number;
+  pure_count: number;
   metrics: Record<string, Aggregate>;
+  companies: string[];
 };
-export type ChainView = { id: string; name: string; description: string; levels: number[]; level: number; links: ChainLink[] };
+export type Model = {
+  id: string;
+  name: string;
+  description: string;
+  levels: number[];
+  rules: Rules & { min_median: number };
+  metric_sets: Record<string, string[]>;
+  company_count: number;
+  companies_with_figures: number;
+  links: ModelLink[];
+};
 export type ChainSummary = { id: string; name: string; description: string; levels: number[]; company_count: number };
 
-export type LinkCompany = { ticker: string; name: string; leaf_id: string; metrics: Record<string, Value> };
-export type LinkView = ChainLink & {
+export type Exposure = {
+  share: number;
+  segment_revenue_usd: number | null;
+  significance: number | null;
+  pure: boolean;
+  core: boolean;
+};
+export type LinkCompany = Exposure & {
+  ticker: string;
+  name: string;
+  revenue_usd: number | null;
+  fx_note: string | null;
+  period: string | null;
+  stale: boolean;
+  metrics: Record<string, Value>;
+  leaf_ids: string[];
+};
+export type SubSegment = { name: string; description: string; drivers: string[]; children?: SubSegment[] };
+export type LinkView = Omit<ModelLink, "companies"> & {
   chain: { id: string; name: string };
   path: LinkRef[];
+  pillar_id: string;
+  metric_set: string[];
   children: { id: string; name: string }[];
+  peers: { id: string; name: string }[];
+  subsegments: SubSegment[];
   companies: LinkCompany[];
 };
 
+export type Placement = Exposure & {
+  chain_id: string;
+  chain_name: string;
+  link_id: string;
+  pillar_id: string;
+  path: LinkRef[];
+};
 export type CompanyView = {
   ticker: string;
   name: string;
   cik: number | null;
   sic_description: string | null;
   country: string | null;
-  placements: { chain_id: string; chain_name: string; path: LinkRef[] }[];
+  placements: Placement[];
   metrics: Record<string, Value>;
   history: Record<string, Value[]>;
+  revenue_usd: number | null;
+  fx_note: string | null;
+  period: string | null;
+  stale: boolean;
 };
 
-export type SearchHit = { ticker: string; name: string; link_id: string; link_name: string; chain_id: string };
+export type SearchHit =
+  | { type: "company"; ticker: string; name: string; link_id: string; chain_id: string }
+  | { type: "segment"; link_id: string; chain_id: string; name: string; match: "name" | "driver" | "subsegment"; detail?: string };
+
+export type Status = { companies_by_source: Record<string, number>; last_sec_ingest: string | null; fx_source: string | null };
 
 async function get<T>(path: string): Promise<T> {
   const r = await fetch(path);
@@ -58,12 +123,15 @@ async function get<T>(path: string): Promise<T> {
   return r.json() as Promise<T>;
 }
 
+export const rulesQuery = (r: Rules) => `pure=${r.pure}&sig=${r.sig}`;
+const enc = encodeURIComponent;
+
 export const api = {
   metrics: () => get<MetricDef[]>("/api/metrics"),
   chains: () => get<ChainSummary[]>("/api/chains"),
-  chain: (id: string, level?: number) =>
-    get<ChainView>(`/api/chains/${encodeURIComponent(id)}${level ? `?level=${level}` : ""}`),
-  link: (id: string) => get<LinkView>(`/api/links/${encodeURIComponent(id)}`),
-  company: (t: string) => get<CompanyView>(`/api/companies/${encodeURIComponent(t)}`),
-  search: (q: string) => get<SearchHit[]>(`/api/search?q=${encodeURIComponent(q)}`),
+  model: (id: string, r: Rules) => get<Model>(`/api/chains/${enc(id)}?${rulesQuery(r)}`),
+  link: (id: string, r: Rules) => get<LinkView>(`/api/links/${enc(id)}?${rulesQuery(r)}`),
+  company: (t: string, r: Rules) => get<CompanyView>(`/api/companies/${enc(t)}?${rulesQuery(r)}`),
+  search: (q: string) => get<SearchHit[]>(`/api/search?q=${enc(q)}&limit=10`),
+  status: () => get<Status>("/api/status"),
 };

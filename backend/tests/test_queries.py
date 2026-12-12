@@ -87,6 +87,7 @@ def test_pool_uses_shares_and_fx(mini):
     eu = next(c for c in v["companies"] if c["ticker"] == "EU")
     assert eu["revenue_usd"] == pytest.approx(110) and "nearest year" in eu["fx_note"]
     assert v["drivers"] == ["Optical demand"] and v["others"] == ["Private Co"] and v["subsegment_count"] == 1
+    assert v["subsegment_names"] == [{"name": "Lasers", "children": []}]
 
 
 def test_core_is_pure_play_or_significant(mini):

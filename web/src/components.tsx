@@ -1,51 +1,137 @@
 import { useEffect, useRef, useState } from "react";
-import { api, type ChainView, type CompanyView, type LinkRef, type LinkView, type MetricDef, type SearchHit } from "./api";
-import { axisPos, barWidth, compact, deltaPts, fiscalYear, fmt } from "./format";
+import { api, type Aggregate, type MetricDef, type Rules, type SearchHit, type Value } from "./api";
+import { barWidth, exposure, fiscalYear, fmt, isOutlier, LEVEL_NAMES, pct } from "./format";
 import * as trail from "./trail";
 
-const LEVEL_NAMES: Record<number, string> = { 1: "Coarse", 2: "Standard", 3: "Fine" };
+const Icon = {
+  back: <path d="M15 5l-7 7 7 7" />,
+  fwd: <path d="M9 5l7 7-7 7" />,
+  sliders: (
+    <>
+      <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="10" cy="17" r="2" />
+    </>
+  ),
+};
+const Svg = ({ children }: { children: React.ReactNode }) => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+    {children}
+  </svg>
+);
 
 export function TopBar(p: {
-  level: number;
   levels: number[];
+  level: number | null;
+  onLevel?: (lv: number) => void;
   canBack: boolean;
   canForward: boolean;
   onBack: () => void;
   onForward: () => void;
-  onLevel: (lv: number) => void;
+  onHome: () => void;
+  tree: boolean;
+  onTree: () => void;
+  rules: Rules;
+  onRules: (r: Rules) => void;
   onPick: (hit: SearchHit) => void;
 }) {
   return (
     <header className="top">
-      <div className="brand">
+      <button className="brand" onClick={p.onHome} aria-label="Market map (home)">
         <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
           <rect x="1" y="9" width="7" height="10" rx="2" fill="#fff" opacity=".55" />
           <rect x="10.5" y="5" width="7" height="18" rx="2" fill="#fff" />
           <rect x="20" y="9" width="7" height="10" rx="2" fill="#fff" opacity=".55" />
         </svg>
-        <span>Value Chain Explorer</span>
-      </div>
+        <span>AI Value Chain Explorer</span>
+      </button>
       <div className="nav">
         <button className="ib" aria-label="Back" disabled={!p.canBack} onClick={p.onBack}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2">
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
+          <Svg>{Icon.back}</Svg>
         </button>
         <button className="ib" aria-label="Forward" disabled={!p.canForward} onClick={p.onForward}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2">
-            <path d="M9 5l7 7-7 7" />
-          </svg>
+          <Svg>{Icon.fwd}</Svg>
         </button>
+        <button className="ib" aria-pressed={p.tree} onClick={p.onTree}>
+          Full tree
+        </button>
+        <Settings rules={p.rules} onRules={p.onRules} />
       </div>
       <Search onPick={p.onPick} />
-      <div className="seg" role="group" aria-label="Chain resolution">
-        {p.levels.map((lv) => (
-          <button key={lv} aria-pressed={lv === p.level} onClick={() => lv !== p.level && p.onLevel(lv)}>
-            {LEVEL_NAMES[lv] ?? `Level ${lv}`}
-          </button>
-        ))}
-      </div>
+      {p.level != null && p.onLevel && (
+        <div className="seg" role="group" aria-label="Chain resolution">
+          {p.levels.map((lv) => (
+            <button key={lv} aria-pressed={lv === p.level} onClick={() => lv !== p.level && p.onLevel?.(lv)}>
+              {LEVEL_NAMES[lv] ?? `Level ${lv}`}
+            </button>
+          ))}
+        </div>
+      )}
     </header>
+  );
+}
+
+const PURE_STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9];
+const SIG_STEPS = [0.05, 0.1, 0.15, 0.25, 0.5, 1];
+
+/** Exposure rules: who counts as core in a segment (pure plays, plus major players by segment share). */
+export function Settings({ rules, onRules }: { rules: Rules; onRules: (r: Rules) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("mousedown", close);
+    window.addEventListener("keydown", close);
+    return () => {
+      window.removeEventListener("mousedown", close);
+      window.removeEventListener("keydown", close);
+    };
+  }, [open]);
+  const pi = Math.max(0, PURE_STEPS.indexOf(rules.pure));
+  const si = Math.max(0, SIG_STEPS.indexOf(rules.sig));
+  return (
+    <div className="setw" ref={ref}>
+      <button className="ib" aria-expanded={open} aria-label="Exposure rules" title="Exposure rules" onClick={() => setOpen(!open)}>
+        <Svg>{Icon.sliders}</Svg>
+      </button>
+      {open && (
+        <div className="pop" role="dialog" aria-label="Exposure rules">
+          <h3>Which companies set a segment's figures</h3>
+          <p className="sub">
+            Medians use a segment's core companies when it has at least 5 with figures, otherwise all of them.
+          </p>
+          <label>
+            <span>
+              Pure play: segment is at least <b>{pct(PURE_STEPS[pi])}</b> of the company's revenue
+            </span>
+            <input type="range" min={0} max={PURE_STEPS.length - 1} step={1} value={pi}
+              onChange={(e) => onRules({ ...rules, pure: PURE_STEPS[Number(e.target.value)] })} />
+          </label>
+          <label>
+            <span>
+              {SIG_STEPS[si] >= 1 ? (
+                <>Major player: off (pure plays only)</>
+              ) : (
+                <>
+                  Or major player: company holds at least <b>{pct(SIG_STEPS[si])}</b> of the segment's revenue
+                </>
+              )}
+            </span>
+            <input type="range" min={0} max={SIG_STEPS.length - 1} step={1} value={si}
+              onChange={(e) => onRules({ ...rules, sig: SIG_STEPS[Number(e.target.value)] })} />
+          </label>
+          <button className="chip" onClick={() => onRules({ pure: 0.5, sig: 0.15 })}>
+            Reset to 50% and 15%
+          </button>
+          <p className="note">
+            Revenue shares by segment are first-pass estimates from segment disclosures. Figures are always company-wide.
+          </p>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -66,6 +152,7 @@ function Search({ onPick }: { onPick: (hit: SearchHit) => void }) {
   const pick = (h: SearchHit) => {
     setQ("");
     setHits(null);
+    (document.activeElement as HTMLElement | null)?.blur();
     onPick(h);
   };
   return (
@@ -75,19 +162,22 @@ function Search({ onPick }: { onPick: (hit: SearchHit) => void }) {
         <path d="M20 20l-4-4" />
       </svg>
       <input
-        id="company-search"
+        id="search"
         value={q}
-        placeholder="Search a company or ticker"
+        placeholder="Search companies, segments or drivers   /"
         autoComplete="off"
-        aria-label="Search companies"
+        aria-label="Search companies, segments or drivers"
         onChange={(e) => setQ(e.target.value)}
         onBlur={() => setTimeout(() => setHits(null), 150)}
         onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            setQ("");
+            (e.target as HTMLInputElement).blur();
+          }
           if (!hits?.length) return;
           if (e.key === "ArrowDown") setActive((a) => Math.min(a + 1, hits.length - 1));
           else if (e.key === "ArrowUp") setActive((a) => Math.max(a - 1, 0));
           else if (e.key === "Enter") pick(hits[active]);
-          else if (e.key === "Escape") setHits(null);
           else return;
           e.preventDefault();
         }}
@@ -96,15 +186,30 @@ function Search({ onPick }: { onPick: (hit: SearchHit) => void }) {
         <div className="sugg" role="listbox">
           {hits.length ? (
             hits.map((h, i) => (
-              <button key={h.ticker + h.link_id} className={i === active ? "on" : ""} onMouseDown={() => pick(h)}>
-                <b>{h.ticker}</b>
-                <span>
-                  {h.name} {"·"} {h.link_name}
-                </span>
+              <button key={h.type + (h.type === "company" ? h.ticker : h.link_id)} className={i === active ? "on" : ""} onMouseDown={() => pick(h)}>
+                {h.type === "company" ? (
+                  <>
+                    <b>{h.ticker}</b>
+                    <span>{h.name}</span>
+                  </>
+                ) : (
+                  <>
+                    <b className="sg">Segment</b>
+                    <span>
+                      {h.name}
+                      {h.detail && (
+                        <em>
+                          {" · "}
+                          {h.match === "driver" ? "driver" : "includes"}: {h.detail}
+                        </em>
+                      )}
+                    </span>
+                  </>
+                )}
               </button>
             ))
           ) : (
-            <div className="empty">No company matches “{q}” in the loaded chains</div>
+            <div className="empty">Nothing matches “{q}”</div>
           )}
         </div>
       )}
@@ -133,7 +238,7 @@ export function Breadcrumbs({ trail: t, current, onJump }: { trail: trail.Trail;
   );
 }
 
-function Bar({ def, v }: { def: MetricDef; v: number }) {
+export function Bar({ def, v }: { def: MetricDef; v: number }) {
   return (
     <i>
       <b className={v < 0 ? "n" : ""} style={{ width: `${barWidth(def, v)}%` }} />
@@ -141,128 +246,10 @@ function Bar({ def, v }: { def: MetricDef; v: number }) {
   );
 }
 
-export function ChainRail(p: {
-  chain: ChainView;
-  defs: MetricDef[];
-  selected: string | null;
-  focusLink?: string;
-  co: string | null;
-  onSelect: (id: string) => void;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    ref.current?.querySelector(".lc.sel")?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
-  }, [p.selected, p.chain.level]);
-  return (
-    <div className="rail" ref={ref} key={p.chain.level}>
-      {p.chain.links.map((l, i) => (
-        <div className="link" key={l.id} style={{ animationDelay: `${i * 30}ms` }}>
-          <button className={`lc${l.id === p.selected ? " sel" : ""}`} onClick={() => p.onSelect(l.id)} title={l.description}>
-            {l.id === p.focusLink && p.co && <span className="pin">{p.co}</span>}
-            <div className="k">
-              <span>Link {i + 1}</span>
-              <span>{l.company_count} cos</span>
-            </div>
-            <h3>{l.name}</h3>
-            {p.defs.map((d) => {
-              const m = l.metrics[d.key];
-              return (
-                <div className="mrow" key={d.key}>
-                  <span>{d.short}</span>
-                  {m ? <Bar def={d} v={m.value} /> : <i />}
-                  <span className="num">{m ? fmt(d, m.value) : "–"}</span>
-                </div>
-              );
-            })}
-          </button>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function LinkPanel(p: { link: LinkView; defs: MetricDef[]; co: string | null; onCompany: (t: string) => void }) {
-  const [sortKey, setSortKey] = useState("operating_margin");
-  const key = p.defs.some((d) => d.key === sortKey) ? sortKey : p.defs[0]?.key;
-  const cos = p.link.companies
-    .slice()
-    .sort((a, b) => (b.metrics[key]?.value ?? -Infinity) - (a.metrics[key]?.value ?? -Infinity));
-  const sortDef = p.defs.find((d) => d.key === key);
-  return (
-    <div className="panel">
-      <h2>{p.link.name}</h2>
-      <p className="sub">
-        {p.link.description}
-        {p.link.children.length > 1 && ` · includes ${p.link.children.map((c) => c.name).join(", ")}`}
-      </p>
-      <div className="kpis">
-        {p.defs.map((d) => {
-          const m = p.link.metrics[d.key];
-          return (
-            <div className="kpi" key={d.key} title={d.description}>
-              <div className="l">{d.label}</div>
-              <div className="fig-n">{m ? fmt(d, m.value) : "–"}</div>
-              <div className="r">
-                {m?.direct ? `Reported (${m.source.replace(/^manual: /, "")})` : "Median"}
-                {m?.p25 != null && m.p75 != null ? ` · middle half ${fmt(d, m.p25)} to ${fmt(d, m.p75)}` : m ? "" : " · no data yet"}
-                {m?.n != null && m.n < p.link.companies.length ? ` · ${m.n} of ${p.link.companies.length}` : ""}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      <div className="tw">
-        <table>
-          <thead>
-            <tr>
-              <th>Companies</th>
-              {p.defs.map((d) => (
-                <th key={d.key} aria-sort={d.key === key ? "descending" : undefined}>
-                  <button className={`th${d.key === key ? " on" : ""}`} onClick={() => setSortKey(d.key)} title={`Sort by ${d.label.toLowerCase()}`}>
-                    {d.short}
-                  </button>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {cos.map((c) => (
-              <tr
-                key={c.ticker}
-                className={c.ticker === p.co ? "foc" : ""}
-                tabIndex={0}
-                onClick={() => p.onCompany(c.ticker)}
-                onKeyDown={(e) => e.key === "Enter" && p.onCompany(c.ticker)}
-              >
-                <td>
-                  <span className="t">{c.ticker}</span>
-                  <span className="nm">{c.name}</span>
-                </td>
-                {p.defs.map((d) => {
-                  const v = c.metrics[d.key];
-                  return (
-                    <td key={d.key} className={v?.value != null && v.value < 0 ? "neg" : ""} title={v ? `${fiscalYear(v.period)} · ${v.source}` : "Not reported"}>
-                      {fmt(d, v?.value)}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="note">
-        Sorted by {sortDef?.label.toLowerCase()}; click a column to re-sort. Click a company to make it the focus, or a
-        link above to move along the chain.
-      </p>
-    </div>
-  );
-}
-
-function Spark({ points }: { points: number[] }) {
+export function Spark({ points }: { points: number[] }) {
   if (points.length < 2) return null;
-  const W = 72,
-    H = 22,
+  const W = 64,
+    H = 20,
     lo = Math.min(...points),
     hi = Math.max(...points),
     span = hi - lo || 1;
@@ -274,82 +261,33 @@ function Spark({ points }: { points: number[] }) {
   );
 }
 
-export function CompanyPanel(p: {
-  company: CompanyView;
-  link: LinkView;
-  defs: MetricDef[];
-  chainId: string;
-  onLink: (l: LinkRef) => void;
-}) {
-  const c = p.company;
-  const ratio = p.defs.filter((d) => d.visible && d.unit === "ratio");
-  const placement = c.placements.find((x) => x.chain_id === p.chainId) ?? c.placements[0];
-  const chips = (placement?.path ?? []).filter((l, i, a) => i === 0 || l.name !== a[i - 1].name);
-  const rev = c.metrics.revenue;
-  const inLink = p.link.companies.some((x) => x.ticker === c.ticker);
+export function ExposureTag({ e }: { e: { pure: boolean; core: boolean; share: number } }) {
+  const x = exposure(e);
   return (
-    <div className="panel z">
-      <div className="eyebrow">Focus company</div>
-      <h2>
-        {c.name} <span className="muted">{c.ticker}</span>
-      </h2>
-      <div className="path">
-        {chips.map((l) => (
-          <button key={l.id} className="chip" onClick={() => p.onLink(l)} title={`Open ${l.name}`}>
-            {l.name}
-          </button>
-        ))}
-      </div>
-      <p className="sub">
-        {[c.country, c.sic_description, rev?.value != null ? `Revenue ${compact(rev.value, rev.unit)} (${fiscalYear(rev.period)})` : null]
-          .filter(Boolean)
-          .join(" · ")}
-        {inLink ? (
-          <>
-            <br />
-            Against its link, {p.link.name}
-          </>
-        ) : null}
-      </p>
-      <div className="legend">
-        <span>{c.ticker}</span>
-        <span className="m">Link median</span>
-        <span className="q">Middle half</span>
-      </div>
-      <div className="cmp">
-        {ratio.map((d) => {
-          const v = c.metrics[d.key];
-          const agg = p.link.metrics[d.key];
-          const hist = (c.history[d.key] ?? []).map((h) => h.value).filter((x): x is number => x != null);
-          const worse = v?.value != null && agg && d.higher_is_better != null && (v.value < agg.value) === d.higher_is_better;
-          return (
-            <div className="cm" key={d.key}>
-              <div className="lab">
-                <span title={d.description}>{d.label}</span>
-                <span>
-                  <Spark points={hist} />
-                  <b title={v?.detail ?? (v ? `${fiscalYear(v.period)} · ${v.source}` : "")}>{fmt(d, v?.value)}</b>{" "}
-                  {v?.value != null && agg && inLink ? (
-                    <span className={worse ? "bad" : "muted"}>{deltaPts(v.value, agg.value)} vs median</span>
-                  ) : null}
-                </span>
-              </div>
-              <div className="track">
-                {agg?.p25 != null && agg.p75 != null && (
-                  <span className="band2" style={{ left: `${axisPos(d, agg.p25)}%`, width: `${axisPos(d, agg.p75) - axisPos(d, agg.p25)}%` }} />
-                )}
-                {agg && <span className="md" style={{ left: `${axisPos(d, agg.value)}%` }} />}
-                {v?.value != null && <span className="dt" style={{ left: `${axisPos(d, v.value)}%` }} />}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      <p className="note">
-        {Object.values(c.history).some((h) => h.length > 1)
-          ? "Lines show the last fiscal years. Hover a value for the filing it came from."
-          : "Five-year trends and filing sources appear once SEC data is ingested."}
-      </p>
-    </div>
+    <span className={`ex ${x.tag.replace(" ", "-")}`} title={x.title}>
+      {x.tag}
+    </span>
   );
+}
+
+/** A company's value of a metric as a table cell, with its fiscal year and source on hover. */
+export function MetricCell({ def, v }: { def: MetricDef; v?: Value }) {
+  const val = v?.value;
+  const out = isOutlier(def, val);
+  const cls = [val != null && val < 0 && def.higher_is_better !== false ? "neg" : "", out ? "out" : ""].join(" ").trim();
+  const title = v ? `${fiscalYear(v.period)} · ${v.source === "sec" ? "SEC filing" : v.source}${out ? " · outlier: far outside the usual range" : ""}` : "Not reported";
+  return (
+    <td className={cls} title={title}>
+      {fmt(def, val)}
+    </td>
+  );
+}
+
+/** One line under a KPI saying what the figure is: median of whom, how many, or why there is none. */
+export function aggNote(a: Aggregate | undefined, def: MetricDef, total: number): string {
+  if (!a || a.mode === "none") return total ? "No company in it reports this" : "No listed company";
+  if (a.mode === "figures") return `${a.n} ${a.n === 1 ? "company" : "companies"} with figures, too few for a median`;
+  if (a.mode === "direct") return `Reported (${a.source.replace(/^manual: /, "")})`;
+  const who = a.basis === "core" ? "core companies" : "all companies";
+  return `Median of ${a.n} ${who} · middle half ${fmt(def, a.p25)} to ${fmt(def, a.p75)}`;
 }

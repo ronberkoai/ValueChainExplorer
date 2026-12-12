@@ -249,6 +249,7 @@ def _link_summary(idx: ChainIndex, link: dict[str, Any], seg: dict[str, Any]) ->
         "others": a.get("others", []),
         "added": bool(a.get("added")),
         "subsegment_count": _count_subs(a.get("subsegments", [])),
+        "subsegment_names": _sub_names(a.get("subsegments", [])),
         "child_count": len(idx.children.get(link["id"], [])),
         "pool_usd": seg["pool_usd"],
         "company_count": seg["company_count"],
@@ -257,6 +258,10 @@ def _link_summary(idx: ChainIndex, link: dict[str, Any], seg: dict[str, Any]) ->
         "metrics": seg["metrics"],
         "companies": list(seg["companies"]),
     }
+
+
+def _sub_names(subs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [{"name": s["name"], "children": _sub_names(s.get("children", []))} for s in subs]
 
 
 def _count_subs(subs: list[dict[str, Any]]) -> int:
