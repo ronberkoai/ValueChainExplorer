@@ -18,6 +18,7 @@ export default function MarketMap() {
   const navigate = useNavigate();
   const defs = useData("metrics", api.metrics);
   const model = useData(`model:${chainId}:${rulesQuery(rules)}`, () => api.model(chainId, rules));
+  const status = useData("status", api.status);
   const m = model.data ?? (model.stale as Model | undefined);
   const [key, setKey] = useState("operating_margin");
   const def = defs.data?.find((d) => d.key === key);
@@ -132,7 +133,7 @@ export default function MarketMap() {
         </div>
         <p className="note">
           Figures: latest fiscal year from 10-K, 20-F and 40-F filings via SEC EDGAR, for {m.companies_with_figures} of {m.company_count}{" "}
-          companies. Segment descriptions, drivers and sub-segments come from the AI Value Chain Atlas. Non-USD revenue is converted
+          companies{status.data?.last_sec_ingest ? `, pulled ${asOf(status.data.last_sec_ingest)}` : ""}. Segment descriptions, drivers and sub-segments come from the AI Value Chain Atlas. Non-USD revenue is converted
           at annual average rates.
         </p>
       </section>
@@ -208,4 +209,10 @@ function Treemap(p: { m: Model; ix: ReturnType<typeof modelIndex>; def: MetricDe
       })}
     </div>
   );
+}
+
+/** "12 Dec 2026" from an SQLite UTC timestamp. */
+export function asOf(ts: string): string {
+  const d = new Date(ts.replace(" ", "T") + "Z");
+  return Number.isNaN(d.getTime()) ? ts : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }

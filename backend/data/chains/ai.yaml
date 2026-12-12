@@ -344,6 +344,9 @@ links:
       - ticker: CC
         name: Chemours
         share: 0.1
+      - ticker: MKSI
+        name: MKS
+        share: 0.2
   - id: s-advanced-substrates-and-optical
     name: Advanced Substrates & Optical Glass
     description: High-density IC package substrates, glass cores, ultra-low-loss PCB laminates, and specialty optical glass
@@ -772,6 +775,9 @@ links:
       - ticker: AEP
         name: American Electric Power
         share: 1.0
+      - ticker: MTZ
+        name: MasTec
+        share: 0.3
     - id: f-substations-transformers
       name: Substations, Transformers & Switchgear
       description: Dedicated utility-to-campus substations, step-down transformers, and medium-voltage switchgear that condition
@@ -3295,6 +3301,12 @@ links:
       - ticker: NOW
         name: ServiceNow
         share: 0.05
+      - ticker: PATH
+        name: UiPath
+        share: 1.0
+      - ticker: AI
+        name: C3.ai
+        share: 1.0
     - id: f-ai-evals-observability
       name: AI Evals, Observability & Security Guardrails
       description: Automated testing harnesses, LLM trace observability, runtime prompt-injection firewalls, and regulatory
@@ -3817,6 +3829,9 @@ links:
       - ticker: DUOL
         name: Duolingo
         share: 1.0
+      - ticker: SOUN
+        name: SoundHound AI
+        share: 1.0
     - id: f-generative-media-entertainment
       name: Generative Media, Entertainment & Gaming
       description: AI-native studios and creator tools transforming video production, advertising, music, and interactive
@@ -3968,6 +3983,7 @@ links:
       - Waymo (in Alphabet)
       - Baidu Apollo
       - Pony.ai
+      - WeRide
       companies:
       - ticker: TSLA
         name: Tesla
@@ -3977,6 +3993,12 @@ links:
         share: 1.0
       - ticker: MBLY
         name: Mobileye Global
+        share: 1.0
+      - ticker: LYFT
+        name: Lyft
+        share: 1.0
+      - ticker: AUR
+        name: Aurora Innovation
         share: 1.0
     - id: f-humanoid-industrial-robotics
       name: Humanoid, Industrial Robotics & Defense
