@@ -1,13 +1,39 @@
-"""Read side: chains at a resolution, link detail with aggregates, company profiles. Returns plain dicts."""
+"""Read side: the chain model at every level, link detail, company profiles and search. Returns plain dicts.
+
+Accuracy rules (see README):
+- A company's segment revenue is its revenue (in USD) times its `share` of the segment. A segment's pool is the
+  sum over its companies; a coarser segment counts each company once, with its shares added up.
+- A company is *core* in a segment when the segment is at least `Rules.pure` of its revenue (a pure play) or
+  it holds at least `Rules.sig` of the segment's revenue pool (a significant player). Both are user settings.
+- A median (with the middle half) is shown only when at least `Rules.min_median` companies have the metric.
+  Core companies are used when there are enough of them, else every company. With fewer, the companies'
+  own figures are listed without a median; with none the segment is qualitative.
+"""
 
 from __future__ import annotations
 
+import json
 import sqlite3
+from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 
 class NotFound(LookupError):
     pass
+
+
+@dataclass(frozen=True)
+class Rules:
+    pure: float = 0.5  # minimum share of a company's revenue for it to count as a pure play
+    sig: float = 0.15  # or minimum share of the segment's revenue pool
+    min_median: int = 5
+
+    def as_dict(self) -> dict[str, float]:
+        return {"pure": self.pure, "sig": self.sig, "min_median": self.min_median}
+
+
+STALE_DAYS = 548  # a fiscal year that ended more than 18 months ago is flagged
 
 
 def quantile(values: list[float], p: float) -> float:
@@ -30,16 +56,19 @@ def metric_defs(con: sqlite3.Connection) -> list[dict[str, Any]]:
     return out
 
 
-def _latest(con: sqlite3.Connection, etype: str, ids: list[str]) -> dict[str, dict[str, dict[str, Any]]]:
+def _latest(con: sqlite3.Connection, etype: str, ids: list[str] | None) -> dict[str, dict[str, dict[str, Any]]]:
     """{entity_id: {metric_key: {value, period, unit, source}}} using each entity's latest period per metric."""
-    if not ids:
-        return {}
-    marks = ",".join("?" * len(ids))
+    where, args = "entity_type = ?", [etype]
+    if ids is not None:
+        if not ids:
+            return {}
+        where += f" AND entity_id IN ({','.join('?' * len(ids))})"
+        args += ids
     rows = con.execute(
         f"""SELECT entity_id, metric_key, period_end, value, unit, source FROM (
               SELECT *, ROW_NUMBER() OVER (PARTITION BY entity_id, metric_key ORDER BY period_end DESC) AS rn
-              FROM observation WHERE entity_type = ? AND entity_id IN ({marks})) WHERE rn = 1""",
-        (etype, *ids),
+              FROM observation WHERE {where}) WHERE rn = 1""",
+        args,
     ).fetchall()
     out: dict[str, dict[str, dict[str, Any]]] = {}
     for r in rows:
@@ -52,8 +81,54 @@ def _latest(con: sqlite3.Connection, etype: str, ids: list[str]) -> dict[str, di
     return out
 
 
+class Fx:
+    """Annual average rates to US dollars; a missing year falls back to the nearest year on file."""
+
+    def __init__(self, con: sqlite3.Connection):
+        self.rates: dict[str, dict[int, float]] = {}
+        for r in con.execute("SELECT currency, year, usd FROM fx_rate"):
+            self.rates.setdefault(r["currency"], {})[r["year"]] = r["usd"]
+
+    def to_usd(self, value: float, unit: str | None, period: str) -> tuple[float | None, str | None]:
+        """(value in USD, note) where note says which rate was used, or None for USD amounts."""
+        if unit in (None, "USD"):
+            return value, None
+        by_year = self.rates.get(unit)
+        if not by_year:
+            return None, f"no {unit} rate on file"
+        year = int(period[:4])
+        used = year if year in by_year else min(by_year, key=lambda y: abs(y - year))
+        note = f"{unit} at {by_year[used]:g} USD ({used} average" + (", nearest year on file)" if used != year else ")")
+        return value * by_year[used], note
+
+
+class Data:
+    """Every company's latest figures, loaded once per request, with revenue in US dollars."""
+
+    def __init__(self, con: sqlite3.Connection, today: date | None = None):
+        self.today = today or date.today()
+        self.defs = metric_defs(con)
+        self.values = _latest(con, "company", None)
+        self.names = {r["ticker"]: r["name"] for r in con.execute("SELECT ticker, name FROM company")}
+        fx = Fx(con)
+        self.revenue_usd: dict[str, float] = {}
+        self.fx_note: dict[str, str] = {}
+        for t, ms in self.values.items():
+            rev = ms.get("revenue")
+            if rev and rev["value"] is not None:
+                usd, note = fx.to_usd(rev["value"], rev["unit"], rev["period"])
+                if usd is not None:
+                    self.revenue_usd[t] = usd
+                if note:
+                    self.fx_note[t] = note
+
+    def stale(self, ticker: str) -> bool:
+        rev = self.values.get(ticker, {}).get("revenue")
+        return bool(rev) and (self.today - date.fromisoformat(rev["period"])).days > STALE_DAYS
+
+
 class ChainIndex:
-    """One chain's link tree, loaded once per request."""
+    """One chain's link tree and placements, loaded once per request."""
 
     def __init__(self, con: sqlite3.Connection, chain_id: str):
         chain = con.execute("SELECT * FROM chain WHERE id = ?", (chain_id,)).fetchone()
@@ -66,22 +141,36 @@ class ChainIndex:
             if link["parent_id"]:
                 self.children.setdefault(link["parent_id"], []).append(link["id"])
         self.levels = sorted({link["level"] for link in self.links.values()})
-        self.members: dict[str, list[str]] = {}
+        self.members: dict[str, list[tuple[str, float]]] = {}  # leaf -> [(ticker, share)]
         for r in con.execute(
-            "SELECT m.link_id, m.ticker FROM membership m JOIN link l ON l.id = m.link_id WHERE l.chain_id = ? "
-            "ORDER BY m.rowid",
+            "SELECT m.link_id, m.ticker, m.share FROM membership m JOIN link l ON l.id = m.link_id "
+            "WHERE l.chain_id = ? ORDER BY m.rowid",
             (chain_id,),
         ):
-            self.members.setdefault(r["link_id"], []).append(r["ticker"])
+            share = 1.0 if r["share"] is None else r["share"]
+            self.members.setdefault(r["link_id"], []).append((r["ticker"], share))
+        self.attrs: dict[str, dict[str, Any]] = {lid: {} for lid in self.links}
+        for r in con.execute(
+            "SELECT a.entity_id, a.key, a.value FROM attribute a JOIN link l ON l.id = a.entity_id "
+            "WHERE a.entity_type = 'link' AND l.chain_id = ?",
+            (chain_id,),
+        ):
+            self.attrs[r["entity_id"]][r["key"]] = json.loads(r["value"])
 
     def at_level(self, level: int) -> list[dict[str, Any]]:
         return sorted((x for x in self.links.values() if x["level"] == level), key=lambda x: x["ord"])
 
-    def companies(self, link_id: str) -> list[str]:
+    def leaves(self, link_id: str) -> list[str]:
         kids = self.children.get(link_id)
-        if not kids:
-            return list(self.members.get(link_id, []))
-        return [t for k in kids for t in self.companies(k)]
+        return [x for k in kids for x in self.leaves(k)] if kids else [link_id]
+
+    def shares(self, link_id: str) -> dict[str, float]:
+        """{ticker: share of its revenue in this link}, summed over the link's leaves, in placement order."""
+        out: dict[str, float] = {}
+        for leaf in self.leaves(link_id):
+            for t, s in self.members.get(leaf, []):
+                out[t] = min(1.0, out.get(t, 0.0) + s)
+        return out
 
     def path(self, link_id: str) -> list[dict[str, Any]]:
         out = []
@@ -91,38 +180,87 @@ class ChainIndex:
             cur = self.links[cur]["parent_id"]
         return out[::-1]
 
-    def leaf_of(self, ticker: str) -> str | None:
-        return next((lid for lid, ts in self.members.items() if ticker in ts), None)
+    def pillar(self, link_id: str) -> dict[str, Any]:
+        return self.path(link_id)[0]
 
-    def ancestor_at(self, link_id: str, level: int) -> dict[str, Any] | None:
-        return next((x for x in self.path(link_id) if x["level"] == level), None)
+    def placements(self, ticker: str) -> list[tuple[str, float]]:
+        return [(lid, s) for lid, ms in self.members.items() for t, s in ms if t == ticker]
+
+    def metric_set(self, link_id: str) -> list[str]:
+        return self.attrs[self.pillar(link_id)["id"]].get("metrics", [])
 
 
-def _aggregate(
-    defs: list[dict[str, Any]],
-    values: dict[str, dict[str, dict[str, Any]]],
-    tickers: list[str],
-    direct: dict[str, dict[str, Any]],
-) -> dict[str, dict[str, Any]]:
-    out: dict[str, dict[str, Any]] = {}
-    for d in defs:
+def segment(data: Data, shares: dict[str, float], rules: Rules, direct: dict[str, Any] | None = None) -> dict:
+    """Pool, exposure of each company, and per-metric aggregates for one segment under the rules."""
+    seg_rev = {t: data.revenue_usd[t] * s for t, s in shares.items() if t in data.revenue_usd}
+    pool = sum(seg_rev.values())
+    cos: dict[str, dict[str, Any]] = {}
+    for t, s in shares.items():
+        sig = seg_rev[t] / pool if t in seg_rev and pool > 0 else None
+        pure = s >= rules.pure - 1e-9
+        cos[t] = {
+            "share": s,
+            "segment_revenue_usd": seg_rev.get(t),
+            "significance": sig,
+            "pure": pure,
+            "core": pure or (sig is not None and sig >= rules.sig - 1e-9),
+        }
+    metrics: dict[str, dict[str, Any]] = {}
+    for d in data.defs:
+        if d["aggregation"] != "median":
+            continue
         key = d["key"]
-        got = [values[t][key] for t in tickers if key in values.get(t, {}) and values[t][key]["value"] is not None]
-        agg: dict[str, Any] = {}
-        if d["aggregation"] == "median" and got:
-            v = [g["value"] for g in got]
-            agg = {
-                "value": quantile(v, 0.5),
-                "p25": quantile(v, 0.25),
-                "p75": quantile(v, 0.75),
-                "n": len(v),
-                "source": "sample" if any(g["source"] == "sample" for g in got) else "aggregate",
+        have = [t for t in shares if (v := data.values.get(t, {}).get(key)) and v["value"] is not None]
+        core = [t for t in have if cos[t]["core"]]
+        basis, use = ("core", core) if len(core) >= rules.min_median else ("all", have)
+        if len(use) >= rules.min_median:
+            vals = [data.values[t][key]["value"] for t in use]
+            agg: dict[str, Any] = {
+                "mode": "median",
+                "basis": basis,
+                "value": quantile(vals, 0.5),
+                "p25": quantile(vals, 0.25),
+                "p75": quantile(vals, 0.75),
+                "n": len(vals),
+                "sample": any(data.values[t][key]["source"] == "sample" for t in use),
             }
-        if key in direct:  # a value entered for the link itself wins over the aggregate
-            agg = {**agg, **direct[key], "direct": True}
-        if agg:
-            out[key] = agg
-    return out
+        elif use:
+            agg = {"mode": "figures", "basis": "all", "n": len(use)}
+        else:
+            agg = {"mode": "none", "n": 0}
+        if direct and key in direct:  # a value entered for the link itself wins over the aggregate
+            agg = {**agg, **direct[key], "mode": "direct"}
+        metrics[key] = agg
+    return {
+        "pool_usd": pool,
+        "company_count": len(shares),
+        "core_count": sum(c["core"] for c in cos.values()),
+        "pure_count": sum(c["pure"] for c in cos.values()),
+        "metrics": metrics,
+        "companies": cos,
+    }
+
+
+def _link_summary(idx: ChainIndex, link: dict[str, Any], seg: dict[str, Any]) -> dict[str, Any]:
+    a = idx.attrs[link["id"]]
+    return {
+        **link,
+        "drivers": a.get("drivers", []),
+        "others": a.get("others", []),
+        "added": bool(a.get("added")),
+        "subsegment_count": _count_subs(a.get("subsegments", [])),
+        "child_count": len(idx.children.get(link["id"], [])),
+        "pool_usd": seg["pool_usd"],
+        "company_count": seg["company_count"],
+        "core_count": seg["core_count"],
+        "pure_count": seg["pure_count"],
+        "metrics": seg["metrics"],
+        "companies": list(seg["companies"]),
+    }
+
+
+def _count_subs(subs: list[dict[str, Any]]) -> int:
+    return sum(1 + _count_subs(s.get("children", [])) for s in subs)
 
 
 def chains(con: sqlite3.Connection) -> list[dict[str, Any]]:
@@ -130,31 +268,27 @@ def chains(con: sqlite3.Connection) -> list[dict[str, Any]]:
     for c in con.execute("SELECT * FROM chain ORDER BY name"):
         idx = ChainIndex(con, c["id"])
         out.append(
-            {**idx.chain, "levels": idx.levels, "company_count": len({t for ts in idx.members.values() for t in ts})}
+            {**idx.chain, "levels": idx.levels, "company_count": len({t for ms in idx.members.values() for t, _ in ms})}
         )
     return out
 
 
-def chain_view(con: sqlite3.Connection, chain_id: str, level: int | None = None) -> dict[str, Any]:
+def chain_model(con: sqlite3.Connection, chain_id: str, rules: Rules = Rules()) -> dict[str, Any]:
+    """Every link of a chain at every level with its pool and aggregates: drives the map, rail and tree."""
     idx = ChainIndex(con, chain_id)
-    level = level or (idx.levels[len(idx.levels) // 2] if idx.levels else 1)
-    if level not in idx.levels:
-        raise NotFound(f"level {level} in chain '{chain_id}'")
-    defs = metric_defs(con)
-    links = idx.at_level(level)
-    tickers = sorted({t for link in links for t in idx.companies(link["id"])})
-    values = _latest(con, "company", tickers)
-    direct = _latest(con, "link", [link["id"] for link in links])
+    data = Data(con)
+    direct = _latest(con, "link", list(idx.links))
+    links = sorted(idx.links.values(), key=lambda x: (x["level"], x["ord"]))
+    tickers = {t for ms in idx.members.values() for t, _ in ms}
     return {
         **idx.chain,
         "levels": idx.levels,
-        "level": level,
+        "rules": rules.as_dict(),
+        "metric_sets": {p["id"]: idx.attrs[p["id"]].get("metrics", []) for p in idx.at_level(1)},
+        "company_count": len(tickers),
+        "companies_with_figures": sum(1 for t in tickers if t in data.revenue_usd),
         "links": [
-            {
-                **link,
-                "company_count": len(idx.companies(link["id"])),
-                "metrics": _aggregate(defs, values, idx.companies(link["id"]), direct.get(link["id"], {})),
-            }
+            _link_summary(idx, link, segment(data, idx.shares(link["id"]), rules, direct.get(link["id"])))
             for link in links
         ],
     }
@@ -167,32 +301,47 @@ def _chain_of_link(con: sqlite3.Connection, link_id: str) -> str:
     return row[0]
 
 
-def link_view(con: sqlite3.Connection, link_id: str) -> dict[str, Any]:
-    idx = ChainIndex(con, _chain_of_link(con, link_id))
-    link = idx.links[link_id]
-    defs = metric_defs(con)
-    tickers = idx.companies(link_id)
-    values = _latest(con, "company", tickers)
-    names = {
-        r["ticker"]: r["name"]
-        for r in con.execute(
-            f"SELECT ticker, name FROM company WHERE ticker IN ({','.join('?' * len(tickers))})", tickers
-        )
-    }
+def _company_row(data: Data, t: str, exp: dict[str, Any]) -> dict[str, Any]:
+    rev = data.values.get(t, {}).get("revenue")
     return {
-        **link,
+        "ticker": t,
+        "name": data.names.get(t, t),
+        **exp,
+        "revenue_usd": data.revenue_usd.get(t),
+        "fx_note": data.fx_note.get(t),
+        "period": rev["period"] if rev else None,
+        "stale": data.stale(t),
+        "metrics": data.values.get(t, {}),
+    }
+
+
+def link_view(con: sqlite3.Connection, link_id: str, rules: Rules = Rules()) -> dict[str, Any]:
+    idx = ChainIndex(con, _chain_of_link(con, link_id))
+    data = Data(con)
+    link = idx.links[link_id]
+    seg = segment(data, idx.shares(link_id), rules, _latest(con, "link", [link_id]).get(link_id))
+    leaf_of: dict[str, list[str]] = {}
+    for leaf in idx.leaves(link_id):
+        for t, _ in idx.members.get(leaf, []):
+            leaf_of.setdefault(t, []).append(leaf)
+    peers = [x for x in idx.at_level(link["level"]) if x["parent_id"] == link["parent_id"]]
+    return {
+        **_link_summary(idx, link, seg),
         "chain": {"id": idx.chain["id"], "name": idx.chain["name"]},
+        "rules": rules.as_dict(),
         "path": [{"id": x["id"], "name": x["name"], "level": x["level"]} for x in idx.path(link_id)],
+        "pillar_id": idx.pillar(link_id)["id"],
+        "metric_set": idx.metric_set(link_id),
         "children": [{"id": k, "name": idx.links[k]["name"]} for k in idx.children.get(link_id, [])],
-        "metrics": _aggregate(defs, values, tickers, _latest(con, "link", [link_id]).get(link_id, {})),
+        "peers": [{"id": x["id"], "name": x["name"]} for x in peers],
+        "subsegments": idx.attrs[link_id].get("subsegments", []),
         "companies": [
-            {"ticker": t, "name": names.get(t, t), "leaf_id": idx.leaf_of(t), "metrics": values.get(t, {})}
-            for t in tickers
+            {**_company_row(data, t, exp), "leaf_ids": leaf_of.get(t, [])} for t, exp in seg["companies"].items()
         ],
     }
 
 
-def company_view(con: sqlite3.Connection, ticker: str) -> dict[str, Any]:
+def company_view(con: sqlite3.Connection, ticker: str, rules: Rules = Rules()) -> dict[str, Any]:
     row = con.execute("SELECT * FROM company WHERE ticker = ?", (ticker.upper(),)).fetchone()
     if not row:
         raise NotFound(f"company '{ticker}'")
@@ -212,6 +361,7 @@ def company_view(con: sqlite3.Connection, ticker: str) -> dict[str, Any]:
                 "detail": r["detail"],
             }
         )
+    data = Data(con)
     chain_ids = [
         r[0]
         for r in con.execute(
@@ -221,35 +371,74 @@ def company_view(con: sqlite3.Connection, ticker: str) -> dict[str, Any]:
     placements = []
     for cid in chain_ids:
         idx = ChainIndex(con, cid)
-        for lid, ts in idx.members.items():
-            if t in ts:
-                placements.append(
-                    {
-                        "chain_id": cid,
-                        "chain_name": idx.chain["name"],
-                        "path": [{"id": x["id"], "name": x["name"], "level": x["level"]} for x in idx.path(lid)],
-                    }
-                )
+        for lid, share in sorted(idx.placements(t), key=lambda p: -p[1]):
+            seg = segment(data, idx.shares(lid), rules)
+            placements.append(
+                {
+                    "chain_id": cid,
+                    "chain_name": idx.chain["name"],
+                    "link_id": lid,
+                    "pillar_id": idx.pillar(lid)["id"],
+                    "path": [{"id": x["id"], "name": x["name"], "level": x["level"]} for x in idx.path(lid)],
+                    **seg["companies"][t],
+                    "share": share,
+                }
+            )
+    rev = data.values.get(t, {}).get("revenue")
     return {
         **dict(row),
         "placements": placements,
         "metrics": {k: v[-1] for k, v in hist.items()},
         "history": hist,
+        "revenue_usd": data.revenue_usd.get(t),
+        "fx_note": data.fx_note.get(t),
+        "period": rev["period"] if rev else None,
+        "stale": data.stale(t),
     }
 
 
+def _words(text: str, q: str) -> bool:
+    """True when a word of `text` starts with `q` (case-insensitive), e.g. 'opt' in 'Scale-Out Optical'."""
+    t, q = text.lower(), q.lower()
+    return t.startswith(q) or any(t[i - 1] in " -(/&" and t.startswith(q, i) for i in range(1, len(t)))
+
+
 def search(con: sqlite3.Connection, q: str, limit: int = 8) -> list[dict[str, Any]]:
+    """Companies by ticker or name, then segments by name, driver or sub-segment."""
     q = q.strip()
     if not q:
         return []
     rows = con.execute(
-        """SELECT c.ticker, c.name, l.id AS link_id, l.name AS link_name, l.chain_id FROM company c
+        """SELECT c.ticker, c.name, MIN(l.id) AS link_id, l.chain_id FROM company c
            JOIN membership m ON m.ticker = c.ticker JOIN link l ON l.id = m.link_id
            WHERE c.ticker LIKE ? OR c.name LIKE ? OR c.name LIKE ?
+           GROUP BY c.ticker
            ORDER BY (c.ticker = ?) DESC, (c.ticker LIKE ?) DESC, c.name LIMIT ?""",
         (f"{q}%", f"{q}%", f"% {q}%", q.upper(), f"{q}%", limit),
     ).fetchall()
-    return [dict(r) for r in rows]
+    out: list[dict[str, Any]] = [{"type": "company", **dict(r)} for r in rows]
+    if len(q) < 2:
+        return out
+    seg_hits: list[dict[str, Any]] = []
+    for c in con.execute("SELECT id FROM chain"):
+        idx = ChainIndex(con, c["id"])
+        for link in sorted(idx.links.values(), key=lambda x: (x["level"], x["ord"])):
+            a = idx.attrs[link["id"]]
+            base = {"type": "segment", "link_id": link["id"], "chain_id": c["id"], "name": link["name"]}
+            if _words(link["name"], q):
+                seg_hits.append({**base, "match": "name", "rank": 0})
+                continue
+            if d := next((d for d in a.get("drivers", []) if _words(d, q)), None):
+                seg_hits.append({**base, "match": "driver", "detail": d, "rank": 2})
+                continue
+            if s := next((s for s in _flat_subs(a.get("subsegments", [])) if _words(s, q)), None):
+                seg_hits.append({**base, "match": "subsegment", "detail": s, "rank": 1})
+    seg_hits.sort(key=lambda h: h["rank"])
+    return out + [{k: v for k, v in h.items() if k != "rank"} for h in seg_hits[: max(0, limit - len(out)) or 3]]
+
+
+def _flat_subs(subs: list[dict[str, Any]]) -> list[str]:
+    return [x for s in subs for x in [s["name"], *_flat_subs(s.get("children", []))]]
 
 
 def status(con: sqlite3.Connection) -> dict[str, Any]:
@@ -259,4 +448,5 @@ def status(con: sqlite3.Connection) -> dict[str, Any]:
         ).fetchall()
     )
     last = con.execute("SELECT MAX(computed_at) FROM observation WHERE source='sec'").fetchone()[0]
-    return {"companies_by_source": counts, "last_sec_ingest": last}
+    fx = con.execute("SELECT MIN(source) FROM fx_rate").fetchone()[0]
+    return {"companies_by_source": counts, "last_sec_ingest": last, "fx_source": fx}

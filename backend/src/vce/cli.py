@@ -13,6 +13,7 @@ def cmd_load(args) -> None:
     for ch in chains.load_dir(config.chains_dir()):
         chains.store(con, ch)
         print(f"Loaded chain '{ch.id}': {len(ch.links)} links over {ch.depth} levels")
+    print(f"FX rates: {chains.load_fx(con, config.fx_file())}")
     if not args.no_sample:
         n = ingest.load_sample(con, config.sample_file())
         print(f"Sample values loaded for companies without SEC data: {n} rows")

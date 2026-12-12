@@ -38,7 +38,15 @@ CREATE TABLE IF NOT EXISTS membership (
   ticker TEXT NOT NULL REFERENCES company(ticker) ON DELETE CASCADE,
   link_id TEXT NOT NULL REFERENCES link(id) ON DELETE CASCADE,
   role TEXT NOT NULL DEFAULT 'key',
+  share REAL,                      -- estimated fraction of the company's revenue from this link (NULL = unknown)
   PRIMARY KEY (ticker, link_id)
+);
+CREATE TABLE IF NOT EXISTS fx_rate (
+  currency TEXT NOT NULL,          -- ISO code, e.g. EUR
+  year INTEGER NOT NULL,
+  usd REAL NOT NULL,               -- US dollars per unit, annual average
+  source TEXT NOT NULL,
+  PRIMARY KEY (currency, year)
 );
 CREATE TABLE IF NOT EXISTS metric_def (
   key TEXT PRIMARY KEY,
@@ -83,4 +91,13 @@ def connect(path: str | Path) -> sqlite3.Connection:
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(SCHEMA)
+    _migrate(con)
     return con
+
+
+def _migrate(con: sqlite3.Connection) -> None:
+    """Bring databases made by older versions up to date (additive changes only)."""
+    cols = {r[1] for r in con.execute("PRAGMA table_info(membership)")}
+    if "share" not in cols:
+        con.execute("ALTER TABLE membership ADD COLUMN share REAL")
+        con.commit()

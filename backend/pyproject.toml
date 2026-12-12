@@ -1,6 +1,6 @@
 [project]
 name = "vce"
-version = "0.1.0"
+version = "0.2.0"
 description = "Value Chain Explorer backend: chain definitions, metric registry, SEC ingest via finkit, JSON API"
 requires-python = ">=3.12"
 dependencies = [

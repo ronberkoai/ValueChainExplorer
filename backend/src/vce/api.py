@@ -14,11 +14,11 @@ from . import config, db, queries
 
 def create_app(con: sqlite3.Connection | None = None, web_dist: Path | None = None) -> FastAPI:
     con = con or db.connect(config.db_path())
-    app = FastAPI(title="Value Chain Explorer", version="0.1.0")
+    app = FastAPI(title="Value Chain Explorer", version="0.2.0")
 
-    def guard(fn, *args):
+    def guard(fn, *args, **kw):
         try:
-            return fn(con, *args)
+            return fn(con, *args, **kw)
         except queries.NotFound as e:
             raise HTTPException(404, f"Not found: {e}") from e
 
@@ -30,17 +30,25 @@ def create_app(con: sqlite3.Connection | None = None, web_dist: Path | None = No
     def chains():
         return queries.chains(con)
 
+    def rules(pure: float, sig: float) -> queries.Rules:
+        return queries.Rules(pure=pure, sig=sig)
+
+    # pure: minimum share of a company's revenue in a segment to count as a pure play;
+    # sig: or minimum share of the segment's revenue pool. Both 0..1.
+    Pure = Query(0.5, ge=0.05, le=1)
+    Sig = Query(0.15, ge=0.01, le=1)
+
     @app.get("/api/chains/{chain_id}")
-    def chain(chain_id: str, level: int | None = Query(None, ge=1)):
-        return guard(queries.chain_view, chain_id, level)
+    def chain(chain_id: str, pure: float = Pure, sig: float = Sig):
+        return guard(queries.chain_model, chain_id, rules(pure, sig))
 
     @app.get("/api/links/{link_id}")
-    def link(link_id: str):
-        return guard(queries.link_view, link_id)
+    def link(link_id: str, pure: float = Pure, sig: float = Sig):
+        return guard(queries.link_view, link_id, rules(pure, sig))
 
     @app.get("/api/companies/{ticker}")
-    def company(ticker: str):
-        return guard(queries.company_view, ticker)
+    def company(ticker: str, pure: float = Pure, sig: float = Sig):
+        return guard(queries.company_view, ticker, rules(pure, sig))
 
     @app.get("/api/search")
     def search(q: str = "", limit: int = Query(8, ge=1, le=50)):
@@ -59,6 +67,6 @@ def create_app(con: sqlite3.Connection | None = None, web_dist: Path | None = No
             f = dist / path
             if path and f.is_file() and dist in f.resolve().parents:
                 return FileResponse(f)
-            return FileResponse(dist / "index.html")  # client-side routes such as /chain/semis
+            return FileResponse(dist / "index.html")  # client-side routes such as /chain/ai
 
     return app

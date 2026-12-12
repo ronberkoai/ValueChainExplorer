@@ -1,0 +1,10 @@
+# US dollars per unit of currency, calendar-year averages, used to put revenue pools in one currency.
+# Approximate annual averages of the Federal Reserve H.10 daily series; ratios never need conversion.
+# A year that is missing falls back to the nearest year listed, and the UI flags it.
+source: Federal Reserve H.10, annual average (approximate)
+rates:
+  EUR: {2021: 1.183, 2022: 1.053, 2023: 1.081, 2024: 1.082, 2025: 1.130}
+  CAD: {2021: 0.798, 2022: 0.769, 2023: 0.741, 2024: 0.730, 2025: 0.716}
+  TWD: {2021: 0.0357, 2022: 0.0336, 2023: 0.0321, 2024: 0.0311, 2025: 0.0321}
+  GBP: {2021: 1.376, 2022: 1.237, 2023: 1.244, 2024: 1.278, 2025: 1.320}
+  JPY: {2021: 0.00911, 2022: 0.00762, 2023: 0.00712, 2024: 0.00661, 2025: 0.00668}

@@ -111,3 +111,78 @@ def test_owc_sums_inventory_components_when_no_total():
     )
     out = metrics.compute(items_for(cf))
     assert out["owc_pct_revenue"][date(2024, 12, 31)].value == Decimal("0.14")
+
+
+def test_pillar_metrics_from_us_gaap():
+    base = {
+        "Revenues": 1000,
+        "CostOfRevenue": 400,
+        "OperatingIncomeLoss": 200,
+        "PaymentsToAcquirePropertyPlantAndEquipment": 90,
+        "DepreciationDepletionAndAmortization": 60,
+        "ResearchAndDevelopmentExpense": 150,
+        "ShareBasedCompensation": 50,
+        "NetCashProvidedByUsedInOperatingActivities": 290,
+        "InventoryNet": 80,
+        "IncomeTaxExpenseBenefit": 40,
+        "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest": 200,
+        "LongTermDebt": 500,
+        "StockholdersEquity": 900,
+        "CashAndCashEquivalentsAtCarryingValue": 200,
+        "MarketableSecuritiesCurrent": 100,
+    }
+    out = metrics.compute(items_for(company_facts({2023: {"Revenues": 800}, 2024: base})))
+    end = date(2024, 12, 31)
+    v = {k: out[k][end].value for k in out if end in out[k]}
+    assert v["revenue_growth"] == Decimal("0.25")
+    assert v["rd_pct_revenue"] == Decimal("0.15")
+    assert v["sbc_pct_revenue"] == Decimal("0.05")
+    assert v["fcf_margin"] == Decimal("0.2")  # (290 - 90) / 1000
+    assert v["capex_to_depreciation"] == Decimal("1.5")
+    assert v["inventory_days"] == Decimal("73")  # 80 / 400 * 365
+    assert round(v["roic"], 6) == Decimal("0.133333")
+    # 200 * (1 - 0.2) / (500 + 900 - 200) = 160 / 1200
+    assert round(v["net_debt_ebitda"], 4) == Decimal("0.7692")  # (500 - 200 - 100) / (200 + 60)
+    assert "revenue_growth" not in {k for k in out if date(2023, 12, 31) in out[k]}  # no prior year
+
+
+def test_roic_tax_rate_falls_back_and_is_capped():
+    loss_year = {
+        "Revenues": 100,
+        "OperatingIncomeLoss": 10,
+        "StockholdersEquity": 100,
+        "IncomeTaxExpenseBenefit": 5,
+        "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest": -1,
+    }
+    out = metrics.compute(items_for(company_facts({2024: loss_year})))
+    assert out["roic"][date(2024, 12, 31)].value == Decimal("0.079")  # 10 * (1 - 0.21) / 100, no debt or cash
+    loss_year["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest"] = 10
+    out = metrics.compute(items_for(company_facts({2024: loss_year})))
+    assert out["roic"][date(2024, 12, 31)].value == Decimal("0.065")  # 50% effective rate capped at 35%
+
+
+def test_negative_ebitda_and_missing_inventory_give_no_value():
+    out = metrics.compute(
+        items_for(
+            company_facts(
+                {2024: {"Revenues": 100, "OperatingIncomeLoss": -50, "DepreciationDepletionAndAmortization": 10}}
+            )
+        )
+    )
+    assert "net_debt_ebitda" not in out and "inventory_days" not in out
+
+
+def test_total_revenue_wins_for_lessors():
+    # A tower REIT tags only its non-lease revenue as contract revenue; Revenues holds the total
+    cf = company_facts(
+        {
+            2024: {
+                "RevenueFromContractWithCustomerExcludingAssessedTax": 90,
+                "Revenues": 1000,
+                "OperatingIncomeLoss": 400,
+            }
+        }
+    )
+    out = metrics.compute(items_for(cf))
+    assert out["revenue"][date(2024, 12, 31)].value == 1000
+    assert out["operating_margin"][date(2024, 12, 31)].value == Decimal("0.4")

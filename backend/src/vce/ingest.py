@@ -92,7 +92,8 @@ def ingest_sec(
         try:
             cik, _ = client.lookup_cik(t)
             profile = client.company_profile(cik)
-            items = xbrl.annual_items(client.company_facts(cik), years=years, flows=flows, instants=instants)
+            # one extra year so the first year in the window still gets a growth rate
+            items = xbrl.annual_items(client.company_facts(cik), years=years + 1, flows=flows, instants=instants)
             results = metrics.compute(items, years)
             if not results:
                 raise EdgarError("no annual figures found")
