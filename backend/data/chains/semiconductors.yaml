@@ -121,7 +121,7 @@ links:
               - {ticker: DELL, name: Dell Technologies}
               - {ticker: HPE, name: Hewlett Packard Enterprise}
               - {ticker: NTAP, name: NetApp}
-              - {ticker: PSTG, name: Pure Storage}
+              - {ticker: P, name: "Everpure (formerly Pure Storage)"}
           - id: f-net
             name: Networking & optics
             companies:

@@ -31,15 +31,21 @@ EXTRA_INSTANTS: dict[str, list[str]] = {
     "receivables": [
         "us-gaap:AccountsReceivableNetCurrent",
         "us-gaap:ReceivablesNetCurrent",
+        "us-gaap:AccountsNotesAndLoansReceivableNetCurrent",
         "ifrs-full:CurrentTradeReceivables",
         "ifrs-full:TradeAndOtherCurrentReceivables",
     ],
     "inventory": ["us-gaap:InventoryNet", "ifrs-full:Inventories"],
+    # Components, summed when a filer reports no inventory total (e.g. Silicon Motion)
+    "inventory_finished": ["us-gaap:InventoryFinishedGoodsNetOfReserves", "us-gaap:InventoryFinishedGoods"],
+    "inventory_wip": ["us-gaap:InventoryWorkInProcessNetOfReserves", "us-gaap:InventoryWorkInProcess"],
+    "inventory_raw": ["us-gaap:InventoryRawMaterialsNetOfReserves", "us-gaap:InventoryRawMaterials"],
     "payables": [
         "us-gaap:AccountsPayableCurrent",
         "us-gaap:AccountsPayableTradeCurrent",
         "ifrs-full:CurrentTradePayables",
         "ifrs-full:TradeAndOtherCurrentPayables",
+        "ifrs-full:TradeAndOtherCurrentPayablesToTradeSuppliers",
     ],
 }
 
@@ -106,13 +112,19 @@ def capex_pct_revenue(items: Items, end: date) -> Result | None:
 
 
 def owc_pct_revenue(items: Items, end: date) -> Result | None:
-    """(Receivables + Inventory - Payables) / Revenue at year end. No inventory reported counts as zero."""
+    """(Receivables + Inventory - Payables) / Revenue at year end.
+
+    Inventory is the reported total, else the sum of its reported components, else zero (no inventory)."""
     rev, ar, ap = _get(items, "revenue", end), _get(items, "receivables", end), _get(items, "payables", end)
     if not (rev and ar and ap):
         return None
-    inv = _get(items, "inventory", end)
-    facts = [f for f in (ar, inv, ap) if f]
-    return _ratio(ar.val + (inv.val if inv else Decimal(0)) - ap.val, facts, rev)
+    inv_facts = (
+        [inv]
+        if (inv := _get(items, "inventory", end))
+        else [f for k in ("inventory_finished", "inventory_wip", "inventory_raw") if (f := _get(items, k, end))]
+    )
+    inventory = sum((f.val for f in inv_facts), Decimal(0))
+    return _ratio(ar.val + inventory - ap.val, [ar, *inv_facts, ap], rev)
 
 
 REGISTRY: list[Metric] = [

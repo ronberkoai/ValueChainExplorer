@@ -94,3 +94,20 @@ def test_registry_sync_includes_manual_metrics(con):
     keys = [r[0] for r in con.execute("SELECT key FROM metric_def ORDER BY ord")]
     assert keys[:4] == ["gross_margin", "operating_margin", "capex_pct_revenue", "owc_pct_revenue"]
     assert "market_size" in keys
+
+
+def test_owc_sums_inventory_components_when_no_total():
+    cf = company_facts(
+        {
+            2024: {
+                "Revenues": 1000,
+                "AccountsNotesAndLoansReceivableNetCurrent": 100,
+                "InventoryFinishedGoodsNetOfReserves": 30,
+                "InventoryRawMaterialsNetOfReserves": 20,
+                "InventoryWorkInProcessNetOfReserves": 50,
+                "AccountsPayableTradeCurrent": 60,
+            }
+        }
+    )
+    out = metrics.compute(items_for(cf))
+    assert out["owc_pct_revenue"][date(2024, 12, 31)].value == Decimal("0.14")

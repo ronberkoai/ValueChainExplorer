@@ -84,7 +84,7 @@ td .t{font:600 14px "Space Grotesk",sans-serif}
 td .nm{color:var(--mute);margin-left:6px;font-size:13px}
 td.neg{color:var(--neg)}
 .cmp{display:grid;gap:12px;margin-top:6px}
-.cm .lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
+.cm .lab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 8px;font-size:13.5px}
 .cm .lab>span:last-child{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .cm .lab b{font:600 15px "Space Grotesk",sans-serif}
 .spark{color:var(--co2)}

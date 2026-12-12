@@ -177,10 +177,10 @@ NTAP,gross_margin,2025-12-31,0.7
 NTAP,operating_margin,2025-12-31,0.2
 NTAP,capex_pct_revenue,2025-12-31,0.02
 NTAP,owc_pct_revenue,2025-12-31,-0.05
-PSTG,gross_margin,2025-12-31,0.7
-PSTG,operating_margin,2025-12-31,0.03
-PSTG,capex_pct_revenue,2025-12-31,0.06
-PSTG,owc_pct_revenue,2025-12-31,-0.05
+P,gross_margin,2025-12-31,0.7
+P,operating_margin,2025-12-31,0.03
+P,capex_pct_revenue,2025-12-31,0.06
+P,owc_pct_revenue,2025-12-31,-0.05
 ANET,gross_margin,2025-12-31,0.64
 ANET,operating_margin,2025-12-31,0.42
 ANET,capex_pct_revenue,2025-12-31,0.01
