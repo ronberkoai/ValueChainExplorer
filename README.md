@@ -19,9 +19,11 @@ are computed from SEC filings through [finkit](https://github.com/ronberkoai/fin
 
 ## Accuracy rules
 
-- **Revenue shares.** Each placement carries `share`: the estimated fraction of the company's revenue that comes
-  from that segment (a first pass from segment disclosures; edit it in the YAML). A segment's revenue pool is the
-  sum of revenue x share, in US dollars, so Microsoft adds only its cloud revenue to the cloud segment.
+- **Revenue shares.** Each placement carries `share`: the fraction of the company's revenue that comes from that
+  segment. Where the company's annual filing breaks revenue out by segment or product, the placement names those
+  XBRL members (`members:` in the YAML) and the share is computed from the filing (`vce segments` loads it);
+  otherwise `share` is an estimate and the app marks it "est.". A segment's revenue pool is the sum of
+  revenue x share, in US dollars, so Microsoft adds only its Intelligent Cloud revenue to the cloud segment.
 - **Core companies.** A company is core in a segment when it is a pure play there (share at least 50% of its
   revenue) or a major player (at least 15% of the segment's pool). Both thresholds are user settings (the sliders
   button in the top bar).
@@ -41,6 +43,7 @@ cd backend
 uv sync
 uv run vce load                      # chains + bundled sample values, into backend/data/vce.sqlite3
 SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce ingest   # real figures from SEC filings (a few minutes)
+SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce segments # revenue by reported segment, for the shares
 cd ../web && npm install && npm run build && cd ../backend
 uv run vce serve                     # http://127.0.0.1:8000
 ```

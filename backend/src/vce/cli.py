@@ -33,6 +33,29 @@ def cmd_ingest(args) -> None:
     print(f"Done. {len(failed)} failed" + (": " + ", ".join(failed) if failed else ""))
 
 
+def cmd_segments(args) -> None:
+    from finkit.edgar import EdgarClient, EdgarError
+
+    agent = args.user_agent or config.sec_user_agent()
+    try:
+        client = EdgarClient(agent or "", cache_dir=config.cache_dir())
+    except EdgarError as e:
+        sys.exit(f"{e}. Set SEC_USER_AGENT='Your Name you@domain' or pass --user-agent.")
+    con = db.connect(config.db_path())
+    if args.tickers:
+        tickers = [t.upper() for t in args.tickers]
+    else:  # companies whose shares matter: in several segments, or only partly in one
+        tickers = [
+            r[0]
+            for r in con.execute(
+                "SELECT ticker FROM membership GROUP BY ticker HAVING COUNT(*) > 1 OR MIN(COALESCE(share, 1)) < 1 "
+                "ORDER BY ticker"
+            )
+        ]
+    failed = ingest.ingest_segments(con, client, tickers)
+    print(f"Done. {len(failed)} failed" + (": " + ", ".join(failed) if failed else ""))
+
+
 def cmd_serve(args) -> None:
     import uvicorn
 
@@ -63,6 +86,10 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--years", type=int, default=5)
     s.add_argument("--user-agent", help="SEC User-Agent, 'Name you@domain' (default: $SEC_USER_AGENT)")
     s.set_defaults(fn=cmd_ingest)
+    s = sub.add_parser("segments", help="revenue by reported segment from each company's latest annual XBRL filing")
+    s.add_argument("tickers", nargs="*", help="default: companies in several segments or only partly in one")
+    s.add_argument("--user-agent", help="SEC User-Agent, 'Name you@domain' (default: $SEC_USER_AGENT)")
+    s.set_defaults(fn=cmd_segments)
     s = sub.add_parser("serve", help="run the API and the built web app")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)

@@ -11,8 +11,8 @@ import {
   type ModelLink,
   type SubSegment,
 } from "./api";
-import { aggNote, Bar, ExposureTag, MetricCell, Spark } from "./components";
-import { aggValue, axisPos, delta, fiscalYear, fmt, isOutlier, PILLAR_COLORS, usd } from "./format";
+import { aggNote, Bar, MetricCell, ShareValue, Spark } from "./components";
+import { aggValue, axisPos, delta, fiscalYear, fmt, isOutlier, PILLAR_COLORS, pct, reportedSplit, usd } from "./format";
 import { chainUrl, useShell, usePageLabel } from "./shell";
 import Scatter from "./Scatter";
 import { STATIC } from "./static";
@@ -365,7 +365,7 @@ function SegmentPanel(p: {
               <thead>
                 <tr>
                   <th>Company</th>
-                  {th("share", "Share", "Estimated share of the company's revenue from this segment")}
+                  {th("share", "Share", "Share of the company's revenue from this segment: reported where the filing breaks it out, else estimated (est.)")}
                   {th("segment_revenue_usd", "Seg. revenue", "Company revenue in USD × its share in this segment")}
                   {p.defs.map((d) => th(d.key, d.short, `${d.label}. Sort by it`))}
                 </tr>
@@ -384,7 +384,7 @@ function SegmentPanel(p: {
                       )}
                     </td>
                     <td>
-                      {Math.round(c.share * 100)}% <ExposureTag e={c} />
+                      <ShareValue e={c} />
                     </td>
                     <td title={c.fx_note ?? undefined}>{usd(c.segment_revenue_usd)}</td>
                     {p.defs.map((d) => (
@@ -442,9 +442,9 @@ function SegmentPanel(p: {
 /** The segment's company table as CSV: exposure, revenue and every metric with its fiscal year. */
 export function segmentCsv(l: LinkView, defs: MetricDef[]): string {
   const q = (v: unknown) => (v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
-  const head = ["ticker", "name", "share", "exposure", "segment_revenue_usd", "revenue_usd", "fiscal_year_end",
+  const head = ["ticker", "name", "share", "share_source", "exposure", "segment_revenue_usd", "revenue_usd", "fiscal_year_end",
     ...defs.map((d) => d.key)];
-  const rows = l.companies.map((c) => [c.ticker, c.name, c.share, c.pure ? "pure" : c.core ? "major" : "partial",
+  const rows = l.companies.map((c) => [c.ticker, c.name, c.share, c.share_source ?? "estimate", c.pure ? "pure" : c.core ? "major" : "partial",
     c.segment_revenue_usd == null ? null : Math.round(c.segment_revenue_usd), c.revenue_usd == null ? null : Math.round(c.revenue_usd),
     c.period, ...defs.map((d) => c.metrics[d.key]?.value)]);
   return [head, ...rows].map((r) => r.map(q).join(",")).join("\n") + "\n";
@@ -468,6 +468,42 @@ function SubList({ items }: { items: SubSegment[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Revenue by reported segment (or product line) from the company's latest annual filing. */
+function ReportedRevenueList({ r }: { r: NonNullable<CompanyView["reported_revenue"]> }) {
+  const split = reportedSplit(r.items);
+  if (!split) return null;
+  const top = Math.max(...split.items.map((i) => i.value));
+  const overlap = split.items.reduce((a, i) => a + i.value, 0) > r.total * 1.02;
+  return (
+    <details className="reported">
+      <summary>
+        Reported revenue by {split.axis === "segment" ? "segment" : "product or service"}{" "}
+        <span className="muted">
+          {r.form}, fiscal year to {r.period}
+        </span>
+      </summary>
+      <ul>
+        {split.items.map((i) => (
+          <li key={i.member} title={i.member}>
+            <span className="rn">{i.label}</span>
+            <span className="rb">
+              <i style={{ width: `${Math.max(2, (i.value / top) * 100)}%` }} />
+            </span>
+            <span className="rv">{pct(i.value / r.total)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="note">
+        {overlap ? "Some lines overlap: the filing reports both a group and its parts. " : ""}
+        Shares of reported revenue{r.unit.toLowerCase().includes("usd") ? "" : ` (${r.unit.replace(/^U_/, "")})`}.{" "}
+        <a href={r.url} target="_blank" rel="noreferrer">
+          Open the filing
+        </a>
+      </p>
+    </details>
   );
 }
 
@@ -506,11 +542,12 @@ function CompanyPanel(p: {
             <i style={{ background: p.color(pl.link_id) }} />
             <span className="pn">{pl.path[pl.path.length - 1].name}</span>
             <span className="ps">
-              {Math.round(pl.share * 100)}% <ExposureTag e={pl} />
+              <ShareValue e={{ ...pl, share_source: pl.share_detail?.source ?? pl.share_source }} />
             </span>
           </button>
         ))}
       </div>
+      {c.reported_revenue && <ReportedRevenueList r={c.reported_revenue} />}
       <div className="legend">
         <span>{c.ticker}</span>
         <span className="m">Segment median</span>

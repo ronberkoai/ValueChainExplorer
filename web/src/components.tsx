@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, type Aggregate, type MetricDef, type Rules, type SearchHit, type Value } from "./api";
-import { barWidth, exposure, fiscalYear, fmt, isOutlier, LEVEL_NAMES, pct } from "./format";
+import { barWidth, exposure, fiscalYear, fmt, isOutlier, LEVEL_NAMES, pct, shareSource } from "./format";
 import { STATIC } from "./static";
 import * as trail from "./trail";
 
@@ -128,7 +128,8 @@ export function Settings({ rules, onRules }: { rules: Rules; onRules: (r: Rules)
             Reset to 50% and 15%
           </button>
           <p className="note">
-            Revenue shares by segment are first-pass estimates from segment disclosures. Figures are always company-wide.
+            Revenue shares come from reported segment revenue where a filing breaks it out; the rest are estimates,
+            marked "est.". Figures are always company-wide.
           </p>
         </div>
       )}
@@ -268,6 +269,19 @@ export function ExposureTag({ e }: { e: { pure: boolean; core: boolean; share: n
     <span className={`ex ${x.tag.replace(" ", "-")}`} title={x.title}>
       {x.tag}
     </span>
+  );
+}
+
+/** A company's share of revenue in a segment, marked when it is an estimate rather than reported. */
+export function ShareValue({ e }: { e: Parameters<typeof shareSource>[0] & { share: number; pure: boolean; core: boolean } }) {
+  const src = shareSource(e);
+  return (
+    <>
+      <span title={src.title}>
+        {Math.round(e.share * 100)}%{src.mark && <small className="est"> {src.mark}</small>}
+      </span>{" "}
+      <ExposureTag e={e} />
+    </>
   );
 }
 

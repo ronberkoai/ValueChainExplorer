@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS membership (
   link_id TEXT NOT NULL REFERENCES link(id) ON DELETE CASCADE,
   role TEXT NOT NULL DEFAULT 'key',
   share REAL,                      -- estimated fraction of the company's revenue from this link (NULL = unknown)
+  members TEXT,                    -- JSON list of XBRL segment members that make up the share, if reported
   PRIMARY KEY (ticker, link_id)
 );
 CREATE TABLE IF NOT EXISTS fx_rate (
@@ -100,4 +101,6 @@ def _migrate(con: sqlite3.Connection) -> None:
     cols = {r[1] for r in con.execute("PRAGMA table_info(membership)")}
     if "share" not in cols:
         con.execute("ALTER TABLE membership ADD COLUMN share REAL")
-        con.commit()
+    if "members" not in cols:
+        con.execute("ALTER TABLE membership ADD COLUMN members TEXT")
+    con.commit()

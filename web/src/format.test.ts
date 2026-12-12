@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MetricDef } from "./api";
-import { aggValue, compact, delta, exposure, fmt, heat, isOutlier, pct } from "./format";
+import { aggValue, compact, delta, exposure, fmt, heat, isOutlier, pct, reportedSplit, shareSource } from "./format";
 
 const def = (unit: string, axis: [number, number] = [0, 1]): MetricDef => ({
   key: "k",
@@ -55,5 +55,27 @@ describe("format", () => {
   it("colours losses coral and missing values grey", () => {
     expect(heat(-0.1)).toBe("#e5484d");
     expect(heat(null)).toBe("#8a93ad");
+  });
+});
+
+describe("shareSource and reportedSplit", () => {
+  it("marks estimates and explains reported shares", () => {
+    expect(shareSource({ share_source: "estimate" }).mark).toBe("est.");
+    expect(shareSource({}).mark).toBe("est.");
+    const r = shareSource({ share_source: "reported", share_detail: { segments: ["Cloud"], form: "10-K", period: "2025-12-31" } });
+    expect(r.mark).toBe("");
+    expect(r.title).toContain("Cloud (10-K");
+    expect(shareSource({ share_source: "mixed" }).mark).toBe("part est.");
+  });
+  it("prefers business segments over products", () => {
+    const items = [
+      { axis: "us-gaap:StatementBusinessSegmentsAxis", value: 1 },
+      { axis: "us-gaap:StatementBusinessSegmentsAxis", value: 2 },
+      { axis: "srt:ProductOrServiceAxis", value: 3 },
+      { axis: "srt:ProductOrServiceAxis", value: 4 },
+    ];
+    expect(reportedSplit(items)?.axis).toBe("segment");
+    expect(reportedSplit(items.slice(1))?.axis).toBe("product");
+    expect(reportedSplit(items.slice(3))).toBeNull();
   });
 });

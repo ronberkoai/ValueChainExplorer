@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import logging
 import sqlite3
+import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from pathlib import Path
 
@@ -100,6 +101,48 @@ def ingest_sec(
             n = store_company(con, t, profile, results)
             progress(f"{t}: {n} values")
         except EdgarError as e:
+            failed[t] = str(e)
+            progress(f"{t}: failed ({e})")
+    return failed
+
+
+def ingest_segments(
+    con: sqlite3.Connection,
+    client: EdgarClient,
+    tickers: list[str],
+    *,
+    progress: Callable[[str], None] = print,
+) -> dict[str, str]:
+    """Store revenue by reported segment and product from each company's latest annual XBRL filing.
+
+    Kept as the company attribute 'reported_revenue'. Returns {ticker: error} for those that failed."""
+    import json
+
+    from . import segments
+
+    failed: dict[str, str] = {}
+    for t in tickers:
+        try:
+            cik, _ = client.lookup_cik(t)
+            filing = segments.latest_annual(client.submissions(cik))
+            if not filing:
+                raise EdgarError("no annual report listed")
+            folder = f"https://www.sec.gov/Archives/edgar/data/{cik}/{filing['accession'].replace('-', '')}/"
+            index = client.get_json(folder + "index.json", cache_name=f"index_{filing['accession']}.json")
+            name = segments.instance_name([x["name"] for x in index["directory"]["item"]], filing["primary"])
+            if not name:
+                raise EdgarError("no XBRL instance in the filing")
+            xml = client.get_bytes(folder + name, cache_name=f"instance_{filing['accession']}.xml")
+            data = segments.parse(xml, filing["period"])
+            if not data:
+                raise EdgarError("no revenue total for the fiscal year")
+            value = {**filing, **data, "url": folder + filing["primary"]}
+            con.execute(
+                "INSERT OR REPLACE INTO attribute VALUES ('company', ?, 'reported_revenue', ?)", (t, json.dumps(value))
+            )
+            con.commit()
+            progress(f"{t}: {len(data['items'])} revenue items ({filing['form']} {filing['period']})")
+        except (EdgarError, ET.ParseError, KeyError, ValueError) as e:
             failed[t] = str(e)
             progress(f"{t}: failed ({e})")
     return failed
