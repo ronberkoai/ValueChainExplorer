@@ -168,3 +168,12 @@ def test_bundled_chain_loads(con):
     m = queries.chain_model(con, "ai")
     assert [x["level"] for x in m["links"]].count(1) == 6
     assert m["company_count"] >= 200
+
+
+def test_snapshot_holds_every_answer(mini):
+    from vce import snapshot
+
+    s = snapshot.build(mini)
+    assert set(s["links"]) == {"a", "b", "a1", "b1", "b2"} and set(s["companies"]) == set(FIGS)
+    assert s["models"]["m"]["rules"]["pure"] == 0.5
+    assert {"type": "company", "ticker": "BIG", "name": "BIG", "link_id": "b1", "chain_id": "m"} in s["company_index"]

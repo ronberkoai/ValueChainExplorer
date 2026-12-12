@@ -1,4 +1,5 @@
-// Types and fetchers for the backend JSON API (/api).
+// Types and fetchers for the backend JSON API (/api), or the snapshot file in static mode.
+import * as stat from "./static";
 
 export type MetricDef = {
   key: string;
@@ -126,7 +127,7 @@ async function get<T>(path: string): Promise<T> {
 export const rulesQuery = (r: Rules) => `pure=${r.pure}&sig=${r.sig}`;
 const enc = encodeURIComponent;
 
-export const api = {
+const live = {
   metrics: () => get<MetricDef[]>("/api/metrics"),
   chains: () => get<ChainSummary[]>("/api/chains"),
   model: (id: string, r: Rules) => get<Model>(`/api/chains/${enc(id)}?${rulesQuery(r)}`),
@@ -135,3 +136,19 @@ export const api = {
   search: (q: string) => get<SearchHit[]>(`/api/search?q=${enc(q)}&limit=10`),
   status: () => get<Status>("/api/status"),
 };
+
+const found = <T>(v: T | undefined): T => {
+  if (v === undefined) throw new Error("Not found");
+  return v;
+};
+const fromSnapshot: typeof live = {
+  metrics: () => stat.snapshot().then((s) => s.metrics),
+  chains: () => stat.snapshot().then((s) => s.chains),
+  model: (id) => stat.snapshot().then((s) => found(s.models[id])),
+  link: (id) => stat.snapshot().then((s) => found(s.links[id])),
+  company: (t) => stat.snapshot().then((s) => found(s.companies[t.toUpperCase()])),
+  search: (q) => stat.snapshot().then((s) => stat.search(s, q)),
+  status: () => stat.snapshot().then((s) => s.status),
+};
+
+export const api = stat.STATIC ? fromSnapshot : live;

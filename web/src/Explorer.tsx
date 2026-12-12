@@ -15,6 +15,7 @@ import { aggNote, Bar, ExposureTag, MetricCell, Spark } from "./components";
 import { aggValue, axisPos, delta, fiscalYear, fmt, isOutlier, PILLAR_COLORS, usd } from "./format";
 import { chainUrl, useShell, usePageLabel } from "./shell";
 import Scatter from "./Scatter";
+import { STATIC } from "./static";
 import { useData } from "./useData";
 
 export const CORE_METRICS = ["gross_margin", "operating_margin", "capex_pct_revenue", "owc_pct_revenue"];
@@ -348,9 +349,13 @@ function SegmentPanel(p: {
         <>
           <Scatter companies={l.companies} co={p.co} onCompany={p.onCompany} />
           <div className="tablebar">
-            <button className="chip" onClick={() => downloadCsv(l, p.defs)} title="Download this table as a CSV file">
-              Download CSV
-            </button>
+            {STATIC ? (
+              <span />
+            ) : (
+              <button className="chip" onClick={() => downloadCsv(l, p.defs)} title="Download this table as a CSV file">
+                Download CSV
+              </button>
+            )}
             <label className="tog">
               <input type="checkbox" checked={coreOnly} onChange={(e) => setCoreOnly(e.target.checked)} /> Core companies only
             </label>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, type Aggregate, type MetricDef, type Rules, type SearchHit, type Value } from "./api";
 import { barWidth, exposure, fiscalYear, fmt, isOutlier, LEVEL_NAMES, pct } from "./format";
+import { STATIC } from "./static";
 import * as trail from "./trail";
 
 const Icon = {
@@ -55,7 +56,7 @@ export function TopBar(p: {
         <button className="ib" aria-pressed={p.tree} onClick={p.onTree}>
           Full tree
         </button>
-        <Settings rules={p.rules} onRules={p.onRules} />
+        {!STATIC && <Settings rules={p.rules} onRules={p.onRules} />}
       </div>
       <Search onPick={p.onPick} />
       {p.level != null && p.onLevel && (

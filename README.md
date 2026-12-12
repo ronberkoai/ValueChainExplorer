@@ -47,6 +47,10 @@ uv run vce serve                     # http://127.0.0.1:8000
 
 PowerShell: `$env:SEC_USER_AGENT="Your Name you@yourdomain.com"; uv run vce ingest`.
 
+**Static build** (no server, e.g. to share a snapshot): `uv run vce snapshot ../web/public-snapshot.json`, then in
+`web/` run `npm run build:static` and copy the JSON to `web/dist-static/data.json`. The folder opens anywhere;
+exposure settings are fixed at the defaults there.
+
 For front-end work run `uv run vce serve` and, in `web/`, `npm run dev` (Vite on :5173, proxying `/api`).
 
 `vce ingest NVDA TSM` refreshes chosen companies only. Responses are cached for a week in `backend/data/cache/`.
