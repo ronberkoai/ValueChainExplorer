@@ -66,6 +66,7 @@ describe("shareSource and reportedSplit", () => {
     expect(r.mark).toBe("");
     expect(r.title).toContain("Cloud (10-K");
     expect(shareSource({ share_source: "mixed" }).mark).toBe("part est.");
+    expect(shareSource({ share_source: "whole" }).mark).toBe("");
   });
   it("prefers business segments over products", () => {
     const items = [

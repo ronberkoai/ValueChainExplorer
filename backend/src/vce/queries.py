@@ -192,7 +192,8 @@ class ChainIndex:
         reported = reported_revenue(con, sorted({r["ticker"] for r in rows if r["members"]}))
         for r in rows:
             share = 1.0 if r["share"] is None else r["share"]
-            info: dict[str, Any] = {"source": "estimate"}
+            # a company placed wholly in one segment needs no revenue split, so its share is not an estimate
+            info: dict[str, Any] = {"source": "whole" if share >= 1 else "estimate"}
             rep = reported_share(reported.get(r["ticker"]), json.loads(r["members"]) if r["members"] else [])
             if rep:
                 share, info = rep
@@ -222,7 +223,7 @@ class ChainIndex:
         return out
 
     def share_sources(self, link_id: str) -> dict[str, str]:
-        """{ticker: 'reported' | 'estimate' | 'mixed'} for the shares of this link."""
+        """{ticker: 'reported' | 'whole' | 'estimate' | 'mixed'} for the shares of this link."""
         out: dict[str, str] = {}
         for leaf in self.leaves(link_id):
             for t, _ in self.members.get(leaf, []):

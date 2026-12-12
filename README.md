@@ -22,7 +22,7 @@ are computed from SEC filings through [finkit](https://github.com/ronberkoai/fin
 - **Revenue shares.** Each placement carries `share`: the fraction of the company's revenue that comes from that
   segment. Where the company's annual filing breaks revenue out by segment or product, the placement names those
   XBRL members (`members:` in the YAML) and the share is computed from the filing (`vce segments` loads it);
-  otherwise `share` is an estimate and the app marks it "est.". A segment's revenue pool is the sum of
+  a company placed wholly in one segment has share 1; otherwise `share` is an estimate and the app marks it "est.". A segment's revenue pool is the sum of
   revenue x share, in US dollars, so Microsoft adds only its Intelligent Cloud revenue to the cloud segment.
 - **Core companies.** A company is core in a segment when it is a pure play there (share at least 50% of its
   revenue) or a major player (at least 15% of the segment's pool). Both thresholds are user settings (the sliders

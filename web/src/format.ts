@@ -104,6 +104,7 @@ export function shareSource(e: {
     const filing = d?.form ? ` (${d.form}, fiscal year to ${d.period})` : "";
     return { mark: "", title: `From reported segment revenue${from}${filing}` };
   }
+  if (e.share_source === "whole") return { mark: "", title: "The whole company is placed in this segment" };
   if (e.share_source === "mixed") return { mark: "part est.", title: "Partly from reported segment revenue, partly estimated" };
   return { mark: "est.", title: "Estimated from the company's segment disclosures; not a reported figure" };
 }

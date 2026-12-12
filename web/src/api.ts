@@ -61,7 +61,7 @@ export type Model = {
 };
 export type ChainSummary = { id: string; name: string; description: string; levels: number[]; company_count: number };
 
-export type ShareSource = "reported" | "estimate" | "mixed";
+export type ShareSource = "reported" | "whole" | "estimate" | "mixed";
 export type Exposure = {
   share: number;
   share_source?: ShareSource;

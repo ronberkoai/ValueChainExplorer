@@ -97,7 +97,7 @@ def test_chain_uses_reported_share_and_marks_sources(tmp_path):
     idx = queries.ChainIndex(con, "m")
     assert idx.shares("a") == {"CO": 0.6}
     assert idx.share_sources("a") == {"CO": "reported"}
-    assert idx.share_sources("b") == {"CO": "estimate", "X": "estimate"}
+    assert idx.share_sources("b") == {"CO": "estimate", "X": "whole"}
     view = queries.company_view(con, "CO")
     by_link = {p["link_id"]: p for p in view["placements"]}
     assert by_link["a"]["share_source"] == "reported" and by_link["a"]["share_detail"]["form"] == "10-K"
