@@ -235,7 +235,9 @@ def base(con: sqlite3.Connection, ticker: str, market: Market) -> dict[str, Any]
     table, _, currency = load_table(con, out["ticker"])
     return {
         **{k: out[k] for k in BASE_KEYS},
-        "inputs": [{k: i[k] for k in ("key", "label", "group", "unit", "source", "default", "linked")} for i in out["inputs"]],
+        "inputs": [
+            {k: i[k] for k in ("key", "label", "group", "unit", "source", "default", "linked")} for i in out["inputs"]
+        ],
         "lease_debt": {"default": debt["default"], "source": debt["source"]},
         "book_equity_m": float(table[table["revenue"].notna()]["book_equity"].iloc[-1]) / MILLION,  # as `run`
         "history": out["history"],

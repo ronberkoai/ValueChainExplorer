@@ -57,7 +57,15 @@ def build_cases() -> dict:
     facts = tv.nvda_facts()
     for y, v in ((2022, 40e6), (2023, 45e6), (2024, 50e6)):
         facts["facts"]["us-gaap"].setdefault("OperatingLeaseLiability", {"units": {"USD": []}})["units"]["USD"].append(
-            {"val": v, "end": f"{y}-12-31", "form": "10-K", "filed": f"{y + 1}-02-15", "accn": f"0000000000-{y % 100:02d}-000001", "fy": y, "fp": "FY"}
+            {
+                "val": v,
+                "end": f"{y}-12-31",
+                "form": "10-K",
+                "filed": f"{y + 1}-02-15",
+                "accn": f"0000000000-{y % 100:02d}-000001",
+                "fy": y,
+                "fp": "FY",
+            }
         )
     ingest.ingest_sec(con, FakeClient({"NVDA": facts}), ["NVDA"], progress=lambda s: None)
     cases = []

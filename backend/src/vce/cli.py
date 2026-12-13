@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from . import chains, config, db, ingest
 
@@ -105,11 +106,18 @@ def cmd_snapshot(args) -> None:
         market = None
         print(f"No valuations in the snapshot: {e}")
     data = snapshot.build(db.connect(config.db_path()), market)
-    with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(data, f, separators=(",", ":"))
+    out = Path(args.out)
+    files = {out.name: data} if out.suffix == ".json" else snapshot.split(data)
+    folder = out.parent if out.suffix == ".json" else out
+    folder.mkdir(parents=True, exist_ok=True)
+    size = 0
+    for name, content in files.items():
+        text = json.dumps(content, separators=(",", ":"))
+        (folder / name).write_text(text, encoding="utf-8")
+        size += len(text)
     print(
-        f"Wrote {args.out}: {len(data['links'])} segments, {len(data['companies'])} companies, "
-        f"{len(data['valuation_bases'])} valuable companies"
+        f"Wrote {len(files)} file(s) to {folder} ({size / 1e6:.1f} MB): {len(data['links'])} segments, "
+        f"{len(data['companies'])} companies, {len(data['valuation_bases'])} companies valued"
     )
     if market is not None and not data["valuation_bases"]:
         print("No company could be valued: run `vce ingest` again so it stores the base-year financials.")
@@ -143,8 +151,8 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)
     s.set_defaults(fn=cmd_serve)
-    s = sub.add_parser("snapshot", help="write every API answer to one JSON file for the static build")
-    s.add_argument("out")
+    s = sub.add_parser("snapshot", help="write every API answer for the static build")
+    s.add_argument("out", help="a folder (core.json plus shards loaded on demand: faster), or one .json file")
     s.set_defaults(fn=cmd_snapshot)
     args = p.parse_args(argv)
     args.fn(args)
