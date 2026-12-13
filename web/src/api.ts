@@ -267,14 +267,13 @@ const fromSnapshot: typeof live = {
   metrics: () => stat.snapshot().then((s) => s.metrics),
   chains: () => stat.snapshot().then((s) => s.chains),
   model: (id) => stat.snapshot().then((s) => found(s.models[id])),
-  link: (id) => stat.snapshot().then((s) => found(s.links[id])),
-  company: (t) => stat.snapshot().then((s) => found(s.companies[t.toUpperCase()])),
+  link: (id) => stat.part<LinkView>("links", id).then(found),
+  company: (t) => stat.part<CompanyView>("companies", t.toUpperCase()).then(found),
   search: (q) => stat.snapshot().then((s) => stat.search(s, q)),
   status: () => stat.snapshot().then((s) => s.status),
   // a snapshot holds each company's default valuation only
   valuation: (t) =>
-    stat.snapshot().then((s) => {
-      const v = s.valuations?.[t.toUpperCase()];
+    stat.part<Valuation>("valuations", t.toUpperCase()).then((v) => {
       if (!v) throw new ApiError(409, "This snapshot has no valuation for this company (no filed financials or no Damodaran data when it was made).");
       return v;
     }),

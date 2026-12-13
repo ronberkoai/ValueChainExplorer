@@ -177,3 +177,33 @@ def test_snapshot_holds_every_answer(mini):
     assert set(s["links"]) == {"a", "b", "a1", "b1", "b2"} and set(s["companies"]) == set(FIGS)
     assert s["models"]["m"]["rules"]["pure"] == 0.5
     assert {"type": "company", "ticker": "BIG", "name": "BIG", "link_id": "b1", "chain_id": "m"} in s["company_index"]
+
+
+def test_split_snapshot_shards_by_id(mini):
+    from vce import snapshot
+
+    s = snapshot.build(mini)
+    files = snapshot.split(s)
+    core = files["core.json"]
+    assert "links" not in core and "companies" not in core and core["models"] == s["models"]
+    assert core["split"]["companies"] == {"group": "c", "shards": 64}
+    # every entry sits in exactly the shard its id hashes to, and nothing is lost
+    for key in ("links", "companies"):
+        group, n = core["split"][key]["group"], core["split"][key]["shards"]
+        seen = {}
+        for name, part in files.items():
+            if name.startswith(group) and key in part:
+                for id_, v in part[key].items():
+                    assert name == f"{group}{snapshot.shard(id_, n):02d}.json"
+                    seen[id_] = v
+        assert seen == s[key]
+    # empty dicts (no valuations here) are left out of the index
+    assert "valuations" not in core["split"]
+
+
+def test_shard_hash_matches_static_ts():
+    from vce import snapshot
+
+    # the same values are asserted in web/src/static.test.ts
+    assert [snapshot.shard(k, 64) for k in ("NVDA", "MSFT", "a1", "mkt-semis")] == [22, 51, 39, 49]
+    assert snapshot.shard("", 7) == 0x811C9DC5 % 7
