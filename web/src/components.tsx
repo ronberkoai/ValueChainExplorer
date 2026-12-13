@@ -3,7 +3,6 @@ import { NavLink } from "react-router-dom";
 import { api, type Aggregate, type ChainSummary, type MetricDef, type Rules, type SearchHit, type Value } from "./api";
 import { barWidth, exposure, fiscalYear, fmt, isOutlier, LEVEL_NAMES, pct, shareSource } from "./format";
 import { STATIC } from "./static";
-import * as trail from "./trail";
 
 const Icon = {
   back: <path d="M15 5l-7 7 7 7" />,
@@ -22,61 +21,90 @@ const Svg = ({ children }: { children: React.ReactNode }) => (
   </svg>
 );
 
+const Logo = () => (
+  <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
+    <rect x="1" y="9" width="7" height="10" rx="2" fill="var(--co)" opacity=".6" />
+    <rect x="10.5" y="5" width="7" height="18" rx="2" fill="var(--co)" />
+    <rect x="20" y="9" width="7" height="10" rx="2" fill="var(--co)" opacity=".6" />
+  </svg>
+);
+
+export type Recent = { label: string; pos: number };
+
+/** The global header: brand, sections, back/forward and search. Chain controls live in ContextBar. */
 export function TopBar(p: {
-  levels: number[];
-  level: number | null;
-  onLevel?: (lv: number) => void;
   canBack: boolean;
   canForward: boolean;
   onBack: () => void;
   onForward: () => void;
   onHome: () => void;
-  tree: boolean;
-  onTree: () => void;
-  rules: Rules;
-  onRules: (r: Rules) => void;
-  onPick: (hit: SearchHit) => void;
-  chains: ChainSummary[];
   chainId: string;
-  onChain: (id: string) => void;
+  onPick: (hit: SearchHit) => void;
+  recent: Recent[];
+  onJump: (pos: number) => void;
 }) {
   return (
     <header className="top">
       <button className="brand" onClick={p.onHome} aria-label="Market map (home)">
-        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-          <rect x="1" y="9" width="7" height="10" rx="2" fill="#fff" opacity=".55" />
-          <rect x="10.5" y="5" width="7" height="18" rx="2" fill="#fff" />
-          <rect x="20" y="9" width="7" height="10" rx="2" fill="#fff" opacity=".55" />
-        </svg>
+        <Logo />
         <span>Value Chain Explorer</span>
       </button>
-      {p.chains.length > 1 && (
-        <select className="chainpick" aria-label="Chain" value={p.chainId} onChange={(e) => p.onChain(e.target.value)}>
-          {p.chains.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      )}
       <nav className="primary" aria-label="Sections">
-        <NavLink to={`/map/${p.chainId}`}>Market map</NavLink>
-        <NavLink to={`/chain/${p.chainId}`}>Value chain</NavLink>
-        <NavLink to="/saved">Saved valuations</NavLink>
+        <NavLink to={`/map/${p.chainId}`}>Map</NavLink>
+        <NavLink to={`/chain/${p.chainId}`}>Chains</NavLink>
+        <NavLink to="/saved">Saved</NavLink>
       </nav>
       <div className="nav">
-        <button className="ib" aria-label="Back" disabled={!p.canBack} onClick={p.onBack}>
+        <button className="ib" aria-label="Back" title="Back" disabled={!p.canBack} onClick={p.onBack}>
           <Svg>{Icon.back}</Svg>
         </button>
-        <button className="ib" aria-label="Forward" disabled={!p.canForward} onClick={p.onForward}>
+        <button className="ib" aria-label="Forward" title="Forward" disabled={!p.canForward} onClick={p.onForward}>
           <Svg>{Icon.fwd}</Svg>
         </button>
-        <button className="ib" aria-pressed={p.tree} onClick={p.onTree}>
-          Full tree
-        </button>
-        {!STATIC && <Settings rules={p.rules} onRules={p.onRules} />}
       </div>
-      <Search onPick={p.onPick} />
+      <Search onPick={p.onPick} recent={p.recent} onJump={p.onJump} />
+    </header>
+  );
+}
+
+export type View = "map" | "chain" | "tree";
+const VIEWS: { id: View; label: string; title: string }[] = [
+  { id: "map", label: "Map", title: "Market map: segments sized by revenue pool" },
+  { id: "chain", label: "Chain", title: "Value chain: segments in business order" },
+  { id: "tree", label: "Tree", title: "Full tree of every segment" },
+];
+
+/** Under the header on chain pages: which chain, which view of it, how fine, and who counts as core. */
+export function ContextBar(p: {
+  chains: ChainSummary[];
+  chainId: string;
+  onChain: (id: string) => void;
+  view: View;
+  onView: (v: View) => void;
+  levels: number[];
+  level: number | null;
+  onLevel?: (lv: number) => void;
+  rules: Rules;
+  onRules: (r: Rules) => void;
+}) {
+  return (
+    <div className="ctx">
+      {p.chains.length > 1 && (
+        <div className="pills" role="group" aria-label="Chain">
+          {p.chains.map((c) => (
+            <button key={c.id} className="pill" aria-pressed={c.id === p.chainId} title={c.description} onClick={() => c.id !== p.chainId && p.onChain(c.id)}>
+              {c.name}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="seg" role="group" aria-label="View">
+        {VIEWS.map((v) => (
+          <button key={v.id} aria-pressed={v.id === p.view} title={v.title} onClick={() => v.id !== p.view && p.onView(v.id)}>
+            {v.label}
+          </button>
+        ))}
+      </div>
       {p.level != null && p.onLevel && (
         <div className="seg" role="group" aria-label="Chain resolution">
           {p.levels.map((lv) => (
@@ -86,7 +114,8 @@ export function TopBar(p: {
           ))}
         </div>
       )}
-    </header>
+      {!STATIC && <Settings rules={p.rules} onRules={p.onRules} />}
+    </div>
   );
 }
 
@@ -155,8 +184,9 @@ export function Settings({ rules, onRules }: { rules: Rules; onRules: (r: Rules)
   );
 }
 
-function Search({ onPick }: { onPick: (hit: SearchHit) => void }) {
+function Search({ onPick, recent, onJump }: { onPick: (hit: SearchHit) => void; recent: Recent[]; onJump: (pos: number) => void }) {
   const [q, setQ] = useState("");
+  const [focus, setFocus] = useState(false);
   const [hits, setHits] = useState<SearchHit[] | null>(null);
   const [active, setActive] = useState(0);
   useEffect(() => {
@@ -177,18 +207,19 @@ function Search({ onPick }: { onPick: (hit: SearchHit) => void }) {
   };
   return (
     <div className="search">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
         <circle cx="11" cy="11" r="7" />
         <path d="M20 20l-4-4" />
       </svg>
       <input
         id="search"
         value={q}
-        placeholder="Search companies, segments or drivers   /"
+        placeholder="Search companies, segments or drivers"
         autoComplete="off"
         aria-label="Search companies, segments or drivers"
         onChange={(e) => setQ(e.target.value)}
-        onBlur={() => setTimeout(() => setHits(null), 150)}
+        onFocus={() => setFocus(true)}
+        onBlur={() => setTimeout(() => (setHits(null), setFocus(false)), 150)}
         onKeyDown={(e) => {
           if (e.key === "Escape") {
             setQ("");
@@ -202,6 +233,17 @@ function Search({ onPick }: { onPick: (hit: SearchHit) => void }) {
           e.preventDefault();
         }}
       />
+      <kbd className="kbd" aria-hidden="true">/</kbd>
+      {focus && !q.trim() && recent.length > 0 && (
+        <div className="sugg" aria-label="Recent pages">
+          <div className="sh">Recent</div>
+          {recent.map((r) => (
+            <button key={r.pos} onMouseDown={() => ((document.activeElement as HTMLElement | null)?.blur(), onJump(r.pos))}>
+              <span>{r.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {hits && (
         <div className="sugg" role="listbox">
           {hits.length ? (
@@ -234,27 +276,6 @@ function Search({ onPick }: { onPick: (hit: SearchHit) => void }) {
         </div>
       )}
     </div>
-  );
-}
-
-export function Breadcrumbs({ trail: t, current, onJump }: { trail: trail.Trail; current: number; onJump: (pos: number) => void }) {
-  const shown = trail.visible(t);
-  const ref = useRef<HTMLElement>(null);
-  useEffect(() => {
-    ref.current?.scrollTo({ left: ref.current.scrollWidth });
-  }, [t]);
-  return (
-    <nav className="crumbs" aria-label="Pages visited" ref={ref}>
-      {shown.length && shown[0].pos > 0 && t.entries.slice(0, shown[0].pos).some((e) => e.url) ? <span>{"…"}</span> : null}
-      {shown.map(({ entry, pos }, i) => (
-        <span key={pos} className="crumb">
-          {i > 0 && <span aria-hidden="true">{"›"}</span>}
-          <button className={pos === current ? "cur" : ""} aria-current={pos === current ? "page" : undefined} onClick={() => pos !== current && onJump(pos)}>
-            {entry.label || "Loading…"}
-          </button>
-        </span>
-      ))}
-    </nav>
   );
 }
 
