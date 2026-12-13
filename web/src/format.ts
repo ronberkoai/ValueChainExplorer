@@ -13,10 +13,11 @@ export function compact(v: number | null | undefined, unit?: string | null): str
   if (v == null) return "–";
   const a = Math.abs(v);
   const [d, suf] = a >= 1e12 ? [1e12, "T"] : a >= 1e9 ? [1e9, "B"] : a >= 1e6 ? [1e6, "M"] : a >= 1e3 ? [1e3, "K"] : [1, ""];
-  const n = (v / d).toFixed(a / d >= 100 ? 0 : 1);
+  const n = (a / d).toFixed(a / d >= 100 ? 0 : 1);
+  const sign = v < 0 && Number(n) !== 0 ? MINUS : "";
   const pre = unit === "USD" ? "$" : "";
   const post = unit && unit !== "USD" ? ` ${unit}` : "";
-  return `${pre}${n.replace("-", MINUS)}${suf}${post}`;
+  return `${sign}${pre}${n}${suf}${post}`;
 }
 
 export const usd = (v: number | null | undefined) => compact(v, "USD");

@@ -392,6 +392,8 @@ SHARES_LATEST = "fin_shares_latest"
 FINANCIALS: dict[str, tuple[str, str]] = {
     "revenue": ("Revenue", "amount"),
     "operating_income": ("Operating income (EBIT)", "amount"),
+    "depreciation_amortization": ("Depreciation and amortization", "amount"),
+    "net_income": ("Net income", "amount"),
     "operating_margin": ("Operating margin", "ratio"),
     "revenue_growth": ("Revenue growth", "ratio"),
     "pretax_income": ("Pre-tax income", "amount"),
@@ -432,6 +434,56 @@ REGISTRY.append(
         visible=False,
     )
 )
+
+# Market values (market.py): from end-of-day closes (`vce prices`) and the stored 10-K figures above. Each fiscal
+# year-end gets them at the close nearest before it, and the latest close gets them on the latest 10-K.
+PRICE = "price"
+MARKET: dict[str, tuple[str, str, str, str, bool | None]] = {
+    # key: (label, unit, short, description, higher_is_better)
+    "market_cap": ("Market capitalisation", "amount", "Market cap", "Share price x shares outstanding", None),
+    "net_debt": (
+        "Net debt",
+        "amount",
+        "Net debt",
+        "Total debt (borrowings + finance leases) - cash and securities",
+        None,
+    ),
+    "enterprise_value": (
+        "Enterprise value",
+        "amount",
+        "EV",
+        "Market cap + net debt + minority interests",
+        None,
+    ),
+    "ev_revenue": ("EV / revenue", "multiple", "EV/Sales", "Enterprise value / revenue of the fiscal year", None),
+    "ev_ebitda": (
+        "EV / EBITDA",
+        "multiple",
+        "EV/EBITDA",
+        "Enterprise value / (EBIT + D&A); positive EBITDA only",
+        None,
+    ),
+    "ev_ebit": ("EV / EBIT", "multiple", "EV/EBIT", "Enterprise value / operating income; positive EBIT only", None),
+    "pe": ("Price / earnings", "multiple", "P/E", "Market cap / net income; profitable years only", None),
+    "pb": ("Price / book", "multiple", "P/B", "Market cap / book equity; positive equity only", None),
+}
+REGISTRY.append(
+    Metric(PRICE, "Share price", "Price", "amount", "End-of-day close", None, aggregation="none", visible=False)
+)
+REGISTRY += [
+    Metric(
+        k,
+        label,
+        short,
+        unit,
+        desc,
+        None,
+        higher_is_better=hib,
+        aggregation="median" if unit == "multiple" else "none",
+        axis=(0.0, 40.0) if unit == "multiple" else None,
+    )
+    for k, (label, unit, short, desc, hib) in MARKET.items()
+]
 
 BY_KEY = {m.key: m for m in REGISTRY}
 

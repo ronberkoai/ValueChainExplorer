@@ -12,7 +12,7 @@ from pathlib import Path
 from finkit import xbrl
 from finkit.edgar import EdgarClient, EdgarError
 
-from . import metrics, valuation
+from . import market, metrics, valuation
 
 log = logging.getLogger(__name__)
 SAMPLE_SOURCE = "sample"
@@ -103,6 +103,7 @@ def ingest_sec(
             # base-year financials for the valuation (quickval's annual table)
             unit = next(iter(results.get("revenue", {}).values()), None)
             n += valuation.store_base(con, t, facts, years, unit.unit if unit else None)
+            n += market.compute(con, t)  # net debt, and market values from any stored closes
             progress(f"{t}: {n} values")
         except EdgarError as e:
             failed[t] = str(e)

@@ -87,6 +87,23 @@ def cmd_damodaran(args) -> None:
     print(f"Damodaran datasets in {folder}: " + (f"downloaded {', '.join(fetched)}" if fetched else "already there"))
 
 
+def cmd_prices(args) -> None:
+    from datetime import date
+
+    import httpx
+
+    from . import market
+
+    key = config.massive_api_key()
+    if not key:
+        raise SystemExit("Set MASSIVE_API_KEY (a free key from massive.com) to load share prices.")
+    con = db.connect(config.db_path())
+    if not args.recompute:
+        n = market.load_prices(con, key, httpx.get, date.today(), months=args.months)
+        print(f"Stored {n} closes")
+    print(f"Wrote {market.compute_all(con)} market values (market cap, net debt, EV, multiples)")
+
+
 def cmd_serve(args) -> None:
     import uvicorn
 
@@ -147,6 +164,10 @@ def main(argv: list[str] | None = None) -> None:
     s = sub.add_parser("damodaran", help="download Damodaran's industry datasets the valuation uses")
     s.add_argument("--refresh", action="store_true", help="download again (he updates them each January)")
     s.set_defaults(fn=cmd_damodaran)
+    s = sub.add_parser("prices", help="load end-of-day share prices (Massive) and compute market cap, EV and multiples")
+    s.add_argument("--months", type=int, default=24, help="month-end closes to load for history (default 24)")
+    s.add_argument("--recompute", action="store_true", help="only recompute market values from stored prices")
+    s.set_defaults(fn=cmd_prices)
     s = sub.add_parser("serve", help="run the API and the built web app")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)

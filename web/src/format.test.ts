@@ -26,6 +26,8 @@ describe("format", () => {
   it("formats amounts compactly with their currency", () => {
     expect(compact(130_497_000_000, "USD")).toBe("$130B");
     expect(compact(2_894_300_000_000, "TWD")).toBe("2.9T TWD");
+    expect(compact(-34_000_000_000, "USD")).toBe("−$34.0B");
+    expect(compact(-40, null)).toBe("−40.0");
   });
   it("formats each metric unit", () => {
     expect(fmt(def("ratio"), 0.42)).toBe("42%");

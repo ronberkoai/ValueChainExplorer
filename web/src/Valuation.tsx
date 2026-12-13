@@ -39,9 +39,12 @@ export const encodeSpecs = (o: Record<string, McSpec>) =>
     .map(([k, s]) => `${k}:${s.kind}:${s.params.map((p) => Number(p.toPrecision(6))).join("/")}`)
     .join(";");
 
-export default function Valuation({ ticker }: { ticker: string }) {
+export default function Valuation({ ticker, close }: { ticker: string; close?: { price: number; day: string } | null }) {
   const [params, setParams] = useSearchParams();
-  const price = Number(params.get("price")) || null;
+  const typed = Number(params.get("price")) || null;
+  // without a typed price, compare with the latest close
+  const fromClose = !typed && close ? close : null;
+  const price = typed ?? fromClose?.price ?? null;
   const overrides = useMemo(() => decodeOverrides(params.get("o")), [params]);
   const specs = useMemo(() => decodeSpecs(params.get("mc")), [params]);
   const industry = params.get("ind");
@@ -98,7 +101,7 @@ export default function Valuation({ ticker }: { ticker: string }) {
         onLeases={(on) => set({ leases: on ? "1" : null })} onReset={() => set({ o: null, ind: null, leases: null, mc: null })} />
       <div className="vres">
         {err && <p className="note warn">{err.message}</p>}
-        <Headline v={v} price={price} onPrice={(p) => set({ price: p ? String(p) : null })} />
+        <Headline v={v} price={price} close={fromClose} onPrice={(p) => set({ price: p ? String(p) : null })} />
         <div className="vactions">
           <button className="chip jump" onClick={() => document.getElementById("story")?.scrollIntoView({ behavior: "smooth" })}>
             Change the inputs
@@ -240,11 +243,13 @@ function InputRow({ i, currency, spec, onChange }: { i: ValInput; currency: stri
 
 // ---- headline: value, price, range
 
-function Headline({ v, price, onPrice }: { v: V; price: number | null; onPrice: (p: number | null) => void }) {
+function Headline(p: { v: V; price: number | null; close: { price: number; day: string } | null; onPrice: (p: number | null) => void }) {
+  const { v, price, close, onPrice } = p;
   const r = v.result;
   const mc = v.monte_carlo;
-  const [text, setText] = useState(price ? String(price) : "");
-  useEffect(() => setText(price ? String(price) : ""), [price]);
+  const typed = close ? null : price;
+  const [text, setText] = useState(typed ? String(typed) : "");
+  useEffect(() => setText(typed ? String(typed) : ""), [typed]);
   const p10 = mc?.percentiles["10"] ?? null;
   const p50 = mc?.percentiles["50"] ?? null;
   const p90 = mc?.percentiles["90"] ?? null;
@@ -266,10 +271,11 @@ function Headline({ v, price, onPrice }: { v: V; price: number | null; onPrice: 
       </div>
       <div className="vcard">
         <label htmlFor="vprice">Market price{v.currency !== "USD" ? ` (${v.currency} per share)` : ""}</label>
-        <input id="vprice" className="pricein" inputMode="decimal" placeholder="Type a price" value={text} onChange={(e) => setText(e.target.value)}
+        <input id="vprice" className="pricein" inputMode="decimal" placeholder={close ? `${close.price.toFixed(2)} (close ${close.day})` : "Type a price"} value={text} onChange={(e) => setText(e.target.value)}
           onBlur={commit} onKeyDown={(e) => e.key === "Enter" && commit()} />
         <div className={`gap${r.upside != null && r.upside < 0 ? " bad" : ""}`}>
           {r.upside == null ? "Type a price to compare" : r.upside >= 0 ? `${pct(r.upside)} above the price` : `${pct(-r.upside)} below the price`}
+          {close && r.upside != null && <span className="muted"> · close on {close.day}; type to change</span>}
         </div>
       </div>
       <div className="vcard">
