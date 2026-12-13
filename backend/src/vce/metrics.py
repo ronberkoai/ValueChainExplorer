@@ -385,6 +385,54 @@ REGISTRY: list[Metric] = [
     ),
 ]
 
+# Base-year financials a valuation reads (quickval's annual table, finkit `xbrl.annual_table`), stored at ingest as
+# hidden `fin_<column>` metrics by `valuation.store_base`. {column: (label, unit)}; also the Financials tab's rows.
+FIN_PREFIX = "fin_"
+SHARES_LATEST = "fin_shares_latest"
+FINANCIALS: dict[str, tuple[str, str]] = {
+    "revenue": ("Revenue", "amount"),
+    "operating_income": ("Operating income (EBIT)", "amount"),
+    "operating_margin": ("Operating margin", "ratio"),
+    "revenue_growth": ("Revenue growth", "ratio"),
+    "pretax_income": ("Pre-tax income", "amount"),
+    "income_tax": ("Income tax", "amount"),
+    "effective_tax": ("Effective tax rate", "ratio"),
+    "interest_expense": ("Interest expense", "amount"),
+    "interest_coverage": ("Interest coverage", "multiple"),
+    "cash_and_securities": ("Cash and marketable securities", "amount"),
+    "total_debt": ("Total debt (borrowings + finance leases)", "amount"),
+    "operating_lease_liabilities": ("Operating lease liabilities", "amount"),
+    "minority_interests": ("Minority interests", "amount"),
+    "book_equity": ("Book equity", "amount"),
+    "shares_outstanding": ("Shares outstanding (balance sheet)", "count"),
+    "sales_to_capital": ("Sales-to-capital", "multiple"),
+}
+REGISTRY += [
+    Metric(
+        FIN_PREFIX + col,
+        label,
+        label,
+        unit,
+        "As filed in the 10-K; read by the valuation",
+        None,
+        aggregation="none",
+        visible=False,
+    )
+    for col, (label, unit) in FINANCIALS.items()
+]
+REGISTRY.append(
+    Metric(
+        SHARES_LATEST,
+        "Shares outstanding (latest cover page)",
+        "Shares",
+        "count",
+        "Latest 10-K or 10-Q cover page",
+        None,
+        aggregation="none",
+        visible=False,
+    )
+)
+
 BY_KEY = {m.key: m for m in REGISTRY}
 
 

@@ -12,7 +12,7 @@ from pathlib import Path
 from finkit import xbrl
 from finkit.edgar import EdgarClient, EdgarError
 
-from . import metrics
+from . import metrics, valuation
 
 log = logging.getLogger(__name__)
 SAMPLE_SOURCE = "sample"
@@ -94,11 +94,15 @@ def ingest_sec(
             cik, _ = client.lookup_cik(t)
             profile = client.company_profile(cik)
             # one extra year so the first year in the window still gets a growth rate
-            items = xbrl.annual_items(client.company_facts(cik), years=years + 1, flows=flows, instants=instants)
+            facts = client.company_facts(cik)
+            items = xbrl.annual_items(facts, years=years + 1, flows=flows, instants=instants)
             results = metrics.compute(items, years)
             if not results:
                 raise EdgarError("no annual figures found")
             n = store_company(con, t, profile, results)
+            # base-year financials for the valuation (quickval's annual table)
+            unit = next(iter(results.get("revenue", {}).values()), None)
+            n += valuation.store_base(con, t, facts, years, unit.unit if unit else None)
             progress(f"{t}: {n} values")
         except EdgarError as e:
             failed[t] = str(e)

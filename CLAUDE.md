@@ -5,7 +5,8 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 
 ## Commands
 - Backend (from `backend/`): `uv sync` · tests `uv run pytest -q` · lint `uv run ruff check . && uv run ruff format .`
-- Data: `uv run vce load` (chain YAML + sample values) · `SEC_USER_AGENT="Name you@domain" uv run vce ingest` (then `vce segments`)
+- Data: `uv run vce load` (chain YAML + sample values) · `SEC_USER_AGENT="Name you@domain" uv run vce ingest` (then
+  `vce segments`) · `uv run vce damodaran` (Damodaran datasets for valuations)
 - Serve: `uv run vce serve` (API on :8000, plus `web/dist` when built)
 - Web (from `web/`): `npm install` · dev `npm run dev` (proxies /api to :8000) · `npm test` · `npm run typecheck`
 
@@ -18,7 +19,10 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 - `backend/src/vce/db.py` - SQLite schema; values are rows in `observation`, never new columns.
 - `backend/src/vce/queries.py` - read side: revenue pools, core companies (`Rules`), medians, search.
 - `backend/src/vce/ingest.py` - SEC ingest through finkit, and the sample-data loader.
+- `backend/src/vce/valuation.py` - company valuation: stores base-year `fin_*` financials at ingest, runs QuickVal's
+  DCF and Monte Carlo through `finkit.valuation` / `finkit.montecarlo`. Valuation logic changes go in finkit.
 - `web/src/shell.tsx` - top bar, trail, settings; `MarketMap.tsx`, `Explorer.tsx` (chain view), `Tree.tsx`.
+  `Company.tsx` (company page tabs), `Valuation.tsx` + `valuation.ts` (Valuation tab), `Saved.tsx`.
   Page state lives in the URL. `trail.ts` - breadcrumb history.
 
 ## Rules

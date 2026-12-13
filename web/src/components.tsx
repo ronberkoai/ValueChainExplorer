@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { NavLink } from "react-router-dom";
 import { api, type Aggregate, type ChainSummary, type MetricDef, type Rules, type SearchHit, type Value } from "./api";
 import { barWidth, exposure, fiscalYear, fmt, isOutlier, LEVEL_NAMES, pct, shareSource } from "./format";
 import { STATIC } from "./static";
@@ -58,6 +59,11 @@ export function TopBar(p: {
           ))}
         </select>
       )}
+      <nav className="primary" aria-label="Sections">
+        <NavLink to={`/map/${p.chainId}`}>Market map</NavLink>
+        <NavLink to={`/chain/${p.chainId}`}>Value chain</NavLink>
+        <NavLink to="/saved">Saved valuations</NavLink>
+      </nav>
       <div className="nav">
         <button className="ib" aria-label="Back" disabled={!p.canBack} onClick={p.onBack}>
           <Svg>{Icon.back}</Svg>

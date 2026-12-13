@@ -3,8 +3,10 @@
 //   /                         market map
 //   /chain/:chainId?link=&co= chain view (the link sets the resolution; level= when only a company is given)
 //   /chain/:chainId/tree      full tree
+//   /company/:ticker?tab=     company page; tab=valuation&price=&o=&ind=&leases=&mc= for a valuation
+//   /saved                    valuations saved in this browser
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
-import { Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { api, type Rules } from "./api";
 import { Breadcrumbs, TopBar } from "./components";
 import * as trail from "./trail";
@@ -131,18 +133,44 @@ export default function ShellLayout() {
         onTree={() => (onTree ? navigate(-1) : navigate(`/chain/${chainId}/tree`))}
         rules={rules}
         onRules={setRules}
-        onPick={(hit) =>
-          navigate(
-            hit.type === "company"
-              ? chainUrl(hit.chain_id, { co: hit.ticker, level: levelControl?.level ?? 2 })
-              : chainUrl(hit.chain_id, { link: hit.link_id }),
-          )
-        }
+        onPick={(hit) => navigate(hit.type === "company" ? `/company/${hit.ticker}` : chainUrl(hit.chain_id, { link: hit.link_id }))}
       />
       <Breadcrumbs trail={t} current={idx} onJump={(pos) => navigate(pos - idx)} />
       <main>
         <Outlet />
       </main>
+      <nav className="tabbar" aria-label="Sections">
+        <NavLink to={`/map/${chainId}`}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <rect x="3" y="3" width="10" height="10" />
+            <rect x="15" y="3" width="6" height="10" />
+            <rect x="3" y="15" width="18" height="6" />
+          </svg>
+          Markets
+        </NavLink>
+        <NavLink to={`/chain/${chainId}`}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <circle cx="5" cy="12" r="2.5" />
+            <circle cx="12" cy="12" r="2.5" />
+            <circle cx="19" cy="12" r="2.5" />
+            <path d="M7.5 12h2M14.5 12h2" />
+          </svg>
+          Chain
+        </NavLink>
+        <button onClick={() => document.getElementById("search")?.focus()}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-4-4" />
+          </svg>
+          Search
+        </button>
+        <NavLink to="/saved">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M6 3h12v18l-6-4-6 4z" />
+          </svg>
+          Saved
+        </NavLink>
+      </nav>
     </Ctx.Provider>
   );
 }
