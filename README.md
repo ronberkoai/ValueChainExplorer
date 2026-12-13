@@ -27,6 +27,21 @@ are computed from SEC filings through [finkit](https://github.com/ronberkoai/fin
   chain, Financials (five 10-K years), Valuation and Peers. The Valuation tab runs QuickVal's Damodaran-style FCFF
   DCF (see below). Valuations can be saved in the browser (Saved valuations).
 
+## Macro & markets
+
+`/macro` shows equity (S&P 500, Nasdaq, VIX, implied ERP), rates (Treasury curve now, a month and a year ago, 2s10s,
+real yield, Fed funds), credit (ICE BofA spreads with their range), the economy (CPI, core PCE, breakevens, GDP,
+unemployment, M2) and sector drivers (oil, gas, copper, production, retail sales, sentiment, mortgages, dollar), over
+6 months to 10 years. Each sector's segment panels show a strip of the 2-3 series that matter to it.
+
+- **Sources**: FRED's keyless CSV download (fred.stlouisfed.org) and Damodaran's ERPbymonth.xlsx
+  (pages.stern.nyu.edu). Third-party series (S&P, ICE, CBOE...) are shown with attribution, as FRED's terms require.
+- **Catalogue**: `backend/data/macro.yaml` lists the series (panel, unit, year-on-year transform, rating bucket) and
+  each sector's strip. A new series is a new line there, then `vce macro SERIES_ID`.
+- **Storage**: `macro_observation` (series, date, value, source). `vce macro` fetches 10 years the first time, then
+  only new values (re-reading the last 60 days, which FRED revises).
+- **API**: `GET /api/macro?months=12`, `GET /api/macro/sectors/{sector_id}`.
+
 ## Valuation
 
 The logic is QuickVal's, moved into finkit 0.3.0 (`finkit.damodaran`, `finkit.valuation`, `finkit.montecarlo`, on
@@ -46,6 +61,10 @@ top of `finkit.dcf`), so a company gets the same defaults and value in both apps
 - **API**: `POST /api/companies/{ticker}/valuation` with an optional JSON body (`price`, `industry`,
   `include_operating_leases`, `overrides`, `monte_carlo`, `runs`, `specs`). 409 means no filed financials (sample
   values are never valued) or no Damodaran data yet.
+- **Live market inputs**: with macro series stored (`vce macro`), the risk-free rate is the latest 10-year Treasury
+  yield, the ERP is Damodaran's latest monthly implied ERP, and the synthetic rating's default spread is Damodaran's
+  January spread scaled by how much the ICE BofA spread for that rating bucket has moved since. The tab says which
+  were used and switches back to Damodaran's January data (`&mkt=jan`; API body `"market_inputs": "damodaran"`).
 - **Limits**: there is no price feed, so the price is typed. Foreign filers are valued in their reporting currency per
   ordinary share; convert before comparing with an ADR price. Banks and insurers get a warning (FCFF does not fit).
   A static snapshot carries each company's default valuation only.
@@ -83,6 +102,7 @@ SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce segments # revenue by r
 # to re-place the whole-market companies (rewrites market.yaml's companies; review the diff):
 SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce place market --per-segment 10
 uv run vce damodaran                 # Damodaran's datasets for valuations
+uv run vce macro                     # macro and market series (FRED, Damodaran's monthly ERP); re-run to update
 cd ../web && npm install && npm run build && cd ../backend
 uv run vce serve                     # http://127.0.0.1:8000
 ```

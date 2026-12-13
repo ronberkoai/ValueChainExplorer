@@ -1,0 +1,99 @@
+# Macro and market series for the Markets page and the valuation's live inputs. `vce macro` fetches them.
+#
+# Series fields:
+#   id         our key (FRED series ids are kept as they are)
+#   source     fred (fred.stlouisfed.org CSV download, no key) or damodaran (his monthly implied ERP workbook)
+#   label      display name;  unit: pct (percent), pt (percentage points), index, usd
+#   panel      equity | rates | credit | economy
+#   transform  yoy: shown as year-on-year % change of the stored level (CPI, PCE, M2)
+#   freq       daily | monthly | quarterly (for display)
+#   attribution  third-party owner FRED requires us to name
+# Sectors list the 2-3 series that matter most to each market sector, shown as a strip on its page.
+series:
+  # Equity
+  - {id: SP500, source: fred, label: S&P 500, unit: index, panel: equity, freq: daily, attribution: S&P Dow Jones Indices LLC}
+  - {id: NASDAQCOM, source: fred, label: Nasdaq Composite, unit: index, panel: equity, freq: daily, attribution: Nasdaq OMX Group}
+  - {id: VIXCLS, source: fred, label: VIX, unit: index, panel: equity, freq: daily, attribution: Chicago Board Options Exchange}
+  - {id: ERP, source: damodaran, label: Implied ERP (Damodaran), unit: pct, panel: equity, freq: monthly, attribution: "Aswath Damodaran, NYU Stern"}
+  # Rates: the Treasury curve (FRED republishes the Fed's H.15 constant-maturity yields)
+  - {id: DGS1MO, source: fred, label: 1M Treasury, unit: pct, panel: curve, freq: daily, tenor: 0.0833}
+  - {id: DGS3MO, source: fred, label: 3M Treasury, unit: pct, panel: curve, freq: daily, tenor: 0.25}
+  - {id: DGS6MO, source: fred, label: 6M Treasury, unit: pct, panel: curve, freq: daily, tenor: 0.5}
+  - {id: DGS1, source: fred, label: 1Y Treasury, unit: pct, panel: curve, freq: daily, tenor: 1}
+  - {id: DGS2, source: fred, label: 2Y Treasury, unit: pct, panel: rates, freq: daily, tenor: 2}
+  - {id: DGS5, source: fred, label: 5Y Treasury, unit: pct, panel: curve, freq: daily, tenor: 5}
+  - {id: DGS10, source: fred, label: 10Y Treasury, unit: pct, panel: rates, freq: daily, tenor: 10}
+  - {id: DGS20, source: fred, label: 20Y Treasury, unit: pct, panel: curve, freq: daily, tenor: 20}
+  - {id: DGS30, source: fred, label: 30Y Treasury, unit: pct, panel: curve, freq: daily, tenor: 30}
+  - {id: T10Y2Y, source: fred, label: 2s10s slope, unit: pt, panel: rates, freq: daily}
+  - {id: DFII10, source: fred, label: 10Y real yield (TIPS), unit: pct, panel: rates, freq: daily}
+  - {id: DFF, source: fred, label: Fed funds, unit: pct, panel: rates, freq: daily}
+  # Credit: ICE BofA option-adjusted spreads; the rating buckets scale Damodaran's default spreads
+  - {id: BAMLC0A0CM, source: fred, label: Investment grade spread, unit: pct, panel: credit, freq: daily, attribution: ICE Data Indices LLC}
+  - {id: BAMLH0A0HYM2, source: fred, label: High yield spread, unit: pct, panel: credit, freq: daily, attribution: ICE Data Indices LLC}
+  - {id: BAMLC0A1CAAA, source: fred, label: AAA spread, unit: pct, panel: credit, freq: daily, bucket: AAA, attribution: ICE Data Indices LLC}
+  - {id: BAMLC0A2CAA, source: fred, label: AA spread, unit: pct, panel: buckets, freq: daily, bucket: AA, attribution: ICE Data Indices LLC}
+  - {id: BAMLC0A3CA, source: fred, label: A spread, unit: pct, panel: buckets, freq: daily, bucket: A, attribution: ICE Data Indices LLC}
+  - {id: BAMLC0A4CBBB, source: fred, label: BBB spread, unit: pct, panel: credit, freq: daily, bucket: BBB, attribution: ICE Data Indices LLC}
+  - {id: BAMLH0A1HYBB, source: fred, label: BB spread, unit: pct, panel: buckets, freq: daily, bucket: BB, attribution: ICE Data Indices LLC}
+  - {id: BAMLH0A2HYB, source: fred, label: B spread, unit: pct, panel: buckets, freq: daily, bucket: B, attribution: ICE Data Indices LLC}
+  - {id: BAMLH0A3HYC, source: fred, label: CCC and below spread, unit: pct, panel: buckets, freq: daily, bucket: CCC, attribution: ICE Data Indices LLC}
+  # Economy
+  - {id: CPIAUCSL, source: fred, label: CPI, unit: pct, panel: economy, freq: monthly, transform: yoy}
+  - {id: PCEPILFE, source: fred, label: Core PCE, unit: pct, panel: economy, freq: monthly, transform: yoy}
+  - {id: T10YIE, source: fred, label: 10Y breakeven inflation, unit: pct, panel: economy, freq: daily}
+  - {id: A191RL1Q225SBEA, source: fred, label: Real GDP growth (annualised), unit: pct, panel: economy, freq: quarterly}
+  - {id: UNRATE, source: fred, label: Unemployment, unit: pct, panel: economy, freq: monthly}
+  - {id: M2SL, source: fred, label: M2 money supply, unit: pct, panel: economy, freq: monthly, transform: yoy}
+  # Sector drivers
+  - {id: DCOILWTICO, source: fred, label: WTI crude, unit: usd, panel: drivers, freq: daily}
+  - {id: DHHNGSP, source: fred, label: Henry Hub natural gas, unit: usd, panel: drivers, freq: daily}
+  - {id: PCOPPUSDM, source: fred, label: Copper, unit: usd, panel: drivers, freq: monthly, attribution: International Monetary Fund}
+  - {id: INDPRO, source: fred, label: Industrial production, unit: pct, panel: drivers, freq: monthly, transform: yoy}
+  - {id: RSAFS, source: fred, label: Retail sales, unit: pct, panel: drivers, freq: monthly, transform: yoy}
+  - {id: UMCSENT, source: fred, label: Consumer sentiment, unit: index, panel: drivers, freq: monthly, attribution: University of Michigan}
+  - {id: MORTGAGE30US, source: fred, label: 30Y mortgage rate, unit: pct, panel: drivers, freq: weekly, attribution: Freddie Mac}
+  - {id: DTWEXBGS, source: fred, label: Dollar index (broad), unit: index, panel: drivers, freq: daily}
+
+sectors:
+  mk-energy:
+    - {series: DCOILWTICO, why: Oil price drives upstream revenue}
+    - {series: DHHNGSP, why: Gas price for producers and utilities}
+    - {series: DTWEXBGS, why: Commodities are priced in dollars}
+  mk-materials:
+    - {series: PCOPPUSDM, why: Metals prices}
+    - {series: INDPRO, why: Industrial demand}
+    - {series: DTWEXBGS, why: Export competitiveness}
+  mk-industrials:
+    - {series: INDPRO, why: Factory output}
+    - {series: A191RL1Q225SBEA, why: Capital spending follows growth}
+    - {series: BAMLC0A4CBBB, why: Funding cost for capex}
+  mk-consumer-discretionary:
+    - {series: RSAFS, why: Consumer spending}
+    - {series: UMCSENT, why: Willingness to spend}
+    - {series: UNRATE, why: Household income}
+  mk-consumer-staples:
+    - {series: CPIAUCSL, why: Pricing power against input costs}
+    - {series: RSAFS, why: Volumes}
+    - {series: DTWEXBGS, why: Overseas earnings in dollars}
+  mk-health-care:
+    - {series: DGS10, why: Long-duration pipelines are rate sensitive}
+    - {series: CPIAUCSL, why: Cost inflation against regulated prices}
+  mk-financials:
+    - {series: T10Y2Y, why: Net interest margin}
+    - {series: BAMLH0A0HYM2, why: Credit losses and deal activity}
+    - {series: DGS10, why: Bond portfolio marks}
+  mk-technology:
+    - {series: DFII10, why: Real rates set long-duration multiples}
+    - {series: NASDAQCOM, why: Sector sentiment}
+    - {series: DTWEXBGS, why: Overseas revenue in dollars}
+  mk-media-and-telecom:
+    - {series: DGS10, why: Leveraged, bond-like cash flows}
+    - {series: RSAFS, why: Advertising follows consumer spending}
+  mk-utilities:
+    - {series: DGS10, why: Bond proxy valuation}
+    - {series: DHHNGSP, why: Fuel cost}
+  mk-real-estate:
+    - {series: MORTGAGE30US, why: Housing demand}
+    - {series: DGS10, why: Cap rates follow long yields}
+    - {series: BAMLC0A4CBBB, why: Refinancing cost}

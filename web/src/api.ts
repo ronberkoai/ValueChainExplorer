@@ -133,6 +133,46 @@ export type SearchHit =
 
 export type Status = { companies_by_source: Record<string, number>; last_sec_ingest: string | null; fx_source: string | null };
 
+// ---- macro and markets (FRED, Damodaran's monthly ERP; `vce macro` fetches them)
+export type MacroUnit = "pct" | "pt" | "index" | "usd";
+export type MacroSeries = {
+  id: string;
+  source: "fred" | "damodaran";
+  label: string;
+  unit: MacroUnit;
+  panel: string;
+  freq: string;
+  transform?: "yoy";
+  tenor?: number;
+  bucket?: string;
+  attribution?: string;
+  date: string;
+  value: number;
+  /** relative: fraction (0.1 = +10%); points: difference in the series' own unit */
+  change: number | null;
+  change_kind: "relative" | "points";
+  low: number | null;
+  high: number | null;
+  points?: [string, number][];
+  why?: string;
+};
+export type MacroPanel = "equity" | "rates" | "credit" | "economy";
+export type YieldCurve = { tenors: number[]; labels: string[]; lines: { key: "today" | "month" | "year"; date: string; values: (number | null)[] }[] };
+export type MacroOverview = {
+  months: number;
+  as_of: string | null;
+  panels: Record<MacroPanel, MacroSeries[]>;
+  curve: YieldCurve | null;
+  fetched_at: string | null;
+};
+export type LiveUsed = { date: string; value: number; damodaran: number; rating?: string; bucket?: string; scale?: number };
+export type MarketInputs = {
+  mode: "live" | "damodaran";
+  requested: "live" | "damodaran";
+  live_available: boolean;
+  used: Partial<Record<"risk_free" | "erp" | "default_spread", LiveUsed>>;
+};
+
 // ---- valuation (quickval's FCFF DCF and Monte Carlo, run by the backend through finkit)
 export type InputUnit = "pct" | "x" | "usd_m" | "shares_m" | "year";
 export type ValInput = {
@@ -168,6 +208,8 @@ export type Valuation = {
   suggested_industry: string;
   industries: string[];
   damodaran: { as_of: string; dataset: string; downloaded: string | null };
+  /** absent in snapshots made before live market inputs */
+  market_inputs?: MarketInputs;
   price: number | null;
   include_operating_leases: boolean;
   inputs: ValInput[];
@@ -211,6 +253,7 @@ export type ValuationRequest = {
   monte_carlo?: boolean;
   runs?: number;
   specs?: Record<string, McSpec>;
+  market_inputs?: "live" | "damodaran";
 };
 
 /** An API error with the server's explanation (409: no filings or no Damodaran data yet). */
@@ -256,6 +299,8 @@ const live = {
   search: (q: string) => get<SearchHit[]>(`/api/search?q=${enc(q)}&limit=10`),
   status: () => get<Status>("/api/status"),
   valuation: (t: string, body: ValuationRequest) => post<Valuation>(`/api/companies/${enc(t)}/valuation`, body),
+  macro: (months: number) => get<MacroOverview>(`/api/macro?months=${months}`),
+  macroSector: (id: string) => get<MacroSeries[]>(`/api/macro/sectors/${enc(id)}`),
 };
 
 const found = <T>(v: T | undefined): T => {
@@ -277,6 +322,13 @@ const fromSnapshot: typeof live = {
       if (!v) throw new ApiError(409, "This snapshot has no valuation for this company (no filed financials or no Damodaran data when it was made).");
       return v;
     }),
+  macro: (months) =>
+    stat.snapshot().then((s) => {
+      const m = s.macro?.[String(months)];
+      if (!m) throw new Error("This snapshot has no market data for that range");
+      return m;
+    }),
+  macroSector: (id) => stat.snapshot().then((s) => s.macro_sectors?.[id] ?? []),
 };
 
 export const api = stat.STATIC ? fromSnapshot : live;

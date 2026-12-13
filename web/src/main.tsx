@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import Company from "./Company";
 import Explorer from "./Explorer";
+import Macro from "./Macro";
 import MarketMap from "./MarketMap";
 import Saved from "./Saved";
 import ShellLayout from "./shell";
@@ -23,6 +24,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/chain/:chainId" element={<Explorer />} />
           <Route path="/chain/:chainId/tree" element={<Tree />} />
           <Route path="/company/:ticker" element={<Company />} />
+          <Route path="/macro" element={<Macro />} />
           <Route path="/saved" element={<Saved />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

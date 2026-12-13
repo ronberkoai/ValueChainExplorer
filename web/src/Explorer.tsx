@@ -15,6 +15,7 @@ import { companyUrl } from "./Company";
 import { aggNote, Bar, MetricCell, ShareValue, Spark } from "./components";
 import { aggValue, axisPos, delta, fiscalYear, fmt, isOutlier, PILLAR_COLORS, pct, reportedSplit, usd } from "./format";
 import { chainUrl, useShell, usePageLabel } from "./shell";
+import { MacroStrip } from "./Macro";
 import Scatter from "./Scatter";
 import { STATIC } from "./static";
 import { useData } from "./useData";
@@ -321,6 +322,7 @@ function SegmentPanel(p: {
           ))}
         </div>
       )}
+      <MacroStrip sectorId={l.path[0]?.id ?? l.id} />
       <div className="kpis">
         <div className="kpi" title="Sum of each company's revenue in this segment (revenue × share), in US dollars">
           <div className="l">Revenue pool</div>

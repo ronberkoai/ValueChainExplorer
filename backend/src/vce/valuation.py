@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import math
 import sqlite3
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -25,7 +25,7 @@ from finkit import damodaran, dcf, xbrl
 from finkit import montecarlo as mc
 from finkit import valuation as fv
 
-from . import metrics
+from . import macro, metrics
 
 BASE_FIELDS = metrics.FINANCIALS
 PREFIX = metrics.FIN_PREFIX
@@ -159,6 +159,7 @@ class Request:
     runs: int = 10_000
     seed: int = 42
     specs: dict[str, dict[str, Any]] = field(default_factory=dict)  # {key: {"kind":..., "params":[...]}}
+    market_inputs: str = "live"  # 'live': today's 10Y, monthly ERP, scaled spreads; 'damodaran': his January data
 
 
 def _num(x: Any) -> float | None:
@@ -182,8 +183,67 @@ def _histogram(values: np.ndarray, bins: int = 30) -> dict[str, list]:
     return {"edges": [float(e) for e in edges], "counts": [int(c) for c in counts]}
 
 
-def run(con: sqlite3.Connection, ticker: str, market: Market, req: Request) -> dict[str, Any]:
-    """Value one company: quickval's defaults, the user's overrides, the DCF, sensitivity and Monte Carlo."""
+def dataset_start(market: damodaran.MarketData) -> str:
+    """'2026-01-01' for Damodaran's 'start of 2026' data: the day his January figures describe."""
+    return f"{market.as_of.split()[-1]}-01-01"
+
+
+def apply_live(
+    defaults: dict[str, fv.Default], table: pd.DataFrame, market: Market, live: macro.Live
+) -> dict[str, Any]:
+    """Replace the market-wide defaults with live values where stored; returns what was used, for the page."""
+    used: dict[str, Any] = {}
+    jan = fv.dataset_label(market.market)
+    if live.risk_free:
+        d, v = live.risk_free
+        defaults["risk_free"] = replace(
+            defaults["risk_free"],
+            value=v,
+            source=f"10-year Treasury, {d} (FRED DGS10); {jan}: {market.market.risk_free:.2%}",
+        )
+        used["risk_free"] = {"date": d, "value": v, "damodaran": market.market.risk_free}
+    if live.erp:
+        d, v = live.erp
+        defaults["erp"] = replace(
+            defaults["erp"], value=v, source=f"Damodaran monthly implied ERP, {d}; {jan}: {market.market.erp:.2%}"
+        )
+        used["erp"] = {"date": d, "value": v, "damodaran": market.market.erp}
+    cov = table["interest_coverage"].iloc[-1] if "interest_coverage" in table else None
+    cov = float(cov) if cov is not None and np.isfinite(cov) else np.inf
+    rating, spread = damodaran.synthetic_rating(cov, market.ratings)
+    bucket = macro.rating_bucket(str(rating))
+    scale = live.spread_scale(bucket, dataset_start(market.market)) if bucket else None
+    if scale:
+        k, base_d, base_v, now_d, now_v = scale
+        defaults["default_spread"] = replace(
+            defaults["default_spread"],
+            value=spread * k,
+            source=(
+                f"Synthetic rating {rating}: Damodaran's {spread:.2%} ({jan}) x ICE BofA {bucket} spread "
+                f"{now_v:.2f}% ({now_d}) / {base_v:.2f}% ({base_d})"
+            ),
+        )
+        used["default_spread"] = {
+            "date": now_d,
+            "value": spread * k,
+            "damodaran": spread,
+            "rating": rating,
+            "bucket": bucket,
+            "scale": k,
+        }
+    return used
+
+
+def run(
+    con: sqlite3.Connection, ticker: str, market: Market, req: Request, live: macro.Live | None = None
+) -> dict[str, Any]:
+    """Value one company: quickval's defaults, the user's overrides, the DCF, sensitivity and Monte Carlo.
+
+    With `live` (stored macro series) and `req.market_inputs == 'live'`, the risk-free rate, ERP and default spread
+    come from today's markets instead of Damodaran's January data.
+    """
+    if req.market_inputs not in ("live", "damodaran"):
+        raise ValueError("market_inputs must be 'live' or 'damodaran'")
     row = con.execute("SELECT ticker, name, sic FROM company WHERE ticker = ?", (ticker.upper(),)).fetchone()
     if not row:
         raise LookupError(ticker)
@@ -212,6 +272,9 @@ def run(con: sqlite3.Connection, ticker: str, market: Market, req: Request) -> d
         market.ratings,
         include_operating_leases=req.include_operating_leases,
     )
+    live_used: dict[str, Any] = {}
+    if live is not None and req.market_inputs == "live":
+        live_used = apply_live(defaults, table, market, live)
     unknown = set(req.overrides) - set(defaults)
     if unknown:
         raise ValueError("Unknown inputs: " + ", ".join(sorted(unknown)))
@@ -259,6 +322,12 @@ def run(con: sqlite3.Connection, ticker: str, market: Market, req: Request) -> d
             "as_of": market.market.as_of,
             "dataset": fv.dataset_label(market.market),
             "downloaded": market.vintage,
+        },
+        "market_inputs": {
+            "mode": "live" if live_used else "damodaran",
+            "requested": req.market_inputs,
+            "live_available": bool(live and (live.risk_free or live.erp)),
+            "used": live_used,
         },
         "price": price,
         "include_operating_leases": req.include_operating_leases,
