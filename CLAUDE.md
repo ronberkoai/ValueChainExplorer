@@ -10,6 +10,8 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 - Web (from `web/`): `npm install` · dev `npm run dev` (proxies /api to :8000) · `npm test` · `npm run typecheck`
 
 ## Layout
+- `backend/data/chains/market.yaml` - the whole market (sector > industry > segment); segments carry `sic` codes
+  and `include` tickers, and `vce place market` (`place.py`) writes their companies from SEC data.
 - `backend/data/chains/ai.yaml` - the AI chain (links as a tree; depth = resolution; companies on leaf links with
   a revenue `share`, and `members` when the share comes from reported segment revenue; `others` = leaders without SEC filings). `backend/data/fx.yaml` - FX rates.
 - `backend/src/vce/metrics.py` - metric registry and XBRL calculators. New data point = new `Metric` entry.

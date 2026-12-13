@@ -60,7 +60,7 @@ export default function ShellLayout() {
   const location = useLocation();
   const navType = useNavigationType();
   const chains = useData("chains", api.chains);
-  const chainId = location.pathname.match(/^\/chain\/([^/]+)/)?.[1] ?? chains.data?.[0]?.id ?? "ai";
+  const chainId = location.pathname.match(/^\/(?:chain|map)\/([^/]+)/)?.[1] ?? chains.data?.[0]?.id ?? "ai";
 
   const [rules, setRulesState] = useState<Rules>(() => load(localStorage, RULES_KEY, DEFAULT_RULES));
   const setRules = useCallback((r: Rules) => {
@@ -123,7 +123,10 @@ export default function ShellLayout() {
         canForward={idx < t.entries.length - 1}
         onBack={() => navigate(-1)}
         onForward={() => navigate(1)}
-        onHome={() => navigate("/")}
+        onHome={() => navigate(`/map/${chainId}`)}
+        chains={chains.data ?? []}
+        chainId={chainId}
+        onChain={(id) => navigate(`/map/${id}`)}
         tree={onTree}
         onTree={() => (onTree ? navigate(-1) : navigate(`/chain/${chainId}/tree`))}
         rules={rules}

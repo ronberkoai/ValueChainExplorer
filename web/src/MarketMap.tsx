@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, rulesQuery, type MetricDef, type Model, type ModelLink } from "./api";
 import { modelIndex } from "./Explorer";
-import { aggValue, axisPos, fmt, heat, heatInk, pct, usd } from "./format";
+import { aggValue, chainNoun, axisPos, fmt, heat, heatInk, pct, usd } from "./format";
 import { chainUrl, useShell, usePageLabel } from "./shell";
 import { useData } from "./useData";
 
@@ -50,7 +50,7 @@ export default function MarketMap() {
   const total = ix.pillars.reduce((s, p) => s + p.pool_usd, 0);
   const title =
     key === "operating_margin"
-      ? `${lead.s.name} earns the AI stack's richest margins`
+      ? `${lead.s.name} earns the richest margins in the ${chainNoun(m.name)}`
       : `${lead.s.name} leads on ${def.label.toLowerCase()}`;
 
   return (
@@ -133,7 +133,7 @@ export default function MarketMap() {
         </div>
         <p className="note">
           Figures: latest fiscal year from 10-K, 20-F and 40-F filings via SEC EDGAR, for {m.companies_with_figures} of {m.company_count}{" "}
-          companies{status.data?.last_sec_ingest ? `, pulled ${asOf(status.data.last_sec_ingest)}` : ""}. Segment descriptions, drivers and sub-segments come from the AI Value Chain Atlas. Non-USD revenue is converted
+          companies{status.data?.last_sec_ingest ? `, pulled ${asOf(status.data.last_sec_ingest)}` : ""}.{m.id === "ai" ? " Segment descriptions, drivers and sub-segments come from the AI Value Chain Atlas." : " Companies are placed by their SEC industry code (SIC), with hand-picked exceptions; each counts wholly in one segment."} Non-USD revenue is converted
           at annual average rates.
         </p>
       </section>

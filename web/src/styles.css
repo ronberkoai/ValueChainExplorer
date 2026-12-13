@@ -14,7 +14,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,tr:focus-visible,.tile:focus-visible{outline:2px solid var(--co2);outline-offset:2px}
 .top{background:var(--co);color:#fff;padding:10px max(3vw,16px);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;position:sticky;top:0;z-index:10}
 .top button:focus-visible,.top input:focus-visible{outline-color:#fff}
-.brand{display:flex;align-items:center;gap:10px;font:700 18px "Space Grotesk",sans-serif;margin-right:auto;border:0;background:none;color:#fff;padding:0}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px "Space Grotesk",sans-serif;border:0;background:none;color:#fff;padding:0}
 .nav{display:flex;gap:6px}
 .ib{height:40px;min-width:40px;border-radius:10px;border:1px solid #ffffff40;background:#ffffff14;display:grid;place-items:center;color:#fff;padding:0 10px}
 .ib:disabled{opacity:.35;cursor:default}
@@ -233,3 +233,5 @@ td.out,b.out{text-decoration:underline dotted var(--neg);text-underline-offset:3
 .reported .rb{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
 .reported .rb i{display:block;height:100%;background:var(--ink);opacity:.55;border-radius:4px}
 .reported .rv{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.chainpick{margin:0 auto 0 14px;background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:6px 10px;font:600 14px Inter,system-ui,sans-serif}
+.chainpick option{color:#0b1020}
