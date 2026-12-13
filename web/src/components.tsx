@@ -62,6 +62,7 @@ export function TopBar(p: {
       <nav className="primary" aria-label="Sections">
         <NavLink to={`/map/${p.chainId}`}>Market map</NavLink>
         <NavLink to={`/chain/${p.chainId}`}>Value chain</NavLink>
+        <NavLink to="/macro">Macro &amp; markets</NavLink>
         <NavLink to="/saved">Saved valuations</NavLink>
       </nav>
       <div className="nav">

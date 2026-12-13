@@ -150,6 +150,13 @@ def test_yoy_and_overview(filled, cat):
     assert macro.sector_strip(filled, cat, "mk-nope") == []
 
 
+def test_thin_keeps_the_last_point():
+    rows = [(f"2026-01-{d:02d}", float(d)) for d in range(1, 11)]
+    assert macro.thin(rows, 20) == rows
+    out = macro.thin(rows, 4)
+    assert out[0] == rows[0] and out[-1] == rows[-1] and len(out) <= 5
+
+
 def test_rating_buckets():
     assert [macro.rating_bucket(r) for r in ("Aaa/AAA", "Aa2/AA", "A3/A-", "Baa2/BBB", "B1/B+", "Caa/CCC", "D2/D")] == [
         "AAA",

@@ -31,7 +31,8 @@ ERP_XLSX = "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx"
 ERP_SHEET = "Historical ERP"
 ERP_COLUMN = "ERP (T12m)"
 DEFAULT_YEARS = 10
-PANELS = ("equity", "rates", "credit", "economy")
+MAX_POINTS = 400  # chart points per series; a 10-year daily series is thinned to every 7th day
+PANELS = ("equity", "rates", "credit", "economy", "drivers")
 
 Get = Callable[[str], bytes]
 
@@ -288,8 +289,17 @@ def _summary(con: sqlite3.Connection, s: Series, months: int, points: bool) -> d
     if then and then[0] != last_d:
         out["change"] = (last_v / then[1] - 1) if out["change_kind"] == "relative" and then[1] else last_v - then[1]
     if points:
-        out["points"] = [[d, v] for d, v in window]
+        out["points"] = [[d, v] for d, v in thin(window, MAX_POINTS)]
     return out
+
+
+def thin(rows: list[tuple[str, float]], n: int) -> list[tuple[str, float]]:
+    """At most about n evenly spaced rows for a chart, always keeping the last."""
+    if len(rows) <= n:
+        return rows
+    step = -(-len(rows) // n)
+    kept = rows[::step]
+    return kept if kept[-1] == rows[-1] else [*kept, rows[-1]]
 
 
 def overview(con: sqlite3.Connection, catalogue: Catalogue, months: int = 12) -> dict[str, Any]:
