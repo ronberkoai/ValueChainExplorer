@@ -5,6 +5,8 @@ Offline: Damodaran's tables are small hand-made fixtures and the filings come fr
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -193,3 +195,19 @@ def test_snapshot_carries_default_valuations(valued):
     assert set(snap["valuations"]) == {"NVDA"}
     assert snap["valuations"]["NVDA"]["monte_carlo"]["runs"] == 5000
     assert snapshot.build(valued)["valuations"] == {}
+
+
+def test_segment_industry_wins_over_shared_sic_code(con):
+    """SIC 2080 holds both Coca-Cola and Constellation Brands; their market segments say which Damodaran row fits."""
+    assert damodaran.industry_for_sic(2080) == "Beverage (Soft)"
+    ind, src = valuation.suggested_industry(con, "KO", 2080)
+    assert (ind, src) == ("Beverage (Soft)", "segment Soft Drinks & Non-alcoholic Beverages")
+    ind, src = valuation.suggested_industry(con, "STZ", 2080)
+    assert (ind, src) == ("Beverage (Alcoholic)", "segment Brewers, Distillers & Vintners")
+    assert valuation.suggested_industry(con, "NOPE", 3674) == ("Semiconductor", "SIC code")
+
+
+def test_segment_industries_name_damodaran_rows(con):
+    known = {name for _, _, name in damodaran.SIC_RANGES} | damodaran.FINANCIAL_INDUSTRIES | {damodaran.MARKET_ROW}
+    named = {json.loads(v) for (v,) in con.execute("SELECT value FROM attribute WHERE key = 'damodaran'")}
+    assert named and named <= known

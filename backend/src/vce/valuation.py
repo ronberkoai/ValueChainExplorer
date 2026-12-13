@@ -13,6 +13,7 @@ Units follow quickval: money in millions of the reporting currency, shares in mi
 
 from __future__ import annotations
 
+import json
 import math
 import sqlite3
 from dataclasses import dataclass, field
@@ -182,6 +183,23 @@ def _histogram(values: np.ndarray, bins: int = 30) -> dict[str, list]:
     return {"edges": [float(e) for e in edges], "counts": [int(c) for c in counts]}
 
 
+def suggested_industry(con: sqlite3.Connection, ticker: str, sic: int | None) -> tuple[str, str]:
+    """The Damodaran industry to start from, and where it came from.
+
+    A segment's `damodaran` attribute in the chain YAML wins over the SIC code, because some SIC codes are shared
+    (2080 "Beverages" holds both Coca-Cola and Constellation Brands). With several, the largest revenue share wins.
+    """
+    hit = con.execute(
+        "SELECT a.value, l.name FROM membership m JOIN attribute a ON a.entity_type = 'link' "
+        "AND a.entity_id = m.link_id AND a.key = 'damodaran' JOIN link l ON l.id = m.link_id "
+        "WHERE m.ticker = ? ORDER BY m.share DESC, l.id LIMIT 1",
+        (ticker,),
+    ).fetchone()
+    if hit:
+        return json.loads(hit[0]), f"segment {hit[1]}"
+    return damodaran.industry_for_sic(sic), "SIC code"
+
+
 def run(con: sqlite3.Connection, ticker: str, market: Market, req: Request) -> dict[str, Any]:
     """Value one company: quickval's defaults, the user's overrides, the DCF, sensitivity and Monte Carlo."""
     row = con.execute("SELECT ticker, name, sic FROM company WHERE ticker = ?", (ticker.upper(),)).fetchone()
@@ -196,7 +214,7 @@ def run(con: sqlite3.Connection, ticker: str, market: Market, req: Request) -> d
         if pd.isna(table[col].iloc[-1]):
             raise Unavailable(f"{t}'s latest 10-K has no {BASE_FIELDS[col][0].lower()} figure, so it can't be valued.")
 
-    suggested = damodaran.industry_for_sic(row["sic"])
+    suggested, suggested_from = suggested_industry(con, t, row["sic"])
     industry = req.industry or suggested
     if industry not in market.industries.index:
         if req.industry:
@@ -254,6 +272,7 @@ def run(con: sqlite3.Connection, ticker: str, market: Market, req: Request) -> d
         "base_year": fv.fiscal_label(table.index[-1]),
         "industry": industry,
         "suggested_industry": suggested,
+        "suggested_from": suggested_from,
         "industries": sorted(market.industries.index),
         "damodaran": {
             "as_of": market.market.as_of,
