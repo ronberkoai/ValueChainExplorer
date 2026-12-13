@@ -29,6 +29,10 @@ def cache_dir() -> Path:
     return Path(os.environ.get("VCE_CACHE", BACKEND / "data" / "cache" / "edgar"))
 
 
+def damodaran_dir() -> Path:
+    return Path(os.environ.get("VCE_DAMODARAN", BACKEND / "data" / "cache" / "damodaran"))
+
+
 def web_dist() -> Path:
     return Path(os.environ.get("VCE_WEB_DIST", ROOT / "web" / "dist"))
 

@@ -4,17 +4,42 @@ from __future__ import annotations
 
 import sqlite3
 import threading
+from collections.abc import Callable
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
-from . import config, db, queries
+from . import config, db, queries, valuation
 
 
-def create_app(con: sqlite3.Connection | None = None, web_dist: Path | None = None) -> FastAPI:
+class Spec(BaseModel):
+    kind: str
+    params: list[float]
+
+
+class ValuationBody(BaseModel):
+    """Everything the user can change on the Valuation tab; all optional (empty body = quickval's defaults)."""
+
+    price: float | None = Field(None, gt=0)
+    industry: str | None = None
+    include_operating_leases: bool = False
+    overrides: dict[str, float | None] = {}
+    monte_carlo: bool = False
+    runs: int = Field(10_000, ge=100, le=valuation.MAX_RUNS)
+    seed: int = 42
+    specs: dict[str, Spec] = {}
+
+
+def create_app(
+    con: sqlite3.Connection | None = None,
+    web_dist: Path | None = None,
+    market: Callable[[], valuation.Market] | None = None,
+) -> FastAPI:
     con = con or db.connect(config.db_path())
+    market = market or valuation.MarketCache(config.damodaran_dir()).get
     app = FastAPI(title="Value Chain Explorer", version="0.2.0")
 
     # One SQLite connection is shared by the worker threads; reads are quick, so they take turns.
@@ -62,6 +87,30 @@ def create_app(con: sqlite3.Connection | None = None, web_dist: Path | None = No
     @app.get("/api/status")
     def status():
         return guard(queries.status)
+
+    @app.post("/api/companies/{ticker}/valuation")
+    def value_company(ticker: str, body: ValuationBody | None = None):
+        b = body or ValuationBody()
+        req = valuation.Request(
+            price=b.price,
+            industry=b.industry,
+            include_operating_leases=b.include_operating_leases,
+            overrides=b.overrides,
+            monte_carlo=b.monte_carlo,
+            runs=b.runs,
+            seed=b.seed,
+            specs={k: s.model_dump() for k, s in b.specs.items()},
+        )
+        try:
+            m = market()
+            with lock:
+                return valuation.run(con, ticker, m, req)
+        except LookupError as e:
+            raise HTTPException(404, f"Not found: company '{ticker}'") from e
+        except valuation.Unavailable as e:
+            raise HTTPException(409, str(e)) from e
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from e
 
     dist = web_dist if web_dist is not None else config.web_dist()
     if (dist / "index.html").exists():

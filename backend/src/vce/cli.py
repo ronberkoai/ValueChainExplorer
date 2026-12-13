@@ -33,6 +33,14 @@ def cmd_ingest(args) -> None:
     print(f"Done. {len(failed)} failed" + (": " + ", ".join(failed) if failed else ""))
 
 
+def cmd_damodaran(args) -> None:
+    from finkit import damodaran
+
+    folder = config.damodaran_dir()
+    fetched = damodaran.download(folder, force=args.refresh)
+    print(f"Damodaran datasets in {folder}: " + (f"downloaded {', '.join(fetched)}" if fetched else "already there"))
+
+
 def cmd_serve(args) -> None:
     import uvicorn
 
@@ -44,12 +52,20 @@ def cmd_serve(args) -> None:
 def cmd_snapshot(args) -> None:
     import json
 
-    from . import snapshot
+    from . import snapshot, valuation
 
-    data = snapshot.build(db.connect(config.db_path()))
+    try:
+        market = valuation.MarketCache(config.damodaran_dir()).get()
+    except valuation.Unavailable as e:
+        market = None
+        print(f"No valuations in the snapshot: {e}")
+    data = snapshot.build(db.connect(config.db_path()), market)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(data, f, separators=(",", ":"))
-    print(f"Wrote {args.out}: {len(data['links'])} segments, {len(data['companies'])} companies")
+    print(
+        f"Wrote {args.out}: {len(data['links'])} segments, {len(data['companies'])} companies, "
+        f"{len(data['valuations'])} valuations"
+    )
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -63,6 +79,9 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--years", type=int, default=5)
     s.add_argument("--user-agent", help="SEC User-Agent, 'Name you@domain' (default: $SEC_USER_AGENT)")
     s.set_defaults(fn=cmd_ingest)
+    s = sub.add_parser("damodaran", help="download Damodaran's industry datasets the valuation uses")
+    s.add_argument("--refresh", action="store_true", help="download again (he updates them each January)")
+    s.set_defaults(fn=cmd_damodaran)
     s = sub.add_parser("serve", help="run the API and the built web app")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)
