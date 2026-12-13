@@ -1,6 +1,6 @@
 // Static mode (VITE_STATIC=1): answers come from one snapshot file written by `vce snapshot`, so the app runs
 // without a server. Exposure settings are fixed at the snapshot's defaults.
-import type { ChainSummary, CompanyView, LinkView, MetricDef, Model, SearchHit, Status, SubName } from "./api";
+import type { ChainSummary, CompanyView, LinkView, MetricDef, Model, SearchHit, Status, SubName, Valuation } from "./api";
 
 export type Snapshot = {
   rules: { pure: number; sig: number };
@@ -11,6 +11,8 @@ export type Snapshot = {
   links: Record<string, LinkView>;
   companies: Record<string, CompanyView>;
   company_index: Extract<SearchHit, { type: "company" }>[];
+  /** default valuations (snapshots made before valuations existed have none) */
+  valuations?: Record<string, Valuation>;
 };
 
 export const STATIC = import.meta.env.VITE_STATIC === "1";

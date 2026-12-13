@@ -1,0 +1,316 @@
+// Company page: /company/:ticker?tab=overview|chain|financials|valuation|peers. The tab and the valuation's
+// inputs live in the URL, so a valuation can be bookmarked, shared or saved.
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { api, rulesQuery, type CompanyView, type MetricDef, type Value } from "./api";
+import { ExposureTag, MetricCell, Spark } from "./components";
+import { fiscalYear, fmt, pct, usd } from "./format";
+import { chainUrl, usePageLabel, useShell } from "./shell";
+import { useData } from "./useData";
+import Valuation from "./Valuation";
+import { money } from "./valuation";
+
+export const TABS = [
+  ["overview", "Overview"],
+  ["chain", "Value chain"],
+  ["financials", "Financials"],
+  ["valuation", "Valuation"],
+  ["peers", "Peers"],
+] as const;
+export type Tab = (typeof TABS)[number][0];
+
+export const companyUrl = (ticker: string, tab?: Tab) => `/company/${encodeURIComponent(ticker)}${tab && tab !== "overview" ? `?tab=${tab}` : ""}`;
+
+const HEAD_METRICS = ["revenue_growth", "gross_margin", "operating_margin", "roic", "fcf_margin"];
+
+export default function Company() {
+  const { ticker = "" } = useParams();
+  const [params, setParams] = useSearchParams();
+  const tab = (TABS.find(([k]) => k === params.get("tab"))?.[0] ?? "overview") as Tab;
+  const { rules } = useShell();
+  const t = ticker.toUpperCase();
+  const company = useData(`co:${t}:${rulesQuery(rules)}`, () => api.company(t, rules));
+  const defs = useData("metrics", api.metrics);
+  const c = company.data;
+  usePageLabel(c ? `${c.name}${tab !== "overview" ? ` · ${TABS.find(([k]) => k === tab)![1]}` : ""}` : null);
+
+  if (company.error) {
+    return (
+      <section className="band">
+        <div className="panel error">
+          <h2>{t} is not in the explorer</h2>
+          <p className="sub">{company.error}</p>
+          <Link to="/">Back to the market map</Link>
+        </div>
+      </section>
+    );
+  }
+  if (!c || !defs.data) return <section className="band"><div className="panel z skeleton tall" /></section>;
+  const byKey = Object.fromEntries(defs.data.map((d) => [d.key, d]));
+  const primary = c.placements[0];
+  const sample = Object.values(c.metrics).some((v) => v.source === "sample");
+
+  const setTab = (k: Tab) => {
+    const next = new URLSearchParams(params);
+    if (k === "overview") next.delete("tab");
+    else next.set("tab", k);
+    setParams(next);
+  };
+  return (
+    <>
+      <section className="chead">
+        {primary && (
+          <nav className="cpath" aria-label="Where this company sits">
+            <Link to="/">Market map</Link>
+            {primary.path.map((x) => (
+              <span key={x.id}>
+                <span aria-hidden="true">›</span>
+                <Link to={chainUrl(primary.chain_id, { link: x.id, co: c.ticker })}>{x.name}</Link>
+              </span>
+            ))}
+          </nav>
+        )}
+        <div className="ctitle">
+          <div>
+            <h1>
+              {c.name} <span className="tk">{c.ticker}</span>
+            </h1>
+            <p className="sub">
+              {[c.sic_description, c.country, c.period && `latest 10-K ${fiscalYear(c.period)}`].filter(Boolean).join(" · ")}
+              {c.stale && <span className="stale"> latest filing over 18 months old</span>}
+            </p>
+          </div>
+          <dl className="kpis">
+            <div>
+              <dt>Revenue{c.period ? ` ${fiscalYear(c.period)}` : ""}</dt>
+              <dd>{usd(c.revenue_usd)}</dd>
+            </div>
+            {HEAD_METRICS.filter((k) => byKey[k] && c.metrics[k]).map((k) => (
+              <div key={k}>
+                <dt>{byKey[k].label}</dt>
+                <dd className={c.metrics[k].value != null && c.metrics[k].value! < 0 ? "bad" : ""}>{fmt(byKey[k], c.metrics[k].value)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="ctabs" role="tablist" aria-label="Company views">
+          {TABS.map(([k, label]) => (
+            <button key={k} role="tab" aria-selected={k === tab} onClick={() => setTab(k)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </section>
+      <section className="band cbody">
+        {sample && tab !== "valuation" && (
+          <p className="note warn">Some figures are bundled sample values (rough approximations, not from filings).</p>
+        )}
+        {tab === "overview" && <Overview c={c} defs={defs.data} onTab={setTab} />}
+        {tab === "chain" && <ChainTab c={c} />}
+        {tab === "financials" && <Financials c={c} byKey={byKey} />}
+        {tab === "valuation" && <Valuation ticker={c.ticker} />}
+        {tab === "peers" && <Peers c={c} defs={defs.data} />}
+      </section>
+    </>
+  );
+}
+
+function Overview({ c, defs, onTab }: { c: CompanyView; defs: MetricDef[]; onTab: (t: Tab) => void }) {
+  const shown = defs.filter((d) => d.visible && c.history[d.key]?.length);
+  return (
+    <div className="ogrid">
+      <div className="mtiles">
+        {shown.map((d) => {
+          const h = c.history[d.key];
+          const last = h[h.length - 1];
+          return (
+            <div className="mtile" key={d.key} title={d.description}>
+              <span className="ml">{d.label}</span>
+              <span className={`mv${last.value != null && last.value < 0 ? " bad" : ""}`}>{fmt(d, last.value)}</span>
+              <Spark points={h.map((x) => x.value ?? 0)} />
+              <span className="mp">
+                {fiscalYear(last.period)}
+                {last.source === "sample" ? " · sample" : ""}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <aside className="panel z">
+        <h2>Where it sits</h2>
+        <p className="sub">{c.placements.length} segment{c.placements.length === 1 ? "" : "s"} of the value chain, by share of revenue</p>
+        <ul className="plist">
+          {c.placements.slice(0, 6).map((p) => (
+            <li key={p.link_id}>
+              <Link to={chainUrl(p.chain_id, { link: p.link_id, co: c.ticker })}>{p.path[p.path.length - 1].name}</Link>
+              <span className="muted">
+                {pct(p.share)} <ExposureTag e={p} />
+              </span>
+            </li>
+          ))}
+        </ul>
+        <button className="cta" onClick={() => onTab("valuation")}>
+          Value {c.name}
+        </button>
+      </aside>
+    </div>
+  );
+}
+
+function ChainTab({ c }: { c: CompanyView }) {
+  return (
+    <div className="panel">
+      <h2>In {c.placements.length} segments</h2>
+      <p className="sub">Each placement carries the estimated share of the company's revenue from that segment. Open one to see its peers and economics.</p>
+      <div className="scroll">
+        <table className="stack">
+          <thead>
+            <tr>
+              <th scope="col">Segment</th>
+              <th scope="col">Path</th>
+              <th scope="col">Share of revenue</th>
+              <th scope="col">Revenue there</th>
+              <th scope="col">Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            {c.placements.map((p) => (
+              <tr key={p.link_id}>
+                <td>
+                  <Link to={chainUrl(p.chain_id, { link: p.link_id, co: c.ticker })}>{p.path[p.path.length - 1].name}</Link>
+                </td>
+                <td className="muted">{p.path.slice(0, -1).map((x) => x.name).join(" › ")}</td>
+                <td className="num">{pct(p.share)}</td>
+                <td className="num">{usd(p.segment_revenue_usd)}</td>
+                <td>
+                  <ExposureTag e={p} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+const FIN_ROWS = [
+  "revenue",
+  "revenue_growth",
+  "operating_income",
+  "operating_margin",
+  "pretax_income",
+  "income_tax",
+  "effective_tax",
+  "interest_expense",
+  "interest_coverage",
+  "cash_and_securities",
+  "total_debt",
+  "operating_lease_liabilities",
+  "minority_interests",
+  "book_equity",
+  "shares_outstanding",
+  "sales_to_capital",
+];
+
+function Financials({ c, byKey }: { c: CompanyView; byKey: Record<string, MetricDef> }) {
+  const rows = FIN_ROWS.map((k) => ["fin_" + k, c.history["fin_" + k]] as const).filter(([, h]) => h?.length);
+  if (!rows.length) {
+    return (
+      <div className="panel z">
+        <h2>No filed financials yet</h2>
+        <p className="sub">Run <code>vce ingest {c.ticker}</code> to read the last five 10-K filings.</p>
+      </div>
+    );
+  }
+  const periods = [...new Set(rows.flatMap(([, h]) => h.map((x) => x.period)))].sort();
+  const cell = (k: string, v: Value | undefined) => {
+    if (!v || v.value == null) return "–";
+    const d = byKey[k];
+    if (d?.unit === "amount") return money(v.value / 1e6, v.unit ?? "USD");
+    if (d?.unit === "count") return `${(v.value / 1e6).toLocaleString("en-US", { maximumFractionDigits: 0 })}m`;
+    return d ? fmt(d, v.value) : String(v.value);
+  };
+  return (
+    <div className="panel">
+      <h2>Five years from 10-K filings</h2>
+      <p className="sub">The figures the valuation starts from. Hover a value for the XBRL tag it comes from.</p>
+      <div className="scroll">
+        <table className="fin">
+          <thead>
+            <tr>
+              <th scope="col" />
+              {periods.map((p) => (
+                <th scope="col" key={p}>
+                  {fiscalYear(p)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([k, h]) => (
+              <tr key={k}>
+                <th scope="row">{byKey[k]?.label ?? k}</th>
+                {periods.map((p) => {
+                  const v = h.find((x) => x.period === p);
+                  return (
+                    <td key={p} className="num" title={v?.detail ?? undefined}>
+                      {cell(k, v)}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function Peers({ c, defs }: { c: CompanyView; defs: MetricDef[] }) {
+  const { rules } = useShell();
+  const leaf = c.placements[0]?.link_id;
+  const link = useData(leaf ? `link:${leaf}:${rulesQuery(rules)}` : null, () => api.link(leaf!, rules));
+  if (!leaf) return <div className="panel z">Not placed in a value chain segment.</div>;
+  if (!link.data) return <div className="panel z skeleton tall" />;
+  const cols = defs.filter((d) => ["revenue_growth", "gross_margin", "operating_margin", "roic"].includes(d.key));
+  const cos = link.data.companies.slice().sort((a, b) => (b.revenue_usd ?? 0) - (a.revenue_usd ?? 0));
+  return (
+    <div className="panel">
+      <h2>Peers in {link.data.name}</h2>
+      <p className="sub">Company-wide figures, largest first. Open any company to value it.</p>
+      <div className="scroll">
+        <table className="stack">
+          <thead>
+            <tr>
+              <th scope="col">Company</th>
+              <th scope="col">Revenue</th>
+              {cols.map((d) => (
+                <th scope="col" key={d.key}>
+                  {d.short}
+                </th>
+              ))}
+              <th scope="col" />
+            </tr>
+          </thead>
+          <tbody>
+            {cos.map((x) => (
+              <tr key={x.ticker} className={x.ticker === c.ticker ? "me" : ""}>
+                <td>
+                  <Link to={companyUrl(x.ticker)}>{x.name}</Link> <span className="muted">{x.ticker}</span>
+                </td>
+                <td className="num">{usd(x.revenue_usd)}</td>
+                {cols.map((d) => (
+                  <MetricCell key={d.key} def={d} v={x.metrics[d.key]} />
+                ))}
+                <td>
+                  <Link to={companyUrl(x.ticker, "valuation")}>Value it</Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

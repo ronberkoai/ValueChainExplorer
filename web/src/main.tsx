@@ -1,8 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import Company from "./Company";
 import Explorer from "./Explorer";
 import MarketMap from "./MarketMap";
+import Saved from "./Saved";
 import ShellLayout from "./shell";
 import { STATIC } from "./static";
 import Tree from "./Tree";
@@ -19,9 +21,19 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/" element={<MarketMap />} />
           <Route path="/chain/:chainId" element={<Explorer />} />
           <Route path="/chain/:chainId/tree" element={<Tree />} />
+          <Route path="/company/:ticker" element={<Company />} />
+          <Route path="/saved" element={<Saved />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
     </Router>
   </StrictMode>,
 );
+
+// On phones a `.stack` table shows each row as a card: label every cell with its column's header.
+new MutationObserver(() => {
+  for (const c of document.querySelectorAll<HTMLTableCellElement>(".stack td:not([data-l])")) {
+    const table = c.closest("table");
+    c.dataset.l = table?.tHead?.rows[0]?.cells[c.cellIndex]?.textContent ?? "";
+  }
+}).observe(document.body, { childList: true, subtree: true });

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { NavLink } from "react-router-dom";
 import { api, type Aggregate, type MetricDef, type Rules, type SearchHit, type Value } from "./api";
 import { barWidth, exposure, fiscalYear, fmt, isOutlier, LEVEL_NAMES, pct } from "./format";
 import { STATIC } from "./static";
@@ -35,6 +36,7 @@ export function TopBar(p: {
   rules: Rules;
   onRules: (r: Rules) => void;
   onPick: (hit: SearchHit) => void;
+  chainId: string;
 }) {
   return (
     <header className="top">
@@ -44,8 +46,15 @@ export function TopBar(p: {
           <rect x="10.5" y="5" width="7" height="18" rx="2" fill="#fff" />
           <rect x="20" y="9" width="7" height="10" rx="2" fill="#fff" opacity=".55" />
         </svg>
-        <span>AI Value Chain Explorer</span>
+        <span>Value Chain Explorer</span>
       </button>
+      <nav className="primary" aria-label="Sections">
+        <NavLink to="/" end>
+          Market map
+        </NavLink>
+        <NavLink to={`/chain/${p.chainId}`}>Value chain</NavLink>
+        <NavLink to="/saved">Saved valuations</NavLink>
+      </nav>
       <div className="nav">
         <button className="ib" aria-label="Back" disabled={!p.canBack} onClick={p.onBack}>
           <Svg>{Icon.back}</Svg>

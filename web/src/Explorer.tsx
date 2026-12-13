@@ -1,6 +1,6 @@
 // Chain view: segments of every pillar at one resolution, the selected segment, and the focus company.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   api,
   rulesQuery,
@@ -11,6 +11,7 @@ import {
   type ModelLink,
   type SubSegment,
 } from "./api";
+import { companyUrl } from "./Company";
 import { aggNote, Bar, ExposureTag, MetricCell, Spark } from "./components";
 import { aggValue, axisPos, delta, fiscalYear, fmt, isOutlier, PILLAR_COLORS, usd } from "./format";
 import { chainUrl, useShell, usePageLabel } from "./shell";
@@ -499,6 +500,12 @@ function CompanyPanel(p: {
         {c.fx_note && <span className="muted"> {"·"} converted: {c.fx_note}</span>}
         {c.stale && <span className="stale"> latest filing over 18 months old</span>}
       </p>
+      <div className="golinks">
+        <Link className="cta" to={companyUrl(c.ticker, "valuation")}>
+          Value {c.ticker}
+        </Link>
+        <Link to={companyUrl(c.ticker)}>Company page</Link>
+      </div>
       <div className="places" aria-label="Segments this company is in">
         {places.map((pl) => (
           <button key={pl.link_id} className={`place${pl.path.some((x) => x.id === p.link.id) ? " on" : ""}`} onClick={() => p.onPlacement(pl.link_id)}

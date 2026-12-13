@@ -17,6 +17,33 @@ are computed from SEC filings through [finkit](https://github.com/ronberkoai/fin
   bookmarks and the breadcrumb trail all work. `/` searches companies, segments, drivers and sub-segments;
   arrow keys move along the chain and Esc zooms out.
 
+- **Company pages and valuation**: clicking a company opens its page (`/company/MSFT`) with tabs for Overview, Value
+  chain, Financials (five 10-K years), Valuation and Peers. The Valuation tab runs QuickVal's Damodaran-style FCFF
+  DCF (see below). Valuations can be saved in the browser (Saved valuations).
+
+## Valuation
+
+The logic is QuickVal's, moved into finkit 0.3.0 (`finkit.damodaran`, `finkit.valuation`, `finkit.montecarlo`, on
+top of `finkit.dcf`), so a company gets the same defaults and value in both apps.
+
+- **Inputs**: `vce ingest` also stores each company's base-year financials (QuickVal's annual table: revenue, EBIT,
+  taxes, interest, cash, debt, leases, equity, shares) as hidden `fin_*` observations, with the XBRL tag behind each.
+  `vce damodaran` downloads Damodaran's industry datasets, T-bond rate, implied ERP and ratings table into
+  `backend/data/cache/damodaran` (`--refresh` each January). The Damodaran industry comes from the SIC code and can be
+  changed on the tab.
+- **Defaults**: growth from the last 10-K (years 2-5 capped at 15%), margin converging to the industry's, industry
+  sales-to-capital, bottom-up cost of capital (relevered beta, synthetic rating), terminal growth = risk-free rate.
+  Every input shows its source and can be overridden; the overrides, price, industry and distributions live in the URL
+  (`/company/MSFT?tab=valuation&price=420&o=target_margin:0.4`).
+- **Results**: value per share against a typed price, the bridge from cash flows to equity value, the 10-year path,
+  a 10,000-run Monte Carlo (percentiles, histogram, tornado) and a WACC by terminal growth grid.
+- **API**: `POST /api/companies/{ticker}/valuation` with an optional JSON body (`price`, `industry`,
+  `include_operating_leases`, `overrides`, `monte_carlo`, `runs`, `specs`). 409 means no filed financials (sample
+  values are never valued) or no Damodaran data yet.
+- **Limits**: there is no price feed, so the price is typed. Foreign filers are valued in their reporting currency per
+  ordinary share; convert before comparing with an ADR price. Banks and insurers get a warning (FCFF does not fit).
+  A static snapshot carries each company's default valuation only.
+
 ## Accuracy rules
 
 - **Revenue shares.** Each placement carries `share`: the estimated fraction of the company's revenue that comes
@@ -41,6 +68,7 @@ cd backend
 uv sync
 uv run vce load                      # chains + bundled sample values, into backend/data/vce.sqlite3
 SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce ingest   # real figures from SEC filings (a few minutes)
+uv run vce damodaran                 # Damodaran's datasets for valuations
 cd ../web && npm install && npm run build && cd ../backend
 uv run vce serve                     # http://127.0.0.1:8000
 ```
