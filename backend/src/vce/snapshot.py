@@ -63,7 +63,7 @@ def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> di
 # group -> (keys, number of shards). A key not listed stays in core.json.
 SPLIT: dict[str, tuple[tuple[str, ...], int]] = {
     "c": (("companies", "valuations", "valuation_bases"), 64),
-    "l": (("links",), 64),
+    "l": (("links", "histories"), 64),
     "m": (("macro", "macro_sectors"), 1),
 }
 PER_COMPANY = SPLIT["c"][0]
