@@ -42,8 +42,8 @@ top of `finkit.dcf`), so a company gets the same defaults and value in both apps
 - **Inputs**: `vce ingest` also stores each company's base-year financials (QuickVal's annual table: revenue, EBIT,
   taxes, interest, cash, debt, leases, equity, shares) as hidden `fin_*` observations, with the XBRL tag behind each.
   `vce damodaran` downloads Damodaran's industry datasets, T-bond rate, implied ERP and ratings table into
-  `backend/data/cache/damodaran` (`--refresh` each January). The Damodaran industry comes from the SIC code and can be
-  changed on the tab.
+  `backend/data/cache/damodaran` (`--refresh` each January). The Damodaran industry comes from the company's market segment
+  (its `damodaran` attribute in `market.yaml`) or else the SIC code, and can be changed on the tab.
 - **Defaults**: growth from the last 10-K (years 2-5 capped at 15%), margin converging to the industry's, industry
   sales-to-capital, bottom-up cost of capital (relevered beta, synthetic rating), terminal growth = risk-free rate.
   Every input shows its source and can be overridden; the overrides, price, industry and distributions live in the URL

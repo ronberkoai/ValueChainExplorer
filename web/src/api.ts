@@ -177,6 +177,7 @@ export type Valuation = {
   base_year: string;
   industry: string;
   suggested_industry: string;
+  suggested_from?: string;
   industries: string[];
   damodaran: { as_of: string; dataset: string; downloaded: string | null };
   price: number | null;

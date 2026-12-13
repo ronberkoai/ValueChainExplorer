@@ -174,7 +174,7 @@ function Story(p: {
           {v.industries.map((i) => (
             <option key={i} value={i}>
               {i}
-              {i === v.suggested_industry ? " (from SIC code)" : ""}
+              {i === v.suggested_industry ? ` (from ${v.suggested_from ?? "SIC code"})` : ""}
             </option>
           ))}
         </select>

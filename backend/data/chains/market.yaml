@@ -2068,6 +2068,7 @@ links:
       attributes:
         sic: 2086-2087
         include: KO PEP KDP MNST CELH
+        damodaran: Beverage (Soft)
       companies:
       - ticker: KO
         name: COCA COLA CO
@@ -2091,6 +2092,7 @@ links:
       attributes:
         sic: 2080-2085 5180-5182
         include: BUD STZ DEO TAP BF-B SAM
+        damodaran: Beverage (Alcoholic)
       companies:
       - ticker: BUD
         name: Anheuser-Busch InBev SA/NV

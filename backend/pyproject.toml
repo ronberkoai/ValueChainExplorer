@@ -21,9 +21,9 @@ dev = [
 ]
 
 [tool.uv.sources]
-# finkit 0.3.0 (valuation layer from quickval, finkit PR 4): pinned to its merge commit on main.
-# Switch to tag = "v0.3.0" once that tag is pushed.
-finkit = { git = "https://github.com/ronberkoai/finkit", rev = "ce59fbbb50e6ce99d0d23e59290a06418efa0712" }
+# finkit 0.3.1 (SIC 2080 maps to Beverage (Soft), finkit PR 5): pinned to its merge commit on main.
+# Switch to tag = "v0.3.1" once that tag is pushed.
+finkit = { git = "https://github.com/ronberkoai/finkit", rev = "8bb93b59f9b1ef361a2f7ff9859f925a8460056e" }
 
 [build-system]
 requires = ["hatchling>=1.25"]
