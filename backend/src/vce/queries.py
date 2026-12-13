@@ -339,7 +339,9 @@ def _count_subs(subs: list[dict[str, Any]]) -> int:
 
 def chains(con: sqlite3.Connection) -> list[dict[str, Any]]:
     out = []
-    for c in con.execute("SELECT * FROM chain ORDER BY name"):
+    for c in con.execute(
+        "SELECT * FROM chain c ORDER BY (SELECT COUNT(*) FROM link l WHERE l.chain_id = c.id) DESC, name"
+    ):
         idx = ChainIndex(con, c["id"])
         out.append(
             {**idx.chain, "levels": idx.levels, "company_count": len({t for ms in idx.members.values() for t, _ in ms})}

@@ -1,10 +1,16 @@
 # Value Chain Explorer
 
-A map of the AI economy backed by real financials. Start from the market map, open any segment of the AI value
-chain, see its key companies and economics, move along the chain, or jump to any company with a click. Figures
+A map of the US-listed market, and a deep dive into the AI economy, backed by real financials. Start from the
+market map, open any sector, industry or segment, see its key companies and economics, move along the chain, or
+jump to any company with a click. The chain picker in the top bar switches between the whole market and the AI
+value chain. Figures
 are computed from SEC filings through [finkit](https://github.com/ronberkoai/finkit).
 
-- **The chain**: `backend/data/chains/ai.yaml`, built from the AI Value Chain Atlas. 6 pillars (raw materials to
+- **Whole market**: `backend/data/chains/market.yaml`, our own taxonomy of 11 sectors, 48 industries and 158
+  segments, ordered upstream to downstream within each sector. Each segment lists SEC industry codes (SIC) and
+  hand-picked tickers; `vce place market` fills it with the largest listed filers by revenue (10 per segment by
+  default, about 1,350 companies). A company placed this way counts wholly in one segment.
+- **AI value chain**: `backend/data/chains/ai.yaml`, built from the AI Value Chain Atlas. 6 pillars (raw materials to
   applications), 23 segments and 49 fine segments, about 209 listed companies. The atlas's deeper floors are kept
   as descriptive sub-segments with no figures. Leaders with no SEC filings (SK hynix, OpenAI...) are named only.
 - **Resolution**: Coarse / Standard / Fine in the top bar (6, 23 or 49 segments).
@@ -44,6 +50,8 @@ uv sync
 uv run vce load                      # chains + bundled sample values, into backend/data/vce.sqlite3
 SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce ingest   # real figures from SEC filings (a few minutes)
 SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce segments # revenue by reported segment, for the shares
+# to re-place the whole-market companies (rewrites market.yaml's companies; review the diff):
+SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce place market --per-segment 10
 cd ../web && npm install && npm run build && cd ../backend
 uv run vce serve                     # http://127.0.0.1:8000
 ```

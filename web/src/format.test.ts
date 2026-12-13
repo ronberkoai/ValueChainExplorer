@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MetricDef } from "./api";
-import { aggValue, compact, delta, exposure, fmt, heat, isOutlier, pct, reportedSplit, shareSource } from "./format";
+import { aggValue, compact, delta, exposure, fmt, heat, isOutlier, pct, chainNoun, reportedSplit, shareSource } from "./format";
 
 const def = (unit: string, axis: [number, number] = [0, 1]): MetricDef => ({
   key: "k",
@@ -78,5 +78,12 @@ describe("shareSource and reportedSplit", () => {
     expect(reportedSplit(items)?.axis).toBe("segment");
     expect(reportedSplit(items.slice(1))?.axis).toBe("product");
     expect(reportedSplit(items.slice(3))).toBeNull();
+  });
+});
+
+describe("chainNoun", () => {
+  it("lowercases a plain first word and keeps acronyms", () => {
+    expect(chainNoun("Whole market")).toBe("whole market");
+    expect(chainNoun("AI value chain")).toBe("AI value chain");
   });
 });

@@ -56,6 +56,28 @@ def cmd_segments(args) -> None:
     print(f"Done. {len(failed)} failed" + (": " + ", ".join(failed) if failed else ""))
 
 
+def cmd_place(args) -> None:
+    import json
+
+    import yaml
+    from finkit.edgar import EdgarClient, EdgarError
+
+    from . import place
+
+    agent = args.user_agent or config.sec_user_agent()
+    try:
+        client = EdgarClient(agent or "", cache_dir=config.cache_dir())
+    except EdgarError as e:
+        sys.exit(f"{e}. Set SEC_USER_AGENT='Your Name you@domain' or pass --user-agent.")
+    path = config.chains_dir() / f"{args.chain}.yaml"
+    doc = yaml.safe_load(path.read_text())
+    universe = place.fetch_universe(client, doc, min_revenue=args.min_revenue * 1e6)
+    placed, report = place.assign(doc, universe, args.per_segment)
+    place.write(path, placed)
+    print(json.dumps(report, indent=1))
+    print(f"Wrote {report['placed']} placements to {path}")
+
+
 def cmd_serve(args) -> None:
     import uvicorn
 
@@ -90,6 +112,12 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("tickers", nargs="*", help="default: companies in several segments or only partly in one")
     s.add_argument("--user-agent", help="SEC User-Agent, 'Name you@domain' (default: $SEC_USER_AGENT)")
     s.set_defaults(fn=cmd_segments)
+    s = sub.add_parser("place", help="place listed companies in a chain's segments by SIC code (writes the YAML)")
+    s.add_argument("chain", help="chain id, e.g. market")
+    s.add_argument("--per-segment", type=int, default=10, help="companies per segment, largest by revenue")
+    s.add_argument("--min-revenue", type=float, default=100, help="minimum annual revenue, in USD millions")
+    s.add_argument("--user-agent", help="SEC User-Agent, 'Name you@domain' (default: $SEC_USER_AGENT)")
+    s.set_defaults(fn=cmd_place)
     s = sub.add_parser("serve", help="run the API and the built web app")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)

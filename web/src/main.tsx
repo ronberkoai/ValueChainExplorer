@@ -17,6 +17,7 @@ createRoot(document.getElementById("root")!).render(
       <Routes>
         <Route element={<ShellLayout />}>
           <Route path="/" element={<MarketMap />} />
+          <Route path="/map/:chainId" element={<MarketMap />} />
           <Route path="/chain/:chainId" element={<Explorer />} />
           <Route path="/chain/:chainId/tree" element={<Tree />} />
           <Route path="*" element={<Navigate to="/" replace />} />

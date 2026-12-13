@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, type Aggregate, type MetricDef, type Rules, type SearchHit, type Value } from "./api";
+import { api, type Aggregate, type ChainSummary, type MetricDef, type Rules, type SearchHit, type Value } from "./api";
 import { barWidth, exposure, fiscalYear, fmt, isOutlier, LEVEL_NAMES, pct, shareSource } from "./format";
 import { STATIC } from "./static";
 import * as trail from "./trail";
@@ -35,6 +35,9 @@ export function TopBar(p: {
   rules: Rules;
   onRules: (r: Rules) => void;
   onPick: (hit: SearchHit) => void;
+  chains: ChainSummary[];
+  chainId: string;
+  onChain: (id: string) => void;
 }) {
   return (
     <header className="top">
@@ -44,8 +47,17 @@ export function TopBar(p: {
           <rect x="10.5" y="5" width="7" height="18" rx="2" fill="#fff" />
           <rect x="20" y="9" width="7" height="10" rx="2" fill="#fff" opacity=".55" />
         </svg>
-        <span>AI Value Chain Explorer</span>
+        <span>Value Chain Explorer</span>
       </button>
+      {p.chains.length > 1 && (
+        <select className="chainpick" aria-label="Chain" value={p.chainId} onChange={(e) => p.onChain(e.target.value)}>
+          {p.chains.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      )}
       <div className="nav">
         <button className="ib" aria-label="Back" disabled={!p.canBack} onClick={p.onBack}>
           <Svg>{Icon.back}</Svg>
