@@ -423,6 +423,82 @@ def link_view(con: sqlite3.Connection, link_id: str, rules: Rules = Rules()) -> 
     }
 
 
+def fiscal_year(period: str) -> int:
+    """Calendar year a fiscal year mostly falls in: years ending January to May count as the previous year."""
+    d = date.fromisoformat(period)
+    return d.year - 1 if d.month < 6 else d.year
+
+
+def link_history(con: sqlite3.Connection, link_id: str, rules: Rules = Rules()) -> dict[str, Any]:
+    """A segment, industry or sector over time: revenue pool and metric medians by fiscal year.
+
+    Uses today's placements and shares for every year, so the series shows how today's companies evolved (no
+    survivorship adjustment). Each year's coverage is the share of those companies with a revenue figure for it;
+    a recent year with low coverage is still being filed. Pool growth is like-for-like: only companies with
+    revenue in both years."""
+    idx = ChainIndex(con, _chain_of_link(con, link_id))
+    shares = idx.shares(link_id)
+    data = Data(con)
+    core = {t for t, c in segment(data, shares, rules)["companies"].items() if c["core"]}
+    defs = [d for d in data.defs if d["aggregation"] == "median" and d["visible"]]
+    keys = ["revenue"] + [d["key"] for d in defs if d["key"] != "revenue"]
+    fx = Fx(con)
+    series: dict[str, dict[int, dict[str, float]]] = {}  # ticker -> year -> metric -> value
+    tickers = list(shares)
+    if tickers:
+        rows = con.execute(
+            f"SELECT entity_id, metric_key, period_end, value, unit, source FROM observation "
+            f"WHERE entity_type = 'company' AND entity_id IN ({','.join('?' * len(tickers))}) "
+            f"AND metric_key IN ({','.join('?' * len(keys))}) AND value IS NOT NULL AND source != 'sample' "
+            f"ORDER BY period_end",
+            tickers + keys,
+        ).fetchall()
+        for r in rows:
+            v = r["value"]
+            if r["metric_key"] == "revenue":
+                v, _ = fx.to_usd(v, r["unit"], r["period_end"])
+                if v is None:
+                    continue
+            series.setdefault(r["entity_id"], {}).setdefault(fiscal_year(r["period_end"]), {})[r["metric_key"]] = v
+    years = sorted({y for ys in series.values() for y in ys})
+    with_rev = [t for t in tickers if any("revenue" in m for m in series.get(t, {}).values())]
+    rev = {t: {y: m["revenue"] * shares[t] for y, m in series.get(t, {}).items() if "revenue" in m} for t in tickers}
+    out_years, pool, coverage, growth = [], [], [], []
+    metrics: dict[str, dict[str, list]] = {d["key"]: {"median": [], "p25": [], "p75": [], "n": []} for d in defs}
+    for y in years:
+        have = [t for t in with_rev if y in rev[t]]
+        if not have:
+            continue
+        out_years.append(y)
+        pool.append(sum(rev[t][y] for t in have))
+        coverage.append(len(have) / len(with_rev))
+        both = [t for t in have if y - 1 in rev[t]]
+        prev = sum(rev[t][y - 1] for t in both)
+        growth.append(sum(rev[t][y] for t in both) / prev - 1 if both and prev > 0 else None)
+        for d in defs:
+            vals_all = {t: series[t][y][d["key"]] for t in tickers if d["key"] in series.get(t, {}).get(y, {})}
+            use = [v for t, v in vals_all.items() if t in core]
+            if len(use) < rules.min_median:
+                use = list(vals_all.values())
+            m = metrics[d["key"]]
+            ok = len(use) >= rules.min_median
+            m["median"].append(quantile(use, 0.5) if ok else None)
+            m["p25"].append(quantile(use, 0.25) if ok else None)
+            m["p75"].append(quantile(use, 0.75) if ok else None)
+            m["n"].append(len(use))
+    return {
+        "link_id": link_id,
+        "years": out_years,
+        "pool_usd": pool,
+        "coverage": coverage,
+        # a year counts as complete when at least 80% of the companies have filed it
+        "complete": [c >= 0.8 for c in coverage],
+        "growth_like_for_like": growth,
+        "companies": len(with_rev),
+        "metrics": metrics,
+    }
+
+
 def company_view(con: sqlite3.Connection, ticker: str, rules: Rules = Rules()) -> dict[str, Any]:
     row = con.execute("SELECT * FROM company WHERE ticker = ?", (ticker.upper(),)).fetchone()
     if not row:

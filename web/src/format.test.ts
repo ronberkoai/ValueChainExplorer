@@ -85,5 +85,17 @@ describe("chainNoun", () => {
   it("lowercases a plain first word and keeps acronyms", () => {
     expect(chainNoun("Whole market")).toBe("whole market");
     expect(chainNoun("AI value chain")).toBe("AI value chain");
+    expect(chainNoun("Food & agriculture")).toBe("food & agriculture chain");
+  });
+});
+
+import { niceRange } from "./History";
+describe("niceRange", () => {
+  it("starts bars at zero and pads lines", () => {
+    expect(niceRange([10, 20], true)[0]).toBe(0);
+    const [lo, hi] = niceRange([0.1, 0.3], false);
+    expect(lo).toBeLessThan(0.1);
+    expect(hi).toBeGreaterThan(0.3);
+    expect(niceRange([5, 5], false)[0]).toBeLessThan(5);
   });
 });

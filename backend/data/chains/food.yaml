@@ -1,0 +1,181 @@
+# Food & agriculture value chain, in business-logic order (upstream to downstream). Stage > segment.
+# `share` is the estimated fraction of a company's revenue in that segment (omitted = the whole company).
+# Estimates are first passes from segment disclosures and are marked as estimates in the app.
+id: food
+name: Food & agriculture
+description: From seeds and fertilizer to farm equipment, processing, brands, distribution, retail and restaurants.
+min_companies: 0
+links:
+- id: food-farm-inputs
+  name: Farm Inputs
+  description: What farmers buy to grow crops and raise animals.
+  children:
+  - id: food-s-seeds-crop-protection
+    name: Seeds, Crop Protection & Fertilizer
+    description: Seeds, chemicals and nitrogen, phosphate and potash.
+    companies:
+    - ticker: CTVA
+      name: Corteva, Inc.
+    - ticker: FMC
+      name: FMC CORP
+    - ticker: CF
+      name: CF Industries Holdings, Inc.
+    - ticker: MOS
+      name: MOSAIC CO
+    - ticker: NTR
+      name: Nutrien Ltd.
+    - ticker: IPI
+      name: Intrepid Potash, Inc.
+  - id: food-s-farm-equipment
+    name: Farm Equipment
+    description: Tractors, combines and precision agriculture.
+    companies:
+    - ticker: DE
+      name: DEERE & CO
+      share: 0.75
+    - ticker: AGCO
+      name: AGCO CORP /DE
+    - ticker: CNH
+      name: CNH Industrial N.V.
+    - ticker: LNN
+      name: LINDSAY CORP
+    - ticker: TTC
+      name: TORO CO
+      share: 0.3
+- id: food-processing
+  name: Processing
+  description: Turning crops and livestock into ingredients and food.
+  children:
+  - id: food-s-grain-trading-and-ingredients
+    name: Grain Trading & Ingredients
+    description: Grain origination, oilseed crushing and food ingredients.
+    companies:
+    - ticker: ADM
+      name: Archer-Daniels-Midland Co
+    - ticker: BG
+      name: Bunge Global SA
+    - ticker: ANDE
+      name: Andersons, Inc.
+    - ticker: INGR
+      name: Ingredion Inc
+    - ticker: DAR
+      name: DARLING INGREDIENTS INC.
+  - id: food-s-meat-poultry-and-eggs
+    name: Meat, Poultry & Eggs
+    description: Protein processors.
+    companies:
+    - ticker: TSN
+      name: TYSON FOODS, INC.
+    - ticker: PPC
+      name: PILGRIMS PRIDE CORP
+    - ticker: HRL
+      name: HORMEL FOODS CORP /DE/
+      share: 0.4
+    - ticker: CALM
+      name: CAL-MAINE FOODS INC
+    - ticker: VITL
+      name: Vital Farms, Inc.
+    - ticker: SFD
+      name: SMITHFIELD FOODS INC
+- id: food-brands
+  name: Brands
+  description: Packaged food and beverage makers.
+  children:
+  - id: food-s-packaged-foods
+    name: Packaged Foods
+    description: Snacks, cereals, meals and confectionery.
+    companies:
+    - ticker: MDLZ
+      name: Mondelez International, Inc.
+    - ticker: GIS
+      name: GENERAL MILLS INC
+    - ticker: KHC
+      name: Kraft Heinz Co
+    - ticker: HSY
+      name: HERSHEY CO
+    - ticker: CAG
+      name: CONAGRA BRANDS INC.
+    - ticker: CPB
+      name: CAMPBELL'S Co
+    - ticker: HRL
+      name: HORMEL FOODS CORP /DE/
+      share: 0.6
+    - ticker: SJM
+      name: J M SMUCKER Co
+  - id: food-s-beverages
+    name: Beverages
+    description: Soft drinks, energy drinks, beer, wine and spirits.
+    companies:
+    - ticker: KO
+      name: COCA COLA CO
+    - ticker: PEP
+      name: PEPSICO INC
+      share: 0.4
+    - ticker: KDP
+      name: Keurig Dr Pepper Inc.
+    - ticker: MNST
+      name: Monster Beverage Corp
+    - ticker: STZ
+      name: CONSTELLATION BRANDS, INC.
+    - ticker: TAP
+      name: MOLSON COORS BEVERAGE CO
+    - ticker: BF-B
+      name: BROWN FORMAN CORP
+- id: food-distribution-and-retail
+  name: Distribution & Retail
+  description: Getting food to restaurants and households.
+  children:
+  - id: food-s-food-distribution
+    name: Food Distribution
+    description: Foodservice and grocery wholesalers.
+    companies:
+    - ticker: SYY
+      name: SYSCO CORP
+    - ticker: USFD
+      name: US Foods Holding Corp.
+    - ticker: PFGC
+      name: Performance Food Group Co
+    - ticker: UNFI
+      name: UNITED NATURAL FOODS INC
+    - ticker: CHEF
+      name: Chefs' Warehouse, Inc.
+  - id: food-s-grocery-retail
+    name: Grocery Retail
+    description: Supermarkets, warehouse clubs and the grocery part of mass merchants.
+    companies:
+    - ticker: KR
+      name: KROGER CO
+    - ticker: ACI
+      name: Albertsons Companies, Inc.
+    - ticker: SFM
+      name: Sprouts Farmers Market, Inc.
+    - ticker: WMT
+      name: Walmart Inc.
+      share: 0.6
+    - ticker: COST
+      name: COSTCO WHOLESALE CORP /NEW
+      share: 0.4
+    - ticker: BJ
+      name: BJ's Wholesale Club Holdings, Inc.
+    - ticker: GO
+      name: Grocery Outlet Holding Corp.
+  - id: food-s-restaurants
+    name: Restaurants
+    description: Quick-service and casual dining.
+    companies:
+    - ticker: MCD
+      name: MCDONALDS CORP
+    - ticker: SBUX
+      name: STARBUCKS CORP
+    - ticker: CMG
+      name: CHIPOTLE MEXICAN GRILL INC
+    - ticker: YUM
+      name: YUM BRANDS INC
+    - ticker: DRI
+      name: DARDEN RESTAURANTS INC
+    - ticker: QSR
+      name: Restaurant Brands International Inc.
+    - ticker: DPZ
+      name: DOMINOS PIZZA INC
+    - ticker: TXRH
+      name: Texas Roadhouse, Inc.

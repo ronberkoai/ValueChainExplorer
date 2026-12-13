@@ -15,6 +15,7 @@ import { companyUrl } from "./Company";
 import { aggNote, Bar, MetricCell, ShareValue, Spark } from "./components";
 import { aggValue, axisPos, delta, fiscalYear, fmt, isOutlier, PILLAR_COLORS, pct, reportedSplit, usd } from "./format";
 import { chainUrl, useShell, usePageLabel } from "./shell";
+import History from "./History";
 import Scatter from "./Scatter";
 import { STATIC } from "./static";
 import { useData } from "./useData";
@@ -347,6 +348,7 @@ function SegmentPanel(p: {
           );
         })}
       </div>
+      <History linkId={l.id} defs={p.defs} />
       {l.others.length > 0 && (
         <p className="others">
           <b>Also leading, no SEC figures:</b> {l.others.join(", ")}

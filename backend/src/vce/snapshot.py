@@ -19,6 +19,7 @@ def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> di
     chains = queries.chains(con)
     models = {c["id"]: queries.chain_model(con, c["id"], rules) for c in chains}
     links = {lk["id"]: queries.link_view(con, lk["id"], rules) for m in models.values() for lk in m["links"]}
+    histories = {lid: queries.link_history(con, lid, rules) for lid in links}
     tickers = [r[0] for r in con.execute("SELECT DISTINCT ticker FROM membership ORDER BY ticker")]
     companies = {}
     for t in tickers:
@@ -51,6 +52,7 @@ def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> di
         "status": queries.status(con),
         "models": models,
         "links": links,
+        "histories": histories,
         "companies": companies,
         "company_index": index,
         "valuations": valuations,

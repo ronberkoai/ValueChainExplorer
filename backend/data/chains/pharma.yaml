@@ -1,0 +1,201 @@
+# Pharma & healthcare value chain, in business-logic order (upstream to downstream). Stage > segment.
+# `share` is the estimated fraction of a company's revenue in that segment (omitted = the whole company).
+# Estimates are first passes from segment disclosures and are marked as estimates in the app.
+id: pharma
+name: Pharma & healthcare
+description: From research tools to drug makers, distribution, pharmacy benefits and payers.
+min_companies: 0
+links:
+- id: pharma-research-and-development
+  name: Research & Development
+  description: Instruments, reagents and outsourced research.
+  children:
+  - id: pharma-s-life-science-tools
+    name: Life Science Tools
+    description: Lab instruments, consumables and sequencing.
+    companies:
+    - ticker: TMO
+      name: THERMO FISHER SCIENTIFIC INC.
+      share: 0.5
+    - ticker: DHR
+      name: DANAHER CORP /DE/
+      share: 0.6
+    - ticker: A
+      name: AGILENT TECHNOLOGIES, INC.
+    - ticker: ILMN
+      name: ILLUMINA, INC.
+    - ticker: WAT
+      name: WATERS CORP /DE/
+    - ticker: MTD
+      name: METTLER TOLEDO INTERNATIONAL INC/
+    - ticker: BRKR
+      name: BRUKER CORP
+    - ticker: RVTY
+      name: REVVITY, INC.
+  - id: pharma-s-contract-research-cros
+    name: Contract Research (CROs)
+    description: Clinical trials and preclinical services.
+    companies:
+    - ticker: IQV
+      name: IQVIA HOLDINGS INC.
+    - ticker: ICLR
+      name: ICON PLC
+    - ticker: CRL
+      name: CHARLES RIVER LABORATORIES INTERNATIONAL, INC.
+    - ticker: MEDP
+      name: Medpace Holdings, Inc.
+    - ticker: TMO
+      name: THERMO FISHER SCIENTIFIC INC.
+      share: 0.2
+- id: pharma-drug-makers
+  name: Drug Makers
+  description: Branded, biotech and generic medicines.
+  children:
+  - id: pharma-s-large-pharma
+    name: Large Pharma
+    description: Diversified branded drug makers.
+    companies:
+    - ticker: LLY
+      name: ELI LILLY & Co
+    - ticker: JNJ
+      name: JOHNSON & JOHNSON
+      share: 0.6
+    - ticker: MRK
+      name: Merck & Co., Inc.
+      share: 0.9
+    - ticker: PFE
+      name: PFIZER INC
+    - ticker: ABBV
+      name: AbbVie Inc.
+    - ticker: BMY
+      name: BRISTOL MYERS SQUIBB CO
+    - ticker: AZN
+      name: ASTRAZENECA PLC
+    - ticker: NVS
+      name: NOVARTIS AG
+    - ticker: GSK
+      name: GSK plc
+      share: 0.8
+    - ticker: SNY
+      name: Sanofi
+      share: 0.8
+    - ticker: NVO
+      name: NOVO NORDISK A S
+    - ticker: AMGN
+      name: AMGEN INC
+  - id: pharma-s-biotech
+    name: Biotech
+    description: Biologics, rare disease, gene and RNA medicines.
+    companies:
+    - ticker: VRTX
+      name: VERTEX PHARMACEUTICALS INC / MA
+    - ticker: REGN
+      name: REGENERON PHARMACEUTICALS, INC.
+    - ticker: GILD
+      name: GILEAD SCIENCES, INC.
+    - ticker: BIIB
+      name: BIOGEN INC.
+    - ticker: MRNA
+      name: Moderna, Inc.
+    - ticker: ALNY
+      name: ALNYLAM PHARMACEUTICALS, INC.
+    - ticker: INCY
+      name: INCYTE CORP
+    - ticker: NBIX
+      name: NEUROCRINE BIOSCIENCES INC
+    - ticker: BMRN
+      name: BIOMARIN PHARMACEUTICAL INC
+  - id: pharma-s-generics-and-specialty
+    name: Generics & Specialty
+    description: Generics, biosimilars and specialty pharma.
+    companies:
+    - ticker: TEVA
+      name: TEVA PHARMACEUTICAL INDUSTRIES LTD
+    - ticker: VTRS
+      name: Viatris Inc
+    - ticker: JAZZ
+      name: Jazz Pharmaceuticals plc
+    - ticker: PRGO
+      name: PERRIGO Co plc
+    - ticker: OGN
+      name: Organon & Co.
+    - ticker: ELAN
+      name: Elanco Animal Health Inc
+- id: pharma-manufacturing-and-supply
+  name: Manufacturing & Supply
+  description: Contract manufacturing and drug-delivery components.
+  children:
+  - id: pharma-s-cdmos-and-drug-delivery
+    name: CDMOs & Drug Delivery
+    description: Contract manufacturing, injectables packaging and delivery systems.
+    companies:
+    - ticker: WST
+      name: WEST PHARMACEUTICAL SERVICES INC
+    - ticker: TMO
+      name: THERMO FISHER SCIENTIFIC INC.
+      share: 0.15
+    - ticker: BDX
+      name: BECTON DICKINSON & CO
+      share: 0.25
+    - ticker: AVTR
+      name: Avantor, Inc.
+    - ticker: STE
+      name: STERIS plc
+      share: 0.3
+- id: pharma-distribution-and-dispensing
+  name: Distribution & Dispensing
+  description: Wholesale distribution, pharmacy benefit managers and pharmacies.
+  children:
+  - id: pharma-s-drug-wholesalers
+    name: Drug Wholesalers
+    description: Pharmaceutical distribution.
+    companies:
+    - ticker: MCK
+      name: MCKESSON CORP
+    - ticker: COR
+      name: Cencora, Inc.
+    - ticker: CAH
+      name: CARDINAL HEALTH INC
+    - ticker: HSIC
+      name: HENRY SCHEIN INC
+      share: 0.4
+  - id: pharma-s-pbms-and-pharmacies
+    name: PBMs & Pharmacies
+    description: Pharmacy benefit management and retail pharmacy.
+    companies:
+    - ticker: CVS
+      name: CVS HEALTH Corp
+      share: 0.65
+    - ticker: CI
+      name: Cigna Group
+      share: 0.7
+    - ticker: UNH
+      name: UNITEDHEALTH GROUP INC
+      share: 0.25
+- id: pharma-payers
+  name: Payers
+  description: Health insurers and managed care.
+  children:
+  - id: pharma-s-health-insurers
+    name: Health Insurers
+    description: Commercial, Medicare and Medicaid plans.
+    companies:
+    - ticker: UNH
+      name: UNITEDHEALTH GROUP INC
+      share: 0.5
+    - ticker: ELV
+      name: Elevance Health, Inc.
+    - ticker: CI
+      name: Cigna Group
+      share: 0.3
+    - ticker: HUM
+      name: HUMANA INC
+    - ticker: CNC
+      name: CENTENE CORP
+    - ticker: MOH
+      name: MOLINA HEALTHCARE, INC.
+    - ticker: CVS
+      name: CVS HEALTH Corp
+      share: 0.35
+    - ticker: OSCR
+      name: Oscar Health, Inc.

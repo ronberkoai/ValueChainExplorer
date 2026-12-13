@@ -1,0 +1,171 @@
+# Semiconductors value chain, in business-logic order (upstream to downstream). Stage > segment.
+# `share` is the estimated fraction of a company's revenue in that segment (omitted = the whole company).
+# Estimates are first passes from segment disclosures and are marked as estimates in the app.
+id: semis
+name: Semiconductors
+description: From design tools and equipment to wafers, chips, packaging and distribution.
+min_companies: 0
+links:
+- id: semis-design
+  name: Design
+  description: Software, IP and architectures used to design chips.
+  children:
+  - id: semis-s-eda-software-and-ip
+    name: EDA Software & IP
+    description: Electronic design automation, interface IP and instruction-set licensing.
+    companies:
+    - ticker: SNPS
+      name: Synopsys
+    - ticker: CDNS
+      name: Cadence Design Systems
+    - ticker: ARM
+      name: Arm Holdings
+    - ticker: RMBS
+      name: Rambus
+      share: 0.45
+    - ticker: CEVA
+      name: Ceva
+- id: semis-equipment-and-materials
+  name: Equipment & Materials
+  description: Tools and consumables for the fab.
+  children:
+  - id: semis-s-wafer-fab-equipment
+    name: Wafer Fab Equipment
+    description: Lithography, deposition, etch, inspection and metrology tools.
+    companies:
+    - ticker: ASML
+      name: ASML
+    - ticker: AMAT
+      name: Applied Materials
+    - ticker: LRCX
+      name: Lam Research
+    - ticker: KLAC
+      name: KLA
+    - ticker: ONTO
+      name: Onto Innovation
+    - ticker: ACLS
+      name: Axcelis
+    - ticker: ACMR
+      name: ACM Research
+  - id: semis-s-materials-and-chemicals
+    name: Materials & Chemicals
+    description: Wafers, specialty gases, chemicals, slurries and filtration.
+    companies:
+    - ticker: ENTG
+      name: Entegris
+    - ticker: Q
+      name: Qnity Electronics
+      share: 0.56
+    - ticker: MKSI
+      name: MKS
+      share: 0.35
+    - ticker: LIN
+      name: Linde
+      share: 0.08
+- id: semis-manufacturing
+  name: Manufacturing
+  description: Wafer fabrication, packaging and test.
+  children:
+  - id: semis-s-foundries
+    name: Foundries
+    description: Contract wafer fabrication.
+    companies:
+    - ticker: TSM
+      name: TSMC
+    - ticker: GFS
+      name: GlobalFoundries
+    - ticker: UMC
+      name: United Microelectronics (UMC)
+    - ticker: TSEM
+      name: Tower Semiconductor
+    - ticker: INTC
+      name: Intel
+      share: 0.3
+  - id: semis-s-packaging-and-test
+    name: Packaging & Test
+    description: Outsourced assembly and test, and test equipment.
+    companies:
+    - ticker: AMKR
+      name: Amkor
+    - ticker: ASX
+      name: ASE Technology
+    - ticker: TER
+      name: Teradyne
+      share: 0.7
+    - ticker: COHU
+      name: Cohu
+    - ticker: FORM
+      name: FormFactor
+- id: semis-chips
+  name: Chips
+  description: Chip companies by product family.
+  children:
+  - id: semis-s-compute-and-networking-chips
+    name: Compute & Networking Chips
+    description: GPUs, CPUs, custom accelerators and networking silicon.
+    companies:
+    - ticker: NVDA
+      name: NVIDIA
+    - ticker: AMD
+      name: AMD
+    - ticker: AVGO
+      name: Broadcom
+      share: 0.7
+    - ticker: QCOM
+      name: Qualcomm
+      share: 0.8
+    - ticker: MRVL
+      name: Marvell
+    - ticker: INTC
+      name: Intel
+      share: 0.7
+    - ticker: ALAB
+      name: Astera Labs
+  - id: semis-s-memory-and-storage
+    name: Memory & Storage
+    description: DRAM, NAND flash and storage controllers.
+    companies:
+    - ticker: MU
+      name: Micron Technology
+    - ticker: SNDK
+      name: Sandisk
+    - ticker: SIMO
+      name: Silicon Motion
+    - ticker: STX
+      name: Seagate
+    - ticker: WDC
+      name: Western Digital
+  - id: semis-s-analog-power-and-microcontrollers
+    name: Analog, Power & Microcontrollers
+    description: Analog, mixed-signal, power and embedded processors.
+    companies:
+    - ticker: TXN
+      name: Texas Instruments
+    - ticker: ADI
+      name: Analog Devices
+    - ticker: 'ON'
+      name: onsemi
+    - ticker: NXPI
+      name: NXP Semiconductors
+    - ticker: MCHP
+      name: Microchip Technology
+    - ticker: MPWR
+      name: Monolithic Power Systems
+    - ticker: STM
+      name: STMicroelectronics N.V.
+- id: semis-distribution
+  name: Distribution
+  description: Electronic component distribution.
+  children:
+  - id: semis-s-component-distributors
+    name: Component Distributors
+    description: Distributors of chips and passive components.
+    companies:
+    - ticker: ARW
+      name: ARROW ELECTRONICS, INC.
+      share: 0.45
+    - ticker: AVT
+      name: AVNET INC
+    - ticker: RS
+      name: RELIANCE, INC.
+      share: 0.02

@@ -1,0 +1,201 @@
+// History of a segment, industry or sector: revenue pool and a metric's median by fiscal year.
+import { useState } from "react";
+import { api, rulesQuery, type LinkHistory, type MetricDef } from "./api";
+import { fmt, pct, usd } from "./format";
+import { useShell } from "./shell";
+import { useData } from "./useData";
+
+const W = 560;
+const H = 150;
+const PAD = { l: 44, r: 12, t: 16, b: 34 };
+
+/** x position of the i-th of n years, in the middle of its slot. */
+const xAt = (i: number, n: number) => PAD.l + ((i + 0.5) * (W - PAD.l - PAD.r)) / n;
+
+export function niceRange(vals: number[], zero: boolean): [number, number] {
+  let lo = Math.min(...vals, zero ? 0 : Infinity);
+  let hi = Math.max(...vals, zero ? 0 : -Infinity);
+  if (lo === hi) [lo, hi] = [lo - Math.abs(lo || 1) * 0.1, hi + Math.abs(hi || 1) * 0.1];
+  const pad = (hi - lo) * 0.08;
+  return [zero && lo >= 0 ? 0 : lo - pad, hi + pad];
+}
+
+export default function History(p: { linkId: string; defs: MetricDef[]; defaultMetric?: string }) {
+  const { rules } = useShell();
+  const h = useData(`history:${p.linkId}:${rulesQuery(rules)}`, () => api.linkHistory(p.linkId, rules));
+  const [key, setKey] = useState(p.defaultMetric ?? "operating_margin");
+  if (h.error) return null;
+  if (!h.data) return <section className="history"><div className="skeleton" style={{ height: 160 }} /></section>;
+  const d = h.data;
+  if (d.years.length < 2) return null;
+  const def = p.defs.find((x) => x.key === key) ?? p.defs[0];
+  return (
+    <section className="history" aria-label="History">
+      <div className="hist-head">
+        <h3>History</h3>
+        <span className="muted">
+          Today's {d.companies} companies by fiscal year. Faded years are still being filed.
+        </span>
+      </div>
+      <div className="hist-grid">
+        <PoolChart d={d} />
+        <MedianChart d={d} def={def} />
+      </div>
+      <div className="hist-pick" role="group" aria-label="Metric shown over time">
+        {p.defs
+          .filter((x) => d.metrics[x.key])
+          .map((x) => (
+            <button key={x.key} className={`chip${x.key === def.key ? " on" : ""}`} aria-pressed={x.key === def.key} onClick={() => setKey(x.key)}>
+              {x.short || x.label}
+            </button>
+          ))}
+      </div>
+      <details className="hist-table">
+        <summary>Table</summary>
+        <HistoryTable d={d} def={def} />
+      </details>
+    </section>
+  );
+}
+
+function PoolChart({ d }: { d: LinkHistory }) {
+  const n = d.years.length;
+  const [, hi] = niceRange(d.pool_usd, true);
+  const y = (v: number) => PAD.t + (1 - v / hi) * (H - PAD.t - PAD.b);
+  const bw = Math.min(36, ((W - PAD.l - PAD.r) / n) * 0.55);
+  return (
+    <figure className="hist-fig">
+      <figcaption>
+        Revenue pool <span className="muted">· like-for-like growth below</span>
+      </figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Revenue pool by fiscal year">
+        <line x1={PAD.l} x2={W - PAD.r} y1={y(0)} y2={y(0)} className="axis" />
+        <text x={PAD.l - 6} y={y(hi) + 4} className="tick" textAnchor="end">{usd(hi)}</text>
+        {d.years.map((yr, i) => {
+          const v = d.pool_usd[i];
+          const x = xAt(i, n);
+          const g = d.growth_like_for_like[i];
+          return (
+            <g key={yr} className={d.complete[i] ? "" : "partial"}>
+              <rect x={x - bw / 2} y={y(v)} width={bw} height={Math.max(1, y(0) - y(v))} rx={4} className="bar">
+                <title>
+                  {`FY${yr}: ${usd(v)} from ${Math.round(d.coverage[i] * d.companies)} of ${d.companies} companies` +
+                    (g != null ? ` · like-for-like growth ${pct(g, 1)}` : "") +
+                    (d.complete[i] ? "" : " · still being filed")}
+                </title>
+              </rect>
+              {i === n - 1 || i === 0 ? (
+                <text x={x} y={y(v) - 4} className="val" textAnchor="middle">{usd(v)}</text>
+              ) : null}
+              <text x={x} y={H - PAD.b + 14} className="tick" textAnchor="middle">{yr}</text>
+              {g != null && (
+                <text x={x} y={H - PAD.b + 27} className={`tick ${g < 0 ? "neg" : "pos"}`} textAnchor="middle">
+                  {g >= 0 ? "+" : ""}
+                  {pct(g)}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+    </figure>
+  );
+}
+
+function MedianChart({ d, def }: { d: LinkHistory; def: MetricDef }) {
+  const m = d.metrics[def.key];
+  const n = d.years.length;
+  const pts = d.years.map((yr, i) => ({ yr, i, v: m.median[i], lo: m.p25[i], hi: m.p75[i], ok: d.complete[i] }));
+  const have = pts.filter((q) => q.v != null);
+  if (have.length < 2)
+    return (
+      <figure className="hist-fig">
+        <figcaption>{def.label}</figcaption>
+        <p className="note">Fewer than five companies report this in most years, so there is no median to chart.</p>
+      </figure>
+    );
+  const all = have.flatMap((q) => [q.v!, q.lo ?? q.v!, q.hi ?? q.v!]);
+  const [lo, hi] = niceRange(all, false);
+  const y = (v: number) => PAD.t + (1 - (v - lo) / (hi - lo)) * (H - PAD.t - PAD.b);
+  const band =
+    have
+      .map((q, j) => `${j ? "L" : "M"}${xAt(q.i, n)},${y(q.hi ?? q.v!)}`)
+      .join("") +
+    [...have]
+      .reverse()
+      .map((q) => `L${xAt(q.i, n)},${y(q.lo ?? q.v!)}`)
+      .join("") +
+    "Z";
+  // solid line through complete years, dashed into a year still being filed
+  const segs = have.slice(1).map((q, j) => {
+    const a = have[j];
+    return (
+      <line key={q.yr} x1={xAt(a.i, n)} y1={y(a.v!)} x2={xAt(q.i, n)} y2={y(q.v!)} className={`line${q.ok && a.ok ? "" : " dashed"}`} />
+    );
+  });
+  return (
+    <figure className="hist-fig">
+      <figcaption>
+        {def.label} <span className="muted">· median and middle half</span>
+      </figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${def.label} median by fiscal year`}>
+        {lo < 0 && hi > 0 && <line x1={PAD.l} x2={W - PAD.r} y1={y(0)} y2={y(0)} className="axis" />}
+        <text x={PAD.l - 6} y={y(hi) + 4} className="tick" textAnchor="end">{fmt(def, hi)}</text>
+        <text x={PAD.l - 6} y={y(lo)} className="tick" textAnchor="end">{fmt(def, lo)}</text>
+        <path d={band} className="band" />
+        {segs}
+        {pts.map((q) => (
+          <g key={q.yr} className={q.ok ? "" : "partial"}>
+            <text x={xAt(q.i, n)} y={H - PAD.b + 14} className="tick" textAnchor="middle">{q.yr}</text>
+            {q.v != null && (
+              <circle cx={xAt(q.i, n)} cy={y(q.v)} r={4.5} className="dot">
+                <title>
+                  {`FY${q.yr}: median ${fmt(def, q.v)}` +
+                    (q.lo != null && q.hi != null ? `, middle half ${fmt(def, q.lo)} to ${fmt(def, q.hi)}` : "") +
+                    ` · ${m.n[q.i]} companies` +
+                    (q.ok ? "" : " · still being filed")}
+                </title>
+              </circle>
+            )}
+          </g>
+        ))}
+        {(() => {
+          const last = have[have.length - 1];
+          return (
+            <text x={xAt(last.i, n)} y={y(last.v!) - 9} className="val" textAnchor="middle">{fmt(def, last.v)}</text>
+          );
+        })()}
+      </svg>
+    </figure>
+  );
+}
+
+function HistoryTable({ d, def }: { d: LinkHistory; def: MetricDef }) {
+  const m = d.metrics[def.key];
+  return (
+    <table className="tbl">
+      <thead>
+        <tr>
+          <th>Fiscal year</th>
+          <th>Revenue pool</th>
+          <th>Like-for-like growth</th>
+          <th>Coverage</th>
+          <th>{def.label} median</th>
+          <th>Companies</th>
+        </tr>
+      </thead>
+      <tbody>
+        {d.years.map((yr, i) => (
+          <tr key={yr}>
+            <td>{yr}</td>
+            <td>{usd(d.pool_usd[i])}</td>
+            <td>{d.growth_like_for_like[i] == null ? "–" : pct(d.growth_like_for_like[i], 1)}</td>
+            <td>{pct(d.coverage[i])}</td>
+            <td>{fmt(def, m.median[i])}</td>
+            <td>{m.n[i]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

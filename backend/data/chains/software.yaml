@@ -1,0 +1,160 @@
+# Cloud & software value chain, in business-logic order (upstream to downstream). Stage > segment.
+# `share` is the estimated fraction of a company's revenue in that segment (omitted = the whole company).
+# Estimates are first passes from segment disclosures and are marked as estimates in the app.
+id: software
+name: Cloud & software
+description: From cloud infrastructure to data platforms, security, applications and IT services.
+min_companies: 0
+links:
+- id: software-infrastructure
+  name: Infrastructure
+  description: Public cloud and hosting.
+  children:
+  - id: software-s-public-cloud
+    name: Public Cloud
+    description: Infrastructure and platform as a service.
+    companies:
+    - ticker: AMZN
+      name: Amazon
+      share: 0.17
+    - ticker: MSFT
+      name: Microsoft
+      share: 0.42
+    - ticker: GOOGL
+      name: Alphabet
+      share: 0.15
+    - ticker: ORCL
+      name: Oracle
+      share: 0.3
+    - ticker: IBM
+      name: IBM
+      share: 0.1
+    - ticker: DOCN
+      name: DigitalOcean
+- id: software-platforms
+  name: Platforms
+  description: Data, developer and observability platforms.
+  children:
+  - id: software-s-data-and-analytics
+    name: Data & Analytics
+    description: Data warehouses, databases, streaming and analytics.
+    companies:
+    - ticker: SNOW
+      name: Snowflake
+    - ticker: MDB
+      name: MongoDB
+    - ticker: ESTC
+      name: Elastic
+    - ticker: PLTR
+      name: Palantir
+    - ticker: TDC
+      name: Teradata
+  - id: software-s-developer-and-observability
+    name: Developer & Observability
+    description: DevOps, collaboration and monitoring tools.
+    companies:
+    - ticker: DDOG
+      name: Datadog
+    - ticker: TEAM
+      name: Atlassian
+    - ticker: GTLB
+      name: GitLab
+    - ticker: DT
+      name: Dynatrace
+    - ticker: FROG
+      name: JFrog
+    - ticker: MNDY
+      name: monday.com Ltd.
+- id: software-security
+  name: Security
+  description: Cybersecurity software.
+  children:
+  - id: software-s-cybersecurity
+    name: Cybersecurity
+    description: Endpoint, network, cloud and identity security.
+    companies:
+    - ticker: CRWD
+      name: Crowdstrike
+    - ticker: PANW
+      name: Palo Alto Networks
+    - ticker: FTNT
+      name: Fortinet, Inc.
+    - ticker: ZS
+      name: Zscaler
+    - ticker: NET
+      name: Cloudflare
+    - ticker: OKTA
+      name: Okta, Inc.
+    - ticker: CHKP
+      name: CHECK POINT SOFTWARE TECHNOLOGIES LTD
+    - ticker: S
+      name: SentinelOne
+    - ticker: TENB
+      name: Tenable Holdings, Inc.
+- id: software-applications
+  name: Applications
+  description: Business and vertical software.
+  children:
+  - id: software-s-business-applications
+    name: Business Applications
+    description: CRM, ERP, HR, finance and workflow.
+    companies:
+    - ticker: CRM
+      name: Salesforce
+    - ticker: NOW
+      name: ServiceNow
+    - ticker: WDAY
+      name: Workday
+    - ticker: ADBE
+      name: Adobe
+    - ticker: INTU
+      name: Intuit
+    - ticker: SAP
+      name: SAP SE
+    - ticker: HUBS
+      name: HubSpot
+    - ticker: MSFT
+      name: Microsoft
+      share: 0.4
+  - id: software-s-vertical-and-industrial-software
+    name: Vertical & Industrial Software
+    description: Software for specific industries, engineering and design.
+    companies:
+    - ticker: VEEV
+      name: Veeva Systems
+    - ticker: TYL
+      name: TYLER TECHNOLOGIES INC
+    - ticker: ADSK
+      name: Autodesk, Inc.
+    - ticker: PTC
+      name: PTC INC.
+    - ticker: ROP
+      name: ROPER TECHNOLOGIES INC
+      share: 0.6
+    - ticker: SSNC
+      name: SS&C Technologies Holdings Inc
+    - ticker: GWRE
+      name: Guidewire Software, Inc.
+- id: software-services
+  name: Services
+  description: IT consulting and outsourcing.
+  children:
+  - id: software-s-it-services
+    name: IT Services
+    description: Consulting, systems integration and outsourcing.
+    companies:
+    - ticker: ACN
+      name: Accenture plc
+    - ticker: IBM
+      name: IBM
+      share: 0.3
+    - ticker: CTSH
+      name: COGNIZANT TECHNOLOGY SOLUTIONS CORP
+    - ticker: INFY
+      name: Infosys Ltd
+    - ticker: EPAM
+      name: EPAM Systems, Inc.
+    - ticker: WIT
+      name: WIPRO LTD
+    - ticker: GIB
+      name: CGI INC
