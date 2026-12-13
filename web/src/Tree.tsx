@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, rulesQuery, type Model, type ModelLink, type SubName } from "./api";
 import { modelIndex } from "./Explorer";
-import { aggValue, heat, heatInk, pct, usd } from "./format";
+import { aggValue, chainNoun, heat, heatInk, pct, usd } from "./format";
 import { chainUrl, useShell, usePageLabel } from "./shell";
 import { useData } from "./useData";
 
@@ -40,7 +40,7 @@ export default function Tree() {
   return (
     <section className="band">
       <div className="head">
-        <h1>The full AI value chain</h1>
+        <h1>The full {chainNoun(m.name)}</h1>
         <p>
           {m.links.length} segments with figures {"·"} {count} descriptive sub-segments {"·"} companies {"·"} revenue pool {"·"} median
           operating margin

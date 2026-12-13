@@ -1,0 +1,26 @@
+name: live
+
+# Checks against the real sources the offline tests replace with fixtures: SEC EDGAR and Damodaran's datasets.
+# Run it from the Actions tab (Run workflow). Needs the repository secret SEC_USER_AGENT ("Name you@domain").
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: "3.12" }
+      - run: git config --global url."https://x-access-token:${{ secrets.FINKIT_TOKEN }}@github.com/".insteadOf "https://github.com/"
+      - run: uv sync --locked
+      - run: uv run pytest -m live -q -rs
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}

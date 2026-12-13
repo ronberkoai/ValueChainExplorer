@@ -1,0 +1,4039 @@
+# Whole market: sector > industry > segment, upstream to downstream within each sector. Our own taxonomy.
+#
+# Segment `attributes`:
+#   sic      SEC Standard Industrial Classification codes or ranges whose filers land here by default
+#   include  tickers placed here whatever their SIC code (companies whose code is too broad or misleading)
+# `companies` is written by `vce place market` from SEC data (largest filers by revenue per segment);
+# edit by hand afterwards if needed. A company placed by SIC counts wholly in its segment (share 1).
+id: market
+name: Whole market
+description: 'All sectors of the US-listed market: 11 sectors, 48 industries, 158 segments.'
+min_companies: 0
+links:
+- id: mk-energy
+  name: Energy
+  description: Finding, producing, moving and refining fossil and alternative fuels.
+  children:
+  - id: mi-oil-and-gas-production
+    name: Oil & Gas Production
+    description: 'Upstream: exploration, development and production of crude oil and natural gas.'
+    children:
+    - id: ms-integrated-oil-and-gas
+      name: Integrated Oil & Gas
+      description: Majors that span production, refining, chemicals and marketing.
+      attributes:
+        include: XOM CVX SHEL BP TTE EQNR E PBR SU CVE IMO
+      companies:
+      - ticker: XOM
+        name: ExxonMobil Holdings Corp
+      - ticker: CVX
+        name: CHEVRON CORP
+      - ticker: SHEL
+        name: Shell plc
+      - ticker: BP
+        name: BP PLC
+      - ticker: TTE
+        name: TotalEnergies SE
+      - ticker: EQNR
+        name: EQUINOR ASA
+      - ticker: E
+        name: ENI SPA
+      - ticker: PBR
+        name: PETROBRAS - PETROLEO BRASILEIRO SA
+      - ticker: SU
+        name: SUNCOR ENERGY INC
+      - ticker: CVE
+        name: CENOVUS ENERGY INC.
+      - ticker: IMO
+        name: IMPERIAL OIL LTD
+    - id: ms-exploration-and-production
+      name: Exploration & Production
+      description: Independent producers of crude oil, natural gas and NGLs.
+      attributes:
+        sic: '1311'
+        include: COP
+      companies:
+      - ticker: COP
+        name: CONOCOPHILLIPS
+      - ticker: EOG
+        name: EOG RESOURCES INC
+      - ticker: OXY
+        name: OCCIDENTAL PETROLEUM CORP /DE/
+      - ticker: DVN
+        name: DEVON ENERGY CORP/DE
+      - ticker: FANG
+        name: Diamondback Energy, Inc.
+      - ticker: EXE
+        name: EXPAND ENERGY Corp
+      - ticker: OVV
+        name: Ovintiv Inc.
+      - ticker: EQT
+        name: EQT Corp
+      - ticker: AR
+        name: ANTERO RESOURCES Corp
+      - ticker: PR
+        name: Permian Resources Corp
+    - id: ms-royalty-and-mineral-interests
+      name: Royalty & Mineral Interests
+      description: Owners of mineral and royalty rights who collect a share of production.
+      attributes:
+        sic: 6792 6795
+        include: TPL BSM VNOM
+      companies:
+      - ticker: TPL
+        name: Texas Pacific Land Corp
+      - ticker: BSM
+        name: Black Stone Minerals, L.P.
+      - ticker: VNOM
+        name: Viper Energy, Inc.
+      - ticker: LB
+        name: LandBridge Corp
+  - id: mi-oilfield-services-and-equipment
+    name: Oilfield Services & Equipment
+    description: Contractors and suppliers that drill and complete wells.
+    children:
+    - id: ms-drilling-contractors
+      name: Drilling Contractors
+      description: Land and offshore rigs leased to producers.
+      attributes:
+        sic: '1381'
+      companies:
+      - ticker: PTEN
+        name: PATTERSON UTI ENERGY INC
+      - ticker: RIG
+        name: Transocean Ltd.
+      - ticker: HP
+        name: Helmerich & Payne, Inc.
+      - ticker: NE
+        name: Noble Corp plc
+      - ticker: NBR
+        name: NABORS INDUSTRIES LTD
+      - ticker: VAL
+        name: Valaris Ltd
+      - ticker: SDRL
+        name: SEADRILL Ltd
+      - ticker: BORR
+        name: Borr Drilling Ltd
+      - ticker: HPK
+        name: HighPeak Energy, Inc.
+    - id: ms-oilfield-services
+      name: Oilfield Services
+      description: Well completion, pressure pumping, seismic and production services.
+      attributes:
+        sic: 1382 1389
+        include: SLB HAL BKR
+      companies:
+      - ticker: SLB
+        name: SLB LIMITED/NV
+      - ticker: HAL
+        name: HALLIBURTON CO
+      - ticker: BKR
+        name: Baker Hughes Co
+      - ticker: LBRT
+        name: Liberty Energy Inc.
+      - ticker: OII
+        name: OCEANEERING INTERNATIONAL INC
+      - ticker: ACDC
+        name: ProFrac Holding Corp.
+      - ticker: RES
+        name: RPC INC
+      - ticker: WTTR
+        name: Select Water Solutions, Inc.
+      - ticker: NESR
+        name: National Energy Services Reunited Corp.
+      - ticker: HOS
+        name: HORNBECK OFFSHORE SERVICES, INC.
+    - id: ms-oilfield-equipment
+      name: Oilfield Equipment
+      description: Drilling, wellhead and subsea equipment makers.
+      attributes:
+        sic: '3533'
+      companies:
+      - ticker: FTI
+        name: TechnipFMC plc
+      - ticker: NOV
+        name: NOV Inc.
+      - ticker: WFRD
+        name: Weatherford International Corp
+      - ticker: DNOW
+        name: DNOW Inc.
+      - ticker: WHD
+        name: Cactus, Inc.
+      - ticker: INVX
+        name: Innovex International, Inc.
+      - ticker: FET
+        name: FORUM ENERGY TECHNOLOGIES, INC.
+      - ticker: FLOC
+        name: Flowco Holdings Inc.
+      - ticker: OIS
+        name: OIL STATES INTERNATIONAL, INC
+      - ticker: SEI
+        name: Solaris Energy Infrastructure, Inc.
+  - id: mi-midstream
+    name: Midstream
+    description: Gathering, processing, pipelines, storage and export of oil and gas.
+    children:
+    - id: ms-pipelines-and-storage
+      name: Pipelines & Storage
+      description: Crude, product and natural gas pipelines, terminals and storage.
+      attributes:
+        sic: 4610-4619 4922 4923
+        include: KMI WMB OKE ET EPD MPLX PAA ENB TRP
+      companies:
+      - ticker: KMI
+        name: KINDER MORGAN, INC.
+      - ticker: WMB
+        name: WILLIAMS COMPANIES, INC.
+      - ticker: OKE
+        name: ONEOK INC /NEW/
+      - ticker: ET
+        name: Energy Transfer LP
+      - ticker: EPD
+        name: ENTERPRISE PRODUCTS PARTNERS L.P.
+      - ticker: MPLX
+        name: MPLX LP
+      - ticker: PAA
+        name: PLAINS ALL AMERICAN PIPELINE LP
+      - ticker: ENB
+        name: ENBRIDGE INC
+      - ticker: TRP
+        name: TC ENERGY CORP
+      - ticker: PAGP
+        name: PLAINS GP HOLDINGS LP
+    - id: ms-lng-and-gas-export
+      name: LNG & Gas Export
+      description: Liquefaction and export of natural gas.
+      attributes:
+        include: LNG CQP NFE NEXT VG
+      companies:
+      - ticker: LNG
+        name: Cheniere Energy, Inc.
+      - ticker: CQP
+        name: Cheniere Energy Partners, L.P.
+      - ticker: NFE
+        name: New Fortress Energy Inc.
+      - ticker: NEXT
+        name: NextDecade Corp
+      - ticker: VG
+        name: Venture Global, Inc.
+  - id: mi-refining-and-fuel-marketing
+    name: Refining & Fuel Marketing
+    description: 'Downstream: turning crude into fuels and selling them.'
+    children:
+    - id: ms-refining
+      name: Refining
+      description: Refiners of crude oil into gasoline, diesel, jet fuel and other products.
+      attributes:
+        sic: 2911 2990
+        include: PARR
+      companies:
+      - ticker: PARR
+        name: PAR PACIFIC HOLDINGS, INC.
+      - ticker: MPC
+        name: Marathon Petroleum Corp
+      - ticker: PSX
+        name: Phillips 66
+      - ticker: VLO
+        name: VALERO ENERGY CORP/TX
+      - ticker: PBF
+        name: PBF Energy Inc.
+      - ticker: DK
+        name: Delek US Holdings, Inc.
+      - ticker: IEP
+        name: ICAHN ENTERPRISES L.P.
+      - ticker: CVI
+        name: CVR ENERGY INC
+      - ticker: CLMT
+        name: Calumet, Inc. /DE
+      - ticker: KWR
+        name: QUAKER CHEMICAL CORP
+    - id: ms-fuel-distribution-and-marketing
+      name: Fuel Distribution & Marketing
+      description: Wholesale and retail distribution of fuels.
+      attributes:
+        sic: 5171 5172
+        include: SUN SUNC
+      companies:
+      - ticker: SUN
+        name: Sunoco LP
+      - ticker: SUNC
+        name: SunocoCorp LLC
+      - ticker: WKC
+        name: WORLD KINECT CORP
+      - ticker: GLP
+        name: GLOBAL PARTNERS LP
+      - ticker: CAPL
+        name: CrossAmerica Partners LP
+      - ticker: MMLP
+        name: MARTIN MIDSTREAM PARTNERS L.P.
+      - ticker: TMDE
+        name: TMD Energy Ltd
+      - ticker: BANL
+        name: CBL International Ltd
+      - ticker: DLXY
+        name: Delixy Holdings Ltd
+      - ticker: UFG
+        name: Uni-Fuels Holdings Ltd
+  - id: mi-coal-uranium-and-alternative-fuels
+    name: Coal, Uranium & Alternative Fuels
+    description: Solid fuels, nuclear fuel and renewable fuels.
+    children:
+    - id: ms-coal
+      name: Coal
+      description: Thermal and metallurgical coal miners.
+      attributes:
+        sic: 1220-1222
+      companies:
+      - ticker: CNR
+        name: Core Natural Resources, Inc.
+      - ticker: BTU
+        name: PEABODY ENERGY CORP
+      - ticker: ARLP
+        name: ALLIANCE RESOURCE PARTNERS LP
+      - ticker: AMR
+        name: Alpha Metallurgical Resources, Inc.
+      - ticker: HCC
+        name: WARRIOR MET COAL, INC.
+      - ticker: METC
+        name: Ramaco Resources, Inc.
+      - ticker: NC
+        name: NACCO INDUSTRIES INC
+      - ticker: NRP
+        name: NATURAL RESOURCE PARTNERS LP
+    - id: ms-uranium-and-nuclear-fuel
+      name: Uranium & Nuclear Fuel
+      description: Uranium mining, conversion and enrichment.
+      attributes:
+        sic: '1094'
+        include: CCJ UEC UUUU LEU NXE DNN
+      companies:
+      - ticker: CCJ
+        name: CAMECO CORP
+      - ticker: UEC
+        name: URANIUM ENERGY CORP
+      - ticker: UUUU
+        name: ENERGY FUELS INC
+      - ticker: LEU
+        name: CENTRUS ENERGY CORP
+      - ticker: NXE
+        name: NexGen Energy Ltd.
+      - ticker: DNN
+        name: DENISON MINES CORP.
+    - id: ms-renewable-fuels
+      name: Renewable Fuels
+      description: Ethanol, renewable diesel, renewable natural gas and biofuels.
+      attributes:
+        sic: '2860'
+        include: GPRE REX GEVO DAR OPAL CLNE
+      companies:
+      - ticker: GPRE
+        name: Green Plains Inc.
+      - ticker: REX
+        name: REX AMERICAN RESOURCES Corp
+      - ticker: GEVO
+        name: Gevo, Inc.
+      - ticker: DAR
+        name: DARLING INGREDIENTS INC.
+      - ticker: OPAL
+        name: OPAL Fuels Inc.
+      - ticker: CLNE
+        name: Clean Energy Fuels Corp.
+      - ticker: NEU
+        name: NEWMARKET CORP
+      - ticker: SXT
+        name: SENSIENT TECHNOLOGIES CORP
+      - ticker: WLKP
+        name: Westlake Chemical Partners LP
+      - ticker: ALTO
+        name: Alto Ingredients, Inc.
+  - id: mi-clean-energy-equipment
+    name: Clean Energy Equipment
+    description: Equipment for solar, wind, hydrogen and fuel cells.
+    children:
+    - id: ms-solar-equipment-and-installers
+      name: Solar Equipment & Installers
+      description: Modules, inverters, trackers and residential solar.
+      attributes:
+        include: FSLR ENPH SEDG RUN ARRY NXT SHLS CSIQ JKS
+      companies:
+      - ticker: FSLR
+        name: FIRST SOLAR, INC.
+      - ticker: ENPH
+        name: Enphase Energy, Inc.
+      - ticker: SEDG
+        name: SOLAREDGE TECHNOLOGIES, INC.
+      - ticker: RUN
+        name: Sunrun Inc.
+      - ticker: ARRY
+        name: Array Technologies, Inc.
+      - ticker: NXT
+        name: Nextpower Inc.
+      - ticker: SHLS
+        name: Shoals Technologies Group, Inc.
+      - ticker: CSIQ
+        name: Canadian Solar Inc.
+      - ticker: JKS
+        name: Jinko Holdings Ltd
+    - id: ms-hydrogen-fuel-cells-and-wind
+      name: Hydrogen, Fuel Cells & Wind
+      description: Electrolyzers, fuel cells and wind equipment.
+      attributes:
+        include: PLUG BE FCEL BLDP
+      companies:
+      - ticker: PLUG
+        name: PLUG POWER INC
+      - ticker: BE
+        name: Bloom Energy Corp
+      - ticker: FCEL
+        name: FUELCELL ENERGY INC
+      - ticker: BLDP
+        name: Ballard Power Systems Inc.
+- id: mk-materials
+  name: Materials
+  description: Chemicals, metals, construction materials, packaging and forest products.
+  children:
+  - id: mi-chemicals
+    name: Chemicals
+    description: Commodity, specialty and agricultural chemicals and industrial gases.
+    children:
+    - id: ms-commodity-chemicals-and-plastics
+      name: Commodity Chemicals & Plastics
+      description: Basic chemicals, petrochemicals and plastic resins.
+      attributes:
+        sic: 2800-2829 2860-2869
+        include: DOW LYB WLK OLN HUN
+      companies:
+      - ticker: DOW
+        name: DOW INC.
+      - ticker: LYB
+        name: LyondellBasell Industries N.V.
+      - ticker: WLK
+        name: WESTLAKE CORP
+      - ticker: OLN
+        name: OLIN Corp
+      - ticker: HUN
+        name: Huntsman CORP
+      - ticker: DD
+        name: DuPont de Nemours, Inc.
+      - ticker: CC
+        name: Chemours Co
+      - ticker: SOLS
+        name: Solstice Advanced Materials Inc.
+      - ticker: AVNT
+        name: AVIENT CORP
+      - ticker: TROX
+        name: Tronox Holdings plc
+    - id: ms-specialty-chemicals-and-coatings
+      name: Specialty Chemicals & Coatings
+      description: Paints, coatings, adhesives, additives and performance chemicals.
+      attributes:
+        sic: 2850-2859 2890-2899
+        include: SHW PPG RPM ECL IFF ALB EMN CE AXTA
+      companies:
+      - ticker: SHW
+        name: SHERWIN WILLIAMS CO
+      - ticker: PPG
+        name: PPG INDUSTRIES INC
+      - ticker: RPM
+        name: RPM INTERNATIONAL INC/DE/
+      - ticker: ECL
+        name: ECOLAB INC.
+      - ticker: IFF
+        name: INTERNATIONAL FLAVORS & FRAGRANCES INC
+      - ticker: ALB
+        name: ALBEMARLE CORP
+      - ticker: EMN
+        name: EASTMAN CHEMICAL CO
+      - ticker: CE
+        name: Celanese Corp
+      - ticker: AXTA
+        name: Axalta Coating Systems Ltd.
+      - ticker: CBT
+        name: CABOT CORP
+    - id: ms-fertilizers-and-agricultural
+      name: Fertilizers & Agricultural Chemicals
+      description: Nitrogen, phosphate, potash and crop protection.
+      attributes:
+        sic: 2870-2879
+        include: CF MOS NTR FMC CTVA
+      companies:
+      - ticker: CF
+        name: CF Industries Holdings, Inc.
+      - ticker: MOS
+        name: MOSAIC CO
+      - ticker: NTR
+        name: Nutrien Ltd.
+      - ticker: FMC
+        name: FMC CORP
+      - ticker: CTVA
+        name: Corteva, Inc.
+      - ticker: SMG
+        name: SCOTTS MIRACLE-GRO CO
+      - ticker: UAN
+        name: CVR PARTNERS, LP
+      - ticker: AVD
+        name: AMERICAN VANGUARD CORP
+    - id: ms-industrial-gases
+      name: Industrial Gases
+      description: Oxygen, nitrogen, hydrogen and specialty gases.
+      attributes:
+        include: LIN APD
+      companies:
+      - ticker: LIN
+        name: LINDE PLC
+      - ticker: APD
+        name: Air Products & Chemicals, Inc.
+  - id: mi-metals-and-mining
+    name: Metals & Mining
+    description: Iron and steel, base and precious metals, critical minerals.
+    children:
+    - id: ms-steel-and-iron-ore
+      name: Steel & Iron Ore
+      description: Steelmakers, mini-mills and iron ore miners.
+      attributes:
+        sic: 1010-1011 3310-3329
+        include: NUE STLD CLF RS CMC
+      companies:
+      - ticker: NUE
+        name: NUCOR CORP
+      - ticker: STLD
+        name: STEEL DYNAMICS INC
+      - ticker: CLF
+        name: CLEVELAND-CLIFFS INC.
+      - ticker: RS
+        name: RELIANCE, INC.
+      - ticker: CMC
+        name: COMMERCIAL METALS Co
+      - ticker: ATI
+        name: ATI INC
+      - ticker: WS
+        name: Worthington Steel, Inc.
+      - ticker: CRS
+        name: CARPENTER TECHNOLOGY CORP
+      - ticker: SXC
+        name: SunCoke Energy, Inc.
+      - ticker: TWI
+        name: TITAN INTERNATIONAL INC
+    - id: ms-aluminum-and-base-metals
+      name: Aluminum & Base Metals
+      description: Aluminum, copper and other nonferrous metals.
+      attributes:
+        sic: 1020-1029 3330-3356 3360-3399
+        include: AA CENX FCX SCCO TECK KALU
+      companies:
+      - ticker: AA
+        name: Alcoa Corp
+      - ticker: CENX
+        name: CENTURY ALUMINUM CO
+      - ticker: FCX
+        name: FREEPORT-MCMORAN INC
+      - ticker: SCCO
+        name: SOUTHERN COPPER CORP/
+      - ticker: TECK
+        name: TECK RESOURCES LTD
+      - ticker: KALU
+        name: KAISER ALUMINUM CORP
+      - ticker: CSTM
+        name: CONSTELLIUM SE
+      - ticker: MLI
+        name: MUELLER INDUSTRIES INC
+      - ticker: NX
+        name: Quanex Building Products CORP
+      - ticker: MATW
+        name: MATTHEWS INTERNATIONAL CORP
+    - id: ms-gold-silver-and-precious-metals
+      name: Gold, Silver & Precious Metals
+      description: Gold, silver and platinum-group miners and streamers.
+      attributes:
+        sic: 1040-1049
+        include: NEM GOLD AEM WPM FNV RGLD KGC PAAS HL SSRM
+      companies:
+      - ticker: NEM
+        name: NEWMONT Corp /DE/
+      - ticker: GOLD
+        name: Gold.com, Inc.
+      - ticker: AEM
+        name: AGNICO EAGLE MINES LTD
+      - ticker: WPM
+        name: Wheaton Precious Metals Corp.
+      - ticker: FNV
+        name: FRANCO NEVADA Corp
+      - ticker: RGLD
+        name: ROYAL GOLD INC
+      - ticker: KGC
+        name: KINROSS GOLD CORP
+      - ticker: PAAS
+        name: PAN AMERICAN SILVER CORP
+      - ticker: HL
+        name: HECLA MINING CO/DE/
+      - ticker: SSRM
+        name: SSR MINING INC.
+    - id: ms-critical-minerals-and-diversified
+      name: Critical Minerals & Diversified Mining
+      description: Lithium, rare earths and diversified miners.
+      attributes:
+        sic: 1000 1090-1093 1099
+        include: MP RIO BHP VALE SQM LAC
+      companies:
+      - ticker: MP
+        name: MP Materials Corp. / DE
+      - ticker: RIO
+        name: RIO TINTO PLC
+      - ticker: BHP
+        name: BHP Group Ltd
+      - ticker: VALE
+        name: Vale S.A.
+      - ticker: SQM
+        name: CHEMICAL & MINING CO OF CHILE INC
+      - ticker: LAC
+        name: LITHIUM AMERICAS CORP.
+      - ticker: UROY
+        name: Uranium Royalty Corp.
+  - id: mi-construction-materials
+    name: Construction Materials
+    description: Aggregates, cement and building materials made from minerals.
+    children:
+    - id: ms-aggregates-and-cement
+      name: Aggregates & Cement
+      description: Crushed stone, sand, gravel, cement and ready-mix concrete.
+      attributes:
+        sic: 1400-1499 3240-3249 3270-3289
+        include: VMC MLM CRH EXP
+      companies:
+      - ticker: VMC
+        name: Vulcan Materials CO
+      - ticker: MLM
+        name: MARTIN MARIETTA MATERIALS INC
+      - ticker: CRH
+        name: CRH PUBLIC LTD CO
+      - ticker: EXP
+        name: EAGLE MATERIALS INC
+      - ticker: AMRZ
+        name: Amrize Ltd
+      - ticker: JHX
+        name: James Hardie Industries plc
+      - ticker: KNF
+        name: Knife River Corp
+      - ticker: CMP
+        name: COMPASS MINERALS INTERNATIONAL INC
+      - ticker: CSTE
+        name: Caesarstone Ltd.
+      - ticker: USLM
+        name: UNITED STATES LIME & MINERALS INC
+    - id: ms-glass-clay-and-ceramic-products
+      name: Glass, Clay & Ceramic Products
+      description: Flat glass, structural clay, ceramics and abrasives.
+      attributes:
+        sic: 3210-3219 3230-3239 3250-3269 3290-3299
+      companies:
+      - ticker: APOG
+        name: APOGEE ENTERPRISES, INC.
+      - ticker: TGLS
+        name: Tecnoglass Holdings Inc.
+  - id: mi-packaging
+    name: Packaging
+    description: Containers and packaging made from metal, glass, paper and plastic.
+    children:
+    - id: ms-metal-and-glass-containers
+      name: Metal & Glass Containers
+      description: Cans, closures and glass bottles.
+      attributes:
+        sic: 3220-3229 3410-3412
+        include: BALL CCK OI SLGN
+      companies:
+      - ticker: BALL
+        name: BALL Corp
+      - ticker: CCK
+        name: CROWN HOLDINGS, INC.
+      - ticker: OI
+        name: O-I Glass, Inc. /DE/
+      - ticker: SLGN
+        name: SILGAN HOLDINGS INC
+      - ticker: GEF
+        name: GREIF, INC
+    - id: ms-paper-and-plastic-packaging
+      name: Paper & Plastic Packaging
+      description: Corrugated boxes, cartons, flexible and rigid plastic packaging.
+      attributes:
+        sic: 2630-2679 3080-3089
+        include: IP PKG SW GPK AMCR SON
+      companies:
+      - ticker: IP
+        name: INTERNATIONAL PAPER CO /NEW/
+      - ticker: PKG
+        name: PACKAGING CORP OF AMERICA
+      - ticker: SW
+        name: Smurfit Westrock plc
+      - ticker: GPK
+        name: GRAPHIC PACKAGING HOLDING CO
+      - ticker: AMCR
+        name: Amcor plc
+      - ticker: SON
+        name: SONOCO PRODUCTS CO
+      - ticker: AVY
+        name: Avery Dennison Corp
+      - ticker: ATR
+        name: APTARGROUP, INC.
+      - ticker: REYN
+        name: Reynolds Consumer Products Inc.
+      - ticker: ENTG
+        name: ENTEGRIS INC
+  - id: mi-forest-and-paper-products
+    name: Forest & Paper Products
+    description: Timber, lumber, wood products, pulp and paper.
+    children:
+    - id: ms-wood-products
+      name: Wood Products
+      description: Lumber, panels, engineered wood and timber.
+      attributes:
+        sic: 2400-2499
+        include: WY LPX UFPI BCC
+      companies:
+      - ticker: WY
+        name: WEYERHAEUSER CO
+      - ticker: LPX
+        name: LOUISIANA-PACIFIC CORP
+      - ticker: UFPI
+        name: UFP INDUSTRIES INC
+      - ticker: BCC
+        name: BOISE CASCADE Co
+      - ticker: JELD
+        name: JELD-WEN Holding, Inc.
+      - ticker: KOP
+        name: Koppers Holdings Inc.
+      - ticker: TREX
+        name: TREX CO INC
+    - id: ms-pulp-and-paper
+      name: Pulp & Paper
+      description: Pulp, printing papers and tissue.
+      attributes:
+        sic: 2600-2629
+        include: SUZ CLW
+      companies:
+      - ticker: SUZ
+        name: Suzano S.A.
+      - ticker: CLW
+        name: Clearwater Paper Corp
+      - ticker: SLVM
+        name: Sylvamo Corp
+      - ticker: MAGN
+        name: Magnera Corp
+      - ticker: MATV
+        name: Mativ Holdings, Inc.
+      - ticker: RYAM
+        name: RAYONIER ADVANCED MATERIALS INC.
+- id: mk-industrials
+  name: Industrials
+  description: Aerospace and defense, machinery, electrical equipment, construction, transport and business services.
+  children:
+  - id: mi-aerospace-and-defense
+    name: Aerospace & Defense
+    description: Aircraft, engines, components, defense systems and space.
+    children:
+    - id: ms-aircraft-and-engines
+      name: Aircraft & Engines
+      description: Commercial and business aircraft and engine makers.
+      attributes:
+        sic: 3720-3721 3724
+        include: BA GE RTX TXT EMBJ
+      companies:
+      - ticker: BA
+        name: BOEING CO
+      - ticker: GE
+        name: GENERAL ELECTRIC CO
+      - ticker: RTX
+        name: RTX Corp
+      - ticker: TXT
+        name: TEXTRON INC
+      - ticker: EMBJ
+        name: EMBRAER S.A.
+      - ticker: SARO
+        name: StandardAero, Inc.
+      - ticker: AIR
+        name: AAR CORP
+      - ticker: AVAV
+        name: AeroVironment Inc
+      - ticker: TATT
+        name: TAT TECHNOLOGIES LTD
+    - id: ms-aerospace-components
+      name: Aerospace Components
+      description: Aerostructures, avionics and aftermarket parts.
+      attributes:
+        sic: '3728'
+        include: TDG HWM HEI WWD
+      companies:
+      - ticker: TDG
+        name: TransDigm Group INC
+      - ticker: HWM
+        name: Howmet Aerospace Inc.
+      - ticker: HEI
+        name: HEICO CORP
+      - ticker: WWD
+        name: Woodward, Inc.
+      - ticker: ESLT
+        name: ELBIT SYSTEMS LTD
+      - ticker: ARXS
+        name: Arxis, Inc.
+      - ticker: ATRO
+        name: ASTRONICS CORP
+      - ticker: DCO
+        name: DUCOMMUN INC /DE/
+      - ticker: LOAR
+        name: Loar Holdings Inc.
+    - id: ms-defense-systems-and-shipbuilding
+      name: Defense Systems & Shipbuilding
+      description: Military platforms, missiles, electronics and naval shipbuilding.
+      attributes:
+        sic: 3480-3489 3730-3731 3760-3769 3812
+        include: LMT NOC GD LHX HII
+      companies:
+      - ticker: LMT
+        name: LOCKHEED MARTIN CORP
+      - ticker: NOC
+        name: NORTHROP GRUMMAN CORP /DE/
+      - ticker: GD
+        name: GENERAL DYNAMICS CORP
+      - ticker: LHX
+        name: L3HARRIS TECHNOLOGIES, INC. /DE/
+      - ticker: HII
+        name: HUNTINGTON INGALLS INDUSTRIES, INC.
+      - ticker: DRS
+        name: Leonardo DRS, Inc.
+      - ticker: AXON
+        name: AXON ENTERPRISE, INC.
+      - ticker: KTOS
+        name: KRATOS DEFENSE & SECURITY SOLUTIONS, INC.
+      - ticker: RGR
+        name: STURM RUGER & CO INC
+      - ticker: SWBI
+        name: SMITH & WESSON BRANDS, INC.
+    - id: ms-space-and-satellites
+      name: Space & Satellites
+      description: Launch, spacecraft and satellite builders.
+      attributes:
+        include: RKLB LUNR PL RDW KRMN
+      companies:
+      - ticker: RKLB
+        name: Rocket Lab Corp
+      - ticker: LUNR
+        name: Intuitive Machines, Inc.
+      - ticker: PL
+        name: Planet Labs PBC
+      - ticker: RDW
+        name: Redwire Corp
+      - ticker: KRMN
+        name: Karman Holdings Inc.
+  - id: mi-electrical-equipment
+    name: Electrical Equipment
+    description: Power, grid and electrical products and components.
+    children:
+    - id: ms-power-and-grid-equipment
+      name: Power & Grid Equipment
+      description: Transformers, switchgear, motors, generators and electrical systems.
+      attributes:
+        sic: 3600 3610-3629
+        include: ETN GEV HUBB VRT ROK AME
+      companies:
+      - ticker: ETN
+        name: Eaton Corp plc
+      - ticker: GEV
+        name: GE Vernova Inc.
+      - ticker: HUBB
+        name: HUBBELL INC
+      - ticker: VRT
+        name: Vertiv Holdings Co
+      - ticker: ROK
+        name: ROCKWELL AUTOMATION, INC
+      - ticker: AME
+        name: AMETEK INC/
+      - ticker: EMR
+        name: EMERSON ELECTRIC CO
+      - ticker: GNRC
+        name: GENERAC HOLDINGS INC.
+      - ticker: LFUS
+        name: LITTELFUSE INC /DE
+      - ticker: FELE
+        name: FRANKLIN ELECTRIC CO INC
+    - id: ms-wire-and-cable
+      name: Wire & Cable
+      description: Power, data and specialty cable.
+      attributes:
+        sic: '3357'
+        include: ENS
+      companies:
+      - ticker: ENS
+        name: EnerSys
+      - ticker: BDC
+        name: BELDEN INC.
+    - id: ms-batteries-and-energy-storage
+      name: Batteries & Energy Storage
+      description: Batteries and storage systems.
+      attributes:
+        sic: 3690-3699
+        include: FLNC EOSE
+      companies:
+      - ticker: FLNC
+        name: Fluence Energy, Inc.
+      - ticker: EOSE
+        name: Eos Energy Enterprises, Inc.
+      - ticker: NOVT
+        name: NOVANTA INC
+      - ticker: MVST
+        name: Microvast Holdings, Inc.
+      - ticker: CHPT
+        name: ChargePoint Holdings, Inc.
+      - ticker: NRGV
+        name: Energy Vault Holdings, Inc.
+      - ticker: ULBI
+        name: ULTRALIFE CORP
+      - ticker: BYRN
+        name: Byrna Technologies Inc.
+      - ticker: GAUZ
+        name: Gauzy Ltd.
+      - ticker: BLNK
+        name: Blink Charging Co.
+    - id: ms-lighting-and-wiring-devices
+      name: Lighting & Wiring Devices
+      description: Lighting fixtures and electrical wiring products.
+      attributes:
+        sic: 3640-3649
+        include: AYI
+      companies:
+      - ticker: AYI
+        name: ACUITY INC. (DE)
+      - ticker: LYTS
+        name: LSI INDUSTRIES INC
+  - id: mi-machinery
+    name: Machinery
+    description: Heavy, industrial and transport machinery and tools.
+    children:
+    - id: ms-construction-mining-and-farm
+      name: Construction, Mining & Farm Machinery
+      description: Earthmoving, mining, agricultural and lawn equipment.
+      attributes:
+        sic: 3520-3532 3537
+        include: CAT DE CNH AGCO TEX OSK
+      companies:
+      - ticker: CAT
+        name: CATERPILLAR INC
+      - ticker: DE
+        name: DEERE & CO
+      - ticker: CNH
+        name: CNH Industrial N.V.
+      - ticker: AGCO
+        name: AGCO CORP /DE
+      - ticker: TEX
+        name: TEREX CORP
+      - ticker: OSK
+        name: OSHKOSH CORP
+      - ticker: TTC
+        name: TORO CO
+      - ticker: HY
+        name: HYSTER-YALE, INC.
+      - ticker: MTW
+        name: MANITOWOC CO INC
+      - ticker: ALG
+        name: ALAMO GROUP INC
+    - id: ms-engines-and-turbines
+      name: Engines & Turbines
+      description: Diesel and gas engines and turbines.
+      attributes:
+        sic: 3510-3519
+        include: CMI
+      companies:
+      - ticker: CMI
+        name: CUMMINS INC
+      - ticker: BWXT
+        name: BWX Technologies, Inc.
+      - ticker: PSIX
+        name: POWER SOLUTIONS INTERNATIONAL, INC.
+      - ticker: CEPL
+        name: Capstone Energy Plus, Inc.
+    - id: ms-trucks-rail-and-transport
+      name: Trucks, Rail & Transport Equipment
+      description: Heavy trucks, trailers and rail equipment.
+      attributes:
+        sic: 3713 3715 3743
+        include: PCAR WAB GBX TRN ALSN
+      companies:
+      - ticker: PCAR
+        name: PACCAR INC
+      - ticker: WAB
+        name: WESTINGHOUSE AIR BRAKE TECHNOLOGIES CORP
+      - ticker: GBX
+        name: GREENBRIER COMPANIES INC
+      - ticker: TRN
+        name: TRINITY INDUSTRIES INC
+      - ticker: ALSN
+        name: Allison Transmission Holdings Inc
+      - ticker: WNC
+        name: WABASH NATIONAL Corp
+      - ticker: BLBD
+        name: Blue Bird Corp
+      - ticker: MLR
+        name: MILLER INDUSTRIES INC /TN/
+      - ticker: RAIL
+        name: FreightCar America, Inc.
+    - id: ms-industrial-machinery
+      name: Industrial Machinery & Components
+      description: Pumps, valves, bearings, compressors, motion control and automation.
+      attributes:
+        sic: 3050-3069 3540-3558 3560-3569 3580-3584 3586-3599
+        include: PH ITW DOV IR XYL IEX GGG NDSN OTIS
+      companies:
+      - ticker: PH
+        name: Parker-Hannifin Corp
+      - ticker: ITW
+        name: ILLINOIS TOOL WORKS INC
+      - ticker: DOV
+        name: DOVER Corp
+      - ticker: IR
+        name: Ingersoll Rand Inc.
+      - ticker: XYL
+        name: Xylem Inc.
+      - ticker: IEX
+        name: IDEX CORP /DE/
+      - ticker: GGG
+        name: GRACO INC
+      - ticker: NDSN
+        name: NORDSON CORP
+      - ticker: OTIS
+        name: Otis Worldwide Corp
+      - ticker: RRX
+        name: REGAL REXNORD CORP
+    - id: ms-diversified-industrials
+      name: Diversified Industrials
+      description: Multi-industry conglomerates.
+      attributes:
+        include: MMM HON
+      companies:
+      - ticker: MMM
+        name: 3M CO
+      - ticker: HON
+        name: HONEYWELL INTERNATIONAL INC
+    - id: ms-tools-and-fabricated-metal
+      name: Tools & Fabricated Metal Products
+      description: Hand and power tools, fasteners, forgings and metal products.
+      attributes:
+        sic: 3420-3429 3449-3499
+        include: SWK SNA LECO
+      companies:
+      - ticker: SWK
+        name: STANLEY BLACK & DECKER, INC.
+      - ticker: SNA
+        name: Snap-on Inc
+      - ticker: LECO
+        name: LINCOLN ELECTRIC HOLDINGS INC
+      - ticker: WTS
+        name: WATTS WATER TECHNOLOGIES INC
+      - ticker: SSD
+        name: Simpson Manufacturing Co., Inc.
+      - ticker: CR
+        name: Crane Co
+      - ticker: MTRN
+        name: MATERION Corp
+      - ticker: CXT
+        name: Crane NXT, Co.
+      - ticker: AZZ
+        name: AZZ INC
+      - ticker: PKOH
+        name: PARK OHIO HOLDINGS CORP
+  - id: mi-building-products-and-construction
+    name: Building Products & Construction
+    description: Products for buildings, homebuilding and engineering and construction.
+    children:
+    - id: ms-hvac-and-building-systems
+      name: HVAC & Building Systems
+      description: Heating, cooling, controls and building systems.
+      attributes:
+        sic: 3430-3439 3585 3822
+        include: CARR TT JCI LII AAON
+      companies:
+      - ticker: CARR
+        name: CARRIER GLOBAL Corp
+      - ticker: TT
+        name: Trane Technologies plc
+      - ticker: JCI
+        name: Johnson Controls International plc
+      - ticker: LII
+        name: LENNOX INTERNATIONAL INC
+      - ticker: AAON
+        name: AAON, INC.
+      - ticker: MOD
+        name: MODEXUS SOLUTIONS, INC.
+      - ticker: BW
+        name: Babcock & Wilcox Enterprises, Inc.
+      - ticker: FGI
+        name: FGI Industries Ltd.
+    - id: ms-building-products
+      name: Building Products
+      description: Doors, windows, roofing, insulation and structural products.
+      attributes:
+        sic: 3440-3448
+        include: OC MAS FBIN AWI BLDR
+      companies:
+      - ticker: OC
+        name: Owens Corning
+      - ticker: MAS
+        name: MASCO CORP /DE/
+      - ticker: FBIN
+        name: Fortune Brands Innovations, Inc.
+      - ticker: AWI
+        name: ARMSTRONG WORLD INDUSTRIES INC
+      - ticker: BLDR
+        name: Builders FirstSource, Inc.
+      - ticker: VMI
+        name: VALMONT INDUSTRIES INC
+      - ticker: GFF
+        name: GRIFFON CORP
+      - ticker: VATE
+        name: INNOVATE Corp.
+      - ticker: JBI
+        name: Janus International Group, Inc.
+      - ticker: PRLB
+        name: Proto Labs Inc
+    - id: ms-homebuilders
+      name: Homebuilders
+      description: Residential homebuilders and manufactured homes.
+      attributes:
+        sic: 1520-1531 2451-2452
+        include: DHI LEN PHM NVR TOL KBH
+      companies:
+      - ticker: DHI
+        name: HORTON D R INC /DE/
+      - ticker: LEN
+        name: LENNAR CORP /NEW/
+      - ticker: PHM
+        name: PULTEGROUP INC/MI/
+      - ticker: NVR
+        name: NVR INC
+      - ticker: TOL
+        name: Toll Brothers, Inc.
+      - ticker: KBH
+        name: KB HOME
+      - ticker: MHO
+        name: M/I HOMES, INC.
+      - ticker: DFH
+        name: Dream Finders Homes, Inc.
+      - ticker: CCS
+        name: Century Communities, Inc.
+      - ticker: ECG
+        name: Everus Construction Group, Inc.
+    - id: ms-engineering-and-construction
+      name: Engineering & Construction
+      description: Contractors for infrastructure, power, industrial and commercial projects.
+      attributes:
+        sic: 1540-1799 8711
+        include: PWR EME FIX J ACM MTZ FLR
+      companies:
+      - ticker: PWR
+        name: QUANTA SERVICES, INC.
+      - ticker: EME
+        name: EMCOR Group, Inc.
+      - ticker: FIX
+        name: COMFORT SYSTEMS USA INC
+      - ticker: J
+        name: JACOBS SOLUTIONS INC.
+      - ticker: ACM
+        name: AECOM
+      - ticker: MTZ
+        name: MASTEC INC
+      - ticker: FLR
+        name: FLUOR CORP
+      - ticker: KBR
+        name: KBR, INC.
+      - ticker: PRIM
+        name: Primoris Services Corp
+      - ticker: DY
+        name: DYCOM INDUSTRIES INC
+  - id: mi-transportation
+    name: Transportation
+    description: Railroads, trucking, logistics, airlines and shipping.
+    children:
+    - id: ms-railroads
+      name: Railroads
+      description: Freight railroads.
+      attributes:
+        sic: 4011-4013
+        include: UNP CSX NSC CP CNI
+      companies:
+      - ticker: UNP
+        name: UNION PACIFIC CORP
+      - ticker: CSX
+        name: CSX CORP
+      - ticker: NSC
+        name: NORFOLK SOUTHERN CORP
+      - ticker: CP
+        name: CANADIAN PACIFIC KANSAS CITY LTD/CN
+      - ticker: CNI
+        name: CANADIAN NATIONAL RAILWAY CO
+      - ticker: FIP
+        name: FTAI Infrastructure Inc.
+    - id: ms-trucking
+      name: Trucking
+      description: Truckload and less-than-truckload carriers.
+      attributes:
+        sic: 4210-4215
+        include: ODFL SAIA KNX XPO
+      companies:
+      - ticker: ODFL
+        name: OLD DOMINION FREIGHT LINE, INC.
+      - ticker: SAIA
+        name: SAIA INC
+      - ticker: KNX
+        name: Knight-Swift Transportation Holdings Inc.
+      - ticker: XPO
+        name: XPO, Inc.
+      - ticker: JBHT
+        name: HUNT J B TRANSPORT SERVICES INC
+      - ticker: ZTO
+        name: ZTO Express (Cayman) Inc.
+      - ticker: SNDR
+        name: Schneider National, Inc.
+      - ticker: LSTR
+        name: LANDSTAR SYSTEM INC
+      - ticker: ARCB
+        name: ARCBEST CORP /TX/
+      - ticker: WERN
+        name: WERNER ENTERPRISES INC
+    - id: ms-logistics-and-parcel-delivery
+      name: Logistics & Parcel Delivery
+      description: Parcel carriers, freight forwarding, brokerage and warehousing.
+      attributes:
+        sic: 4220-4231 4513 4730-4731
+        include: UPS FDX CHRW EXPD GXO RXO
+      companies:
+      - ticker: UPS
+        name: UNITED PARCEL SERVICE INC
+      - ticker: FDX
+        name: FEDEX CORP
+      - ticker: CHRW
+        name: C. H. ROBINSON WORLDWIDE, INC.
+      - ticker: EXPD
+        name: EXPEDITORS INTERNATIONAL OF WASHINGTON INC
+      - ticker: GXO
+        name: GXO Logistics, Inc.
+      - ticker: RXO
+        name: RXO, Inc.
+      - ticker: FDXF
+        name: FedEx Freight Holding Company, Inc.
+      - ticker: BCO
+        name: BRINKS CO
+      - ticker: HUBG
+        name: Hub Group, Inc.
+      - ticker: FWRD
+        name: FORWARD AIR CORP
+    - id: ms-airlines
+      name: Airlines
+      description: Passenger and cargo airlines.
+      attributes:
+        sic: 4512 4522
+        include: DAL UAL AAL LUV ALK
+      companies:
+      - ticker: DAL
+        name: DELTA AIR LINES, INC.
+      - ticker: UAL
+        name: United Airlines Holdings, Inc.
+      - ticker: AAL
+        name: American Airlines Group Inc.
+      - ticker: LUV
+        name: SOUTHWEST AIRLINES CO
+      - ticker: ALK
+        name: ALASKA AIR GROUP, INC.
+      - ticker: JBLU
+        name: JETBLUE AIRWAYS CORP
+      - ticker: SKYW
+        name: SKYWEST INC
+      - ticker: ULCC
+        name: Frontier Group Holdings, Inc.
+      - ticker: ALGT
+        name: Allegiant Travel CO
+      - ticker: RJET
+        name: REPUBLIC AIRWAYS HOLDINGS INC.
+    - id: ms-marine-shipping-and-ports
+      name: Marine Shipping & Ports
+      description: Dry bulk, container, tanker shipping and port services.
+      attributes:
+        sic: 4412 4424 4491
+        include: MATX KEX
+      companies:
+      - ticker: MATX
+        name: Matson, Inc.
+      - ticker: KEX
+        name: KIRBY CORP
+      - ticker: NMM
+        name: Navios Maritime Partners L.P.
+      - ticker: SBLK
+        name: Star Bulk Carriers Corp.
+      - ticker: DAC
+        name: Danaos Corp
+      - ticker: TK
+        name: TEEKAY CORP LTD
+      - ticker: CMRE
+        name: Costamare Inc.
+      - ticker: TEN
+        name: TSAKOS ENERGY NAVIGATION LTD
+      - ticker: GSL
+        name: Global Ship Lease, Inc.
+      - ticker: SFL
+        name: SFL Corp Ltd.
+  - id: mi-commercial-and-professional
+    name: Commercial & Professional Services
+    description: Services sold to businesses and governments.
+    children:
+    - id: ms-staffing-and-hr-services
+      name: Staffing & HR Services
+      description: Staffing, recruiting and payroll outsourcing.
+      attributes:
+        sic: 7361-7363
+        include: ADP PAYX RHI KFY MAN
+      companies:
+      - ticker: ADP
+        name: AUTOMATIC DATA PROCESSING INC
+      - ticker: PAYX
+        name: PAYCHEX INC
+      - ticker: RHI
+        name: ROBERT HALF INC.
+      - ticker: KFY
+        name: KORN FERRY
+      - ticker: MAN
+        name: ManpowerGroup Inc.
+      - ticker: NSP
+        name: INSPERITY, INC.
+      - ticker: KELYA
+        name: KELLY SERVICES INC
+      - ticker: EFOR
+        name: Everforth Inc
+      - ticker: AMN
+        name: AMN HEALTHCARE SERVICES INC
+      - ticker: TTEC
+        name: TTEC Holdings, Inc.
+    - id: ms-consulting-and-government-services
+      name: Consulting & Government Services
+      description: Management consulting, research and government IT and engineering services.
+      attributes:
+        sic: 8100-8199 8700 8740-8748
+        include: BAH CACI SAIC LDOS FCN
+      companies:
+      - ticker: BAH
+        name: Booz Allen Hamilton Holding Corp
+      - ticker: CACI
+        name: CACI INTERNATIONAL INC /DE/
+      - ticker: SAIC
+        name: Science Applications International Corp
+      - ticker: LDOS
+        name: Leidos Holdings, Inc.
+      - ticker: FCN
+        name: FTI CONSULTING, INC
+      - ticker: G
+        name: Genpact LTD
+      - ticker: ASTH
+        name: Astrana Health, Inc.
+      - ticker: ICFI
+        name: ICF International, Inc.
+      - ticker: HURN
+        name: Huron Consulting Group Inc.
+      - ticker: ONT
+        name: Onterris, Inc.
+    - id: ms-waste-and-environmental-services
+      name: Waste & Environmental Services
+      description: Waste collection, landfills, recycling and environmental services.
+      attributes:
+        sic: 4950-4959
+        include: WM RSG WCN CLH
+      companies:
+      - ticker: WM
+        name: WASTE MANAGEMENT INC
+      - ticker: RSG
+        name: REPUBLIC SERVICES, INC.
+      - ticker: WCN
+        name: Waste Connections, Inc.
+      - ticker: CLH
+        name: CLEAN HARBORS INC
+      - ticker: CWST
+        name: CASELLA WASTE SYSTEMS INC
+      - ticker: QRHC
+        name: Quest Resource Holding Corp
+      - ticker: VIVK
+        name: Vivakor, Inc.
+    - id: ms-security-and-business-support
+      name: Security & Business Support
+      description: Security, facility, document and other outsourced business services.
+      attributes:
+        sic: 6794 7330-7349 7380-7389 8744
+        include: CTAS ABM ALLE ROL
+      companies:
+      - ticker: CTAS
+        name: CINTAS CORP
+      - ticker: ABM
+        name: ABM INDUSTRIES INC /DE/
+      - ticker: ALLE
+        name: Allegion plc
+      - ticker: ROL
+        name: ROLLINS INC
+      - ticker: AMTM
+        name: Amentum Holdings, Inc.
+      - ticker: CNXC
+        name: Concentrix Corp
+      - ticker: APG
+        name: APi Group Corp
+      - ticker: MMS
+        name: MAXIMUS, INC.
+      - ticker: ADT
+        name: ADT Inc.
+      - ticker: TNET
+        name: TRINET GROUP, INC.
+    - id: ms-equipment-and-vehicle-rental
+      name: Equipment & Vehicle Rental
+      description: Equipment, vehicle and truck rental and leasing.
+      attributes:
+        sic: 7350-7359 7377 7510-7519
+        include: URI HRI CAR HTZ R GATX
+      companies:
+      - ticker: URI
+        name: UNITED RENTALS, INC.
+      - ticker: HRI
+        name: HERC HOLDINGS INC
+      - ticker: CAR
+        name: AVIS BUDGET GROUP, INC.
+      - ticker: HTZ
+        name: HERTZ GLOBAL HOLDINGS, INC
+      - ticker: R
+        name: RYDER SYSTEM INC
+      - ticker: GATX
+        name: GATX CORP
+      - ticker: SUNB
+        name: Sunbelt Rentals Holdings, Inc.
+      - ticker: AER
+        name: AerCap Holdings N.V.
+      - ticker: UHAL
+        name: U-Haul Holding Co /NV/
+      - ticker: UPBD
+        name: UPBOUND GROUP, INC.
+  - id: mi-industrial-distribution
+    name: Industrial Distribution
+    description: Wholesale distribution of industrial and building supplies.
+    children:
+    - id: ms-industrial-and-building
+      name: Industrial & Building Distribution
+      description: MRO, electrical, plumbing, building and metals distributors.
+      attributes:
+        sic: 5000-5012 5014-5044 5046 5048-5064 5066-5099 5110 5160-5169 5190-5199
+        include: GWW FAST WCC MSM CNM FERG
+      companies:
+      - ticker: GWW
+        name: W.W. GRAINGER, INC.
+      - ticker: FAST
+        name: FASTENAL CO
+      - ticker: WCC
+        name: WESCO INTERNATIONAL INC
+      - ticker: MSM
+        name: MSC INDUSTRIAL DIRECT CO INC
+      - ticker: CNM
+        name: Core & Main, Inc.
+      - ticker: FERG
+        name: Ferguson Enterprises Inc. /DE/
+      - ticker: LKQ
+        name: LKQ CORP
+      - ticker: REZI
+        name: RESIDEO TECHNOLOGIES, INC.
+      - ticker: WSO
+        name: WATSCO INC
+      - ticker: QXO
+        name: QXO, Inc.
+- id: mk-consumer-discretionary
+  name: Consumer Discretionary
+  description: Cars, durables, apparel, retail and consumer services.
+  children:
+  - id: mi-automobiles-and-components
+    name: Automobiles & Components
+    description: Vehicle makers, parts, tires and auto retail.
+    children:
+    - id: ms-automakers
+      name: Automakers
+      description: Car and light vehicle manufacturers, including electric vehicles.
+      attributes:
+        sic: '3711'
+        include: TSLA GM F TM HMC STLA RIVN LCID
+      companies:
+      - ticker: TSLA
+        name: Tesla, Inc.
+      - ticker: GM
+        name: General Motors Co
+      - ticker: F
+        name: FORD MOTOR CO
+      - ticker: TM
+        name: TOYOTA MOTOR CORP/
+      - ticker: HMC
+        name: HONDA MOTOR CO LTD
+      - ticker: STLA
+        name: Stellantis N.V.
+      - ticker: RIVN
+        name: Rivian Automotive, Inc. / DE
+      - ticker: LCID
+        name: Lucid Group, Inc.
+      - ticker: LI
+        name: Li Auto Inc.
+      - ticker: NIO
+        name: NIO Inc.
+    - id: ms-auto-parts-and-tires
+      name: Auto Parts & Tires
+      description: Components, systems and tires for vehicles.
+      attributes:
+        sic: 3011 3714 5013
+        include: APTV BWA LEA GT ALV MGA
+      companies:
+      - ticker: APTV
+        name: Aptiv PLC
+      - ticker: BWA
+        name: BORGWARNER INC
+      - ticker: LEA
+        name: LEAR CORP
+      - ticker: GT
+        name: GOODYEAR TIRE & RUBBER CO /OH/
+      - ticker: ALV
+        name: AUTOLIV INC
+      - ticker: MGA
+        name: MAGNA INTERNATIONAL INC
+      - ticker: GPC
+        name: GENUINE PARTS CO
+      - ticker: ADNT
+        name: Adient plc
+      - ticker: DAN
+        name: DANA Inc
+      - ticker: DCH
+        name: Dauch Corp
+    - id: ms-auto-dealers-and-services
+      name: Auto Dealers & Services
+      description: New and used car dealers, parts retail and repair.
+      attributes:
+        sic: 5500-5599 7500-7509 7520-7549
+        include: AN LAD PAG ABG KMX AZO ORLY AAP
+      companies:
+      - ticker: AN
+        name: AUTONATION, INC.
+      - ticker: LAD
+        name: LITHIA MOTORS INC
+      - ticker: PAG
+        name: PENSKE AUTOMOTIVE GROUP, INC.
+      - ticker: ABG
+        name: ASBURY AUTOMOTIVE GROUP INC
+      - ticker: KMX
+        name: CARMAX INC
+      - ticker: AZO
+        name: AUTOZONE INC
+      - ticker: ORLY
+        name: O REILLY AUTOMOTIVE INC
+      - ticker: AAP
+        name: ADVANCE AUTO PARTS INC
+      - ticker: GPI
+        name: GROUP 1 AUTOMOTIVE INC
+      - ticker: CVNA
+        name: CARVANA CO.
+  - id: mi-household-durables-and-leisure
+    name: Household Durables & Leisure Products
+    description: Appliances, furnishings, consumer electronics and leisure goods.
+    children:
+    - id: ms-appliances-and-housewares
+      name: Appliances & Housewares
+      description: Major appliances and small electric housewares.
+      attributes:
+        sic: 3630-3639
+        include: WHR NWL
+      companies:
+      - ticker: WHR
+        name: WHIRLPOOL CORP /DE/
+      - ticker: NWL
+        name: NEWELL BRANDS INC.
+      - ticker: SN
+        name: SharkNinja, Inc.
+      - ticker: AOS
+        name: SMITH A O CORP
+      - ticker: HELE
+        name: HELEN OF TROY LTD
+      - ticker: HBB
+        name: Hamilton Beach Brands Holding Co
+      - ticker: COOK
+        name: Traeger, Inc.
+      - ticker: VIOT
+        name: Viomi Technology Co., Ltd
+    - id: ms-home-furnishings
+      name: Home Furnishings
+      description: Furniture, mattresses, carpets and furnishings.
+      attributes:
+        sic: 2270-2279 2510-2599
+        include: MHK LZB
+      companies:
+      - ticker: MHK
+        name: MOHAWK INDUSTRIES INC
+      - ticker: LZB
+        name: LA-Z-BOY INC
+      - ticker: SGI
+        name: SOMNIGROUP INTERNATIONAL INC.
+      - ticker: MLKN
+        name: MILLERKNOLL, INC.
+      - ticker: HNI
+        name: HNI CORP
+      - ticker: MBC
+        name: MasterBrand, Inc.
+      - ticker: CODI
+        name: Compass Diversified Holdings
+      - ticker: TILE
+        name: INTERFACE INC
+      - ticker: ETD
+        name: ETHAN ALLEN INTERIORS INC
+      - ticker: PRPL
+        name: Purple Innovation, Inc.
+    - id: ms-consumer-electronics
+      name: Consumer Electronics
+      description: TVs, audio and personal electronics.
+      attributes:
+        sic: 3651-3652
+        include: GRMN SONO GPRO
+      companies:
+      - ticker: GRMN
+        name: GARMIN LTD
+      - ticker: SONO
+        name: Sonos Inc
+      - ticker: GPRO
+        name: GoPro, Inc.
+      - ticker: KN
+        name: Knowles Corp
+      - ticker: UEIC
+        name: UNIVERSAL ELECTRONICS INC
+    - id: ms-recreational-vehicles-and-boats
+      name: Recreational Vehicles & Boats
+      description: RVs, motorcycles, boats and powersports.
+      attributes:
+        sic: 3716 3732 3751 3790-3799
+        include: THO WGO HOG PII BC MBUU
+      companies:
+      - ticker: THO
+        name: THOR INDUSTRIES INC
+      - ticker: WGO
+        name: WINNEBAGO INDUSTRIES INC
+      - ticker: HOG
+        name: HARLEY-DAVIDSON, INC.
+      - ticker: PII
+        name: Polaris Inc.
+      - ticker: BC
+        name: BRUNSWICK CORP
+      - ticker: MBUU
+        name: MALIBU BOATS, INC.
+      - ticker: FOXF
+        name: FOX FACTORY HOLDING CORP
+    - id: ms-toys-sporting-goods-and-leisure
+      name: Toys, Sporting Goods & Leisure
+      description: Toys, games, sporting goods and fitness equipment.
+      attributes:
+        sic: 3940-3949 3990-3999
+        include: HAS MAT YETI
+      companies:
+      - ticker: HAS
+        name: HASBRO, INC.
+      - ticker: MAT
+        name: MATTEL INC /DE/
+      - ticker: YETI
+        name: YETI Holdings, Inc.
+      - ticker: GOLF
+        name: Acushnet Holdings Corp.
+      - ticker: PTON
+        name: PELOTON INTERACTIVE, INC.
+      - ticker: CALY
+        name: Callaway Golf Co
+      - ticker: BRC
+        name: BRADY CORP
+      - ticker: FNKO
+        name: Funko, Inc.
+      - ticker: DAKT
+        name: DAKTRONICS INC /SD/
+      - ticker: JOUT
+        name: JOHNSON OUTDOORS INC
+  - id: mi-apparel-and-luxury
+    name: Apparel & Luxury
+    description: Apparel, footwear, accessories and luxury goods.
+    children:
+    - id: ms-apparel-and-textiles
+      name: Apparel & Textiles
+      description: Clothing brands and textile makers.
+      attributes:
+        sic: 2200-2399 5130-5139
+        include: RL PVH VFC LEVI UAA COLM
+      companies:
+      - ticker: RL
+        name: RALPH LAUREN CORP
+      - ticker: PVH
+        name: PVH CORP. /DE/
+      - ticker: VFC
+        name: V F CORP
+      - ticker: LEVI
+        name: LEVI STRAUSS & CO
+      - ticker: UAA
+        name: Under Armour, Inc.
+      - ticker: COLM
+        name: COLUMBIA SPORTSWEAR CO
+      - ticker: LULU
+        name: lululemon athletica inc.
+      - ticker: KTB
+        name: Kontoor Brands, Inc.
+      - ticker: GIII
+        name: G III APPAREL GROUP LTD /DE/
+      - ticker: CRI
+        name: CARTERS INC
+    - id: ms-footwear-and-accessories
+      name: Footwear & Accessories
+      description: Footwear, leather goods and accessories.
+      attributes:
+        sic: 3020-3021 3100-3199
+        include: NKE DECK CROX TPR CPRI
+      companies:
+      - ticker: NKE
+        name: NIKE, Inc.
+      - ticker: DECK
+        name: DECKERS OUTDOOR CORP
+      - ticker: CROX
+        name: Crocs, Inc.
+      - ticker: TPR
+        name: TAPESTRY, INC.
+      - ticker: CPRI
+        name: Capri Holdings Ltd
+      - ticker: CAL
+        name: CALERES INC
+      - ticker: SHOO
+        name: STEVEN MADDEN, LTD.
+      - ticker: WWW
+        name: WOLVERINE WORLD WIDE INC /DE/
+      - ticker: RCKY
+        name: ROCKY BRANDS, INC.
+      - ticker: VRA
+        name: Vera Bradley, Inc.
+    - id: ms-jewelry-watches-and-luxury
+      name: Jewelry, Watches & Luxury
+      description: Jewelry, watches and luxury goods.
+      attributes:
+        sic: 3870-3873 3910-3915 5094 5944
+        include: SIG MOV
+      companies:
+      - ticker: SIG
+        name: SIGNET JEWELERS LTD
+      - ticker: MOV
+        name: MOVADO GROUP INC
+      - ticker: FOSL
+        name: Fossil Group, Inc.
+      - ticker: BRLT
+        name: Brilliant Earth Group, Inc.
+      - ticker: ELA
+        name: Envela Corp
+  - id: mi-retail
+    name: Retail
+    description: Broadline, online and specialty retailers.
+    children:
+    - id: ms-broadline-and-department-stores
+      name: Broadline & Department Stores
+      description: Department stores, discount and variety stores.
+      attributes:
+        sic: 5300-5399
+        include: TGT DG DLTR M KSS BURL
+      companies:
+      - ticker: TGT
+        name: TARGET CORP
+      - ticker: DG
+        name: DOLLAR GENERAL CORP
+      - ticker: DLTR
+        name: DOLLAR TREE, INC.
+      - ticker: M
+        name: Macy's, Inc.
+      - ticker: KSS
+        name: KOHLS Corp
+      - ticker: BURL
+        name: Burlington Stores, Inc.
+      - ticker: DDS
+        name: DILLARD'S, INC.
+      - ticker: PSMT
+        name: PRICESMART INC
+      - ticker: FIVE
+        name: FIVE BELOW, INC
+      - ticker: OLLI
+        name: Ollie's Bargain Outlet Holdings, Inc.
+    - id: ms-e-commerce-and-direct-retail
+      name: E-commerce & Direct Retail
+      description: Online marketplaces and direct-to-consumer retailers.
+      attributes:
+        sic: 5960-5969
+        include: AMZN BABA PDD MELI SE JD EBAY ETSY W CHWY
+      companies:
+      - ticker: AMZN
+        name: AMAZON COM INC
+      - ticker: BABA
+        name: Alibaba Group Holding Ltd
+      - ticker: PDD
+        name: PDD Holdings Inc.
+      - ticker: MELI
+        name: MERCADOLIBRE INC
+      - ticker: SE
+        name: Sea Ltd
+      - ticker: JD
+        name: JD.com, Inc.
+      - ticker: EBAY
+        name: EBAY INC
+      - ticker: ETSY
+        name: ETSY INC
+      - ticker: W
+        name: Wayfair Inc.
+      - ticker: CHWY
+        name: Chewy, Inc.
+    - id: ms-home-improvement-and-specialty
+      name: Home Improvement & Specialty Retail
+      description: Home improvement, electronics, hobby and other specialty stores.
+      attributes:
+        sic: 5200-5299 5700-5799 5900-5959 5970-5999
+        include: HD LOW BBY TSCO WSM RH ULTA
+      companies:
+      - ticker: HD
+        name: HOME DEPOT, INC.
+      - ticker: LOW
+        name: LOWES COMPANIES INC
+      - ticker: BBY
+        name: BEST BUY CO INC
+      - ticker: TSCO
+        name: TRACTOR SUPPLY CO /DE/
+      - ticker: WSM
+        name: WILLIAMS SONOMA INC
+      - ticker: RH
+        name: RH
+      - ticker: ULTA
+        name: Ulta Beauty, Inc.
+      - ticker: DKS
+        name: DICK'S SPORTING GOODS, INC.
+      - ticker: BBWI
+        name: Bath & Body Works, Inc.
+      - ticker: ASO
+        name: Academy Sports & Outdoors, Inc.
+    - id: ms-apparel-and-footwear-retail
+      name: Apparel & Footwear Retail
+      description: Clothing, accessories and shoe stores.
+      attributes:
+        sic: 5600-5699
+        include: TJX ROST GAP ANF AEO
+      companies:
+      - ticker: TJX
+        name: TJX COMPANIES INC /DE/
+      - ticker: ROST
+        name: ROSS STORES, INC.
+      - ticker: GAP
+        name: GAP INC
+      - ticker: ANF
+        name: ABERCROMBIE & FITCH CO /DE/
+      - ticker: AEO
+        name: AMERICAN EAGLE OUTFITTERS INC
+      - ticker: VSXY
+        name: Victoria's Secret & Co.
+      - ticker: URBN
+        name: URBAN OUTFITTERS INC
+      - ticker: DBI
+        name: Designer Brands Inc.
+      - ticker: GCO
+        name: GENESCO INC
+      - ticker: BOOT
+        name: Boot Barn Holdings, Inc.
+  - id: mi-consumer-services
+    name: Consumer Services
+    description: Restaurants, travel, leisure, gaming and education.
+    children:
+    - id: ms-restaurants
+      name: Restaurants
+      description: Quick-service, fast-casual and full-service restaurants.
+      attributes:
+        sic: 5800-5899
+        include: MCD SBUX CMG YUM DRI QSR DPZ
+      companies:
+      - ticker: MCD
+        name: MCDONALDS CORP
+      - ticker: SBUX
+        name: STARBUCKS CORP
+      - ticker: CMG
+        name: CHIPOTLE MEXICAN GRILL INC
+      - ticker: YUM
+        name: YUM BRANDS INC
+      - ticker: DRI
+        name: DARDEN RESTAURANTS INC
+      - ticker: QSR
+        name: Restaurant Brands International Inc.
+      - ticker: DPZ
+        name: DOMINOS PIZZA INC
+      - ticker: ARMK
+        name: Aramark
+      - ticker: YUMC
+        name: Yum China Holdings, Inc.
+      - ticker: TXRH
+        name: Texas Roadhouse, Inc.
+    - id: ms-hotels-and-cruise-lines
+      name: Hotels & Cruise Lines
+      description: Hotel operators, franchisors and cruise lines.
+      attributes:
+        sic: 4400-4411 7000-7011
+        include: MAR HLT H CCL RCL NCLH VAC
+      companies:
+      - ticker: MAR
+        name: MARRIOTT INTERNATIONAL INC /MD/
+      - ticker: HLT
+        name: Hilton Worldwide Holdings Inc.
+      - ticker: H
+        name: Hyatt Hotels Corp
+      - ticker: CCL
+        name: Carnival Corp Ltd.
+      - ticker: RCL
+        name: ROYAL CARIBBEAN CRUISES LTD
+      - ticker: NCLH
+        name: Norwegian Cruise Line Holdings Ltd.
+      - ticker: VAC
+        name: MARRIOTT VACATIONS WORLDWIDE Corp
+      - ticker: MLCO
+        name: Melco Resorts & Entertainment LTD
+      - ticker: HGV
+        name: Hilton Grand Vacations Inc.
+      - ticker: BYD
+        name: BOYD GAMING CORP
+    - id: ms-casinos-and-gaming
+      name: Casinos & Gaming
+      description: Casino resorts, regional gaming and online betting.
+      attributes:
+        sic: 7990-7999
+        include: LVS WYNN MGM CZR DKNG PENN FLUT
+      companies:
+      - ticker: LVS
+        name: LAS VEGAS SANDS CORP
+      - ticker: WYNN
+        name: WYNN RESORTS LTD
+      - ticker: MGM
+        name: MGM Resorts International
+      - ticker: CZR
+        name: Caesars Entertainment, Inc.
+      - ticker: DKNG
+        name: DraftKings Inc.
+      - ticker: PENN
+        name: PENN Entertainment, Inc.
+      - ticker: FLUT
+        name: Flutter Entertainment plc
+      - ticker: BRSL
+        name: Brightstar Lottery PLC
+      - ticker: STUB
+        name: StubHub Holdings, Inc.
+      - ticker: PRKS
+        name: United Parks & Resorts Inc.
+    - id: ms-travel-services
+      name: Travel Services
+      description: Online travel agencies and travel platforms.
+      attributes:
+        sic: 4700-4729
+        include: BKNG EXPE ABNB TRIP TCOM
+      companies:
+      - ticker: BKNG
+        name: Booking Holdings Inc.
+      - ticker: EXPE
+        name: Expedia Group, Inc.
+      - ticker: ABNB
+        name: Airbnb, Inc.
+      - ticker: TRIP
+        name: TripAdvisor, Inc.
+      - ticker: TCOM
+        name: Trip.com Group Ltd
+      - ticker: VRRM
+        name: VERRA MOBILITY Corp
+      - ticker: LIND
+        name: LINDBLAD EXPEDITIONS HOLDINGS, INC.
+      - ticker: DCGO
+        name: DocGo Inc.
+      - ticker: SRTA
+        name: Strata Critical Medical, Inc.
+    - id: ms-leisure-and-live-entertainment
+      name: Leisure & Live Entertainment
+      description: Theme parks, live events, sports and fitness clubs.
+      attributes:
+        sic: 7900-7989
+        include: LYV FUN PLNT LTH MTN
+      companies:
+      - ticker: LYV
+        name: Live Nation Entertainment, Inc.
+      - ticker: FUN
+        name: Six Flags Entertainment Corporation/NEW
+      - ticker: PLNT
+        name: Planet Fitness, Inc.
+      - ticker: LTH
+        name: Life Time Group Holdings, Inc.
+      - ticker: MTN
+        name: VAIL RESORTS INC
+      - ticker: TKO
+        name: TKO Group Holdings, Inc.
+      - ticker: CHDN
+        name: Churchill Downs Inc
+      - ticker: ACEL
+        name: Accel Entertainment, Inc.
+      - ticker: LUCK
+        name: Lucky Strike Entertainment Corp
+      - ticker: SPHR
+        name: Sphere Entertainment Co.
+    - id: ms-education-and-personal-services
+      name: Education & Personal Services
+      description: Schools, training, child care and personal services.
+      attributes:
+        sic: 7200-7299 7600-7699 8200-8399
+        include: BFAM LOPE STRA SCI HRB
+      companies:
+      - ticker: BFAM
+        name: BRIGHT HORIZONS FAMILY SOLUTIONS INC.
+      - ticker: LOPE
+        name: Grand Canyon Education, Inc.
+      - ticker: STRA
+        name: Strategic Education, Inc.
+      - ticker: SCI
+        name: SERVICE CORP INTERNATIONAL
+      - ticker: HRB
+        name: H&R BLOCK INC
+      - ticker: EDU
+        name: New Oriental Education & Technology Group Inc.
+      - ticker: GHC
+        name: Graham Holdings Co
+      - ticker: TAL
+        name: TAL Education Group
+      - ticker: KLC
+        name: KinderCare Learning Companies, Inc.
+      - ticker: UNF
+        name: UNIFIRST CORP
+- id: mk-consumer-staples
+  name: Consumer Staples
+  description: Food, beverages, household and personal products, and staples retail.
+  children:
+  - id: mi-food-and-beverage
+    name: Food & Beverage
+    description: From farm commodities to packaged foods and drinks.
+    children:
+    - id: ms-agricultural-products
+      name: Agricultural Products & Commodities
+      description: Crop and livestock production, grain trading and oilseed processing.
+      attributes:
+        sic: 0100-0999 2070-2079 5150-5159
+        include: ADM BG
+      companies:
+      - ticker: ADM
+        name: Archer-Daniels-Midland Co
+      - ticker: BG
+        name: Bunge Global SA
+      - ticker: CHSCL
+        name: CHS INC
+      - ticker: ANDE
+        name: Andersons, Inc.
+      - ticker: SEB
+        name: SEABOARD CORP /DE/
+      - ticker: DOLE
+        name: Dole plc
+      - ticker: DMC
+        name: DEL MONTE CORP
+      - ticker: CALM
+        name: CAL-MAINE FOODS INC
+      - ticker: UVV
+        name: UNIVERSAL CORP /VA/
+      - ticker: BV
+        name: BrightView Holdings, Inc.
+    - id: ms-packaged-foods-and-meats
+      name: Packaged Foods & Meats
+      description: Packaged foods, meat, dairy, bakery and confectionery.
+      attributes:
+        sic: 2000-2069 2090-2099
+        include: MDLZ GIS KHC HSY TSN HRL CAG
+      companies:
+      - ticker: MDLZ
+        name: Mondelez International, Inc.
+      - ticker: GIS
+        name: GENERAL MILLS INC
+      - ticker: KHC
+        name: Kraft Heinz Co
+      - ticker: HSY
+        name: HERSHEY CO
+      - ticker: TSN
+        name: TYSON FOODS, INC.
+      - ticker: HRL
+        name: HORMEL FOODS CORP /DE/
+      - ticker: CAG
+        name: CONAGRA BRANDS INC.
+      - ticker: PPC
+        name: PILGRIMS PRIDE CORP
+      - ticker: SFD
+        name: SMITHFIELD FOODS INC
+      - ticker: CPB
+        name: CAMPBELL'S Co
+    - id: ms-soft-drinks-and-non-alcoholic
+      name: Soft Drinks & Non-alcoholic Beverages
+      description: Soft drinks, water, energy drinks and juices.
+      attributes:
+        sic: 2086-2087
+        include: KO PEP KDP MNST CELH
+      companies:
+      - ticker: KO
+        name: COCA COLA CO
+      - ticker: PEP
+        name: PEPSICO INC
+      - ticker: KDP
+        name: Keurig Dr Pepper Inc.
+      - ticker: MNST
+        name: Monster Beverage Corp
+      - ticker: CELH
+        name: Celsius Holdings, Inc.
+      - ticker: COKE
+        name: Coca-Cola Consolidated, Inc.
+      - ticker: FIZZ
+        name: NATIONAL BEVERAGE CORP
+      - ticker: ZVIA
+        name: Zevia PBC
+    - id: ms-brewers-distillers-and-vintners
+      name: Brewers, Distillers & Vintners
+      description: Beer, wine and spirits.
+      attributes:
+        sic: 2080-2085 5180-5182
+        include: BUD STZ DEO TAP BF-B SAM
+      companies:
+      - ticker: BUD
+        name: Anheuser-Busch InBev SA/NV
+      - ticker: STZ
+        name: CONSTELLATION BRANDS, INC.
+      - ticker: DEO
+        name: DIAGEO PLC
+      - ticker: TAP
+        name: MOLSON COORS BEVERAGE CO
+      - ticker: BF-B
+        name: BROWN FORMAN CORP
+      - ticker: SAM
+        name: BOSTON BEER CO INC
+      - ticker: PRMB
+        name: Primo Brands Corp
+      - ticker: WEST
+        name: Westrock Coffee Co
+      - ticker: COCO
+        name: Vita Coco Company, Inc.
+      - ticker: CASK
+        name: SEMPREON, INC
+    - id: ms-tobacco-and-nicotine
+      name: Tobacco & Nicotine
+      description: Cigarettes, cigars and nicotine products.
+      attributes:
+        sic: 2100-2199
+        include: PM MO BTI
+      companies:
+      - ticker: PM
+        name: Philip Morris International Inc.
+      - ticker: MO
+        name: ALTRIA GROUP, INC.
+      - ticker: BTI
+        name: British American Tobacco p.l.c.
+      - ticker: RLX
+        name: RLX Technology Inc.
+      - ticker: TPB
+        name: Turning Point Brands, Inc.
+      - ticker: ISPR
+        name: Ispire Technology Inc.
+  - id: mi-household-and-personal-products
+    name: Household & Personal Products
+    description: Cleaning, paper and personal care products.
+    children:
+    - id: ms-household-products
+      name: Household Products
+      description: Detergents, cleaning products and household paper.
+      attributes:
+        sic: 2840-2843
+        include: PG CL CLX CHD KMB ENR SPB
+      companies:
+      - ticker: PG
+        name: PROCTER & GAMBLE Co
+      - ticker: CL
+        name: COLGATE PALMOLIVE CO
+      - ticker: CLX
+        name: CLOROX CO /DE/
+      - ticker: CHD
+        name: CHURCH & DWIGHT CO INC /DE/
+      - ticker: KMB
+        name: KIMBERLY CLARK CORP
+      - ticker: ENR
+        name: ENERGIZER HOLDINGS, INC.
+      - ticker: SPB
+        name: Spectrum Brands Holdings, Inc.
+      - ticker: SCL
+        name: STEPAN CO
+    - id: ms-personal-care-and-beauty
+      name: Personal Care & Beauty
+      description: Cosmetics, fragrance, skin and hair care.
+      attributes:
+        sic: '2844'
+        include: EL ELF COTY HLF NUS
+      companies:
+      - ticker: EL
+        name: ESTEE LAUDER COMPANIES INC
+      - ticker: ELF
+        name: e.l.f. Beauty, Inc.
+      - ticker: COTY
+        name: COTY INC.
+      - ticker: HLF
+        name: HERBALIFE LTD.
+      - ticker: NUS
+        name: NU SKIN ENTERPRISES, INC.
+      - ticker: EPC
+        name: EDGEWELL PERSONAL CARE Co
+      - ticker: IPAR
+        name: INTERPARFUMS INC
+      - ticker: ODD
+        name: Oddity Tech Ltd
+      - ticker: YSG
+        name: Yatsen Holding Ltd
+  - id: mi-staples-retail-and-distribution
+    name: Staples Retail & Distribution
+    description: Grocers, pharmacies, warehouse clubs and food distributors.
+    children:
+    - id: ms-grocery-and-convenience-stores
+      name: Grocery & Convenience Stores
+      description: Supermarkets and convenience stores.
+      attributes:
+        sic: 5400-5499
+        include: KR ACI CASY SFM
+      companies:
+      - ticker: KR
+        name: KROGER CO
+      - ticker: ACI
+        name: Albertsons Companies, Inc.
+      - ticker: CASY
+        name: CASEYS GENERAL STORES INC
+      - ticker: SFM
+        name: Sprouts Farmers Market, Inc.
+      - ticker: ARKO
+        name: ARKO Corp.
+      - ticker: IMKTA
+        name: INGLES MARKETS INC
+      - ticker: WMK
+        name: WEIS MARKETS INC
+      - ticker: GO
+        name: Grocery Outlet Holding Corp.
+      - ticker: VLGEA
+        name: VILLAGE SUPER MARKET INC
+      - ticker: DNUT
+        name: Krispy Kreme, Inc.
+    - id: ms-warehouse-clubs-and-mass-merchants
+      name: Warehouse Clubs & Mass Merchants
+      description: Membership warehouses and hypermarkets.
+      attributes:
+        include: WMT COST BJ
+      companies:
+      - ticker: WMT
+        name: Walmart Inc.
+      - ticker: COST
+        name: COSTCO WHOLESALE CORP /NEW
+      - ticker: BJ
+        name: BJ's Wholesale Club Holdings, Inc.
+    - id: ms-drug-stores-and-pharmacies
+      name: Drug Stores & Pharmacies
+      description: Retail pharmacies and drugstore chains.
+      attributes:
+        sic: '5912'
+        include: CVS
+      companies:
+      - ticker: CVS
+        name: CVS HEALTH Corp
+      - ticker: YI
+        name: 111, Inc.
+      - ticker: GRDN
+        name: Guardian Pharmacy Services, Inc.
+      - ticker: PETS
+        name: PETMED EXPRESS INC
+      - ticker: RDGT
+        name: Ridgetech Inc.
+    - id: ms-food-distribution
+      name: Food Distribution
+      description: Foodservice and grocery wholesalers.
+      attributes:
+        sic: 5140-5149
+        include: SYY USFD PFGC UNFI
+      companies:
+      - ticker: SYY
+        name: SYSCO CORP
+      - ticker: USFD
+        name: US Foods Holding Corp.
+      - ticker: PFGC
+        name: Performance Food Group Co
+      - ticker: UNFI
+        name: UNITED NATURAL FOODS INC
+      - ticker: CHEF
+        name: Chefs' Warehouse, Inc.
+      - ticker: DIT
+        name: AMCON DISTRIBUTING CO
+      - ticker: HFFG
+        name: HF Foods Group Inc.
+- id: mk-health-care
+  name: Health Care
+  description: Drugs, biotech, devices, providers and services.
+  children:
+  - id: mi-pharmaceuticals-and-biotechnology
+    name: Pharmaceuticals & Biotechnology
+    description: Discovery, development and sale of medicines.
+    children:
+    - id: ms-large-pharmaceuticals
+      name: Large Pharmaceuticals
+      description: Global drug makers with broad portfolios.
+      attributes:
+        include: LLY JNJ MRK PFE ABBV BMY AZN NVS GSK SNY NVO AMGN GILD
+      companies:
+      - ticker: LLY
+        name: ELI LILLY & Co
+      - ticker: JNJ
+        name: JOHNSON & JOHNSON
+      - ticker: MRK
+        name: Merck & Co., Inc.
+      - ticker: PFE
+        name: PFIZER INC
+      - ticker: ABBV
+        name: AbbVie Inc.
+      - ticker: BMY
+        name: BRISTOL MYERS SQUIBB CO
+      - ticker: AZN
+        name: ASTRAZENECA PLC
+      - ticker: NVS
+        name: NOVARTIS AG
+      - ticker: GSK
+        name: GSK plc
+      - ticker: SNY
+        name: Sanofi
+      - ticker: NVO
+        name: NOVO NORDISK A S
+      - ticker: AMGN
+        name: AMGEN INC
+      - ticker: GILD
+        name: GILEAD SCIENCES, INC.
+    - id: ms-biotechnology
+      name: Biotechnology
+      description: Biologics, gene and cell therapies, and clinical-stage biotech.
+      attributes:
+        sic: '2836'
+        include: VRTX REGN BIIB MRNA ALNY INCY
+      companies:
+      - ticker: VRTX
+        name: VERTEX PHARMACEUTICALS INC / MA
+      - ticker: REGN
+        name: REGENERON PHARMACEUTICALS, INC.
+      - ticker: BIIB
+        name: BIOGEN INC.
+      - ticker: MRNA
+        name: Moderna, Inc.
+      - ticker: ALNY
+        name: ALNYLAM PHARMACEUTICALS, INC.
+      - ticker: INCY
+        name: INCYTE CORP
+      - ticker: NBIX
+        name: NEUROCRINE BIOSCIENCES INC
+      - ticker: EXEL
+        name: EXELIXIS, INC.
+      - ticker: QGEN
+        name: QIAGEN N.V.
+      - ticker: HALO
+        name: HALOZYME THERAPEUTICS, INC.
+    - id: ms-specialty-and-generic
+      name: Specialty & Generic Pharmaceuticals
+      description: Specialty, generic and consumer drugs and active ingredients.
+      attributes:
+        sic: 2833-2834
+        include: TEVA VTRS ZTS ELAN
+      companies:
+      - ticker: TEVA
+        name: TEVA PHARMACEUTICAL INDUSTRIES LTD
+      - ticker: VTRS
+        name: Viatris Inc
+      - ticker: ZTS
+        name: Zoetis Inc.
+      - ticker: ELAN
+        name: Elanco Animal Health Inc
+      - ticker: UPC
+        name: Universe Pharmaceuticals INC
+      - ticker: BHC
+        name: Bausch Health Companies Inc.
+      - ticker: OGN
+        name: Organon & Co.
+      - ticker: ONC
+        name: BeOne Medicines Ltd.
+      - ticker: JAZZ
+        name: Jazz Pharmaceuticals plc
+      - ticker: PRGO
+        name: PERRIGO Co plc
+  - id: mi-medical-devices-and-equipment
+    name: Medical Devices & Equipment
+    description: Instruments, implants, imaging and supplies.
+    children:
+    - id: ms-surgical-and-interventional
+      name: Surgical & Interventional Devices
+      description: Surgical robots, cardiovascular, diabetes and other devices.
+      attributes:
+        sic: '3841'
+        include: ISRG BSX MDT SYK EW ABT
+      companies:
+      - ticker: ISRG
+        name: INTUITIVE SURGICAL INC
+      - ticker: BSX
+        name: BOSTON SCIENTIFIC CORP
+      - ticker: MDT
+        name: Medtronic plc
+      - ticker: SYK
+        name: STRYKER CORP
+      - ticker: EW
+        name: Edwards Lifesciences Corp
+      - ticker: ABT
+        name: ABBOTT LABORATORIES
+      - ticker: MDLN
+        name: Medline Inc.
+      - ticker: SOLV
+        name: Solventum Corp
+      - ticker: MMED
+        name: MiniMed Group, Inc.
+      - ticker: WST
+        name: WEST PHARMACEUTICAL SERVICES INC
+    - id: ms-orthopedics-and-medical-supplies
+      name: Orthopedics & Medical Supplies
+      description: Implants, prosthetics and medical supplies.
+      attributes:
+        sic: '3842'
+        include: ZBH BDX BAX
+      companies:
+      - ticker: ZBH
+        name: ZIMMER BIOMET HOLDINGS, INC.
+      - ticker: BDX
+        name: BECTON DICKINSON & CO
+      - ticker: BAX
+        name: BAXTER INTERNATIONAL INC
+      - ticker: STE
+        name: STERIS plc
+      - ticker: ENOV
+        name: Enovis CORP
+      - ticker: MSA
+        name: MSA Safety Inc
+      - ticker: CDRE
+        name: Cadre Holdings, Inc.
+      - ticker: INGN
+        name: Inogen Inc
+      - ticker: ESTA
+        name: ESTABLISHMENT LABS HOLDINGS INC.
+      - ticker: LAKE
+        name: LAKELAND INDUSTRIES INC
+    - id: ms-imaging-and-electromedical
+      name: Imaging & Electromedical
+      description: Imaging, monitoring and electromedical equipment.
+      attributes:
+        sic: 3844-3845
+        include: GEHC PHG RMD DXCM
+      companies:
+      - ticker: GEHC
+        name: GE HealthCare Technologies Inc.
+      - ticker: PHG
+        name: KONINKLIJKE PHILIPS NV
+      - ticker: RMD
+        name: RESMED INC
+      - ticker: DXCM
+        name: DEXCOM INC
+      - ticker: LIVN
+        name: LivaNova PLC
+      - ticker: CNMD
+        name: CONMED Corp
+      - ticker: TMDX
+        name: TransMedics Group, Inc.
+      - ticker: INMD
+        name: InMode Ltd.
+      - ticker: AXGN
+        name: Axogen, Inc.
+      - ticker: OM
+        name: Outset Medical, Inc.
+    - id: ms-dental-and-vision
+      name: Dental & Vision
+      description: Dental and ophthalmic products.
+      attributes:
+        sic: 3843 3851
+        include: ALGN XRAY COO
+      companies:
+      - ticker: ALGN
+        name: ALIGN TECHNOLOGY INC
+      - ticker: XRAY
+        name: DENTSPLY SIRONA Inc.
+      - ticker: COO
+        name: COOPER COMPANIES, INC.
+      - ticker: BLCO
+        name: Bausch & Lomb Corp
+      - ticker: NVST
+        name: Envista Holdings Corp
+      - ticker: EYE
+        name: National Vision Holdings, Inc.
+      - ticker: WRBY
+        name: Warby Parker Inc.
+      - ticker: STAA
+        name: STAAR SURGICAL CO
+      - ticker: RXST
+        name: RxSight, Inc.
+  - id: mi-life-sciences-tools
+    name: Life Sciences Tools & Diagnostics
+    description: Lab instruments, consumables, diagnostics and research services.
+    children:
+    - id: ms-lab-instruments-and-diagnostics
+      name: Lab Instruments & Diagnostics
+      description: Analytical instruments, reagents and in vitro diagnostics.
+      attributes:
+        sic: 2835 3826
+        include: TMO DHR A WAT MTD ILMN IDXX
+      companies:
+      - ticker: TMO
+        name: THERMO FISHER SCIENTIFIC INC.
+      - ticker: DHR
+        name: DANAHER CORP /DE/
+      - ticker: A
+        name: AGILENT TECHNOLOGIES, INC.
+      - ticker: WAT
+        name: WATERS CORP /DE/
+      - ticker: MTD
+        name: METTLER TOLEDO INTERNATIONAL INC/
+      - ticker: ILMN
+        name: ILLUMINA, INC.
+      - ticker: IDXX
+        name: IDEXX LABORATORIES INC /DE
+      - ticker: AVTR
+        name: Avantor, Inc.
+      - ticker: BRKR
+        name: BRUKER CORP
+      - ticker: RVTY
+        name: REVVITY, INC.
+    - id: ms-cros-and-research-services
+      name: CROs & Research Services
+      description: Contract research, testing and development services.
+      attributes:
+        sic: 8731-8734
+        include: IQV ICLR CRL MEDP
+      companies:
+      - ticker: IQV
+        name: IQVIA HOLDINGS INC.
+      - ticker: ICLR
+        name: ICON PLC
+      - ticker: CRL
+        name: CHARLES RIVER LABORATORIES INTERNATIONAL, INC.
+      - ticker: MEDP
+        name: Medpace Holdings, Inc.
+      - ticker: ULS
+        name: UL Solutions Inc.
+      - ticker: NEO
+        name: NEOGENOMICS INC
+      - ticker: NRC
+        name: NRC HEALTH
+  - id: mi-health-care-providers-and-services
+    name: Health Care Providers & Services
+    description: Insurers, facilities, care delivery and distribution.
+    children:
+    - id: ms-managed-care-and-health-insurers
+      name: Managed Care & Health Insurers
+      description: Health insurers and managed-care organizations.
+      attributes:
+        sic: '6324'
+        include: UNH ELV CI HUM CNC MOH
+      companies:
+      - ticker: UNH
+        name: UNITEDHEALTH GROUP INC
+      - ticker: ELV
+        name: Elevance Health, Inc.
+      - ticker: CI
+        name: Cigna Group
+      - ticker: HUM
+        name: HUMANA INC
+      - ticker: CNC
+        name: CENTENE CORP
+      - ticker: MOH
+        name: MOLINA HEALTHCARE, INC.
+      - ticker: OSCR
+        name: Oscar Health, Inc.
+      - ticker: ALHC
+        name: Alignment Healthcare, Inc.
+      - ticker: CLOV
+        name: CLOVER HEALTH INVESTMENTS, CORP. /DE
+      - ticker: TRUP
+        name: TRUPANION, INC.
+    - id: ms-hospitals-and-care-facilities
+      name: Hospitals & Care Facilities
+      description: Hospitals, nursing and behavioral and specialty facilities.
+      attributes:
+        sic: 8050-8069 8093
+        include: HCA THC UHS ENSG
+      companies:
+      - ticker: HCA
+        name: HCA Healthcare, Inc.
+      - ticker: THC
+        name: TENET HEALTHCARE CORP
+      - ticker: UHS
+        name: UNIVERSAL HEALTH SERVICES INC
+      - ticker: ENSG
+        name: ENSIGN GROUP, INC
+      - ticker: CYH
+        name: COMMUNITY HEALTH SYSTEMS INC
+      - ticker: ARDT
+        name: Ardent Health, Inc.
+      - ticker: EHC
+        name: Encompass Health Corp
+      - ticker: PACS
+        name: PACS Group, Inc.
+      - ticker: ACHC
+        name: Acadia Healthcare Company, Inc.
+      - ticker: SGRY
+        name: Surgery Partners, Inc.
+    - id: ms-physician-home-and-outpatient-care
+      name: Physician, Home & Outpatient Care
+      description: Physician groups, home health, dialysis and outpatient care.
+      attributes:
+        sic: 8000-8049 8080-8092 8094-8099
+        include: DVA OPCH
+      companies:
+      - ticker: DVA
+        name: DAVITA INC.
+      - ticker: OPCH
+        name: Option Care Health, Inc.
+      - ticker: BTSG
+        name: BrightSpring Health Services, Inc.
+      - ticker: AGL
+        name: agilon health, inc.
+      - ticker: AHCO
+        name: AdaptHealth Corp.
+      - ticker: CHE
+        name: CHEMED CORP
+      - ticker: AVAH
+        name: Aveanna Healthcare Holdings, Inc.
+      - ticker: HIMS
+        name: Hims & Hers Health, Inc.
+      - ticker: PRVA
+        name: Privia Health Group, Inc.
+      - ticker: PIII
+        name: P3 Health Partners Inc.
+    - id: ms-labs-and-diagnostic-services
+      name: Labs & Diagnostic Services
+      description: Clinical laboratories.
+      attributes:
+        sic: '8071'
+        include: LH DGX
+      companies:
+      - ticker: LH
+        name: LABCORP HOLDINGS INC.
+      - ticker: DGX
+        name: QUEST DIAGNOSTICS INC
+      - ticker: FTRE
+        name: Fortrea Holdings Inc.
+      - ticker: NTRA
+        name: Natera, Inc.
+      - ticker: RDNT
+        name: RadNet, Inc.
+      - ticker: GH
+        name: Guardant Health, Inc.
+      - ticker: CAI
+        name: Caris Life Sciences, Inc.
+      - ticker: VCYT
+        name: VERACYTE, INC.
+      - ticker: CDNA
+        name: CareDx, Inc.
+      - ticker: CSTL
+        name: CASTLE BIOSCIENCES INC
+    - id: ms-health-care-distributors
+      name: Health Care Distributors
+      description: Drug and medical supply wholesalers.
+      attributes:
+        sic: 5047 5122
+        include: MCK COR CAH HSIC
+      companies:
+      - ticker: MCK
+        name: MCKESSON CORP
+      - ticker: COR
+        name: Cencora, Inc.
+      - ticker: CAH
+        name: CARDINAL HEALTH INC
+      - ticker: HSIC
+        name: HENRY SCHEIN INC
+    - id: ms-health-care-technology
+      name: Health Care Technology
+      description: Software and platforms for care delivery and life sciences.
+      attributes:
+        include: VEEV DOCS TDOC HQY EVH
+      companies:
+      - ticker: VEEV
+        name: VEEVA SYSTEMS INC
+      - ticker: DOCS
+        name: Doximity, Inc.
+      - ticker: TDOC
+        name: Teladoc Health, Inc.
+      - ticker: HQY
+        name: HEALTHEQUITY, INC.
+      - ticker: EVH
+        name: Evolent Health, Inc.
+- id: mk-financials
+  name: Financials
+  description: Banks, lenders, capital markets, insurance and payments.
+  children:
+  - id: mi-banks
+    name: Banks
+    description: Deposit-taking banks.
+    children:
+    - id: ms-large-diversified-banks
+      name: Large Diversified Banks
+      description: Money-center, global and large foreign banks.
+      attributes:
+        include: JPM BAC C WFC USB PNC TFC HDB IBN
+      companies:
+      - ticker: JPM
+        name: JPMORGAN CHASE & CO
+      - ticker: BAC
+        name: BANK OF AMERICA CORP /DE/
+      - ticker: C
+        name: CITIGROUP INC
+      - ticker: WFC
+        name: WELLS FARGO & COMPANY/MN
+      - ticker: USB
+        name: US BANCORP DE
+      - ticker: PNC
+        name: PNC FINANCIAL SERVICES GROUP, INC.
+      - ticker: TFC
+        name: TRUIST FINANCIAL CORP
+      - ticker: HDB
+        name: HDFC BANK LTD
+      - ticker: IBN
+        name: ICICI BANK LTD
+    - id: ms-custody-and-trust-banks
+      name: Custody & Trust Banks
+      description: Custody, asset servicing and trust banks.
+      attributes:
+        include: BNY STT NTRS
+      companies:
+      - ticker: BNY
+        name: Bank of New York Mellon Corp
+      - ticker: STT
+        name: STATE STREET CORP
+      - ticker: NTRS
+        name: NORTHERN TRUST CORP
+    - id: ms-regional-and-community-banks
+      name: Regional & Community Banks
+      description: Regional, community banks and thrifts.
+      attributes:
+        sic: 6020-6039
+      companies:
+      - ticker: FCNCA
+        name: FIRST CITIZENS BANCSHARES INC /DE/
+      - ticker: MTB
+        name: M&T BANK CORP
+      - ticker: HBAN
+        name: HUNTINGTON BANCSHARES INC /MD/
+      - ticker: FITB
+        name: FIFTH THIRD BANCORP
+      - ticker: CFG
+        name: CITIZENS FINANCIAL GROUP INC/RI
+      - ticker: KEY
+        name: KEYCORP /NEW/
+      - ticker: RF
+        name: REGIONS FINANCIAL CORP
+      - ticker: WAL
+        name: WESTERN ALLIANCE BANCORPORATION
+      - ticker: FLG
+        name: FLAGSTAR BANK, NATIONAL ASSOCIATION
+      - ticker: EWBC
+        name: EAST WEST BANCORP INC
+  - id: mi-consumer-and-commercial-finance
+    name: Consumer & Commercial Finance
+    description: Lenders outside the banking system.
+    children:
+    - id: ms-consumer-lending-and-cards
+      name: Consumer Lending & Cards
+      description: Credit cards, personal and auto lending.
+      attributes:
+        sic: 6140-6149
+        include: AXP COF SYF ALLY SOFI
+      companies:
+      - ticker: AXP
+        name: AMERICAN EXPRESS CO
+      - ticker: COF
+        name: CAPITAL ONE FINANCIAL CORP
+      - ticker: SYF
+        name: Synchrony Financial
+      - ticker: ALLY
+        name: Ally Financial Inc.
+      - ticker: SOFI
+        name: SoFi Technologies, Inc.
+      - ticker: OMF
+        name: OneMain Holdings, Inc.
+      - ticker: BFH
+        name: BREAD FINANCIAL HOLDINGS, INC.
+      - ticker: ENVA
+        name: Enova International, Inc.
+      - ticker: SLM
+        name: SLM Corp
+      - ticker: CACC
+        name: CREDIT ACCEPTANCE CORP
+    - id: ms-commercial-finance-and-leasing
+      name: Commercial Finance & Leasing
+      description: Business lending, equipment and aircraft leasing.
+      attributes:
+        sic: 6150-6159 6170-6172
+      companies:
+      - ticker: ECPG
+        name: ENCORE CAPITAL GROUP INC
+      - ticker: PRAA
+        name: PRA GROUP INC
+      - ticker: JCAP
+        name: Jefferson Capital, Inc. / DE
+      - ticker: PLBC
+        name: PLUMAS BANCORP
+    - id: ms-mortgage-finance
+      name: Mortgage Finance
+      description: Mortgage lenders, servicers and government-sponsored lenders.
+      attributes:
+        sic: 6110-6111 6160-6163
+        include: RKT UWMC
+      companies:
+      - ticker: RKT
+        name: Rocket Companies, Inc.
+      - ticker: UWMC
+        name: UWM Holdings Corp
+      - ticker: FINV
+        name: FinVolution Group
+      - ticker: AGM
+        name: FEDERAL AGRICULTURAL MORTGAGE CORP
+      - ticker: TREE
+        name: LendingTree, Inc.
+      - ticker: ONIT
+        name: ONITY GROUP INC.
+      - ticker: FIGR
+        name: Figure Technology Solutions, Inc.
+      - ticker: FOA
+        name: Finance of America Companies Inc.
+      - ticker: BETR
+        name: Better Home & Finance Holding Co
+  - id: mi-capital-markets
+    name: Capital Markets
+    description: Investment banking, trading, asset management and market infrastructure.
+    children:
+    - id: ms-investment-banks-and-brokers
+      name: Investment Banks & Brokers
+      description: Investment banks, broker-dealers and trading firms.
+      attributes:
+        sic: 6200-6211
+        include: GS MS SCHW IBKR RJF HOOD
+      companies:
+      - ticker: GS
+        name: GOLDMAN SACHS GROUP INC
+      - ticker: MS
+        name: MORGAN STANLEY
+      - ticker: SCHW
+        name: SCHWAB CHARLES CORP
+      - ticker: IBKR
+        name: Interactive Brokers Group, Inc.
+      - ticker: RJF
+        name: RAYMOND JAMES FINANCIAL INC
+      - ticker: HOOD
+        name: Robinhood Markets, Inc.
+      - ticker: SNEX
+        name: StoneX Group Inc.
+      - ticker: GLXY
+        name: Galaxy Digital Inc.
+      - ticker: LPLA
+        name: LPL Financial Holdings Inc.
+      - ticker: JEF
+        name: Jefferies Financial Group Inc.
+    - id: ms-asset-and-wealth-management
+      name: Asset & Wealth Management
+      description: Asset managers, alternatives and wealth managers.
+      attributes:
+        sic: '6282'
+        include: BLK BX KKR APO ARES TROW BEN
+      companies:
+      - ticker: BLK
+        name: BlackRock, Inc.
+      - ticker: BX
+        name: Blackstone Inc.
+      - ticker: KKR
+        name: KKR & Co. Inc.
+      - ticker: APO
+        name: Apollo Global Management, Inc.
+      - ticker: ARES
+        name: Ares Management Corp
+      - ticker: TROW
+        name: PRICE T ROWE GROUP INC
+      - ticker: BEN
+        name: FRANKLIN TEMPLETON INC
+      - ticker: AMP
+        name: AMERIPRISE FINANCIAL INC
+      - ticker: IVZ
+        name: Invesco Ltd.
+      - ticker: BAM
+        name: Brookfield Asset Management Ltd.
+    - id: ms-exchanges-and-financial-data
+      name: Exchanges & Financial Data
+      description: Exchanges, ratings, indexes and financial data.
+      attributes:
+        sic: 6220-6231 7320-7323
+        include: CME ICE NDAQ CBOE SPGI MCO MSCI FDS EFX TRU
+      companies:
+      - ticker: CME
+        name: CME GROUP INC.
+      - ticker: ICE
+        name: Intercontinental Exchange, Inc.
+      - ticker: NDAQ
+        name: NASDAQ, INC.
+      - ticker: CBOE
+        name: Cboe Global Markets, Inc.
+      - ticker: SPGI
+        name: S&P Global Inc.
+      - ticker: MCO
+        name: MOODYS CORP /DE/
+      - ticker: MSCI
+        name: MSCI Inc.
+      - ticker: FDS
+        name: FACTSET RESEARCH SYSTEMS INC
+      - ticker: EFX
+        name: EQUIFAX INC
+      - ticker: TRU
+        name: TransUnion
+  - id: mi-insurance
+    name: Insurance
+    description: Life, property and casualty insurers, reinsurers and brokers.
+    children:
+    - id: ms-life-and-health-insurance
+      name: Life & Health Insurance
+      description: Life insurance, annuities and supplemental health.
+      attributes:
+        sic: 6310-6329
+        include: MET PRU AFL LNC PFG
+      companies:
+      - ticker: MET
+        name: METLIFE INC
+      - ticker: PRU
+        name: PRUDENTIAL FINANCIAL INC
+      - ticker: AFL
+        name: AFLAC INC
+      - ticker: LNC
+        name: LINCOLN NATIONAL CORP
+      - ticker: PFG
+        name: PRINCIPAL FINANCIAL GROUP INC
+      - ticker: ATHS
+        name: Athene Holding Ltd.
+      - ticker: CRBG
+        name: Corebridge Financial, Inc.
+      - ticker: UNM
+        name: Unum Group
+      - ticker: VOYA
+        name: Voya Financial, Inc.
+      - ticker: GNW
+        name: GENWORTH FINANCIAL INC
+    - id: ms-property-and-casualty-insurance
+      name: Property & Casualty Insurance
+      description: Auto, home, commercial and specialty insurers.
+      attributes:
+        sic: 6330-6359
+        include: PGR TRV ALL CB AIG HIG
+      companies:
+      - ticker: PGR
+        name: PROGRESSIVE CORP/OH/
+      - ticker: TRV
+        name: TRAVELERS COMPANIES, INC.
+      - ticker: ALL
+        name: ALLSTATE CORP
+      - ticker: CB
+        name: Chubb Ltd
+      - ticker: AIG
+        name: AMERICAN INTERNATIONAL GROUP, INC.
+      - ticker: HIG
+        name: HARTFORD INSURANCE GROUP, INC.
+      - ticker: ACGL
+        name: ARCH CAPITAL GROUP LTD.
+      - ticker: L
+        name: LOEWS CORP
+      - ticker: MKL
+        name: MARKEL GROUP INC.
+      - ticker: CNA
+        name: CNA FINANCIAL CORP
+    - id: ms-reinsurance-title-and-other
+      name: Reinsurance, Title & Other
+      description: Reinsurers, title and mortgage insurers.
+      attributes:
+        sic: 6360-6399
+        include: RGA RNR EG FNF
+      companies:
+      - ticker: RGA
+        name: REINSURANCE GROUP OF AMERICA INC
+      - ticker: RNR
+        name: RENAISSANCERE HOLDINGS LTD
+      - ticker: EG
+        name: EVEREST GROUP, LTD.
+      - ticker: FNF
+        name: Fidelity National Financial, Inc.
+      - ticker: AIZ
+        name: ASSURANT, INC.
+      - ticker: BNT
+        name: Brookfield Wealth Solutions Ltd.
+      - ticker: FAF
+        name: First American Financial Corp
+      - ticker: STC
+        name: STEWART INFORMATION SERVICES CORP
+      - ticker: IGIC
+        name: International General Insurance Holdings Ltd.
+      - ticker: ITIC
+        name: INVESTORS TITLE CO
+    - id: ms-insurance-brokers
+      name: Insurance Brokers
+      description: Insurance brokerage and risk advisory.
+      attributes:
+        sic: '6411'
+        include: MRSH AON AJG WTW BRO
+      companies:
+      - ticker: MRSH
+        name: MARSH & MCLENNAN COMPANIES, INC.
+      - ticker: AON
+        name: Aon plc
+      - ticker: AJG
+        name: Arthur J. Gallagher & Co.
+      - ticker: WTW
+        name: WILLIS TOWERS WATSON PLC
+      - ticker: BRO
+        name: BROWN & BROWN, INC.
+      - ticker: EQH
+        name: Equitable Holdings, Inc.
+      - ticker: ERIE
+        name: ERIE INDEMNITY CO
+      - ticker: RYAN
+        name: RYAN SPECIALTY HOLDINGS, INC.
+      - ticker: SLQT
+        name: SelectQuote, Inc.
+      - ticker: BWIN
+        name: Baldwin Insurance Group, Inc.
+  - id: mi-payments-and-fintech
+    name: Payments & Fintech
+    description: Payment networks, processors and fintech platforms.
+    children:
+    - id: ms-payment-networks-and-processors
+      name: Payment Networks & Processors
+      description: Card networks, merchant acquirers and payment platforms.
+      attributes:
+        sic: '6099'
+        include: V MA PYPL FISV FIS GPN XYZ TOST AFRM
+      companies:
+      - ticker: V
+        name: VISA INC.
+      - ticker: MA
+        name: Mastercard Inc
+      - ticker: PYPL
+        name: PayPal Holdings, Inc.
+      - ticker: FISV
+        name: FISERV INC
+      - ticker: FIS
+        name: Fidelity National Information Services, Inc.
+      - ticker: GPN
+        name: GLOBAL PAYMENTS INC
+      - ticker: XYZ
+        name: Block, Inc.
+      - ticker: TOST
+        name: Toast, Inc.
+      - ticker: AFRM
+        name: Affirm Holdings, Inc.
+      - ticker: EEFT
+        name: EURONET WORLDWIDE, INC.
+    - id: ms-diversified-financial-services
+      name: Diversified Financial Services
+      description: Conglomerates, holding companies and other financial services.
+      attributes:
+        sic: 6199 6719 6799
+        include: BRK-B
+      companies:
+      - ticker: BRK-B
+        name: BERKSHIRE HATHAWAY INC
+      - ticker: COIN
+        name: Coinbase Global, Inc.
+      - ticker: CRCL
+        name: Circle Internet Group, Inc.
+      - ticker: QFIN
+        name: Qfin Holdings, Inc.
+      - ticker: BKKT
+        name: Bakkt, Inc.
+      - ticker: CHYM
+        name: Chime Financial, Inc.
+      - ticker: GDOT
+        name: GREEN DOT CORP
+      - ticker: LX
+        name: LexinFintech Holdings Ltd.
+      - ticker: PGY
+        name: Pagaya Technologies Ltd.
+      - ticker: WD
+        name: Walker & Dunlop, Inc.
+- id: mk-technology
+  name: Technology
+  description: Semiconductors, hardware, software and IT services.
+  children:
+  - id: mi-semiconductors
+    name: Semiconductors
+    description: Chips and the equipment to make them.
+    children:
+    - id: ms-semiconductors
+      name: Semiconductors
+      description: Processors, memory, analog, power and connectivity chips.
+      attributes:
+        sic: '3674'
+        include: NVDA AVGO AMD INTC QCOM TXN MU ADI
+      companies:
+      - ticker: NVDA
+        name: NVIDIA CORP
+      - ticker: AVGO
+        name: Broadcom Inc.
+      - ticker: AMD
+        name: ADVANCED MICRO DEVICES INC
+      - ticker: INTC
+        name: INTEL CORP
+      - ticker: QCOM
+        name: QUALCOMM INC/DE
+      - ticker: TXN
+        name: TEXAS INSTRUMENTS INC
+      - ticker: MU
+        name: MICRON TECHNOLOGY INC
+      - ticker: ADI
+        name: ANALOG DEVICES INC
+      - ticker: TYGO
+        name: TIGO ENERGY, INC.
+      - ticker: NXPI
+        name: NXP Semiconductors N.V.
+    - id: ms-semiconductor-equipment
+      name: Semiconductor Equipment
+      description: Wafer fab, test and inspection equipment.
+      attributes:
+        sic: '3559'
+        include: AMAT LRCX KLAC ASML TER
+      companies:
+      - ticker: AMAT
+        name: APPLIED MATERIALS INC /DE
+      - ticker: LRCX
+        name: LAM RESEARCH CORP
+      - ticker: KLAC
+        name: KLA CORP
+      - ticker: ASML
+        name: ASML HOLDING NV
+      - ticker: TER
+        name: TERADYNE, INC
+      - ticker: ACMR
+        name: ACM Research, Inc.
+      - ticker: ACLS
+        name: AXCELIS TECHNOLOGIES INC
+      - ticker: CRCT
+        name: Cricut, Inc.
+      - ticker: VECO
+        name: VEECO INSTRUMENTS INC
+      - ticker: AZTA
+        name: Azenta, Inc.
+  - id: mi-hardware-and-devices
+    name: Hardware & Devices
+    description: Computers, networking, components and instruments.
+    children:
+    - id: ms-computers-phones-and-storage
+      name: Computers, Phones & Storage
+      description: PCs, servers, smartphones, storage and peripherals.
+      attributes:
+        sic: 3570-3575 3577-3579
+        include: AAPL DELL HPQ HPE SMCI NTAP STX WDC
+      companies:
+      - ticker: AAPL
+        name: Apple Inc.
+      - ticker: DELL
+        name: Dell Technologies Inc.
+      - ticker: HPQ
+        name: HP INC
+      - ticker: HPE
+        name: Hewlett Packard Enterprise Co
+      - ticker: SMCI
+        name: Super Micro Computer, Inc.
+      - ticker: NTAP
+        name: NetApp, Inc.
+      - ticker: STX
+        name: Seagate Technology Holdings plc
+      - ticker: WDC
+        name: WESTERN DIGITAL CORP
+      - ticker: SNDK
+        name: Sandisk Corp
+      - ticker: XRX
+        name: Xerox Holdings Corp
+    - id: ms-networking-and-communications
+      name: Networking & Communications Equipment
+      description: Routers, switches, wireless and optical gear.
+      attributes:
+        sic: 3576 3660-3669
+        include: CSCO ANET MSI CIEN NOK ERIC
+      companies:
+      - ticker: CSCO
+        name: CISCO SYSTEMS, INC.
+      - ticker: ANET
+        name: Arista Networks, Inc.
+      - ticker: MSI
+        name: Motorola Solutions, Inc.
+      - ticker: CIEN
+        name: CIENA CORP
+      - ticker: NOK
+        name: NOKIA CORP
+      - ticker: ERIC
+        name: ERICSSON LM TELEPHONE CO
+      - ticker: FN
+        name: Fabrinet
+      - ticker: FFIV
+        name: F5, INC.
+      - ticker: LITE
+        name: Lumentum Holdings Inc.
+      - ticker: UI
+        name: Ubiquiti Inc.
+    - id: ms-electronic-components
+      name: Electronic Components & Manufacturing Services
+      description: Connectors, sensors, PCBs and contract electronics manufacturing.
+      attributes:
+        sic: 3670-3673 3675-3679 3695
+        include: APH TEL GLW JBL FLEX CLS SANM
+      companies:
+      - ticker: APH
+        name: AMPHENOL CORP /DE/
+      - ticker: TEL
+        name: TE Connectivity plc
+      - ticker: GLW
+        name: CORNING INC /NY
+      - ticker: JBL
+        name: JABIL INC
+      - ticker: FLEX
+        name: FLEX LTD.
+      - ticker: CLS
+        name: CELESTICA INC
+      - ticker: SANM
+        name: SANMINA CORP
+      - ticker: PLXS
+        name: PLEXUS CORP
+      - ticker: VSH
+        name: VISHAY INTERTECHNOLOGY INC
+      - ticker: TTMI
+        name: TTM TECHNOLOGIES INC
+    - id: ms-instruments-and-measurement
+      name: Instruments & Measurement
+      description: Test, measurement and industrial instruments.
+      attributes:
+        sic: 3820-3821 3823-3825 3827-3829 3860-3861
+        include: KEYS TDY TRMB FTV ZBRA
+      companies:
+      - ticker: KEYS
+        name: Keysight Technologies, Inc.
+      - ticker: TDY
+        name: TELEDYNE TECHNOLOGIES INC
+      - ticker: TRMB
+        name: TRIMBLE INC.
+      - ticker: FTV
+        name: Fortive Corp
+      - ticker: ZBRA
+        name: ZEBRA TECHNOLOGIES CORP
+      - ticker: ROP
+        name: ROPER TECHNOLOGIES INC
+      - ticker: COHR
+        name: COHERENT CORP.
+      - ticker: VLTO
+        name: Veralto Corp
+      - ticker: MKSI
+        name: MKS INC
+      - ticker: ST
+        name: Sensata Technologies Holding plc
+    - id: ms-technology-distribution
+      name: Technology Distribution
+      description: Distributors of computers, components and IT products.
+      attributes:
+        sic: 5045 5065
+        include: ARW AVT TD CDW SNX
+      companies:
+      - ticker: ARW
+        name: ARROW ELECTRONICS, INC.
+      - ticker: AVT
+        name: AVNET INC
+      - ticker: TD
+        name: TORONTO DOMINION BANK
+      - ticker: CDW
+        name: CDW Corp
+      - ticker: SNX
+        name: TD SYNNEX CORP
+      - ticker: INGM
+        name: Ingram Micro Holding Corp
+      - ticker: SCSC
+        name: SCANSOURCE, INC.
+      - ticker: CNXN
+        name: PC CONNECTION INC
+      - ticker: PLUS
+        name: EPLUS INC
+      - ticker: CLMB
+        name: Climb Global Solutions, Inc.
+  - id: mi-software
+    name: Software
+    description: Application and infrastructure software.
+    children:
+    - id: ms-application-software
+      name: Application Software
+      description: Business, vertical and productivity applications.
+      attributes:
+        sic: '7372'
+        include: MSFT CRM ADBE INTU NOW WDAY ADSK
+      companies:
+      - ticker: MSFT
+        name: MICROSOFT CORP
+      - ticker: CRM
+        name: Salesforce, Inc.
+      - ticker: ADBE
+        name: ADOBE INC.
+      - ticker: INTU
+        name: INTUIT INC.
+      - ticker: NOW
+        name: ServiceNow, Inc.
+      - ticker: WDAY
+        name: Workday, Inc.
+      - ticker: ADSK
+        name: Autodesk, Inc.
+      - ticker: SHOP
+        name: SHOPIFY INC.
+      - ticker: SNPS
+        name: SYNOPSYS INC
+      - ticker: SSNC
+        name: SS&C Technologies Holdings Inc
+    - id: ms-infrastructure-and-security
+      name: Infrastructure & Security Software
+      description: Databases, developer tools, observability and cybersecurity.
+      attributes:
+        include: ORCL CRWD PANW FTNT ZS NET OKTA DDOG SNOW MDB CHKP TENB
+      companies:
+      - ticker: ORCL
+        name: ORACLE CORP
+      - ticker: CRWD
+        name: CrowdStrike Holdings, Inc.
+      - ticker: PANW
+        name: Palo Alto Networks Inc
+      - ticker: FTNT
+        name: Fortinet, Inc.
+      - ticker: ZS
+        name: Zscaler, Inc.
+      - ticker: NET
+        name: Cloudflare, Inc.
+      - ticker: OKTA
+        name: Okta, Inc.
+      - ticker: DDOG
+        name: Datadog, Inc.
+      - ticker: SNOW
+        name: Snowflake Inc.
+      - ticker: MDB
+        name: MongoDB, Inc.
+      - ticker: CHKP
+        name: CHECK POINT SOFTWARE TECHNOLOGIES LTD
+      - ticker: TENB
+        name: Tenable Holdings, Inc.
+    - id: ms-data-processing-and-cloud-services
+      name: Data Processing & Cloud Services
+      description: Data processing, hosting and transaction platforms.
+      attributes:
+        sic: '7374'
+        include: BR
+      companies:
+      - ticker: BR
+        name: BROADRIDGE FINANCIAL SOLUTIONS, INC.
+      - ticker: DXC
+        name: DXC Technology Co
+      - ticker: VRSK
+        name: Verisk Analytics, Inc.
+      - ticker: RNG
+        name: RingCentral, Inc.
+      - ticker: CLVT
+        name: CLARIVATE PLC
+      - ticker: PEGA
+        name: PEGASYSTEMS INC
+      - ticker: FA
+        name: FIRST ADVANTAGE CORP
+      - ticker: TASK
+        name: TaskUs, Inc.
+      - ticker: FIVN
+        name: Five9, Inc.
+      - ticker: SSTK
+        name: Shutterstock, Inc.
+  - id: mi-it-services
+    name: IT Services
+    description: Consulting, outsourcing and systems integration.
+    children:
+    - id: ms-it-consulting-and-outsourcing
+      name: IT Consulting & Outsourcing
+      description: Systems integrators, IT consultancies and outsourcers.
+      attributes:
+        sic: 7371 7373 7375-7376 7378-7379
+        include: ACN IBM CTSH IT EPAM INFY WIT
+      companies:
+      - ticker: ACN
+        name: Accenture plc
+      - ticker: IBM
+        name: INTERNATIONAL BUSINESS MACHINES CORP
+      - ticker: CTSH
+        name: COGNIZANT TECHNOLOGY SOLUTIONS CORP
+      - ticker: IT
+        name: GARTNER INC
+      - ticker: EPAM
+        name: EPAM Systems, Inc.
+      - ticker: INFY
+        name: Infosys Ltd
+      - ticker: WIT
+        name: WIPRO LTD
+      - ticker: KD
+        name: Kyndryl Holdings, Inc.
+      - ticker: PSN
+        name: PARSONS CORP
+      - ticker: OTEX
+        name: OPEN TEXT CORP
+- id: mk-media-and-telecom
+  name: Media & Telecom
+  description: Telecom carriers, media, entertainment and online platforms.
+  children:
+  - id: mi-telecommunications
+    name: Telecommunications
+    description: Wireless, wireline, cable and satellite communications.
+    children:
+    - id: ms-wireless-carriers
+      name: Wireless Carriers
+      description: Mobile network operators.
+      attributes:
+        sic: '4812'
+        include: TMUS VZ T
+      companies:
+      - ticker: TMUS
+        name: T-Mobile US, Inc.
+      - ticker: VZ
+        name: VERIZON COMMUNICATIONS INC
+      - ticker: T
+        name: AT&T INC.
+      - ticker: AD
+        name: ARRAY DIGITAL INFRASTRUCTURE, INC.
+      - ticker: SPOK
+        name: Spok Holdings, Inc
+    - id: ms-cable-fiber-and-wireline
+      name: Cable, Fiber & Wireline
+      description: Cable, fiber broadband and wireline telecom.
+      attributes:
+        sic: 4813 4822 4840-4841
+        include: CMCSA CHTR LUMN
+      companies:
+      - ticker: CMCSA
+        name: COMCAST CORP
+      - ticker: CHTR
+        name: CHARTER COMMUNICATIONS, INC. /MO/
+      - ticker: LUMN
+        name: Lumen Technologies, Inc.
+      - ticker: OPTU
+        name: Optimum Communications, Inc.
+      - ticker: LBTYA
+        name: Liberty Global Ltd.
+      - ticker: CTGG
+        name: QWEST CORP
+      - ticker: LILA
+        name: Liberty Latin America Ltd.
+      - ticker: AMCX
+        name: AMC Global Media Inc.
+      - ticker: UNIT
+        name: Uniti Group Inc.
+      - ticker: CABO
+        name: Cable One, Inc.
+    - id: ms-satellite-and-specialty
+      name: Satellite & Specialty Communications
+      description: Satellite communications and specialty networks.
+      attributes:
+        sic: '4899'
+        include: ECHO IRDM ASTS VSAT
+      companies:
+      - ticker: ECHO
+        name: EchoStar CORP
+      - ticker: IRDM
+        name: Iridium Communications Inc.
+      - ticker: ASTS
+        name: AST SpaceMobile, Inc.
+      - ticker: VSAT
+        name: VIASAT INC
+      - ticker: CALX
+        name: CALIX, INC
+      - ticker: CCOI
+        name: COGENT COMMUNICATIONS HOLDINGS, INC.
+      - ticker: GOGO
+        name: Gogo Inc.
+      - ticker: GSAT
+        name: Globalstar, Inc.
+      - ticker: KVHI
+        name: KVH INDUSTRIES INC \DE\
+  - id: mi-media-and-entertainment
+    name: Media & Entertainment
+    description: Film, TV, streaming, publishing, games and advertising.
+    children:
+    - id: ms-film-tv-and-streaming
+      name: Film, TV & Streaming
+      description: Studios, networks and streaming services.
+      attributes:
+        sic: 4830-4839 7810-7829 7841
+        include: DIS NFLX PARA FOXA
+      companies:
+      - ticker: DIS
+        name: Walt Disney Co
+      - ticker: NFLX
+        name: NETFLIX INC
+      - ticker: PARA
+        name: Parabolic Technologies, Inc.
+      - ticker: FOXA
+        name: Fox Corp
+      - ticker: SKYD
+        name: Skydance Corp
+      - ticker: SIRI
+        name: SIRIUS XM HOLDINGS INC.
+      - ticker: VSNT
+        name: Versant Media Group, Inc.
+      - ticker: NXST
+        name: NEXSTAR MEDIA GROUP, INC.
+      - ticker: FWONA
+        name: Liberty Media Corp
+      - ticker: FUBO
+        name: FuboTV Inc.
+    - id: ms-video-games-and-interactive
+      name: Video Games & Interactive
+      description: Game publishers and interactive entertainment.
+      attributes:
+        include: NTES TTWO RBLX U PLTK
+      companies:
+      - ticker: NTES
+        name: NetEase, Inc.
+      - ticker: TTWO
+        name: TAKE TWO INTERACTIVE SOFTWARE INC
+      - ticker: RBLX
+        name: Roblox Corp
+      - ticker: U
+        name: Unity Software Inc.
+      - ticker: PLTK
+        name: Playtika Holding Corp.
+    - id: ms-publishing-and-information
+      name: Publishing & Information
+      description: News, books, magazines and information services.
+      attributes:
+        sic: 2710-2799
+        include: NYT NWSA SCHL TRI BZFD
+      companies:
+      - ticker: NYT
+        name: NEW YORK TIMES CO
+      - ticker: NWSA
+        name: NEWS CORP
+      - ticker: SCHL
+        name: SCHOLASTIC CORP
+      - ticker: TRI
+        name: THOMSON REUTERS CORP /CAN/
+      - ticker: BZFD
+        name: BuzzFeed, Inc.
+      - ticker: CMPR
+        name: CIMPRESS plc
+      - ticker: QUAD
+        name: Quad/Graphics, Inc.
+      - ticker: TDAY
+        name: USA TODAY Co., Inc.
+      - ticker: DLX
+        name: DELUXE CORP
+      - ticker: MH
+        name: McGraw Hill, Inc.
+    - id: ms-advertising-and-marketing
+      name: Advertising & Marketing
+      description: Agencies, ad tech and marketing services.
+      attributes:
+        sic: 7310-7319
+        include: OMC TTD MGNI
+      companies:
+      - ticker: OMC
+        name: OMNICOM GROUP INC.
+      - ticker: TTD
+        name: Trade Desk, Inc.
+      - ticker: MGNI
+        name: MAGNITE, INC.
+      - ticker: STGW
+        name: Stagwell Inc
+      - ticker: CRTO
+        name: Criteo S.A.
+      - ticker: ANGI
+        name: Angi Inc.
+      - ticker: THRY
+        name: Thryv Holdings, Inc.
+      - ticker: GRPN
+        name: Groupon, Inc.
+      - ticker: IBTA
+        name: Ibotta, Inc.
+      - ticker: MNTN
+        name: MNTN, Inc.
+    - id: ms-movie-theaters-and-music
+      name: Movie Theaters & Music
+      description: Cinemas, music labels and audio.
+      attributes:
+        sic: 7830-7833
+        include: AMC CNK WMG SPOT
+      companies:
+      - ticker: AMC
+        name: AMC ENTERTAINMENT HOLDINGS, INC.
+      - ticker: CNK
+        name: Cinemark Holdings, Inc.
+      - ticker: WMG
+        name: Warner Music Group Corp.
+      - ticker: SPOT
+        name: Spotify Technology S.A.
+      - ticker: MCS
+        name: MARCUS CORP
+      - ticker: RDI
+        name: READING INTERNATIONAL INC
+  - id: mi-internet-platforms
+    name: Internet Platforms
+    description: Search, social media, marketplaces and online services.
+    children:
+    - id: ms-search-social-and-online-platforms
+      name: Search, Social & Online Platforms
+      description: Search engines, social networks and online communities.
+      attributes:
+        sic: '7370'
+        include: GOOGL META PINS SNAP RDDT MTCH BMBL YELP BIDU BILI JOYY
+      companies:
+      - ticker: GOOGL
+        name: Alphabet Inc.
+      - ticker: META
+        name: Meta Platforms, Inc.
+      - ticker: PINS
+        name: PINTEREST, INC.
+      - ticker: SNAP
+        name: Snap Inc
+      - ticker: RDDT
+        name: Reddit, Inc.
+      - ticker: MTCH
+        name: Match Group, Inc.
+      - ticker: BMBL
+        name: Bumble Inc.
+      - ticker: YELP
+        name: YELP INC
+      - ticker: BIDU
+        name: Baidu, Inc.
+      - ticker: BILI
+        name: Bilibili Inc.
+      - ticker: JOYY
+        name: JOYY Inc.
+    - id: ms-online-marketplaces-and-gig
+      name: Online Marketplaces & Gig Platforms
+      description: Ride-hailing, delivery, rental and classifieds marketplaces.
+      attributes:
+        include: UBER DASH LYFT CART CARG
+      companies:
+      - ticker: UBER
+        name: Uber Technologies, Inc
+      - ticker: DASH
+        name: DoorDash, Inc.
+      - ticker: LYFT
+        name: Lyft, Inc.
+      - ticker: CART
+        name: Maplebear Inc.
+      - ticker: CARG
+        name: CarGurus, Inc.
+- id: mk-utilities
+  name: Utilities
+  description: Electricity, gas and water supply.
+  children:
+  - id: mi-electric-utilities
+    name: Electric Utilities
+    description: Regulated utilities and independent generators.
+    children:
+    - id: ms-regulated-electric-utilities
+      name: Regulated Electric Utilities
+      description: Vertically integrated and transmission-and-distribution utilities.
+      attributes:
+        sic: '4911'
+        include: NEE SO DUK AEP EXC XEL
+      companies:
+      - ticker: NEE
+        name: NEXTERA ENERGY INC
+      - ticker: SO
+        name: SOUTHERN CO
+      - ticker: DUK
+        name: Duke Energy CORP
+      - ticker: AEP
+        name: AMERICAN ELECTRIC POWER CO INC
+      - ticker: EXC
+        name: EXELON CORP
+      - ticker: XEL
+        name: XCEL ENERGY INC
+      - ticker: EIX
+        name: EDISON INTERNATIONAL
+      - ticker: FE
+        name: FIRSTENERGY CORP
+      - ticker: ES
+        name: EVERSOURCE ENERGY
+      - ticker: ETR
+        name: ENTERGY CORP /DE/
+    - id: ms-independent-power-and-renewable
+      name: Independent Power & Renewable Generators
+      description: Merchant power producers and renewable developers.
+      attributes:
+        sic: '4991'
+        include: VST CEG NRG TLN AES BEP
+      companies:
+      - ticker: VST
+        name: Vistra Corp.
+      - ticker: CEG
+        name: Constellation Energy Corp
+      - ticker: NRG
+        name: NRG ENERGY, INC.
+      - ticker: TLN
+        name: Talen Energy Corp
+      - ticker: AES
+        name: AES CORP
+      - ticker: BEP
+        name: Brookfield Renewable Partners L.P.
+  - id: mi-gas-and-multi-utilities
+    name: Gas & Multi-Utilities
+    description: Gas distribution and combined electric and gas utilities.
+    children:
+    - id: ms-multi-utilities
+      name: Multi-Utilities
+      description: Utilities supplying both electricity and gas.
+      attributes:
+        sic: 4931-4939 4961
+        include: D SRE PEG ED WEC
+      companies:
+      - ticker: D
+        name: DOMINION ENERGY, INC
+      - ticker: SRE
+        name: SEMPRA
+      - ticker: PEG
+        name: PUBLIC SERVICE ENTERPRISE GROUP INC
+      - ticker: ED
+        name: CONSOLIDATED EDISON INC
+      - ticker: WEC
+        name: WEC ENERGY GROUP, INC.
+      - ticker: PCG
+        name: PG&E Corp
+      - ticker: AEE
+        name: AMEREN CORP
+      - ticker: CMS
+        name: CMS ENERGY CORP
+      - ticker: UGI
+        name: UGI CORP /PA/
+      - ticker: EVRG
+        name: Evergy, Inc.
+    - id: ms-gas-distribution
+      name: Gas Distribution
+      description: Local natural gas distribution companies.
+      attributes:
+        sic: 4920-4921 4924-4925
+        include: ATO NI OGS SWX
+      companies:
+      - ticker: ATO
+        name: ATMOS ENERGY CORP
+      - ticker: NI
+        name: NISOURCE INC.
+      - ticker: OGS
+        name: ONE Gas, Inc.
+      - ticker: SWX
+        name: Southwest Gas Holdings, Inc.
+      - ticker: SR
+        name: SPIRE INC
+      - ticker: NFG
+        name: NATIONAL FUEL GAS CO
+      - ticker: MDU
+        name: MDU RESOURCES GROUP INC
+      - ticker: NJR
+        name: NEW JERSEY RESOURCES CORP
+      - ticker: NWN
+        name: Northwest Natural Holding Co
+      - ticker: EE
+        name: Excelerate Energy, Inc.
+  - id: mi-water-utilities
+    name: Water Utilities
+    description: Water and wastewater utilities.
+    children:
+    - id: ms-water-and-wastewater
+      name: Water & Wastewater
+      description: Regulated water and wastewater utilities.
+      attributes:
+        sic: 4940-4949
+        include: AWK WTRG CWT AWR
+      companies:
+      - ticker: AWK
+        name: American Water Works Company, Inc.
+      - ticker: WTRG
+        name: Essential Utilities, Inc.
+      - ticker: CWT
+        name: Watermark Utilities
+      - ticker: AWR
+        name: AMERICAN STATES WATER CO
+      - ticker: HTO
+        name: H2O AMERICA
+      - ticker: MSEX
+        name: MIDDLESEX WATER CO
+      - ticker: CWCO
+        name: Consolidated Water Co. Ltd.
+      - ticker: ARTNA
+        name: ARTESIAN RESOURCES CORP
+- id: mk-real-estate
+  name: Real Estate
+  description: Real estate investment trusts, operators and services.
+  children:
+  - id: mi-equity-reits
+    name: Equity REITs
+    description: Property-owning real estate investment trusts by property type.
+    children:
+    - id: ms-residential-reits
+      name: Residential REITs
+      description: Apartments, single-family rentals and manufactured housing.
+      attributes:
+        include: ESS MAA UDR CPT INVH AMH ELS SUI
+      companies:
+      - ticker: ESS
+        name: ESSEX PROPERTY TRUST, INC.
+      - ticker: MAA
+        name: MID AMERICA APARTMENT COMMUNITIES INC.
+      - ticker: UDR
+        name: UDR, Inc.
+      - ticker: CPT
+        name: CAMDEN PROPERTY TRUST
+      - ticker: INVH
+        name: Invitation Homes Inc.
+      - ticker: AMH
+        name: American Homes 4 Rent
+      - ticker: ELS
+        name: EQUITY LIFESTYLE PROPERTIES INC
+      - ticker: SUI
+        name: SUN COMMUNITIES INC
+    - id: ms-industrial-and-logistics-reits
+      name: Industrial & Logistics REITs
+      description: Warehouses and logistics facilities.
+      attributes:
+        include: PLD REXR FR EGP STAG COLD LINE
+      companies:
+      - ticker: PLD
+        name: Prologis, Inc.
+      - ticker: REXR
+        name: Rexford Industrial Realty, Inc.
+      - ticker: FR
+        name: FIRST INDUSTRIAL REALTY TRUST INC
+      - ticker: EGP
+        name: EASTGROUP PROPERTIES INC
+      - ticker: STAG
+        name: STAG Industrial, Inc.
+      - ticker: COLD
+        name: AMERICOLD REALTY TRUST
+      - ticker: LINE
+        name: Lineage, Inc.
+    - id: ms-retail-reits
+      name: Retail REITs
+      description: Malls, shopping centers and net-lease retail.
+      attributes:
+        include: SPG O KIM REG FRT MAC NNN BRX
+      companies:
+      - ticker: SPG
+        name: SIMON PROPERTY GROUP INC.
+      - ticker: O
+        name: REALTY INCOME CORP
+      - ticker: KIM
+        name: KIMCO REALTY CORP
+      - ticker: REG
+        name: REGENCY CENTERS CORP
+      - ticker: FRT
+        name: FEDERAL REALTY INVESTMENT TRUST
+      - ticker: MAC
+        name: MACERICH CO
+      - ticker: NNN
+        name: NNN REIT, INC.
+      - ticker: BRX
+        name: Brixmor Property Group Inc.
+    - id: ms-office-and-life-science-reits
+      name: Office & Life Science REITs
+      description: Office buildings and lab space.
+      attributes:
+        include: BXP VNO SLG KRC ARE CUZ
+      companies:
+      - ticker: BXP
+        name: BXP, Inc.
+      - ticker: VNO
+        name: VORNADO REALTY TRUST
+      - ticker: SLG
+        name: SL GREEN REALTY CORP
+      - ticker: KRC
+        name: KILROY REALTY CORP
+      - ticker: ARE
+        name: ALEXANDRIA REAL ESTATE EQUITIES, INC.
+      - ticker: CUZ
+        name: COUSINS PROPERTIES INC
+    - id: ms-health-care-reits
+      name: Health Care REITs
+      description: Senior housing, medical office and care facilities.
+      attributes:
+        include: WELL VTR DOC OHI HR
+      companies:
+      - ticker: WELL
+        name: WELLTOWER INC.
+      - ticker: VTR
+        name: Ventas, Inc.
+      - ticker: DOC
+        name: HEALTHPEAK PROPERTIES, INC.
+      - ticker: OHI
+        name: OMEGA HEALTHCARE INVESTORS INC
+      - ticker: HR
+        name: Healthcare Realty Trust Inc
+    - id: ms-data-center-and-tower-reits
+      name: Data Center & Tower REITs
+      description: Data centers, cell towers and fiber.
+      attributes:
+        include: EQIX DLR AMT CCI SBAC IRM
+      companies:
+      - ticker: EQIX
+        name: EQUINIX INC
+      - ticker: DLR
+        name: DIGITAL REALTY TRUST, INC.
+      - ticker: AMT
+        name: AMERICAN TOWER CORP /MA/
+      - ticker: CCI
+        name: CROWN CASTLE INC.
+      - ticker: SBAC
+        name: SBA COMMUNICATIONS CORP
+      - ticker: IRM
+        name: IRON MOUNTAIN INC
+    - id: ms-self-storage-and-specialty-reits
+      name: Self-Storage & Specialty REITs
+      description: Self-storage, gaming, timber and other specialty property.
+      attributes:
+        include: PSA EXR CUBE VICI GLPI WPC EPR LAMR
+      companies:
+      - ticker: PSA
+        name: Public Storage
+      - ticker: EXR
+        name: Extra Space Storage Inc.
+      - ticker: CUBE
+        name: CubeSmart
+      - ticker: VICI
+        name: VICI PROPERTIES INC.
+      - ticker: GLPI
+        name: Gaming & Leisure Properties, Inc.
+      - ticker: WPC
+        name: W. P. Carey Inc.
+      - ticker: EPR
+        name: EPR PROPERTIES
+      - ticker: LAMR
+        name: LAMAR ADVERTISING CO/NEW
+    - id: ms-hotel-and-lodging-reits
+      name: Hotel & Lodging REITs
+      description: Hotel and resort REITs.
+      attributes:
+        include: HST RHP PEB APLE PK DRH RLJ AHT
+      companies:
+      - ticker: HST
+        name: HOST HOTELS & RESORTS, INC.
+      - ticker: RHP
+        name: Ryman Hospitality Properties, Inc.
+      - ticker: PEB
+        name: Pebblebrook Hotel Trust
+      - ticker: APLE
+        name: Apple Hospitality REIT, Inc.
+      - ticker: PK
+        name: Park Hotels & Resorts Inc.
+      - ticker: DRH
+        name: DiamondRock Hospitality Co
+      - ticker: RLJ
+        name: RLJ Lodging Trust
+      - ticker: AHT
+        name: ASHFORD HOSPITALITY TRUST INC
+    - id: ms-diversified-reits
+      name: Diversified REITs
+      description: REITs not assigned to a property type yet.
+      attributes:
+        sic: '6798'
+      companies:
+      - ticker: AHR
+        name: American Healthcare REIT, Inc.
+      - ticker: CXW
+        name: CoreCivic, Inc.
+      - ticker: OUT
+        name: OUTFRONT Media Inc.
+      - ticker: SVC
+        name: Service Properties Trust
+      - ticker: DHC
+        name: DIVERSIFIED HEALTHCARE TRUST
+      - ticker: RWT
+        name: REDWOOD TRUST INC
+      - ticker: DEI
+        name: Douglas Emmett Inc
+      - ticker: MPT
+        name: MEDICAL PROPERTIES TRUST INC
+      - ticker: KRG
+        name: KITE REALTY GROUP TRUST
+      - ticker: HIW
+        name: HIGHWOODS PROPERTIES, INC.
+  - id: mi-mortgage-reits
+    name: Mortgage REITs
+    description: REITs that hold mortgages and mortgage securities.
+    children:
+    - id: ms-mortgage-reits
+      name: Mortgage REITs
+      description: Agency and commercial mortgage REITs.
+      attributes:
+        include: NLY AGNC STWD BXMT ABR RITM
+      companies:
+      - ticker: NLY
+        name: ANNALY CAPITAL MANAGEMENT INC
+      - ticker: AGNC
+        name: AGNC Investment Corp.
+      - ticker: STWD
+        name: STARWOOD PROPERTY TRUST, INC.
+      - ticker: BXMT
+        name: BLACKSTONE MORTGAGE TRUST, INC.
+      - ticker: ABR
+        name: ARBOR REALTY TRUST INC
+      - ticker: RITM
+        name: Rithm Capital Corp.
+  - id: mi-real-estate-operations
+    name: Real Estate Operations & Services
+    description: Developers, operators, brokers and property managers.
+    children:
+    - id: ms-real-estate-operating-companies
+      name: Real Estate Operating Companies
+      description: Owners and operators of property outside the REIT structure.
+      attributes:
+        sic: 6500-6519 6552
+        include: HHH FOR
+      companies:
+      - ticker: HHH
+        name: Howard Hughes Holdings Inc.
+      - ticker: FOR
+        name: Forestar Group Inc.
+      - ticker: CIGI
+        name: Colliers International Group Inc.
+      - ticker: FSV
+        name: FirstService Corp
+      - ticker: HPP
+        name: Hudson Pacific Properties, Inc.
+      - ticker: MRP
+        name: Millrose Properties, Inc.
+      - ticker: PDM
+        name: Piedmont Realty Trust, Inc.
+      - ticker: JOE
+        name: ST JOE Co
+      - ticker: TRNO
+        name: Terreno Realty Corp
+      - ticker: UE
+        name: Urban Edge Properties
+    - id: ms-real-estate-services-and-brokers
+      name: Real Estate Services & Brokers
+      description: Brokerage, property management and real estate platforms.
+      attributes:
+        sic: 6530-6532
+        include: CBRE JLL CWK COMP ZG
+      companies:
+      - ticker: CBRE
+        name: CBRE GROUP, INC.
+      - ticker: JLL
+        name: JONES LANG LASALLE INC
+      - ticker: CWK
+        name: Cushman & Wakefield Ltd.
+      - ticker: COMP
+        name: Compass, Inc.
+      - ticker: ZG
+        name: ZILLOW GROUP, INC.
+      - ticker: BEKE
+        name: KE Holdings Inc.
+      - ticker: AGNT
+        name: AGNT, Inc.
+      - ticker: OPEN
+        name: Opendoor Technologies Inc.
+      - ticker: NMRK
+        name: NEWMARK GROUP, INC.
+      - ticker: DOUG
+        name: Douglas Elliman Inc.

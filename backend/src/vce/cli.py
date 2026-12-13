@@ -33,6 +33,51 @@ def cmd_ingest(args) -> None:
     print(f"Done. {len(failed)} failed" + (": " + ", ".join(failed) if failed else ""))
 
 
+def cmd_segments(args) -> None:
+    from finkit.edgar import EdgarClient, EdgarError
+
+    agent = args.user_agent or config.sec_user_agent()
+    try:
+        client = EdgarClient(agent or "", cache_dir=config.cache_dir())
+    except EdgarError as e:
+        sys.exit(f"{e}. Set SEC_USER_AGENT='Your Name you@domain' or pass --user-agent.")
+    con = db.connect(config.db_path())
+    if args.tickers:
+        tickers = [t.upper() for t in args.tickers]
+    else:  # companies whose shares matter: in several segments, or only partly in one
+        tickers = [
+            r[0]
+            for r in con.execute(
+                "SELECT ticker FROM membership GROUP BY ticker HAVING COUNT(*) > 1 OR MIN(COALESCE(share, 1)) < 1 "
+                "ORDER BY ticker"
+            )
+        ]
+    failed = ingest.ingest_segments(con, client, tickers)
+    print(f"Done. {len(failed)} failed" + (": " + ", ".join(failed) if failed else ""))
+
+
+def cmd_place(args) -> None:
+    import json
+
+    import yaml
+    from finkit.edgar import EdgarClient, EdgarError
+
+    from . import place
+
+    agent = args.user_agent or config.sec_user_agent()
+    try:
+        client = EdgarClient(agent or "", cache_dir=config.cache_dir())
+    except EdgarError as e:
+        sys.exit(f"{e}. Set SEC_USER_AGENT='Your Name you@domain' or pass --user-agent.")
+    path = config.chains_dir() / f"{args.chain}.yaml"
+    doc = yaml.safe_load(path.read_text())
+    universe = place.fetch_universe(client, doc, min_revenue=args.min_revenue * 1e6)
+    placed, report = place.assign(doc, universe, args.per_segment)
+    place.write(path, placed)
+    print(json.dumps(report, indent=1))
+    print(f"Wrote {report['placed']} placements to {path}")
+
+
 def cmd_damodaran(args) -> None:
     from finkit import damodaran
 
@@ -79,6 +124,16 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--years", type=int, default=5)
     s.add_argument("--user-agent", help="SEC User-Agent, 'Name you@domain' (default: $SEC_USER_AGENT)")
     s.set_defaults(fn=cmd_ingest)
+    s = sub.add_parser("segments", help="revenue by reported segment from each company's latest annual XBRL filing")
+    s.add_argument("tickers", nargs="*", help="default: companies in several segments or only partly in one")
+    s.add_argument("--user-agent", help="SEC User-Agent, 'Name you@domain' (default: $SEC_USER_AGENT)")
+    s.set_defaults(fn=cmd_segments)
+    s = sub.add_parser("place", help="place listed companies in a chain's segments by SIC code (writes the YAML)")
+    s.add_argument("chain", help="chain id, e.g. market")
+    s.add_argument("--per-segment", type=int, default=10, help="companies per segment, largest by revenue")
+    s.add_argument("--min-revenue", type=float, default=100, help="minimum annual revenue, in USD millions")
+    s.add_argument("--user-agent", help="SEC User-Agent, 'Name you@domain' (default: $SEC_USER_AGENT)")
+    s.set_defaults(fn=cmd_place)
     s = sub.add_parser("damodaran", help="download Damodaran's industry datasets the valuation uses")
     s.add_argument("--refresh", action="store_true", help="download again (he updates them each January)")
     s.set_defaults(fn=cmd_damodaran)

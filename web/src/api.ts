@@ -42,6 +42,7 @@ export type ModelLink = {
   subsegment_names: SubName[];
   child_count: number;
   pool_usd: number;
+  pool_estimated_usd?: number;
   company_count: number;
   core_count: number;
   pure_count: number;
@@ -61,8 +62,10 @@ export type Model = {
 };
 export type ChainSummary = { id: string; name: string; description: string; levels: number[]; company_count: number };
 
+export type ShareSource = "reported" | "whole" | "estimate" | "mixed";
 export type Exposure = {
   share: number;
+  share_source?: ShareSource;
   segment_revenue_usd: number | null;
   significance: number | null;
   pure: boolean;
@@ -96,6 +99,17 @@ export type Placement = Exposure & {
   link_id: string;
   pillar_id: string;
   path: LinkRef[];
+  share_detail?: { source: ShareSource; segments?: string[]; form?: string; period?: string; url?: string };
+};
+export type ReportedItem = { axis: string; member: string; label: string; value: number };
+export type ReportedRevenue = {
+  form: string;
+  period: string;
+  concept: string;
+  total: number;
+  unit: string;
+  url: string;
+  items: ReportedItem[];
 };
 export type CompanyView = {
   ticker: string;
@@ -110,6 +124,7 @@ export type CompanyView = {
   fx_note: string | null;
   period: string | null;
   stale: boolean;
+  reported_revenue?: ReportedRevenue | null;
 };
 
 export type SearchHit =

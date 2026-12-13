@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
-import { api, type Aggregate, type MetricDef, type Rules, type SearchHit, type Value } from "./api";
-import { barWidth, exposure, fiscalYear, fmt, isOutlier, LEVEL_NAMES, pct } from "./format";
+import { api, type Aggregate, type ChainSummary, type MetricDef, type Rules, type SearchHit, type Value } from "./api";
+import { barWidth, exposure, fiscalYear, fmt, isOutlier, LEVEL_NAMES, pct, shareSource } from "./format";
 import { STATIC } from "./static";
 import * as trail from "./trail";
 
@@ -36,7 +36,9 @@ export function TopBar(p: {
   rules: Rules;
   onRules: (r: Rules) => void;
   onPick: (hit: SearchHit) => void;
+  chains: ChainSummary[];
   chainId: string;
+  onChain: (id: string) => void;
 }) {
   return (
     <header className="top">
@@ -48,10 +50,17 @@ export function TopBar(p: {
         </svg>
         <span>Value Chain Explorer</span>
       </button>
+      {p.chains.length > 1 && (
+        <select className="chainpick" aria-label="Chain" value={p.chainId} onChange={(e) => p.onChain(e.target.value)}>
+          {p.chains.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      )}
       <nav className="primary" aria-label="Sections">
-        <NavLink to="/" end>
-          Market map
-        </NavLink>
+        <NavLink to={`/map/${p.chainId}`}>Market map</NavLink>
         <NavLink to={`/chain/${p.chainId}`}>Value chain</NavLink>
         <NavLink to="/saved">Saved valuations</NavLink>
       </nav>
@@ -137,7 +146,8 @@ export function Settings({ rules, onRules }: { rules: Rules; onRules: (r: Rules)
             Reset to 50% and 15%
           </button>
           <p className="note">
-            Revenue shares by segment are first-pass estimates from segment disclosures. Figures are always company-wide.
+            Revenue shares come from reported segment revenue where a filing breaks it out; the rest are estimates,
+            marked "est.". Figures are always company-wide.
           </p>
         </div>
       )}
@@ -277,6 +287,19 @@ export function ExposureTag({ e }: { e: { pure: boolean; core: boolean; share: n
     <span className={`ex ${x.tag.replace(" ", "-")}`} title={x.title}>
       {x.tag}
     </span>
+  );
+}
+
+/** A company's share of revenue in a segment, marked when it is an estimate rather than reported. */
+export function ShareValue({ e }: { e: Parameters<typeof shareSource>[0] & { share: number; pure: boolean; core: boolean } }) {
+  const src = shareSource(e);
+  return (
+    <>
+      <span title={src.title}>
+        {Math.round(e.share * 100)}%{src.mark && <small className="est"> {src.mark}</small>}
+      </span>{" "}
+      <ExposureTag e={e} />
+    </>
   );
 }
 

@@ -14,7 +14,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,tr:focus-visible,.tile:focus-visible{outline:2px solid var(--co2);outline-offset:2px}
 .top{background:var(--co);color:#fff;padding:10px max(3vw,16px);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;position:sticky;top:0;z-index:10}
 .top button:focus-visible,.top input:focus-visible{outline-color:#fff}
-.brand{display:flex;align-items:center;gap:10px;font:700 18px "Space Grotesk",sans-serif;margin-right:auto;border:0;background:none;color:#fff;padding:0}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px "Space Grotesk",sans-serif;border:0;background:none;color:#fff;padding:0}
 .nav{display:flex;gap:6px}
 .ib{height:40px;min-width:40px;border-radius:10px;border:1px solid #ffffff40;background:#ffffff14;display:grid;place-items:center;color:#fff;padding:0 10px}
 .ib:disabled{opacity:.35;cursor:default}
@@ -362,3 +362,14 @@ table.sens td.base{background:var(--co);color:#fff;font-weight:600;border-radius
 @media(max-width:600px){.vhead{grid-template-columns:minmax(0,1fr)}.wrow{grid-template-columns:minmax(0,1fr) 5.5em}.wrow .wtrack{grid-column:1/-1;grid-row:2}.pchart .pcol.past{display:none}.pcol .pv{display:none}.kpis dd{font-size:18px}}
 .plist a,.chead+.cbody table a,.golinks a:not(.cta){color:var(--co2);text-decoration:none;font-weight:500}
 .plist a:hover,.cbody table a:hover,.golinks a:not(.cta):hover{text-decoration:underline}
+.est{color:var(--mute);font-size:11px;font-weight:500}
+.reported{margin:6px 0 10px;font-size:13px}
+.reported summary{cursor:pointer;font-weight:600;padding:4px 0}
+.reported ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.reported li{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 44px;gap:8px;align-items:center}
+.reported .rn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reported .rb{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.reported .rb i{display:block;height:100%;background:var(--ink);opacity:.55;border-radius:4px}
+.reported .rv{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.chainpick{margin:0 auto 0 14px;background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:6px 10px;font:600 14px Inter,system-ui,sans-serif}
+.chainpick option{color:#0b1020}

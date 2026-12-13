@@ -81,7 +81,10 @@ export function heat(v: number | null | undefined, top = 0.45): string {
 export const heatInk = (v: number | null | undefined, top = 0.45) =>
   v != null && v >= 0 && v / top < 0.25 ? "#0b1020" : "#fff";
 
-export const PILLAR_COLORS = ["#b7791f", "#2f855a", "#1240e0", "#0e7490", "#6b46c1", "#be185d"];
+export const PILLAR_COLORS = [
+  "#b7791f", "#2f855a", "#1240e0", "#0e7490", "#6b46c1", "#be185d",
+  "#c2410c", "#4d7c0f", "#0369a1", "#a21caf", "#475569",
+];
 
 export const LEVEL_NAMES: Record<number, string> = { 1: "Coarse", 2: "Standard", 3: "Fine" };
 
@@ -91,4 +94,33 @@ export function exposure(e: { pure: boolean; core: boolean; share: number }): { 
   if (e.pure) return { tag: "pure play", title: `About ${s} of its revenue is in this segment` };
   if (e.core) return { tag: "major", title: `About ${s} of its revenue, but a large part of this segment's revenue` };
   return { tag: "partial", title: `About ${s} of its revenue is in this segment; company-wide figures` };
+}
+
+/** Where a revenue share comes from, as a short mark (empty when reported) and a hover text. */
+export function shareSource(e: {
+  share_source?: string;
+  share_detail?: { segments?: string[]; form?: string; period?: string };
+}): { mark: string; title: string } {
+  const d = e.share_detail;
+  if (e.share_source === "reported") {
+    const from = d?.segments?.length ? `: ${d.segments.join(" + ")}` : "";
+    const filing = d?.form ? ` (${d.form}, fiscal year to ${d.period})` : "";
+    return { mark: "", title: `From reported segment revenue${from}${filing}` };
+  }
+  if (e.share_source === "whole") return { mark: "", title: "The whole company is placed in this segment" };
+  if (e.share_source === "mixed") return { mark: "part est.", title: "Partly from reported segment revenue, partly estimated" };
+  return { mark: "est.", title: "Estimated from the company's segment disclosures; not a reported figure" };
+}
+
+/** The axis to show for a company's reported revenue split: business segments first, else products and services. */
+export function reportedSplit<T extends { axis: string; value: number }>(items: T[]): { axis: "segment" | "product"; items: T[] } | null {
+  const seg = items.filter((i) => /SegmentsAxis$/.test(i.axis));
+  if (seg.length > 1) return { axis: "segment", items: seg };
+  const prod = items.filter((i) => /(ProductOrServiceAxis|ProductsAndServicesAxis)$/.test(i.axis));
+  return prod.length > 1 ? { axis: "product", items: prod } : null;
+}
+
+/** A chain's name inside a sentence: "Whole market" -> "whole market", "AI value chain" stays. */
+export function chainNoun(name: string): string {
+  return /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
 }

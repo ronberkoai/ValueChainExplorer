@@ -127,6 +127,46 @@ class Data:
         return bool(rev) and (self.today - date.fromisoformat(rev["period"])).days > STALE_DAYS
 
 
+def reported_revenue(con: sqlite3.Connection, tickers: list[str]) -> dict[str, dict[str, Any]]:
+    """{ticker: revenue by reported segment and product}, as stored by `vce segments`."""
+    if not tickers:
+        return {}
+    marks = ",".join("?" * len(tickers))
+    return {
+        r[0]: json.loads(r[1])
+        for r in con.execute(
+            f"SELECT entity_id, value FROM attribute WHERE entity_type = 'company' AND key = 'reported_revenue' "
+            f"AND entity_id IN ({marks})",
+            tickers,
+        )
+    }
+
+
+def reported_share(rep: dict[str, Any] | None, members: list[str]) -> tuple[float, dict[str, Any]] | None:
+    """A placement's share of revenue from the filing: the named members' revenue over the total.
+
+    None when there are no members, no filing data, or any member is missing from the filing (the estimate is
+    kept then, rather than a share built from part of the segment)."""
+    if not rep or not members or not rep.get("total"):
+        return None
+    found: dict[str, dict[str, Any]] = {}
+    for item in rep["items"]:
+        if item["member"] in members and item["member"] not in found:
+            found[item["member"]] = item
+    if len(found) != len(members):
+        return None
+    share = sum(found[m]["value"] for m in members) / rep["total"]
+    if not 0 < share <= 1.0001:
+        return None
+    return min(share, 1.0), {
+        "source": "reported",
+        "segments": [found[m]["label"] for m in members],
+        "form": rep["form"],
+        "period": rep["period"],
+        "url": rep["url"],
+    }
+
+
 class ChainIndex:
     """One chain's link tree and placements, loaded once per request."""
 
@@ -142,12 +182,22 @@ class ChainIndex:
                 self.children.setdefault(link["parent_id"], []).append(link["id"])
         self.levels = sorted({link["level"] for link in self.links.values()})
         self.members: dict[str, list[tuple[str, float]]] = {}  # leaf -> [(ticker, share)]
-        for r in con.execute(
-            "SELECT m.link_id, m.ticker, m.share FROM membership m JOIN link l ON l.id = m.link_id "
+        # (leaf, ticker) -> where the share comes from: {"source": "reported" | "estimate", ...}
+        self.share_info: dict[tuple[str, str], dict[str, Any]] = {}
+        rows = con.execute(
+            "SELECT m.link_id, m.ticker, m.share, m.members FROM membership m JOIN link l ON l.id = m.link_id "
             "WHERE l.chain_id = ? ORDER BY m.rowid",
             (chain_id,),
-        ):
+        ).fetchall()
+        reported = reported_revenue(con, sorted({r["ticker"] for r in rows if r["members"]}))
+        for r in rows:
             share = 1.0 if r["share"] is None else r["share"]
+            # a company placed wholly in one segment needs no revenue split, so its share is not an estimate
+            info: dict[str, Any] = {"source": "whole" if share >= 1 else "estimate"}
+            rep = reported_share(reported.get(r["ticker"]), json.loads(r["members"]) if r["members"] else [])
+            if rep:
+                share, info = rep
+            self.share_info[(r["link_id"], r["ticker"])] = info
             self.members.setdefault(r["link_id"], []).append((r["ticker"], share))
         self.attrs: dict[str, dict[str, Any]] = {lid: {} for lid in self.links}
         for r in con.execute(
@@ -172,6 +222,15 @@ class ChainIndex:
                 out[t] = min(1.0, out.get(t, 0.0) + s)
         return out
 
+    def share_sources(self, link_id: str) -> dict[str, str]:
+        """{ticker: 'reported' | 'whole' | 'estimate' | 'mixed'} for the shares of this link."""
+        out: dict[str, str] = {}
+        for leaf in self.leaves(link_id):
+            for t, _ in self.members.get(leaf, []):
+                src = self.share_info[(leaf, t)]["source"]
+                out[t] = src if out.get(t, src) == src else "mixed"
+        return out
+
     def path(self, link_id: str) -> list[dict[str, Any]]:
         out = []
         cur: str | None = link_id
@@ -190,7 +249,13 @@ class ChainIndex:
         return self.attrs[self.pillar(link_id)["id"]].get("metrics", [])
 
 
-def segment(data: Data, shares: dict[str, float], rules: Rules, direct: dict[str, Any] | None = None) -> dict:
+def segment(
+    data: Data,
+    shares: dict[str, float],
+    rules: Rules,
+    direct: dict[str, Any] | None = None,
+    sources: dict[str, str] | None = None,
+) -> dict:
     """Pool, exposure of each company, and per-metric aggregates for one segment under the rules."""
     seg_rev = {t: data.revenue_usd[t] * s for t, s in shares.items() if t in data.revenue_usd}
     pool = sum(seg_rev.values())
@@ -200,6 +265,7 @@ def segment(data: Data, shares: dict[str, float], rules: Rules, direct: dict[str
         pure = s >= rules.pure - 1e-9
         cos[t] = {
             "share": s,
+            "share_source": (sources or {}).get(t, "estimate"),
             "segment_revenue_usd": seg_rev.get(t),
             "significance": sig,
             "pure": pure,
@@ -233,6 +299,8 @@ def segment(data: Data, shares: dict[str, float], rules: Rules, direct: dict[str
         metrics[key] = agg
     return {
         "pool_usd": pool,
+        # part of the pool whose shares are not estimates (reported segment revenue or whole-company placements)
+        "pool_estimated_usd": sum(v for t, v in seg_rev.items() if cos[t]["share_source"] in ("estimate", "mixed")),
         "company_count": len(shares),
         "core_count": sum(c["core"] for c in cos.values()),
         "pure_count": sum(c["pure"] for c in cos.values()),
@@ -252,6 +320,7 @@ def _link_summary(idx: ChainIndex, link: dict[str, Any], seg: dict[str, Any]) ->
         "subsegment_names": _sub_names(a.get("subsegments", [])),
         "child_count": len(idx.children.get(link["id"], [])),
         "pool_usd": seg["pool_usd"],
+        "pool_estimated_usd": seg["pool_estimated_usd"],
         "company_count": seg["company_count"],
         "core_count": seg["core_count"],
         "pure_count": seg["pure_count"],
@@ -270,7 +339,9 @@ def _count_subs(subs: list[dict[str, Any]]) -> int:
 
 def chains(con: sqlite3.Connection) -> list[dict[str, Any]]:
     out = []
-    for c in con.execute("SELECT * FROM chain ORDER BY name"):
+    for c in con.execute(
+        "SELECT * FROM chain c ORDER BY (SELECT COUNT(*) FROM link l WHERE l.chain_id = c.id) DESC, name"
+    ):
         idx = ChainIndex(con, c["id"])
         out.append(
             {**idx.chain, "levels": idx.levels, "company_count": len({t for ms in idx.members.values() for t, _ in ms})}
@@ -293,7 +364,11 @@ def chain_model(con: sqlite3.Connection, chain_id: str, rules: Rules = Rules()) 
         "company_count": len(tickers),
         "companies_with_figures": sum(1 for t in tickers if t in data.revenue_usd),
         "links": [
-            _link_summary(idx, link, segment(data, idx.shares(link["id"]), rules, direct.get(link["id"])))
+            _link_summary(
+                idx,
+                link,
+                segment(data, idx.shares(link["id"]), rules, direct.get(link["id"]), idx.share_sources(link["id"])),
+            )
             for link in links
         ],
     }
@@ -324,7 +399,9 @@ def link_view(con: sqlite3.Connection, link_id: str, rules: Rules = Rules()) -> 
     idx = ChainIndex(con, _chain_of_link(con, link_id))
     data = Data(con)
     link = idx.links[link_id]
-    seg = segment(data, idx.shares(link_id), rules, _latest(con, "link", [link_id]).get(link_id))
+    seg = segment(
+        data, idx.shares(link_id), rules, _latest(con, "link", [link_id]).get(link_id), idx.share_sources(link_id)
+    )
     leaf_of: dict[str, list[str]] = {}
     for leaf in idx.leaves(link_id):
         for t, _ in idx.members.get(leaf, []):
@@ -377,7 +454,7 @@ def company_view(con: sqlite3.Connection, ticker: str, rules: Rules = Rules()) -
     for cid in chain_ids:
         idx = ChainIndex(con, cid)
         for lid, share in sorted(idx.placements(t), key=lambda p: -p[1]):
-            seg = segment(data, idx.shares(lid), rules)
+            seg = segment(data, idx.shares(lid), rules, sources=idx.share_sources(lid))
             placements.append(
                 {
                     "chain_id": cid,
@@ -387,6 +464,7 @@ def company_view(con: sqlite3.Connection, ticker: str, rules: Rules = Rules()) -
                     "path": [{"id": x["id"], "name": x["name"], "level": x["level"]} for x in idx.path(lid)],
                     **seg["companies"][t],
                     "share": share,
+                    "share_detail": idx.share_info[(lid, t)],
                 }
             )
     rev = data.values.get(t, {}).get("revenue")
@@ -399,6 +477,7 @@ def company_view(con: sqlite3.Connection, ticker: str, rules: Rules = Rules()) -
         "fx_note": data.fx_note.get(t),
         "period": rev["period"] if rev else None,
         "stale": data.stale(t),
+        "reported_revenue": reported_revenue(con, [t]).get(t),
     }
 
 

@@ -60,7 +60,7 @@ export default function Company() {
       <section className="chead">
         {primary && (
           <nav className="cpath" aria-label="Where this company sits">
-            <Link to="/">Market map</Link>
+            <Link to={`/map/${primary.chain_id}`}>Market map</Link>
             {primary.path.map((x) => (
               <span key={x.id}>
                 <span aria-hidden="true">›</span>

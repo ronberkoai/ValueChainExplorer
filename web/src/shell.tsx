@@ -62,7 +62,7 @@ export default function ShellLayout() {
   const location = useLocation();
   const navType = useNavigationType();
   const chains = useData("chains", api.chains);
-  const chainId = location.pathname.match(/^\/chain\/([^/]+)/)?.[1] ?? chains.data?.[0]?.id ?? "ai";
+  const chainId = location.pathname.match(/^\/(?:chain|map)\/([^/]+)/)?.[1] ?? chains.data?.[0]?.id ?? "ai";
 
   const [rules, setRulesState] = useState<Rules>(() => load(localStorage, RULES_KEY, DEFAULT_RULES));
   const setRules = useCallback((r: Rules) => {
@@ -125,12 +125,14 @@ export default function ShellLayout() {
         canForward={idx < t.entries.length - 1}
         onBack={() => navigate(-1)}
         onForward={() => navigate(1)}
-        onHome={() => navigate("/")}
+        onHome={() => navigate(`/map/${chainId}`)}
+        chains={chains.data ?? []}
+        chainId={chainId}
+        onChain={(id) => navigate(`/map/${id}`)}
         tree={onTree}
         onTree={() => (onTree ? navigate(-1) : navigate(`/chain/${chainId}/tree`))}
         rules={rules}
         onRules={setRules}
-        chainId={chainId}
         onPick={(hit) => navigate(hit.type === "company" ? `/company/${hit.ticker}` : chainUrl(hit.chain_id, { link: hit.link_id }))}
       />
       <Breadcrumbs trail={t} current={idx} onJump={(pos) => navigate(pos - idx)} />
@@ -138,7 +140,7 @@ export default function ShellLayout() {
         <Outlet />
       </main>
       <nav className="tabbar" aria-label="Sections">
-        <NavLink to="/" end>
+        <NavLink to={`/map/${chainId}`}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <rect x="3" y="3" width="10" height="10" />
             <rect x="15" y="3" width="6" height="10" />
