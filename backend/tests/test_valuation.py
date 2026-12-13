@@ -190,11 +190,14 @@ def test_market_cache_reports_missing_files(tmp_path):
         valuation.MarketCache(tmp_path).get()
 
 
-def test_snapshot_carries_default_valuations(valued):
+def test_snapshot_carries_valuation_bases(valued):
     snap = snapshot.build(valued, MARKET)
-    assert set(snap["valuations"]) == {"NVDA"}
-    assert snap["valuations"]["NVDA"]["monte_carlo"]["runs"] == 5000
-    assert snapshot.build(valued)["valuations"] == {}
+    assert set(snap["valuation_bases"]) == {"NVDA"}
+    b = snap["valuation_bases"]["NVDA"]
+    assert {i["key"] for i in b["inputs"]} >= {"revenue", "initial_wacc", "shares"}
+    assert b["book_equity_m"] == pytest.approx(900)
+    assert "monte_carlo" not in b and len(json.dumps(b)) < 8_000
+    assert snapshot.build(valued)["valuation_bases"] == {}
 
 
 def test_segment_industry_wins_over_shared_sic_code(con):

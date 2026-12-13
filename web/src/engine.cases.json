@@ -1,0 +1,6234 @@
+{
+ "base": {
+  "ticker": "NVDA",
+  "name": "NVIDIA",
+  "currency": "USD",
+  "base_year": "FY2024",
+  "industry": "Semiconductor",
+  "suggested_industry": "Semiconductor",
+  "suggested_from": "SIC code",
+  "damodaran": {
+   "as_of": "start of 2026",
+   "dataset": "Jan 2026",
+   "downloaded": null
+  },
+  "inputs": [
+   {
+    "key": "revenue",
+    "label": "Base-year revenue",
+    "group": "Base year",
+    "unit": "usd_m",
+    "source": "NVDA 10-K FY2024",
+    "default": 1440.0,
+    "linked": false
+   },
+   {
+    "key": "operating_income",
+    "label": "Base-year operating income (EBIT)",
+    "group": "Base year",
+    "unit": "usd_m",
+    "source": "NVDA 10-K FY2024 (margin 25.0%)",
+    "default": 360.0,
+    "linked": false
+   },
+   {
+    "key": "growth_y1",
+    "label": "Revenue growth, year 1",
+    "group": "Growth",
+    "unit": "pct",
+    "source": "NVDA 10-K FY2024: revenue growth FY2023 to FY2024",
+    "default": 0.2,
+    "linked": false
+   },
+   {
+    "key": "growth_y2_5",
+    "label": "Revenue growth, years 2-5",
+    "group": "Growth",
+    "unit": "pct",
+    "source": "Year-1 growth 20.0% limited to 0%-15%",
+    "default": 0.15,
+    "linked": false
+   },
+   {
+    "key": "terminal_growth",
+    "label": "Terminal growth",
+    "group": "Growth",
+    "unit": "pct",
+    "source": "Risk-free rate (growth can't exceed the economy's)",
+    "default": 0.04,
+    "linked": true
+   },
+   {
+    "key": "target_margin",
+    "label": "Target pre-tax operating margin",
+    "group": "Profitability",
+    "unit": "pct",
+    "source": "Damodaran, Semiconductor, Jan 2026: 30.0%",
+    "default": 0.3,
+    "linked": false
+   },
+   {
+    "key": "margin_convergence_year",
+    "label": "Year margin reaches target",
+    "group": "Profitability",
+    "unit": "year",
+    "source": "Damodaran default",
+    "default": 5.0,
+    "linked": false
+   },
+   {
+    "key": "sales_to_capital",
+    "label": "Sales-to-capital, years 1-5",
+    "group": "Reinvestment",
+    "unit": "x",
+    "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+    "default": 1.5,
+    "linked": false
+   },
+   {
+    "key": "sales_to_capital_6_10",
+    "label": "Sales-to-capital, years 6-10",
+    "group": "Reinvestment",
+    "unit": "x",
+    "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+    "default": 1.5,
+    "linked": false
+   },
+   {
+    "key": "effective_tax",
+    "label": "Effective tax rate",
+    "group": "Taxes",
+    "unit": "pct",
+    "source": "NVDA 10-K FY2024: income tax / pre-tax income",
+    "default": 0.2,
+    "linked": false
+   },
+   {
+    "key": "marginal_tax",
+    "label": "Marginal tax rate",
+    "group": "Taxes",
+    "unit": "pct",
+    "source": "US federal 21% + state (Damodaran uses 25%)",
+    "default": 0.25,
+    "linked": false
+   },
+   {
+    "key": "risk_free",
+    "label": "Risk-free rate",
+    "group": "Cost of capital",
+    "unit": "pct",
+    "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
+    "default": 0.04,
+    "linked": false
+   },
+   {
+    "key": "erp",
+    "label": "Equity risk premium",
+    "group": "Cost of capital",
+    "unit": "pct",
+    "source": "Damodaran, start of 2026: implied ERP 5.00%",
+    "default": 0.05,
+    "linked": false
+   },
+   {
+    "key": "unlevered_beta",
+    "label": "Unlevered beta",
+    "group": "Cost of capital",
+    "unit": "x",
+    "source": "Damodaran, Semiconductor, Jan 2026: 1.20 (corrected for cash)",
+    "default": 1.2,
+    "linked": false
+   },
+   {
+    "key": "default_spread",
+    "label": "Default spread on debt",
+    "group": "Cost of capital",
+    "unit": "pct",
+    "source": "Synthetic rating Aaa/AAA from interest coverage 36.0x (FY2024), Damodaran large-firm table",
+    "default": 0.004,
+    "linked": false
+   },
+   {
+    "key": "initial_wacc",
+    "label": "Initial cost of capital (years 1-5)",
+    "group": "Cost of capital",
+    "unit": "pct",
+    "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
+    "default": 0.096,
+    "linked": true
+   },
+   {
+    "key": "terminal_wacc",
+    "label": "Terminal cost of capital",
+    "group": "Cost of capital",
+    "unit": "pct",
+    "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+    "default": 0.09,
+    "linked": true
+   },
+   {
+    "key": "terminal_roic",
+    "label": "Terminal return on capital",
+    "group": "Cost of capital",
+    "unit": "pct",
+    "source": "Equal to terminal cost of capital (no excess returns forever)",
+    "default": 0.09,
+    "linked": true
+   },
+   {
+    "key": "failure_prob",
+    "label": "Probability of failure",
+    "group": "Other",
+    "unit": "pct",
+    "source": "Damodaran default for a healthy firm",
+    "default": 0.0,
+    "linked": false
+   },
+   {
+    "key": "distress_proceeds",
+    "label": "Proceeds on failure, share of value",
+    "group": "Other",
+    "unit": "pct",
+    "source": "Damodaran default",
+    "default": 0.5,
+    "linked": false
+   },
+   {
+    "key": "nol",
+    "label": "Net operating loss carried forward",
+    "group": "Other",
+    "unit": "usd_m",
+    "source": "Assumed none",
+    "default": 0.0,
+    "linked": false
+   },
+   {
+    "key": "cash",
+    "label": "Cash and marketable securities",
+    "group": "Equity bridge",
+    "unit": "usd_m",
+    "source": "NVDA 10-K FY2024",
+    "default": 300.0,
+    "linked": false
+   },
+   {
+    "key": "debt",
+    "label": "Total debt",
+    "group": "Equity bridge",
+    "unit": "usd_m",
+    "source": "NVDA 10-K FY2024: borrowings + finance leases",
+    "default": 200.0,
+    "linked": false
+   },
+   {
+    "key": "minority_interests",
+    "label": "Minority interests",
+    "group": "Equity bridge",
+    "unit": "usd_m",
+    "source": "NVDA 10-K FY2024: none reported",
+    "default": 0.0,
+    "linked": false
+   },
+   {
+    "key": "non_operating_assets",
+    "label": "Other non-operating assets",
+    "group": "Equity bridge",
+    "unit": "usd_m",
+    "source": "Not estimated in v1; enter if known",
+    "default": 0.0,
+    "linked": false
+   },
+   {
+    "key": "options_value",
+    "label": "Value of employee options",
+    "group": "Equity bridge",
+    "unit": "usd_m",
+    "source": "Not estimated in v1; enter if known",
+    "default": 0.0,
+    "linked": false
+   },
+   {
+    "key": "shares",
+    "label": "Shares outstanding (millions)",
+    "group": "Equity bridge",
+    "unit": "shares_m",
+    "source": "NVDA latest 10-K/10-Q cover page",
+    "default": 105.0,
+    "linked": false
+   }
+  ],
+  "lease_debt": {
+   "default": 250.0,
+   "source": "NVDA 10-K FY2024: borrowings + finance leases + operating leases (50)"
+  },
+  "book_equity_m": 900.0,
+  "history": {
+   "years": [
+    2022,
+    2023,
+    2024
+   ],
+   "revenue": [
+    1000.0,
+    1200.0,
+    1440.0
+   ],
+   "operating_margin": [
+    0.25,
+    0.25,
+    0.25
+   ],
+   "fcff": [
+    null,
+    240.0,
+    288.0
+   ]
+  },
+  "notes": []
+ },
+ "cases": [
+  {
+   "request": {},
+   "expected": {
+    "ticker": "NVDA",
+    "name": "NVIDIA",
+    "currency": "USD",
+    "base_year": "FY2024",
+    "industry": "Semiconductor",
+    "suggested_industry": "Semiconductor",
+    "suggested_from": "SIC code",
+    "industries": [
+     "Banks (Regional)",
+     "Semiconductor",
+     "Total Market (without financials)"
+    ],
+    "damodaran": {
+     "as_of": "start of 2026",
+     "dataset": "Jan 2026",
+     "downloaded": null
+    },
+    "price": null,
+    "include_operating_leases": false,
+    "inputs": [
+     {
+      "key": "revenue",
+      "label": "Base-year revenue",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 1440.0,
+      "value": 1440.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "operating_income",
+      "label": "Base-year operating income (EBIT)",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024 (margin 25.0%)",
+      "default": 360.0,
+      "value": 360.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y1",
+      "label": "Revenue growth, year 1",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: revenue growth FY2023 to FY2024",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y2_5",
+      "label": "Revenue growth, years 2-5",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Year-1 growth 20.0% limited to 0%-15%",
+      "default": 0.15,
+      "value": 0.15,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "terminal_growth",
+      "label": "Terminal growth",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Risk-free rate (growth can't exceed the economy's)",
+      "default": 0.04,
+      "value": 0.04,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "target_margin",
+      "label": "Target pre-tax operating margin",
+      "group": "Profitability",
+      "unit": "pct",
+      "source": "Damodaran, Semiconductor, Jan 2026: 30.0%",
+      "default": 0.3,
+      "value": 0.3,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "margin_convergence_year",
+      "label": "Year margin reaches target",
+      "group": "Profitability",
+      "unit": "year",
+      "source": "Damodaran default",
+      "default": 5.0,
+      "value": 5.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital",
+      "label": "Sales-to-capital, years 1-5",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital_6_10",
+      "label": "Sales-to-capital, years 6-10",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "effective_tax",
+      "label": "Effective tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: income tax / pre-tax income",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "marginal_tax",
+      "label": "Marginal tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "US federal 21% + state (Damodaran uses 25%)",
+      "default": 0.25,
+      "value": 0.25,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "risk_free",
+      "label": "Risk-free rate",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
+      "default": 0.04,
+      "value": 0.04,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "erp",
+      "label": "Equity risk premium",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran, start of 2026: implied ERP 5.00%",
+      "default": 0.05,
+      "value": 0.05,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "unlevered_beta",
+      "label": "Unlevered beta",
+      "group": "Cost of capital",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.20 (corrected for cash)",
+      "default": 1.2,
+      "value": 1.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "default_spread",
+      "label": "Default spread on debt",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Synthetic rating Aaa/AAA from interest coverage 36.0x (FY2024), Damodaran large-firm table",
+      "default": 0.004,
+      "value": 0.004,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "initial_wacc",
+      "label": "Initial cost of capital (years 1-5)",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
+      "default": 0.096,
+      "value": 0.096,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_wacc",
+      "label": "Terminal cost of capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+      "default": 0.09,
+      "value": 0.09,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_roic",
+      "label": "Terminal return on capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Equal to terminal cost of capital (no excess returns forever)",
+      "default": 0.09,
+      "value": 0.09,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "failure_prob",
+      "label": "Probability of failure",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default for a healthy firm",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "distress_proceeds",
+      "label": "Proceeds on failure, share of value",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default",
+      "default": 0.5,
+      "value": 0.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "nol",
+      "label": "Net operating loss carried forward",
+      "group": "Other",
+      "unit": "usd_m",
+      "source": "Assumed none",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "cash",
+      "label": "Cash and marketable securities",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 300.0,
+      "value": 300.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "debt",
+      "label": "Total debt",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: borrowings + finance leases",
+      "default": 200.0,
+      "value": 200.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "minority_interests",
+      "label": "Minority interests",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: none reported",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "non_operating_assets",
+      "label": "Other non-operating assets",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "options_value",
+      "label": "Value of employee options",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "shares",
+      "label": "Shares outstanding (millions)",
+      "group": "Equity bridge",
+      "unit": "shares_m",
+      "source": "NVDA latest 10-K/10-Q cover page",
+      "default": 105.0,
+      "value": 105.0,
+      "linked": false,
+      "overridden": false
+     }
+    ],
+    "cost_of_capital": {
+     "debt_to_equity": 0.2222222222,
+     "equity_weight": 0.8181818182,
+     "levered_beta": 1.4,
+     "cost_of_equity": 0.11,
+     "pre_tax_cost_of_debt": 0.044,
+     "after_tax_cost_of_debt": 0.033,
+     "wacc": 0.096,
+     "equity_basis": "book"
+    },
+    "result": {
+     "valid": true,
+     "value_per_share": 74.21187201,
+     "equity_value": 7792.246561,
+     "value_of_operations": 7692.246561,
+     "pv_fcff": 2921.336773,
+     "pv_terminal": 4770.909788,
+     "terminal_value": 11737.07318,
+     "cash": 300.0,
+     "debt": 200.0,
+     "minority_interests": 0.0,
+     "non_operating_assets": 0.0,
+     "options_value": 0.0,
+     "shares": 105.0,
+     "upside": null
+    },
+    "projection": {
+     "years": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "growth": [
+      0.2,
+      0.15,
+      0.15,
+      0.15,
+      0.15,
+      0.128,
+      0.106,
+      0.084,
+      0.062,
+      0.04
+     ],
+     "revenue": [
+      1728.0,
+      1987.2,
+      2285.28,
+      2628.072,
+      3022.2828,
+      3409.134998,
+      3770.503308,
+      4087.225586,
+      4340.633572,
+      4514.258915
+     ],
+     "margin": [
+      0.26,
+      0.27,
+      0.28,
+      0.29,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3
+     ],
+     "ebit": [
+      449.28,
+      536.544,
+      639.8784,
+      762.14088,
+      906.68484,
+      1022.7405,
+      1131.150992,
+      1226.167676,
+      1302.190072,
+      1354.277675
+     ],
+     "tax_rate": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25
+     ],
+     "nopat": [
+      359.424,
+      429.2352,
+      511.90272,
+      609.712704,
+      725.347872,
+      807.9649946,
+      882.2977741,
+      944.1491104,
+      989.6644545,
+      1015.708256
+     ],
+     "reinvestment": [
+      172.8,
+      198.72,
+      228.528,
+      262.8072,
+      257.9014656,
+      240.9122066,
+      211.1481853,
+      168.9386576,
+      115.7502286,
+      120.3802377
+     ],
+     "fcff": [
+      186.624,
+      230.5152,
+      283.37472,
+      346.905504,
+      467.4464064,
+      567.0527881,
+      671.1495889,
+      775.2104528,
+      873.9142259,
+      895.3280182
+     ],
+     "wacc": [
+      0.096,
+      0.096,
+      0.096,
+      0.096,
+      0.096,
+      0.0948,
+      0.0936,
+      0.0924,
+      0.0912,
+      0.09
+     ],
+     "pv_fcff": [
+      170.2773723,
+      191.9015398,
+      215.2432008,
+      240.4191037,
+      295.5827291,
+      327.5185711,
+      354.4649251,
+      374.7933422,
+      387.2012041,
+      363.9347851
+     ]
+    },
+    "history": {
+     "years": [
+      2022,
+      2023,
+      2024
+     ],
+     "revenue": [
+      1000.0,
+      1200.0,
+      1440.0
+     ],
+     "operating_margin": [
+      0.25,
+      0.25,
+      0.25
+     ],
+     "fcff": [
+      null,
+      240.0,
+      288.0
+     ]
+    },
+    "sensitivity": {
+     "wacc": [
+      0.086,
+      0.091,
+      0.096,
+      0.101,
+      0.106
+     ],
+     "growth": [
+      0.03,
+      0.035,
+      0.04,
+      0.045,
+      0.05
+     ],
+     "values": [
+      [
+       84.64651214,
+       85.54342192,
+       86.45305544,
+       87.37555432,
+       88.31106129
+      ],
+      [
+       78.34112892,
+       79.13819908,
+       79.94652768,
+       80.76623979,
+       81.59746146
+      ],
+      [
+       72.78050841,
+       73.49119286,
+       74.21187201,
+       74.94265667,
+       75.68365854
+      ],
+      [
+       67.84532135,
+       68.48082638,
+       69.12522993,
+       69.7786305,
+       70.44112732
+      ],
+      [
+       63.44018353,
+       64.00992415,
+       64.58760766,
+       65.17332179,
+       65.76715497
+      ]
+     ]
+    },
+    "monte_carlo": {
+     "runs": 20000,
+     "valid_share": 1.0,
+     "mean": 74.48481984,
+     "sd": 12.60867722,
+     "percentiles": {
+      "5": 54.77330769,
+      "10": 58.79963769,
+      "25": 65.73101384,
+      "50": 73.9130617,
+      "75": 82.61779628,
+      "90": 90.95079601,
+      "95": 96.38910309
+     },
+     "p_above_price": null,
+     "histogram": {
+      "edges": [
+       45.13908933,
+       47.30126017,
+       49.463431,
+       51.62560183,
+       53.78777266,
+       55.94994349,
+       58.11211432,
+       60.27428515,
+       62.43645599,
+       64.59862682,
+       66.76079765,
+       68.92296848,
+       71.08513931,
+       73.24731014,
+       75.40948097,
+       77.57165181,
+       79.73382264,
+       81.89599347,
+       84.0581643,
+       86.22033513,
+       88.38250596,
+       90.54467679,
+       92.70684763,
+       94.86901846,
+       97.03118929,
+       99.19336012,
+       101.355531,
+       103.5177018,
+       105.6798726,
+       107.8420434,
+       110.0042143
+      ],
+      "counts": [
+       184,
+       123,
+       198,
+       302,
+       460,
+       536,
+       718,
+       865,
+       971,
+       1234,
+       1243,
+       1341,
+       1402,
+       1424,
+       1335,
+       1240,
+       1066,
+       990,
+       889,
+       755,
+       611,
+       476,
+       410,
+       306,
+       281,
+       180,
+       139,
+       94,
+       67,
+       160
+      ]
+     },
+     "specs": {
+      "growth_y1": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "growth_y2_5": {
+       "kind": "Triangular",
+       "params": [
+        0.1,
+        0.15,
+        0.2
+       ]
+      },
+      "terminal_growth": {
+       "kind": "Fixed",
+       "params": [
+        0.04
+       ]
+      },
+      "target_margin": {
+       "kind": "Normal",
+       "params": [
+        0.3,
+        0.04
+       ]
+      },
+      "margin_convergence_year": {
+       "kind": "Fixed",
+       "params": [
+        5.0
+       ]
+      },
+      "sales_to_capital": {
+       "kind": "Uniform",
+       "params": [
+        1.125,
+        1.875
+       ]
+      },
+      "sales_to_capital_6_10": {
+       "kind": "Fixed",
+       "params": [
+        1.5
+       ]
+      },
+      "effective_tax": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "initial_wacc": {
+       "kind": "Normal",
+       "params": [
+        0.096,
+        0.0075
+       ]
+      },
+      "terminal_wacc": {
+       "kind": "Fixed",
+       "params": [
+        0.09
+       ]
+      },
+      "failure_prob": {
+       "kind": "Fixed",
+       "params": [
+        0.0
+       ]
+      }
+     },
+     "kinds": {
+      "Fixed": [
+       "value"
+      ],
+      "Normal": [
+       "mean",
+       "sd"
+      ],
+      "Triangular": [
+       "low",
+       "mode",
+       "high"
+      ],
+      "Uniform": [
+       "low",
+       "high"
+      ],
+      "Lognormal": [
+       "mean",
+       "sd"
+      ]
+     },
+     "tornado": [
+      {
+       "input": "target_margin",
+       "low_input": 0.2487379374,
+       "high_input": 0.3512620626,
+       "low_value": 60.69789436,
+       "high_value": 87.72584966
+      },
+      {
+       "input": "growth_y2_5",
+       "low_input": 0.1223606798,
+       "high_input": 0.1776393202,
+       "low_value": 66.9487684,
+       "high_value": 82.36440561
+      },
+      {
+       "input": "initial_wacc",
+       "low_input": 0.08638836326,
+       "high_input": 0.1056116367,
+       "low_value": 78.44729632,
+       "high_value": 70.24915119
+      },
+      {
+       "input": "sales_to_capital",
+       "low_input": 1.2,
+       "high_input": 1.8,
+       "low_value": 72.2073586,
+       "high_value": 75.54821428
+      }
+     ]
+    },
+    "notes": [
+     "No price typed: debt-to-equity uses book equity. Type a price for market weights."
+    ]
+   }
+  },
+  {
+   "request": {
+    "price": 120.0
+   },
+   "expected": {
+    "ticker": "NVDA",
+    "name": "NVIDIA",
+    "currency": "USD",
+    "base_year": "FY2024",
+    "industry": "Semiconductor",
+    "suggested_industry": "Semiconductor",
+    "suggested_from": "SIC code",
+    "industries": [
+     "Banks (Regional)",
+     "Semiconductor",
+     "Total Market (without financials)"
+    ],
+    "damodaran": {
+     "as_of": "start of 2026",
+     "dataset": "Jan 2026",
+     "downloaded": null
+    },
+    "price": 120.0,
+    "include_operating_leases": false,
+    "inputs": [
+     {
+      "key": "revenue",
+      "label": "Base-year revenue",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 1440.0,
+      "value": 1440.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "operating_income",
+      "label": "Base-year operating income (EBIT)",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024 (margin 25.0%)",
+      "default": 360.0,
+      "value": 360.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y1",
+      "label": "Revenue growth, year 1",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: revenue growth FY2023 to FY2024",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y2_5",
+      "label": "Revenue growth, years 2-5",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Year-1 growth 20.0% limited to 0%-15%",
+      "default": 0.15,
+      "value": 0.15,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "terminal_growth",
+      "label": "Terminal growth",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Risk-free rate (growth can't exceed the economy's)",
+      "default": 0.04,
+      "value": 0.04,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "target_margin",
+      "label": "Target pre-tax operating margin",
+      "group": "Profitability",
+      "unit": "pct",
+      "source": "Damodaran, Semiconductor, Jan 2026: 30.0%",
+      "default": 0.3,
+      "value": 0.3,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "margin_convergence_year",
+      "label": "Year margin reaches target",
+      "group": "Profitability",
+      "unit": "year",
+      "source": "Damodaran default",
+      "default": 5.0,
+      "value": 5.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital",
+      "label": "Sales-to-capital, years 1-5",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital_6_10",
+      "label": "Sales-to-capital, years 6-10",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "effective_tax",
+      "label": "Effective tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: income tax / pre-tax income",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "marginal_tax",
+      "label": "Marginal tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "US federal 21% + state (Damodaran uses 25%)",
+      "default": 0.25,
+      "value": 0.25,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "risk_free",
+      "label": "Risk-free rate",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
+      "default": 0.04,
+      "value": 0.04,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "erp",
+      "label": "Equity risk premium",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran, start of 2026: implied ERP 5.00%",
+      "default": 0.05,
+      "value": 0.05,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "unlevered_beta",
+      "label": "Unlevered beta",
+      "group": "Cost of capital",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.20 (corrected for cash)",
+      "default": 1.2,
+      "value": 1.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "default_spread",
+      "label": "Default spread on debt",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Synthetic rating Aaa/AAA from interest coverage 36.0x (FY2024), Damodaran large-firm table",
+      "default": 0.004,
+      "value": 0.004,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "initial_wacc",
+      "label": "Initial cost of capital (years 1-5)",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
+      "default": 0.09965625,
+      "value": 0.09965625,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_wacc",
+      "label": "Terminal cost of capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+      "default": 0.09,
+      "value": 0.09,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_roic",
+      "label": "Terminal return on capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Equal to terminal cost of capital (no excess returns forever)",
+      "default": 0.09,
+      "value": 0.09,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "failure_prob",
+      "label": "Probability of failure",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default for a healthy firm",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "distress_proceeds",
+      "label": "Proceeds on failure, share of value",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default",
+      "default": 0.5,
+      "value": 0.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "nol",
+      "label": "Net operating loss carried forward",
+      "group": "Other",
+      "unit": "usd_m",
+      "source": "Assumed none",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "cash",
+      "label": "Cash and marketable securities",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 300.0,
+      "value": 300.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "debt",
+      "label": "Total debt",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: borrowings + finance leases",
+      "default": 200.0,
+      "value": 200.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "minority_interests",
+      "label": "Minority interests",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: none reported",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "non_operating_assets",
+      "label": "Other non-operating assets",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "options_value",
+      "label": "Value of employee options",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "shares",
+      "label": "Shares outstanding (millions)",
+      "group": "Equity bridge",
+      "unit": "shares_m",
+      "source": "NVDA latest 10-K/10-Q cover page",
+      "default": 105.0,
+      "value": 105.0,
+      "linked": false,
+      "overridden": false
+     }
+    ],
+    "cost_of_capital": {
+     "debt_to_equity": 0.01587301587,
+     "equity_weight": 0.984375,
+     "levered_beta": 1.214285714,
+     "cost_of_equity": 0.1007142857,
+     "pre_tax_cost_of_debt": 0.044,
+     "after_tax_cost_of_debt": 0.033,
+     "wacc": 0.09965625,
+     "equity_basis": "market"
+    },
+    "result": {
+     "valid": true,
+     "value_per_share": 72.67342801,
+     "equity_value": 7630.709941,
+     "value_of_operations": 7530.709941,
+     "pv_fcff": 2869.827207,
+     "pv_terminal": 4660.882734,
+     "terminal_value": 11737.07318,
+     "cash": 300.0,
+     "debt": 200.0,
+     "minority_interests": 0.0,
+     "non_operating_assets": 0.0,
+     "options_value": 0.0,
+     "shares": 105.0,
+     "upside": -0.3943880999
+    },
+    "projection": {
+     "years": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "growth": [
+      0.2,
+      0.15,
+      0.15,
+      0.15,
+      0.15,
+      0.128,
+      0.106,
+      0.084,
+      0.062,
+      0.04
+     ],
+     "revenue": [
+      1728.0,
+      1987.2,
+      2285.28,
+      2628.072,
+      3022.2828,
+      3409.134998,
+      3770.503308,
+      4087.225586,
+      4340.633572,
+      4514.258915
+     ],
+     "margin": [
+      0.26,
+      0.27,
+      0.28,
+      0.29,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3
+     ],
+     "ebit": [
+      449.28,
+      536.544,
+      639.8784,
+      762.14088,
+      906.68484,
+      1022.7405,
+      1131.150992,
+      1226.167676,
+      1302.190072,
+      1354.277675
+     ],
+     "tax_rate": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25
+     ],
+     "nopat": [
+      359.424,
+      429.2352,
+      511.90272,
+      609.712704,
+      725.347872,
+      807.9649946,
+      882.2977741,
+      944.1491104,
+      989.6644545,
+      1015.708256
+     ],
+     "reinvestment": [
+      172.8,
+      198.72,
+      228.528,
+      262.8072,
+      257.9014656,
+      240.9122066,
+      211.1481853,
+      168.9386576,
+      115.7502286,
+      120.3802377
+     ],
+     "fcff": [
+      186.624,
+      230.5152,
+      283.37472,
+      346.905504,
+      467.4464064,
+      567.0527881,
+      671.1495889,
+      775.2104528,
+      873.9142259,
+      895.3280182
+     ],
+     "wacc": [
+      0.09965625,
+      0.09965625,
+      0.09965625,
+      0.09965625,
+      0.09965625,
+      0.097725,
+      0.09579375,
+      0.0938625,
+      0.09193125,
+      0.09
+     ],
+     "pv_fcff": [
+      169.7112166,
+      190.6275534,
+      213.1033433,
+      237.2375349,
+      290.7013782,
+      321.2515268,
+      346.9862135,
+      366.3952015,
+      378.271543,
+      355.5416958
+     ]
+    },
+    "history": {
+     "years": [
+      2022,
+      2023,
+      2024
+     ],
+     "revenue": [
+      1000.0,
+      1200.0,
+      1440.0
+     ],
+     "operating_margin": [
+      0.25,
+      0.25,
+      0.25
+     ],
+     "fcff": [
+      null,
+      240.0,
+      288.0
+     ]
+    },
+    "sensitivity": {
+     "wacc": [
+      0.08965625,
+      0.09465625,
+      0.09965625,
+      0.10465625,
+      0.10965625
+     ],
+     "growth": [
+      0.03,
+      0.035,
+      0.04,
+      0.045,
+      0.05
+     ],
+     "values": [
+      [
+       82.85641585,
+       83.7321946,
+       84.62040006,
+       85.52117054,
+       86.43464544
+      ],
+      [
+       76.70285,
+       77.48120475,
+       78.27055624,
+       79.07102661,
+       79.88273901
+      ],
+      [
+       71.27555986,
+       71.96961227,
+       72.67342801,
+       73.38711534,
+       74.11078338
+      ],
+      [
+       66.45820279,
+       67.07888295,
+       67.7082565,
+       68.34641966,
+       68.9934694
+      ],
+      [
+       62.15778063,
+       62.71427201,
+       63.27852393,
+       63.85062211,
+       64.43065296
+      ]
+     ]
+    },
+    "monte_carlo": {
+     "runs": 20000,
+     "valid_share": 1.0,
+     "mean": 72.93730358,
+     "sd": 12.33188265,
+     "percentiles": {
+      "5": 53.6488424,
+      "10": 57.59542974,
+      "25": 64.38409674,
+      "50": 72.36867037,
+      "75": 80.89616127,
+      "90": 89.04525578,
+      "95": 94.37211853
+     },
+     "p_above_price": 0.0003,
+     "histogram": {
+      "edges": [
+       44.24310702,
+       46.3575902,
+       48.47207337,
+       50.58655654,
+       52.70103971,
+       54.81552289,
+       56.93000606,
+       59.04448923,
+       61.15897241,
+       63.27345558,
+       65.38793875,
+       67.50242193,
+       69.6169051,
+       71.73138827,
+       73.84587144,
+       75.96035462,
+       78.07483779,
+       80.18932096,
+       82.30380414,
+       84.41828731,
+       86.53277048,
+       88.64725365,
+       90.76173683,
+       92.87622,
+       94.99070317,
+       97.10518635,
+       99.21966952,
+       101.3341527,
+       103.4486359,
+       105.563119,
+       107.6776022
+      ],
+      "counts": [
+       185,
+       122,
+       199,
+       306,
+       459,
+       531,
+       718,
+       872,
+       966,
+       1236,
+       1246,
+       1337,
+       1401,
+       1430,
+       1330,
+       1239,
+       1069,
+       992,
+       886,
+       756,
+       607,
+       480,
+       405,
+       305,
+       284,
+       180,
+       138,
+       95,
+       66,
+       160
+      ]
+     },
+     "specs": {
+      "growth_y1": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "growth_y2_5": {
+       "kind": "Triangular",
+       "params": [
+        0.1,
+        0.15,
+        0.2
+       ]
+      },
+      "terminal_growth": {
+       "kind": "Fixed",
+       "params": [
+        0.04
+       ]
+      },
+      "target_margin": {
+       "kind": "Normal",
+       "params": [
+        0.3,
+        0.04
+       ]
+      },
+      "margin_convergence_year": {
+       "kind": "Fixed",
+       "params": [
+        5.0
+       ]
+      },
+      "sales_to_capital": {
+       "kind": "Uniform",
+       "params": [
+        1.125,
+        1.875
+       ]
+      },
+      "sales_to_capital_6_10": {
+       "kind": "Fixed",
+       "params": [
+        1.5
+       ]
+      },
+      "effective_tax": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "initial_wacc": {
+       "kind": "Normal",
+       "params": [
+        0.09965625,
+        0.0075
+       ]
+      },
+      "terminal_wacc": {
+       "kind": "Fixed",
+       "params": [
+        0.09
+       ]
+      },
+      "failure_prob": {
+       "kind": "Fixed",
+       "params": [
+        0.0
+       ]
+      }
+     },
+     "kinds": {
+      "Fixed": [
+       "value"
+      ],
+      "Normal": [
+       "mean",
+       "sd"
+      ],
+      "Triangular": [
+       "low",
+       "mode",
+       "high"
+      ],
+      "Uniform": [
+       "low",
+       "high"
+      ],
+      "Lognormal": [
+       "mean",
+       "sd"
+      ]
+     },
+     "tornado": [
+      {
+       "input": "target_margin",
+       "low_input": 0.2487379374,
+       "high_input": 0.3512620626,
+       "low_value": 59.44365977,
+       "high_value": 85.90319625
+      },
+      {
+       "input": "growth_y2_5",
+       "low_input": 0.1223606798,
+       "high_input": 0.1776393202,
+       "low_value": 65.58948928,
+       "high_value": 80.62510809
+      },
+      {
+       "input": "initial_wacc",
+       "low_input": 0.09004461326,
+       "high_input": 0.1092678867,
+       "low_value": 76.80268601,
+       "high_value": 68.80917669
+      },
+      {
+       "input": "sales_to_capital",
+       "low_input": 1.2,
+       "high_input": 1.8,
+       "low_value": 70.68903749,
+       "high_value": 73.99635503
+      }
+     ]
+    },
+    "notes": []
+   }
+  },
+  {
+   "request": {
+    "overrides": {
+     "growth_y1": 0.3,
+     "target_margin": 0.25,
+     "terminal_roic": 0.15,
+     "nol": 100.0,
+     "failure_prob": 0.1
+    }
+   },
+   "expected": {
+    "ticker": "NVDA",
+    "name": "NVIDIA",
+    "currency": "USD",
+    "base_year": "FY2024",
+    "industry": "Semiconductor",
+    "suggested_industry": "Semiconductor",
+    "suggested_from": "SIC code",
+    "industries": [
+     "Banks (Regional)",
+     "Semiconductor",
+     "Total Market (without financials)"
+    ],
+    "damodaran": {
+     "as_of": "start of 2026",
+     "dataset": "Jan 2026",
+     "downloaded": null
+    },
+    "price": null,
+    "include_operating_leases": false,
+    "inputs": [
+     {
+      "key": "revenue",
+      "label": "Base-year revenue",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 1440.0,
+      "value": 1440.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "operating_income",
+      "label": "Base-year operating income (EBIT)",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024 (margin 25.0%)",
+      "default": 360.0,
+      "value": 360.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y1",
+      "label": "Revenue growth, year 1",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: revenue growth FY2023 to FY2024",
+      "default": 0.2,
+      "value": 0.3,
+      "linked": false,
+      "overridden": true
+     },
+     {
+      "key": "growth_y2_5",
+      "label": "Revenue growth, years 2-5",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Year-1 growth 20.0% limited to 0%-15%",
+      "default": 0.15,
+      "value": 0.15,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "terminal_growth",
+      "label": "Terminal growth",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Risk-free rate (growth can't exceed the economy's)",
+      "default": 0.04,
+      "value": 0.04,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "target_margin",
+      "label": "Target pre-tax operating margin",
+      "group": "Profitability",
+      "unit": "pct",
+      "source": "Damodaran, Semiconductor, Jan 2026: 30.0%",
+      "default": 0.3,
+      "value": 0.25,
+      "linked": false,
+      "overridden": true
+     },
+     {
+      "key": "margin_convergence_year",
+      "label": "Year margin reaches target",
+      "group": "Profitability",
+      "unit": "year",
+      "source": "Damodaran default",
+      "default": 5.0,
+      "value": 5.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital",
+      "label": "Sales-to-capital, years 1-5",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital_6_10",
+      "label": "Sales-to-capital, years 6-10",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "effective_tax",
+      "label": "Effective tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: income tax / pre-tax income",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "marginal_tax",
+      "label": "Marginal tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "US federal 21% + state (Damodaran uses 25%)",
+      "default": 0.25,
+      "value": 0.25,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "risk_free",
+      "label": "Risk-free rate",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
+      "default": 0.04,
+      "value": 0.04,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "erp",
+      "label": "Equity risk premium",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran, start of 2026: implied ERP 5.00%",
+      "default": 0.05,
+      "value": 0.05,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "unlevered_beta",
+      "label": "Unlevered beta",
+      "group": "Cost of capital",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.20 (corrected for cash)",
+      "default": 1.2,
+      "value": 1.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "default_spread",
+      "label": "Default spread on debt",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Synthetic rating Aaa/AAA from interest coverage 36.0x (FY2024), Damodaran large-firm table",
+      "default": 0.004,
+      "value": 0.004,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "initial_wacc",
+      "label": "Initial cost of capital (years 1-5)",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
+      "default": 0.096,
+      "value": 0.096,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_wacc",
+      "label": "Terminal cost of capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+      "default": 0.09,
+      "value": 0.09,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_roic",
+      "label": "Terminal return on capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Equal to terminal cost of capital (no excess returns forever)",
+      "default": 0.09,
+      "value": 0.15,
+      "linked": true,
+      "overridden": true
+     },
+     {
+      "key": "failure_prob",
+      "label": "Probability of failure",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default for a healthy firm",
+      "default": 0.0,
+      "value": 0.1,
+      "linked": false,
+      "overridden": true
+     },
+     {
+      "key": "distress_proceeds",
+      "label": "Proceeds on failure, share of value",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default",
+      "default": 0.5,
+      "value": 0.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "nol",
+      "label": "Net operating loss carried forward",
+      "group": "Other",
+      "unit": "usd_m",
+      "source": "Assumed none",
+      "default": 0.0,
+      "value": 100.0,
+      "linked": false,
+      "overridden": true
+     },
+     {
+      "key": "cash",
+      "label": "Cash and marketable securities",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 300.0,
+      "value": 300.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "debt",
+      "label": "Total debt",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: borrowings + finance leases",
+      "default": 200.0,
+      "value": 200.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "minority_interests",
+      "label": "Minority interests",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: none reported",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "non_operating_assets",
+      "label": "Other non-operating assets",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "options_value",
+      "label": "Value of employee options",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "shares",
+      "label": "Shares outstanding (millions)",
+      "group": "Equity bridge",
+      "unit": "shares_m",
+      "source": "NVDA latest 10-K/10-Q cover page",
+      "default": 105.0,
+      "value": 105.0,
+      "linked": false,
+      "overridden": false
+     }
+    ],
+    "cost_of_capital": {
+     "debt_to_equity": 0.2222222222,
+     "equity_weight": 0.8181818182,
+     "levered_beta": 1.4,
+     "cost_of_equity": 0.11,
+     "pre_tax_cost_of_debt": 0.044,
+     "after_tax_cost_of_debt": 0.033,
+     "wacc": 0.096,
+     "equity_basis": "book"
+    },
+    "result": {
+     "valid": true,
+     "value_per_share": 75.41798713,
+     "equity_value": 7918.888649,
+     "value_of_operations": 7818.888649,
+     "pv_fcff": 2545.074941,
+     "pv_terminal": 5685.334164,
+     "terminal_value": 13986.67887,
+     "cash": 300.0,
+     "debt": 200.0,
+     "minority_interests": 0.0,
+     "non_operating_assets": 0.0,
+     "options_value": 0.0,
+     "shares": 105.0,
+     "upside": null
+    },
+    "projection": {
+     "years": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "growth": [
+      0.3,
+      0.15,
+      0.15,
+      0.15,
+      0.15,
+      0.128,
+      0.106,
+      0.084,
+      0.062,
+      0.04
+     ],
+     "revenue": [
+      1872.0,
+      2152.8,
+      2475.72,
+      2847.078,
+      3274.1397,
+      3693.229582,
+      4084.711917,
+      4427.827718,
+      4702.353037,
+      4890.447158
+     ],
+     "margin": [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25
+     ],
+     "ebit": [
+      468.0,
+      538.2,
+      618.93,
+      711.7695,
+      818.534925,
+      923.3073954,
+      1021.177979,
+      1106.95693,
+      1175.588259,
+      1222.61179
+     ],
+     "tax_rate": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25
+     ],
+     "nopat": [
+      394.4,
+      430.56,
+      495.144,
+      569.4156,
+      654.82794,
+      729.4128424,
+      796.5188239,
+      852.3568358,
+      893.447077,
+      916.9588422
+     ],
+     "reinvestment": [
+      187.2,
+      215.28,
+      247.572,
+      284.7078,
+      279.3932544,
+      260.9882238,
+      228.7438674,
+      183.016879,
+      125.396081,
+      130.4119242
+     ],
+     "fcff": [
+      207.2,
+      215.28,
+      247.572,
+      284.7078,
+      375.4346856,
+      468.4246186,
+      567.7749565,
+      669.3399567,
+      768.050996,
+      786.546918
+     ],
+     "wacc": [
+      0.096,
+      0.096,
+      0.096,
+      0.096,
+      0.096,
+      0.0948,
+      0.0936,
+      0.0924,
+      0.0912,
+      0.09
+     ],
+     "pv_fcff": [
+      189.0510949,
+      179.218392,
+      188.0484953,
+      197.3136584,
+      237.4004965,
+      270.5528744,
+      299.8680335,
+      323.6078133,
+      340.296864,
+      319.7172184
+     ]
+    },
+    "history": {
+     "years": [
+      2022,
+      2023,
+      2024
+     ],
+     "revenue": [
+      1000.0,
+      1200.0,
+      1440.0
+     ],
+     "operating_margin": [
+      0.25,
+      0.25,
+      0.25
+     ],
+     "fcff": [
+      null,
+      240.0,
+      288.0
+     ]
+    },
+    "sensitivity": {
+     "wacc": [
+      0.086,
+      0.091,
+      0.096,
+      0.101,
+      0.106
+     ],
+     "growth": [
+      0.03,
+      0.035,
+      0.04,
+      0.045,
+      0.05
+     ],
+     "values": [
+      [
+       84.88259994,
+       89.76416435,
+       95.80556507,
+       103.502384,
+       113.6805648
+      ],
+      [
+       76.3799501,
+       80.04425024,
+       84.47145044,
+       89.94639247,
+       96.91666346
+      ],
+      [
+       69.31406779,
+       72.10865116,
+       75.41798713,
+       79.41260221,
+       84.34826827
+      ],
+      [
+       63.35293001,
+       65.51097741,
+       68.02305129,
+       70.99445013,
+       74.57725658
+      ],
+      [
+       58.25938608,
+       59.94219003,
+       61.87188347,
+       64.11500983,
+       66.76471689
+      ]
+     ]
+    },
+    "monte_carlo": {
+     "runs": 20000,
+     "valid_share": 1.0,
+     "mean": 75.72651311,
+     "sd": 14.76155723,
+     "percentiles": {
+      "5": 52.54768014,
+      "10": 57.29794409,
+      "25": 65.55843913,
+      "50": 75.15555177,
+      "75": 85.26850995,
+      "90": 95.0003896,
+      "95": 101.2762357
+     },
+     "p_above_price": null,
+     "histogram": {
+      "edges": [
+       40.97337826,
+       43.50672946,
+       46.04008066,
+       48.57343186,
+       51.10678306,
+       53.64013427,
+       56.17348547,
+       58.70683667,
+       61.24018787,
+       63.77353907,
+       66.30689027,
+       68.84024147,
+       71.37359267,
+       73.90694388,
+       76.44029508,
+       78.97364628,
+       81.50699748,
+       84.04034868,
+       86.57369988,
+       89.10705108,
+       91.64040228,
+       94.17375348,
+       96.70710469,
+       99.24045589,
+       101.7738071,
+       104.3071583,
+       106.8405095,
+       109.3738607,
+       111.9072119,
+       114.4405631,
+       116.9739143
+      ],
+      "counts": [
+       181,
+       125,
+       168,
+       312,
+       413,
+       509,
+       702,
+       820,
+       986,
+       1164,
+       1218,
+       1396,
+       1355,
+       1384,
+       1431,
+       1217,
+       1109,
+       1023,
+       898,
+       784,
+       608,
+       528,
+       407,
+       330,
+       262,
+       189,
+       142,
+       104,
+       71,
+       164
+      ]
+     },
+     "specs": {
+      "growth_y1": {
+       "kind": "Fixed",
+       "params": [
+        0.3
+       ]
+      },
+      "growth_y2_5": {
+       "kind": "Triangular",
+       "params": [
+        0.1,
+        0.15,
+        0.2
+       ]
+      },
+      "terminal_growth": {
+       "kind": "Fixed",
+       "params": [
+        0.04
+       ]
+      },
+      "target_margin": {
+       "kind": "Normal",
+       "params": [
+        0.25,
+        0.04
+       ]
+      },
+      "margin_convergence_year": {
+       "kind": "Fixed",
+       "params": [
+        5.0
+       ]
+      },
+      "sales_to_capital": {
+       "kind": "Uniform",
+       "params": [
+        1.125,
+        1.875
+       ]
+      },
+      "sales_to_capital_6_10": {
+       "kind": "Fixed",
+       "params": [
+        1.5
+       ]
+      },
+      "effective_tax": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "initial_wacc": {
+       "kind": "Normal",
+       "params": [
+        0.096,
+        0.0075
+       ]
+      },
+      "terminal_wacc": {
+       "kind": "Fixed",
+       "params": [
+        0.09
+       ]
+      },
+      "failure_prob": {
+       "kind": "Fixed",
+       "params": [
+        0.1
+       ]
+      }
+     },
+     "kinds": {
+      "Fixed": [
+       "value"
+      ],
+      "Normal": [
+       "mean",
+       "sd"
+      ],
+      "Triangular": [
+       "low",
+       "mode",
+       "high"
+      ],
+      "Uniform": [
+       "low",
+       "high"
+      ],
+      "Lognormal": [
+       "mean",
+       "sd"
+      ]
+     },
+     "tornado": [
+      {
+       "input": "target_margin",
+       "low_input": 0.1987379374,
+       "high_input": 0.3012620626,
+       "low_value": 58.95290073,
+       "high_value": 91.88307354
+      },
+      {
+       "input": "growth_y2_5",
+       "low_input": 0.1223606798,
+       "high_input": 0.1776393202,
+       "low_value": 67.90480518,
+       "high_value": 83.86756489
+      },
+      {
+       "input": "initial_wacc",
+       "low_input": 0.08638836326,
+       "high_input": 0.1056116367,
+       "low_value": 79.78638059,
+       "high_value": 71.33305789
+      },
+      {
+       "input": "sales_to_capital",
+       "low_input": 1.2,
+       "high_input": 1.8,
+       "low_value": 73.35500875,
+       "high_value": 76.79330606
+      }
+     ]
+    },
+    "notes": [
+     "No price typed: debt-to-equity uses book equity. Type a price for market weights."
+    ]
+   }
+  },
+  {
+   "request": {
+    "price": 50.0,
+    "overrides": {
+     "initial_wacc": 0.12,
+     "terminal_wacc": 0.1,
+     "sales_to_capital_6_10": 2.5
+    }
+   },
+   "expected": {
+    "ticker": "NVDA",
+    "name": "NVIDIA",
+    "currency": "USD",
+    "base_year": "FY2024",
+    "industry": "Semiconductor",
+    "suggested_industry": "Semiconductor",
+    "suggested_from": "SIC code",
+    "industries": [
+     "Banks (Regional)",
+     "Semiconductor",
+     "Total Market (without financials)"
+    ],
+    "damodaran": {
+     "as_of": "start of 2026",
+     "dataset": "Jan 2026",
+     "downloaded": null
+    },
+    "price": 50.0,
+    "include_operating_leases": false,
+    "inputs": [
+     {
+      "key": "revenue",
+      "label": "Base-year revenue",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 1440.0,
+      "value": 1440.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "operating_income",
+      "label": "Base-year operating income (EBIT)",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024 (margin 25.0%)",
+      "default": 360.0,
+      "value": 360.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y1",
+      "label": "Revenue growth, year 1",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: revenue growth FY2023 to FY2024",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y2_5",
+      "label": "Revenue growth, years 2-5",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Year-1 growth 20.0% limited to 0%-15%",
+      "default": 0.15,
+      "value": 0.15,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "terminal_growth",
+      "label": "Terminal growth",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Risk-free rate (growth can't exceed the economy's)",
+      "default": 0.04,
+      "value": 0.04,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "target_margin",
+      "label": "Target pre-tax operating margin",
+      "group": "Profitability",
+      "unit": "pct",
+      "source": "Damodaran, Semiconductor, Jan 2026: 30.0%",
+      "default": 0.3,
+      "value": 0.3,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "margin_convergence_year",
+      "label": "Year margin reaches target",
+      "group": "Profitability",
+      "unit": "year",
+      "source": "Damodaran default",
+      "default": 5.0,
+      "value": 5.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital",
+      "label": "Sales-to-capital, years 1-5",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital_6_10",
+      "label": "Sales-to-capital, years 6-10",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 2.5,
+      "linked": false,
+      "overridden": true
+     },
+     {
+      "key": "effective_tax",
+      "label": "Effective tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: income tax / pre-tax income",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "marginal_tax",
+      "label": "Marginal tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "US federal 21% + state (Damodaran uses 25%)",
+      "default": 0.25,
+      "value": 0.25,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "risk_free",
+      "label": "Risk-free rate",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
+      "default": 0.04,
+      "value": 0.04,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "erp",
+      "label": "Equity risk premium",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran, start of 2026: implied ERP 5.00%",
+      "default": 0.05,
+      "value": 0.05,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "unlevered_beta",
+      "label": "Unlevered beta",
+      "group": "Cost of capital",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.20 (corrected for cash)",
+      "default": 1.2,
+      "value": 1.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "default_spread",
+      "label": "Default spread on debt",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Synthetic rating Aaa/AAA from interest coverage 36.0x (FY2024), Damodaran large-firm table",
+      "default": 0.004,
+      "value": 0.004,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "initial_wacc",
+      "label": "Initial cost of capital (years 1-5)",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
+      "default": 0.09919266055,
+      "value": 0.12,
+      "linked": true,
+      "overridden": true
+     },
+     {
+      "key": "terminal_wacc",
+      "label": "Terminal cost of capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+      "default": 0.09,
+      "value": 0.1,
+      "linked": true,
+      "overridden": true
+     },
+     {
+      "key": "terminal_roic",
+      "label": "Terminal return on capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Equal to terminal cost of capital (no excess returns forever)",
+      "default": 0.09,
+      "value": 0.1,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "failure_prob",
+      "label": "Probability of failure",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default for a healthy firm",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "distress_proceeds",
+      "label": "Proceeds on failure, share of value",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default",
+      "default": 0.5,
+      "value": 0.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "nol",
+      "label": "Net operating loss carried forward",
+      "group": "Other",
+      "unit": "usd_m",
+      "source": "Assumed none",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "cash",
+      "label": "Cash and marketable securities",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 300.0,
+      "value": 300.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "debt",
+      "label": "Total debt",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: borrowings + finance leases",
+      "default": 200.0,
+      "value": 200.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "minority_interests",
+      "label": "Minority interests",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: none reported",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "non_operating_assets",
+      "label": "Other non-operating assets",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "options_value",
+      "label": "Value of employee options",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "shares",
+      "label": "Shares outstanding (millions)",
+      "group": "Equity bridge",
+      "unit": "shares_m",
+      "source": "NVDA latest 10-K/10-Q cover page",
+      "default": 105.0,
+      "value": 105.0,
+      "linked": false,
+      "overridden": false
+     }
+    ],
+    "cost_of_capital": {
+     "debt_to_equity": 0.0380952381,
+     "equity_weight": 0.9633027523,
+     "levered_beta": 1.234285714,
+     "cost_of_equity": 0.1017142857,
+     "pre_tax_cost_of_debt": 0.044,
+     "after_tax_cost_of_debt": 0.033,
+     "wacc": 0.09919266055,
+     "equity_basis": "market"
+    },
+    "result": {
+     "valid": true,
+     "value_per_share": 61.16702214,
+     "equity_value": 6422.537325,
+     "value_of_operations": 6322.537325,
+     "pv_fcff": 2732.973269,
+     "pv_terminal": 3589.564055,
+     "terminal_value": 10563.36586,
+     "cash": 300.0,
+     "debt": 200.0,
+     "minority_interests": 0.0,
+     "non_operating_assets": 0.0,
+     "options_value": 0.0,
+     "shares": 105.0,
+     "upside": 0.2233404428
+    },
+    "projection": {
+     "years": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "growth": [
+      0.2,
+      0.15,
+      0.15,
+      0.15,
+      0.15,
+      0.128,
+      0.106,
+      0.084,
+      0.062,
+      0.04
+     ],
+     "revenue": [
+      1728.0,
+      1987.2,
+      2285.28,
+      2628.072,
+      3022.2828,
+      3409.134998,
+      3770.503308,
+      4087.225586,
+      4340.633572,
+      4514.258915
+     ],
+     "margin": [
+      0.26,
+      0.27,
+      0.28,
+      0.29,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3
+     ],
+     "ebit": [
+      449.28,
+      536.544,
+      639.8784,
+      762.14088,
+      906.68484,
+      1022.7405,
+      1131.150992,
+      1226.167676,
+      1302.190072,
+      1354.277675
+     ],
+     "tax_rate": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25
+     ],
+     "nopat": [
+      359.424,
+      429.2352,
+      511.90272,
+      609.712704,
+      725.347872,
+      807.9649946,
+      882.2977741,
+      944.1491104,
+      989.6644545,
+      1015.708256
+     ],
+     "reinvestment": [
+      172.8,
+      198.72,
+      228.528,
+      262.8072,
+      257.9014656,
+      144.5473239,
+      126.6889112,
+      101.3631945,
+      69.45013716,
+      72.22814265
+     ],
+     "fcff": [
+      186.624,
+      230.5152,
+      283.37472,
+      346.905504,
+      467.4464064,
+      663.4176707,
+      755.608863,
+      842.7859159,
+      920.2143174,
+      943.4801133
+     ],
+     "wacc": [
+      0.12,
+      0.12,
+      0.12,
+      0.12,
+      0.12,
+      0.116,
+      0.112,
+      0.108,
+      0.104,
+      0.1
+     ],
+     "pv_fcff": [
+      166.6285714,
+      183.7653061,
+      201.7005284,
+      220.4647193,
+      265.2416446,
+      337.3127266,
+      345.4919623,
+      347.7910596,
+      343.9703886,
+      320.6063622
+     ]
+    },
+    "history": {
+     "years": [
+      2022,
+      2023,
+      2024
+     ],
+     "revenue": [
+      1000.0,
+      1200.0,
+      1440.0
+     ],
+     "operating_margin": [
+      0.25,
+      0.25,
+      0.25
+     ],
+     "fcff": [
+      null,
+      240.0,
+      288.0
+     ]
+    },
+    "sensitivity": {
+     "wacc": [
+      0.11,
+      0.115,
+      0.12,
+      0.125,
+      0.13
+     ],
+     "growth": [
+      0.03,
+      0.035,
+      0.04,
+      0.045,
+      0.05
+     ],
+     "values": [
+      [
+       68.55393827,
+       69.29369684,
+       70.04392755,
+       70.80474653,
+       71.57627082
+      ],
+      [
+       64.0098182,
+       64.67770393,
+       65.35500845,
+       66.041836,
+       66.73829165
+      ],
+      [
+       59.94909272,
+       60.55380959,
+       61.16702214,
+       61.78882424,
+       62.41931046
+      ],
+      [
+       56.30164524,
+       56.85057891,
+       57.40719552,
+       57.97157977,
+       58.54381705
+      ],
+      [
+       53.01015329,
+       53.50961482,
+       54.01604064,
+       54.52950741,
+       55.05009236
+      ]
+     ]
+    },
+    "monte_carlo": {
+     "runs": 20000,
+     "valid_share": 1.0,
+     "mean": 61.36309172,
+     "sd": 10.15022143,
+     "percentiles": {
+      "5": 45.45651767,
+      "10": 48.69781134,
+      "25": 54.34238558,
+      "50": 60.90593954,
+      "75": 67.9168832,
+      "90": 74.63943364,
+      "95": 78.95130566
+     },
+     "p_above_price": 0.87185,
+     "histogram": {
+      "edges": [
+       37.68706542,
+       39.42426977,
+       41.16147413,
+       42.89867849,
+       44.63588285,
+       46.37308721,
+       48.11029157,
+       49.84749593,
+       51.58470029,
+       53.32190465,
+       55.05910901,
+       56.79631336,
+       58.53351772,
+       60.27072208,
+       62.00792644,
+       63.7451308,
+       65.48233516,
+       67.21953952,
+       68.95674388,
+       70.69394824,
+       72.4311526,
+       74.16835695,
+       75.90556131,
+       77.64276567,
+       79.37997003,
+       81.11717439,
+       82.85437875,
+       84.59158311,
+       86.32878747,
+       88.06599183,
+       89.80319619
+      ],
+      "counts": [
+       185,
+       123,
+       195,
+       305,
+       452,
+       527,
+       709,
+       855,
+       953,
+       1216,
+       1240,
+       1343,
+       1366,
+       1426,
+       1362,
+       1225,
+       1088,
+       1010,
+       873,
+       764,
+       633,
+       488,
+       404,
+       325,
+       278,
+       179,
+       145,
+       94,
+       72,
+       165
+      ]
+     },
+     "specs": {
+      "growth_y1": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "growth_y2_5": {
+       "kind": "Triangular",
+       "params": [
+        0.1,
+        0.15,
+        0.2
+       ]
+      },
+      "terminal_growth": {
+       "kind": "Fixed",
+       "params": [
+        0.04
+       ]
+      },
+      "target_margin": {
+       "kind": "Normal",
+       "params": [
+        0.3,
+        0.04
+       ]
+      },
+      "margin_convergence_year": {
+       "kind": "Fixed",
+       "params": [
+        5.0
+       ]
+      },
+      "sales_to_capital": {
+       "kind": "Uniform",
+       "params": [
+        1.125,
+        1.875
+       ]
+      },
+      "sales_to_capital_6_10": {
+       "kind": "Fixed",
+       "params": [
+        2.5
+       ]
+      },
+      "effective_tax": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "initial_wacc": {
+       "kind": "Normal",
+       "params": [
+        0.12,
+        0.0075
+       ]
+      },
+      "terminal_wacc": {
+       "kind": "Fixed",
+       "params": [
+        0.1
+       ]
+      },
+      "failure_prob": {
+       "kind": "Fixed",
+       "params": [
+        0.0
+       ]
+      }
+     },
+     "kinds": {
+      "Fixed": [
+       "value"
+      ],
+      "Normal": [
+       "mean",
+       "sd"
+      ],
+      "Triangular": [
+       "low",
+       "mode",
+       "high"
+      ],
+      "Uniform": [
+       "low",
+       "high"
+      ],
+      "Lognormal": [
+       "mean",
+       "sd"
+      ]
+     },
+     "tornado": [
+      {
+       "input": "target_margin",
+       "low_input": 0.2487379374,
+       "high_input": 0.3512620626,
+       "low_value": 50.26183866,
+       "high_value": 72.07220562
+      },
+      {
+       "input": "growth_y2_5",
+       "low_input": 0.1223606798,
+       "high_input": 0.1776393202,
+       "low_value": 55.38335628,
+       "high_value": 67.67292747
+      },
+      {
+       "input": "initial_wacc",
+       "low_input": 0.1103883633,
+       "high_input": 0.1296116367,
+       "low_value": 64.52178903,
+       "high_value": 58.02262644
+      },
+      {
+       "input": "sales_to_capital",
+       "low_input": 1.2,
+       "high_input": 1.8,
+       "low_value": 59.28910609,
+       "high_value": 62.41896618
+      }
+     ]
+    },
+    "notes": []
+   }
+  },
+  {
+   "request": {
+    "include_operating_leases": true,
+    "price": 80.0
+   },
+   "expected": {
+    "ticker": "NVDA",
+    "name": "NVIDIA",
+    "currency": "USD",
+    "base_year": "FY2024",
+    "industry": "Semiconductor",
+    "suggested_industry": "Semiconductor",
+    "suggested_from": "SIC code",
+    "industries": [
+     "Banks (Regional)",
+     "Semiconductor",
+     "Total Market (without financials)"
+    ],
+    "damodaran": {
+     "as_of": "start of 2026",
+     "dataset": "Jan 2026",
+     "downloaded": null
+    },
+    "price": 80.0,
+    "include_operating_leases": true,
+    "inputs": [
+     {
+      "key": "revenue",
+      "label": "Base-year revenue",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 1440.0,
+      "value": 1440.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "operating_income",
+      "label": "Base-year operating income (EBIT)",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024 (margin 25.0%)",
+      "default": 360.0,
+      "value": 360.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y1",
+      "label": "Revenue growth, year 1",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: revenue growth FY2023 to FY2024",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y2_5",
+      "label": "Revenue growth, years 2-5",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Year-1 growth 20.0% limited to 0%-15%",
+      "default": 0.15,
+      "value": 0.15,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "terminal_growth",
+      "label": "Terminal growth",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Risk-free rate (growth can't exceed the economy's)",
+      "default": 0.04,
+      "value": 0.04,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "target_margin",
+      "label": "Target pre-tax operating margin",
+      "group": "Profitability",
+      "unit": "pct",
+      "source": "Damodaran, Semiconductor, Jan 2026: 30.0%",
+      "default": 0.3,
+      "value": 0.3,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "margin_convergence_year",
+      "label": "Year margin reaches target",
+      "group": "Profitability",
+      "unit": "year",
+      "source": "Damodaran default",
+      "default": 5.0,
+      "value": 5.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital",
+      "label": "Sales-to-capital, years 1-5",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital_6_10",
+      "label": "Sales-to-capital, years 6-10",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "effective_tax",
+      "label": "Effective tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: income tax / pre-tax income",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "marginal_tax",
+      "label": "Marginal tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "US federal 21% + state (Damodaran uses 25%)",
+      "default": 0.25,
+      "value": 0.25,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "risk_free",
+      "label": "Risk-free rate",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
+      "default": 0.04,
+      "value": 0.04,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "erp",
+      "label": "Equity risk premium",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran, start of 2026: implied ERP 5.00%",
+      "default": 0.05,
+      "value": 0.05,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "unlevered_beta",
+      "label": "Unlevered beta",
+      "group": "Cost of capital",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.20 (corrected for cash)",
+      "default": 1.2,
+      "value": 1.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "default_spread",
+      "label": "Default spread on debt",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Synthetic rating Aaa/AAA from interest coverage 36.0x (FY2024), Damodaran large-firm table",
+      "default": 0.004,
+      "value": 0.004,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "initial_wacc",
+      "label": "Initial cost of capital (years 1-5)",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
+      "default": 0.09936416185,
+      "value": 0.09936416185,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_wacc",
+      "label": "Terminal cost of capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+      "default": 0.09,
+      "value": 0.09,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_roic",
+      "label": "Terminal return on capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Equal to terminal cost of capital (no excess returns forever)",
+      "default": 0.09,
+      "value": 0.09,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "failure_prob",
+      "label": "Probability of failure",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default for a healthy firm",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "distress_proceeds",
+      "label": "Proceeds on failure, share of value",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default",
+      "default": 0.5,
+      "value": 0.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "nol",
+      "label": "Net operating loss carried forward",
+      "group": "Other",
+      "unit": "usd_m",
+      "source": "Assumed none",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "cash",
+      "label": "Cash and marketable securities",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 300.0,
+      "value": 300.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "debt",
+      "label": "Total debt",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: borrowings + finance leases + operating leases (50)",
+      "default": 250.0,
+      "value": 250.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "minority_interests",
+      "label": "Minority interests",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: none reported",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "non_operating_assets",
+      "label": "Other non-operating assets",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "options_value",
+      "label": "Value of employee options",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "shares",
+      "label": "Shares outstanding (millions)",
+      "group": "Equity bridge",
+      "unit": "shares_m",
+      "source": "NVDA latest 10-K/10-Q cover page",
+      "default": 105.0,
+      "value": 105.0,
+      "linked": false,
+      "overridden": false
+     }
+    ],
+    "cost_of_capital": {
+     "debt_to_equity": 0.02976190476,
+     "equity_weight": 0.9710982659,
+     "levered_beta": 1.226785714,
+     "cost_of_equity": 0.1013392857,
+     "pre_tax_cost_of_debt": 0.044,
+     "after_tax_cost_of_debt": 0.033,
+     "wacc": 0.09936416185,
+     "equity_basis": "market"
+    },
+    "result": {
+     "valid": true,
+     "value_per_share": 72.31871652,
+     "equity_value": 7593.465235,
+     "value_of_operations": 7543.465235,
+     "pv_fcff": 2873.898575,
+     "pv_terminal": 4669.56666,
+     "terminal_value": 11737.07318,
+     "cash": 300.0,
+     "debt": 250.0,
+     "minority_interests": 0.0,
+     "non_operating_assets": 0.0,
+     "options_value": 0.0,
+     "shares": 105.0,
+     "upside": -0.09601604344
+    },
+    "projection": {
+     "years": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "growth": [
+      0.2,
+      0.15,
+      0.15,
+      0.15,
+      0.15,
+      0.128,
+      0.106,
+      0.084,
+      0.062,
+      0.04
+     ],
+     "revenue": [
+      1728.0,
+      1987.2,
+      2285.28,
+      2628.072,
+      3022.2828,
+      3409.134998,
+      3770.503308,
+      4087.225586,
+      4340.633572,
+      4514.258915
+     ],
+     "margin": [
+      0.26,
+      0.27,
+      0.28,
+      0.29,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3
+     ],
+     "ebit": [
+      449.28,
+      536.544,
+      639.8784,
+      762.14088,
+      906.68484,
+      1022.7405,
+      1131.150992,
+      1226.167676,
+      1302.190072,
+      1354.277675
+     ],
+     "tax_rate": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25
+     ],
+     "nopat": [
+      359.424,
+      429.2352,
+      511.90272,
+      609.712704,
+      725.347872,
+      807.9649946,
+      882.2977741,
+      944.1491104,
+      989.6644545,
+      1015.708256
+     ],
+     "reinvestment": [
+      172.8,
+      198.72,
+      228.528,
+      262.8072,
+      257.9014656,
+      240.9122066,
+      211.1481853,
+      168.9386576,
+      115.7502286,
+      120.3802377
+     ],
+     "fcff": [
+      186.624,
+      230.5152,
+      283.37472,
+      346.905504,
+      467.4464064,
+      567.0527881,
+      671.1495889,
+      775.2104528,
+      873.9142259,
+      895.3280182
+     ],
+     "wacc": [
+      0.09936416185,
+      0.09936416185,
+      0.09936416185,
+      0.09936416185,
+      0.09936416185,
+      0.09749132948,
+      0.09561849711,
+      0.09374566474,
+      0.09187283237,
+      0.09
+     ],
+     "pv_fcff": [
+      169.7563069,
+      190.7288618,
+      213.2732456,
+      237.4897603,
+      291.0877632,
+      321.7470071,
+      347.5769743,
+      367.0582124,
+      378.9763198,
+      356.2041234
+     ]
+    },
+    "history": {
+     "years": [
+      2022,
+      2023,
+      2024
+     ],
+     "revenue": [
+      1000.0,
+      1200.0,
+      1440.0
+     ],
+     "operating_margin": [
+      0.25,
+      0.25,
+      0.25
+     ],
+     "fcff": [
+      null,
+      240.0,
+      288.0
+     ]
+    },
+    "sensitivity": {
+     "wacc": [
+      0.08936416185,
+      0.09436416185,
+      0.09936416185,
+      0.1043641618,
+      0.1093641618
+     ],
+     "growth": [
+      0.03,
+      0.035,
+      0.04,
+      0.045,
+      0.05
+     ],
+     "values": [
+      [
+       82.52155401,
+       83.39900018,
+       84.28889649,
+       85.19138153,
+       86.10659495
+      ],
+      [
+       76.3560128,
+       77.13584443,
+       77.92669344,
+       78.72868223,
+       79.54193414
+      ],
+      [
+       70.91820505,
+       71.61356999,
+       72.31871652,
+       73.03375311,
+       73.75878906
+      ],
+      [
+       66.09155265,
+       66.71340277,
+       67.34396248,
+       67.98332818,
+       68.631597
+      ],
+      [
+       61.78286929,
+       62.34040634,
+       62.90571833,
+       63.47889112,
+       64.06001129
+      ]
+     ]
+    },
+    "monte_carlo": {
+     "runs": 20000,
+     "valid_share": 1.0,
+     "mean": 72.58330693,
+     "sd": 12.35373271,
+     "percentiles": {
+      "5": 53.26035827,
+      "10": 57.21668052,
+      "25": 64.0146558,
+      "50": 72.0140941,
+      "75": 80.55584286,
+      "90": 88.71769313,
+      "95": 94.05479994
+     },
+     "p_above_price": 0.2635,
+     "histogram": {
+      "edges": [
+       43.836437,
+       45.95472593,
+       48.07301487,
+       50.1913038,
+       52.30959273,
+       54.42788167,
+       56.5461706,
+       58.66445954,
+       60.78274847,
+       62.90103741,
+       65.01932634,
+       67.13761527,
+       69.25590421,
+       71.37419314,
+       73.49248208,
+       75.61077101,
+       77.72905995,
+       79.84734888,
+       81.96563781,
+       84.08392675,
+       86.20221568,
+       88.32050462,
+       90.43879355,
+       92.55708249,
+       94.67537142,
+       96.79366035,
+       98.91194929,
+       101.0302382,
+       103.1485272,
+       105.2668161,
+       107.385105
+      ],
+      "counts": [
+       185,
+       122,
+       199,
+       304,
+       459,
+       532,
+       719,
+       870,
+       968,
+       1237,
+       1245,
+       1336,
+       1401,
+       1431,
+       1329,
+       1239,
+       1070,
+       991,
+       887,
+       755,
+       608,
+       480,
+       405,
+       305,
+       284,
+       180,
+       138,
+       94,
+       67,
+       160
+      ]
+     },
+     "specs": {
+      "growth_y1": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "growth_y2_5": {
+       "kind": "Triangular",
+       "params": [
+        0.1,
+        0.15,
+        0.2
+       ]
+      },
+      "terminal_growth": {
+       "kind": "Fixed",
+       "params": [
+        0.04
+       ]
+      },
+      "target_margin": {
+       "kind": "Normal",
+       "params": [
+        0.3,
+        0.04
+       ]
+      },
+      "margin_convergence_year": {
+       "kind": "Fixed",
+       "params": [
+        5.0
+       ]
+      },
+      "sales_to_capital": {
+       "kind": "Uniform",
+       "params": [
+        1.125,
+        1.875
+       ]
+      },
+      "sales_to_capital_6_10": {
+       "kind": "Fixed",
+       "params": [
+        1.5
+       ]
+      },
+      "effective_tax": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "initial_wacc": {
+       "kind": "Normal",
+       "params": [
+        0.09936416185,
+        0.0075
+       ]
+      },
+      "terminal_wacc": {
+       "kind": "Fixed",
+       "params": [
+        0.09
+       ]
+      },
+      "failure_prob": {
+       "kind": "Fixed",
+       "params": [
+        0.0
+       ]
+      }
+     },
+     "kinds": {
+      "Fixed": [
+       "value"
+      ],
+      "Normal": [
+       "mean",
+       "sd"
+      ],
+      "Triangular": [
+       "low",
+       "mode",
+       "high"
+      ],
+      "Uniform": [
+       "low",
+       "high"
+      ],
+      "Lognormal": [
+       "mean",
+       "sd"
+      ]
+     },
+     "tornado": [
+      {
+       "input": "target_margin",
+       "low_input": 0.2487379374,
+       "high_input": 0.3512620626,
+       "low_value": 59.06650482,
+       "high_value": 85.57092823
+      },
+      {
+       "input": "growth_y2_5",
+       "low_input": 0.1223606798,
+       "high_input": 0.1776393202,
+       "low_value": 65.22063918,
+       "high_value": 80.28624652
+      },
+      {
+       "input": "initial_wacc",
+       "low_input": 0.08975252511,
+       "high_input": 0.1089757986,
+       "low_value": 76.4563442,
+       "high_value": 68.44670145
+      },
+      {
+       "input": "sales_to_capital",
+       "low_input": 1.2,
+       "high_input": 1.8,
+       "low_value": 70.3327299,
+       "high_value": 73.64270761
+      }
+     ]
+    },
+    "notes": []
+   }
+  },
+  {
+   "request": {
+    "overrides": {
+     "terminal_growth": 0.1,
+     "terminal_wacc": 0.08
+    }
+   },
+   "expected": {
+    "ticker": "NVDA",
+    "name": "NVIDIA",
+    "currency": "USD",
+    "base_year": "FY2024",
+    "industry": "Semiconductor",
+    "suggested_industry": "Semiconductor",
+    "suggested_from": "SIC code",
+    "industries": [
+     "Banks (Regional)",
+     "Semiconductor",
+     "Total Market (without financials)"
+    ],
+    "damodaran": {
+     "as_of": "start of 2026",
+     "dataset": "Jan 2026",
+     "downloaded": null
+    },
+    "price": null,
+    "include_operating_leases": false,
+    "inputs": [
+     {
+      "key": "revenue",
+      "label": "Base-year revenue",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 1440.0,
+      "value": 1440.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "operating_income",
+      "label": "Base-year operating income (EBIT)",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024 (margin 25.0%)",
+      "default": 360.0,
+      "value": 360.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y1",
+      "label": "Revenue growth, year 1",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: revenue growth FY2023 to FY2024",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y2_5",
+      "label": "Revenue growth, years 2-5",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Year-1 growth 20.0% limited to 0%-15%",
+      "default": 0.15,
+      "value": 0.15,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "terminal_growth",
+      "label": "Terminal growth",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Risk-free rate (growth can't exceed the economy's)",
+      "default": 0.04,
+      "value": 0.1,
+      "linked": true,
+      "overridden": true
+     },
+     {
+      "key": "target_margin",
+      "label": "Target pre-tax operating margin",
+      "group": "Profitability",
+      "unit": "pct",
+      "source": "Damodaran, Semiconductor, Jan 2026: 30.0%",
+      "default": 0.3,
+      "value": 0.3,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "margin_convergence_year",
+      "label": "Year margin reaches target",
+      "group": "Profitability",
+      "unit": "year",
+      "source": "Damodaran default",
+      "default": 5.0,
+      "value": 5.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital",
+      "label": "Sales-to-capital, years 1-5",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital_6_10",
+      "label": "Sales-to-capital, years 6-10",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "effective_tax",
+      "label": "Effective tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: income tax / pre-tax income",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "marginal_tax",
+      "label": "Marginal tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "US federal 21% + state (Damodaran uses 25%)",
+      "default": 0.25,
+      "value": 0.25,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "risk_free",
+      "label": "Risk-free rate",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
+      "default": 0.04,
+      "value": 0.04,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "erp",
+      "label": "Equity risk premium",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran, start of 2026: implied ERP 5.00%",
+      "default": 0.05,
+      "value": 0.05,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "unlevered_beta",
+      "label": "Unlevered beta",
+      "group": "Cost of capital",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.20 (corrected for cash)",
+      "default": 1.2,
+      "value": 1.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "default_spread",
+      "label": "Default spread on debt",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Synthetic rating Aaa/AAA from interest coverage 36.0x (FY2024), Damodaran large-firm table",
+      "default": 0.004,
+      "value": 0.004,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "initial_wacc",
+      "label": "Initial cost of capital (years 1-5)",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
+      "default": 0.096,
+      "value": 0.096,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_wacc",
+      "label": "Terminal cost of capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+      "default": 0.09,
+      "value": 0.08,
+      "linked": true,
+      "overridden": true
+     },
+     {
+      "key": "terminal_roic",
+      "label": "Terminal return on capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Equal to terminal cost of capital (no excess returns forever)",
+      "default": 0.09,
+      "value": 0.08,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "failure_prob",
+      "label": "Probability of failure",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default for a healthy firm",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "distress_proceeds",
+      "label": "Proceeds on failure, share of value",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default",
+      "default": 0.5,
+      "value": 0.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "nol",
+      "label": "Net operating loss carried forward",
+      "group": "Other",
+      "unit": "usd_m",
+      "source": "Assumed none",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "cash",
+      "label": "Cash and marketable securities",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 300.0,
+      "value": 300.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "debt",
+      "label": "Total debt",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: borrowings + finance leases",
+      "default": 200.0,
+      "value": 200.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "minority_interests",
+      "label": "Minority interests",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: none reported",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "non_operating_assets",
+      "label": "Other non-operating assets",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "options_value",
+      "label": "Value of employee options",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "shares",
+      "label": "Shares outstanding (millions)",
+      "group": "Equity bridge",
+      "unit": "shares_m",
+      "source": "NVDA latest 10-K/10-Q cover page",
+      "default": 105.0,
+      "value": 105.0,
+      "linked": false,
+      "overridden": false
+     }
+    ],
+    "cost_of_capital": {
+     "debt_to_equity": 0.2222222222,
+     "equity_weight": 0.8181818182,
+     "levered_beta": 1.4,
+     "cost_of_equity": 0.11,
+     "pre_tax_cost_of_debt": 0.044,
+     "after_tax_cost_of_debt": 0.033,
+     "wacc": 0.096,
+     "equity_basis": "book"
+    },
+    "result": {
+     "valid": false,
+     "value_per_share": null,
+     "equity_value": null,
+     "value_of_operations": null,
+     "pv_fcff": null,
+     "pv_terminal": null,
+     "terminal_value": null,
+     "cash": 300.0,
+     "debt": 200.0,
+     "minority_interests": 0.0,
+     "non_operating_assets": 0.0,
+     "options_value": 0.0,
+     "shares": 105.0,
+     "upside": null
+    },
+    "projection": {
+     "years": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "growth": [
+      0.2,
+      0.15,
+      0.15,
+      0.15,
+      0.15,
+      0.14,
+      0.13,
+      0.12,
+      0.11,
+      0.1
+     ],
+     "revenue": [
+      1728.0,
+      1987.2,
+      2285.28,
+      2628.072,
+      3022.2828,
+      3445.402392,
+      3893.304703,
+      4360.501267,
+      4840.156407,
+      5324.172047
+     ],
+     "margin": [
+      0.26,
+      0.27,
+      0.28,
+      0.29,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3
+     ],
+     "ebit": [
+      449.28,
+      536.544,
+      639.8784,
+      762.14088,
+      906.68484,
+      1033.620718,
+      1167.991411,
+      1308.15038,
+      1452.046922,
+      1597.251614
+     ],
+     "tax_rate": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25
+     ],
+     "nopat": [
+      359.424,
+      429.2352,
+      511.90272,
+      609.712704,
+      725.347872,
+      816.5603669,
+      911.0333005,
+      1007.275793,
+      1103.555661,
+      1197.938711
+     ],
+     "reinvestment": [
+      172.8,
+      198.72,
+      228.528,
+      262.8072,
+      282.079728,
+      298.6015406,
+      311.4643762,
+      319.7700929,
+      322.6770938,
+      354.9448032
+     ],
+     "fcff": [
+      186.624,
+      230.5152,
+      283.37472,
+      346.905504,
+      443.268144,
+      517.9588263,
+      599.5689243,
+      687.5056998,
+      780.878567,
+      842.9939075
+     ],
+     "wacc": [
+      0.096,
+      0.096,
+      0.096,
+      0.096,
+      0.096,
+      0.0928,
+      0.0896,
+      0.0864,
+      0.0832,
+      0.08
+     ],
+     "pv_fcff": [
+      170.2773723,
+      191.9015398,
+      215.2432008,
+      240.4191037,
+      280.2939673,
+      299.7103777,
+      318.4040356,
+      336.067097,
+      352.3907848,
+      352.2424722
+     ]
+    },
+    "history": {
+     "years": [
+      2022,
+      2023,
+      2024
+     ],
+     "revenue": [
+      1000.0,
+      1200.0,
+      1440.0
+     ],
+     "operating_margin": [
+      0.25,
+      0.25,
+      0.25
+     ],
+     "fcff": [
+      null,
+      240.0,
+      288.0
+     ]
+    },
+    "sensitivity": null,
+    "monte_carlo": null,
+    "notes": [
+     "No price typed: debt-to-equity uses book equity. Type a price for market weights.",
+     "No valid value: check that terminal cost of capital stays above terminal growth."
+    ]
+   }
+  },
+  {
+   "request": {
+    "overrides": {
+     "operating_income": -100.0,
+     "margin_convergence_year": 8.0,
+     "nol": 50.0
+    }
+   },
+   "expected": {
+    "ticker": "NVDA",
+    "name": "NVIDIA",
+    "currency": "USD",
+    "base_year": "FY2024",
+    "industry": "Semiconductor",
+    "suggested_industry": "Semiconductor",
+    "suggested_from": "SIC code",
+    "industries": [
+     "Banks (Regional)",
+     "Semiconductor",
+     "Total Market (without financials)"
+    ],
+    "damodaran": {
+     "as_of": "start of 2026",
+     "dataset": "Jan 2026",
+     "downloaded": null
+    },
+    "price": null,
+    "include_operating_leases": false,
+    "inputs": [
+     {
+      "key": "revenue",
+      "label": "Base-year revenue",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 1440.0,
+      "value": 1440.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "operating_income",
+      "label": "Base-year operating income (EBIT)",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024 (margin 25.0%)",
+      "default": 360.0,
+      "value": -100.0,
+      "linked": false,
+      "overridden": true
+     },
+     {
+      "key": "growth_y1",
+      "label": "Revenue growth, year 1",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: revenue growth FY2023 to FY2024",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y2_5",
+      "label": "Revenue growth, years 2-5",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Year-1 growth 20.0% limited to 0%-15%",
+      "default": 0.15,
+      "value": 0.15,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "terminal_growth",
+      "label": "Terminal growth",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Risk-free rate (growth can't exceed the economy's)",
+      "default": 0.04,
+      "value": 0.04,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "target_margin",
+      "label": "Target pre-tax operating margin",
+      "group": "Profitability",
+      "unit": "pct",
+      "source": "Damodaran, Semiconductor, Jan 2026: 30.0%",
+      "default": 0.3,
+      "value": 0.3,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "margin_convergence_year",
+      "label": "Year margin reaches target",
+      "group": "Profitability",
+      "unit": "year",
+      "source": "Damodaran default",
+      "default": 5.0,
+      "value": 8.0,
+      "linked": false,
+      "overridden": true
+     },
+     {
+      "key": "sales_to_capital",
+      "label": "Sales-to-capital, years 1-5",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital_6_10",
+      "label": "Sales-to-capital, years 6-10",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "effective_tax",
+      "label": "Effective tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: income tax / pre-tax income",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "marginal_tax",
+      "label": "Marginal tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "US federal 21% + state (Damodaran uses 25%)",
+      "default": 0.25,
+      "value": 0.25,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "risk_free",
+      "label": "Risk-free rate",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
+      "default": 0.04,
+      "value": 0.04,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "erp",
+      "label": "Equity risk premium",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran, start of 2026: implied ERP 5.00%",
+      "default": 0.05,
+      "value": 0.05,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "unlevered_beta",
+      "label": "Unlevered beta",
+      "group": "Cost of capital",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.20 (corrected for cash)",
+      "default": 1.2,
+      "value": 1.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "default_spread",
+      "label": "Default spread on debt",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Synthetic rating Aaa/AAA from interest coverage 36.0x (FY2024), Damodaran large-firm table",
+      "default": 0.004,
+      "value": 0.004,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "initial_wacc",
+      "label": "Initial cost of capital (years 1-5)",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
+      "default": 0.096,
+      "value": 0.096,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_wacc",
+      "label": "Terminal cost of capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+      "default": 0.09,
+      "value": 0.09,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_roic",
+      "label": "Terminal return on capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Equal to terminal cost of capital (no excess returns forever)",
+      "default": 0.09,
+      "value": 0.09,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "failure_prob",
+      "label": "Probability of failure",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default for a healthy firm",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "distress_proceeds",
+      "label": "Proceeds on failure, share of value",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default",
+      "default": 0.5,
+      "value": 0.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "nol",
+      "label": "Net operating loss carried forward",
+      "group": "Other",
+      "unit": "usd_m",
+      "source": "Assumed none",
+      "default": 0.0,
+      "value": 50.0,
+      "linked": false,
+      "overridden": true
+     },
+     {
+      "key": "cash",
+      "label": "Cash and marketable securities",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 300.0,
+      "value": 300.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "debt",
+      "label": "Total debt",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: borrowings + finance leases",
+      "default": 200.0,
+      "value": 200.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "minority_interests",
+      "label": "Minority interests",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: none reported",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "non_operating_assets",
+      "label": "Other non-operating assets",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "options_value",
+      "label": "Value of employee options",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "shares",
+      "label": "Shares outstanding (millions)",
+      "group": "Equity bridge",
+      "unit": "shares_m",
+      "source": "NVDA latest 10-K/10-Q cover page",
+      "default": 105.0,
+      "value": 105.0,
+      "linked": false,
+      "overridden": false
+     }
+    ],
+    "cost_of_capital": {
+     "debt_to_equity": 0.2222222222,
+     "equity_weight": 0.8181818182,
+     "levered_beta": 1.4,
+     "cost_of_equity": 0.11,
+     "pre_tax_cost_of_debt": 0.044,
+     "after_tax_cost_of_debt": 0.033,
+     "wacc": 0.096,
+     "equity_basis": "book"
+    },
+    "result": {
+     "valid": true,
+     "value_per_share": 58.47917409,
+     "equity_value": 6140.313279,
+     "value_of_operations": 6040.313279,
+     "pv_fcff": 1269.403492,
+     "pv_terminal": 4770.909788,
+     "terminal_value": 11737.07318,
+     "cash": 300.0,
+     "debt": 200.0,
+     "minority_interests": 0.0,
+     "non_operating_assets": 0.0,
+     "options_value": 0.0,
+     "shares": 105.0,
+     "upside": null
+    },
+    "projection": {
+     "years": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "growth": [
+      0.2,
+      0.15,
+      0.15,
+      0.15,
+      0.15,
+      0.128,
+      0.106,
+      0.084,
+      0.062,
+      0.04
+     ],
+     "revenue": [
+      1728.0,
+      1987.2,
+      2285.28,
+      2628.072,
+      3022.2828,
+      3409.134998,
+      3770.503308,
+      4087.225586,
+      4340.633572,
+      4514.258915
+     ],
+     "margin": [
+      -0.02326388889,
+      0.02291666667,
+      0.06909722222,
+      0.1152777778,
+      0.1614583333,
+      0.2076388889,
+      0.2538194444,
+      0.3,
+      0.3,
+      0.3
+     ],
+     "ebit": [
+      -40.2,
+      45.54,
+      157.9065,
+      302.9583,
+      487.9727437,
+      707.8690031,
+      957.027055,
+      1226.167676,
+      1302.190072,
+      1354.277675
+     ],
+     "tax_rate": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25
+     ],
+     "nopat": [
+      -40.2,
+      45.54,
+      135.2572,
+      242.36664,
+      390.378195,
+      559.2165125,
+      746.4811029,
+      944.1491104,
+      989.6644545,
+      1015.708256
+     ],
+     "reinvestment": [
+      172.8,
+      198.72,
+      228.528,
+      262.8072,
+      257.9014656,
+      240.9122066,
+      211.1481853,
+      168.9386576,
+      115.7502286,
+      120.3802377
+     ],
+     "fcff": [
+      -213.0,
+      -153.18,
+      -93.2708,
+      -20.44056,
+      132.4767294,
+      318.3043059,
+      535.3329176,
+      775.2104528,
+      873.9142259,
+      895.3280182
+     ],
+     "wacc": [
+      0.096,
+      0.096,
+      0.096,
+      0.096,
+      0.096,
+      0.0948,
+      0.0936,
+      0.0924,
+      0.0912,
+      0.09
+     ],
+     "pv_fcff": [
+      -194.3430657,
+      -127.5207789,
+      -70.84578868,
+      -14.16610881,
+      83.76967431,
+      183.8463255,
+      282.7339027,
+      374.7933422,
+      387.2012041,
+      363.9347851
+     ]
+    },
+    "history": {
+     "years": [
+      2022,
+      2023,
+      2024
+     ],
+     "revenue": [
+      1000.0,
+      1200.0,
+      1440.0
+     ],
+     "operating_margin": [
+      0.25,
+      0.25,
+      0.25
+     ],
+     "fcff": [
+      null,
+      240.0,
+      288.0
+     ]
+    },
+    "sensitivity": {
+     "wacc": [
+      0.086,
+      0.091,
+      0.096,
+      0.101,
+      0.106
+     ],
+     "growth": [
+      0.03,
+      0.035,
+      0.04,
+      0.045,
+      0.05
+     ],
+     "values": [
+      [
+       68.44826637,
+       69.34193498,
+       70.248325,
+       71.16757804,
+       72.09983683
+      ],
+      [
+       62.38152534,
+       63.1754512,
+       63.98063325,
+       64.79719655,
+       65.62526715
+      ],
+      [
+       57.05391417,
+       57.76154787,
+       58.47917409,
+       59.20690363,
+       59.94484819
+      ],
+      [
+       52.34627524,
+       52.97881987,
+       53.6202609,
+       54.27069682,
+       54.93022688
+      ],
+      [
+       48.16338973,
+       48.73025722,
+       49.30506553,
+       49.88790241,
+       50.47885628
+      ]
+     ]
+    },
+    "monte_carlo": {
+     "runs": 20000,
+     "valid_share": 1.0,
+     "mean": 58.72272134,
+     "sd": 11.53458663,
+     "percentiles": {
+      "5": 40.71085922,
+      "10": 44.38642891,
+      "25": 50.73892097,
+      "50": 58.19898066,
+      "75": 66.16112661,
+      "90": 73.81391908,
+      "95": 78.81197219
+     },
+     "p_above_price": null,
+     "histogram": {
+      "edges": [
+       31.89402569,
+       33.87256292,
+       35.85110016,
+       37.82963739,
+       39.80817462,
+       41.78671186,
+       43.76524909,
+       45.74378632,
+       47.72232356,
+       49.70086079,
+       51.67939802,
+       53.65793526,
+       55.63647249,
+       57.61500972,
+       59.59354695,
+       61.57208419,
+       63.55062142,
+       65.52915865,
+       67.50769589,
+       69.48623312,
+       71.46477035,
+       73.44330759,
+       75.42184482,
+       77.40038205,
+       79.37891929,
+       81.35745652,
+       83.33599375,
+       85.31453098,
+       87.29306822,
+       89.27160545,
+       91.25014268
+      ],
+      "counts": [
+       185,
+       123,
+       193,
+       326,
+       449,
+       526,
+       723,
+       865,
+       981,
+       1222,
+       1252,
+       1359,
+       1379,
+       1444,
+       1332,
+       1248,
+       1048,
+       1004,
+       886,
+       741,
+       612,
+       479,
+       393,
+       313,
+       276,
+       176,
+       141,
+       93,
+       69,
+       162
+      ]
+     },
+     "specs": {
+      "growth_y1": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "growth_y2_5": {
+       "kind": "Triangular",
+       "params": [
+        0.1,
+        0.15,
+        0.2
+       ]
+      },
+      "terminal_growth": {
+       "kind": "Fixed",
+       "params": [
+        0.04
+       ]
+      },
+      "target_margin": {
+       "kind": "Normal",
+       "params": [
+        0.3,
+        0.04
+       ]
+      },
+      "margin_convergence_year": {
+       "kind": "Fixed",
+       "params": [
+        8.0
+       ]
+      },
+      "sales_to_capital": {
+       "kind": "Uniform",
+       "params": [
+        1.125,
+        1.875
+       ]
+      },
+      "sales_to_capital_6_10": {
+       "kind": "Fixed",
+       "params": [
+        1.5
+       ]
+      },
+      "effective_tax": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "initial_wacc": {
+       "kind": "Normal",
+       "params": [
+        0.096,
+        0.0075
+       ]
+      },
+      "terminal_wacc": {
+       "kind": "Fixed",
+       "params": [
+        0.09
+       ]
+      },
+      "failure_prob": {
+       "kind": "Fixed",
+       "params": [
+        0.0
+       ]
+      }
+     },
+     "kinds": {
+      "Fixed": [
+       "value"
+      ],
+      "Normal": [
+       "mean",
+       "sd"
+      ],
+      "Triangular": [
+       "low",
+       "mode",
+       "high"
+      ],
+      "Uniform": [
+       "low",
+       "high"
+      ],
+      "Lognormal": [
+       "mean",
+       "sd"
+      ]
+     },
+     "tornado": [
+      {
+       "input": "target_margin",
+       "low_input": 0.2487379374,
+       "high_input": 0.3512620626,
+       "low_value": 46.03204297,
+       "high_value": 70.92630521
+      },
+      {
+       "input": "growth_y2_5",
+       "low_input": 0.1223606798,
+       "high_input": 0.1776393202,
+       "low_value": 52.01675996,
+       "high_value": 65.78107639
+      },
+      {
+       "input": "initial_wacc",
+       "low_input": 0.08638836326,
+       "high_input": 0.1056116367,
+       "low_value": 62.26772226,
+       "high_value": 54.94388297
+      },
+      {
+       "input": "sales_to_capital",
+       "low_input": 1.2,
+       "high_input": 1.8,
+       "low_value": 56.47466068,
+       "high_value": 59.81551636
+      }
+     ]
+    },
+    "notes": [
+     "No price typed: debt-to-equity uses book equity. Type a price for market weights."
+    ]
+   }
+  },
+  {
+   "request": {
+    "specs": {
+     "sales_to_capital": {
+      "kind": "Lognormal",
+      "params": [
+       1.5,
+       0.3
+      ]
+     },
+     "growth_y2_5": {
+      "kind": "Fixed",
+      "params": [
+       0.12
+      ]
+     },
+     "terminal_growth": {
+      "kind": "Triangular",
+      "params": [
+       0.03,
+       0.04,
+       0.045
+      ]
+     }
+    }
+   },
+   "expected": {
+    "ticker": "NVDA",
+    "name": "NVIDIA",
+    "currency": "USD",
+    "base_year": "FY2024",
+    "industry": "Semiconductor",
+    "suggested_industry": "Semiconductor",
+    "suggested_from": "SIC code",
+    "industries": [
+     "Banks (Regional)",
+     "Semiconductor",
+     "Total Market (without financials)"
+    ],
+    "damodaran": {
+     "as_of": "start of 2026",
+     "dataset": "Jan 2026",
+     "downloaded": null
+    },
+    "price": null,
+    "include_operating_leases": false,
+    "inputs": [
+     {
+      "key": "revenue",
+      "label": "Base-year revenue",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 1440.0,
+      "value": 1440.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "operating_income",
+      "label": "Base-year operating income (EBIT)",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024 (margin 25.0%)",
+      "default": 360.0,
+      "value": 360.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y1",
+      "label": "Revenue growth, year 1",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: revenue growth FY2023 to FY2024",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y2_5",
+      "label": "Revenue growth, years 2-5",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Year-1 growth 20.0% limited to 0%-15%",
+      "default": 0.15,
+      "value": 0.15,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "terminal_growth",
+      "label": "Terminal growth",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Risk-free rate (growth can't exceed the economy's)",
+      "default": 0.04,
+      "value": 0.04,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "target_margin",
+      "label": "Target pre-tax operating margin",
+      "group": "Profitability",
+      "unit": "pct",
+      "source": "Damodaran, Semiconductor, Jan 2026: 30.0%",
+      "default": 0.3,
+      "value": 0.3,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "margin_convergence_year",
+      "label": "Year margin reaches target",
+      "group": "Profitability",
+      "unit": "year",
+      "source": "Damodaran default",
+      "default": 5.0,
+      "value": 5.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital",
+      "label": "Sales-to-capital, years 1-5",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital_6_10",
+      "label": "Sales-to-capital, years 6-10",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "effective_tax",
+      "label": "Effective tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: income tax / pre-tax income",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "marginal_tax",
+      "label": "Marginal tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "US federal 21% + state (Damodaran uses 25%)",
+      "default": 0.25,
+      "value": 0.25,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "risk_free",
+      "label": "Risk-free rate",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
+      "default": 0.04,
+      "value": 0.04,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "erp",
+      "label": "Equity risk premium",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran, start of 2026: implied ERP 5.00%",
+      "default": 0.05,
+      "value": 0.05,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "unlevered_beta",
+      "label": "Unlevered beta",
+      "group": "Cost of capital",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.20 (corrected for cash)",
+      "default": 1.2,
+      "value": 1.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "default_spread",
+      "label": "Default spread on debt",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Synthetic rating Aaa/AAA from interest coverage 36.0x (FY2024), Damodaran large-firm table",
+      "default": 0.004,
+      "value": 0.004,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "initial_wacc",
+      "label": "Initial cost of capital (years 1-5)",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
+      "default": 0.096,
+      "value": 0.096,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_wacc",
+      "label": "Terminal cost of capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+      "default": 0.09,
+      "value": 0.09,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_roic",
+      "label": "Terminal return on capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Equal to terminal cost of capital (no excess returns forever)",
+      "default": 0.09,
+      "value": 0.09,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "failure_prob",
+      "label": "Probability of failure",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default for a healthy firm",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "distress_proceeds",
+      "label": "Proceeds on failure, share of value",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default",
+      "default": 0.5,
+      "value": 0.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "nol",
+      "label": "Net operating loss carried forward",
+      "group": "Other",
+      "unit": "usd_m",
+      "source": "Assumed none",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "cash",
+      "label": "Cash and marketable securities",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 300.0,
+      "value": 300.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "debt",
+      "label": "Total debt",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: borrowings + finance leases",
+      "default": 200.0,
+      "value": 200.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "minority_interests",
+      "label": "Minority interests",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: none reported",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "non_operating_assets",
+      "label": "Other non-operating assets",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "options_value",
+      "label": "Value of employee options",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "shares",
+      "label": "Shares outstanding (millions)",
+      "group": "Equity bridge",
+      "unit": "shares_m",
+      "source": "NVDA latest 10-K/10-Q cover page",
+      "default": 105.0,
+      "value": 105.0,
+      "linked": false,
+      "overridden": false
+     }
+    ],
+    "cost_of_capital": {
+     "debt_to_equity": 0.2222222222,
+     "equity_weight": 0.8181818182,
+     "levered_beta": 1.4,
+     "cost_of_equity": 0.11,
+     "pre_tax_cost_of_debt": 0.044,
+     "after_tax_cost_of_debt": 0.033,
+     "wacc": 0.096,
+     "equity_basis": "book"
+    },
+    "result": {
+     "valid": true,
+     "value_per_share": 74.21187201,
+     "equity_value": 7792.246561,
+     "value_of_operations": 7692.246561,
+     "pv_fcff": 2921.336773,
+     "pv_terminal": 4770.909788,
+     "terminal_value": 11737.07318,
+     "cash": 300.0,
+     "debt": 200.0,
+     "minority_interests": 0.0,
+     "non_operating_assets": 0.0,
+     "options_value": 0.0,
+     "shares": 105.0,
+     "upside": null
+    },
+    "projection": {
+     "years": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "growth": [
+      0.2,
+      0.15,
+      0.15,
+      0.15,
+      0.15,
+      0.128,
+      0.106,
+      0.084,
+      0.062,
+      0.04
+     ],
+     "revenue": [
+      1728.0,
+      1987.2,
+      2285.28,
+      2628.072,
+      3022.2828,
+      3409.134998,
+      3770.503308,
+      4087.225586,
+      4340.633572,
+      4514.258915
+     ],
+     "margin": [
+      0.26,
+      0.27,
+      0.28,
+      0.29,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3
+     ],
+     "ebit": [
+      449.28,
+      536.544,
+      639.8784,
+      762.14088,
+      906.68484,
+      1022.7405,
+      1131.150992,
+      1226.167676,
+      1302.190072,
+      1354.277675
+     ],
+     "tax_rate": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25
+     ],
+     "nopat": [
+      359.424,
+      429.2352,
+      511.90272,
+      609.712704,
+      725.347872,
+      807.9649946,
+      882.2977741,
+      944.1491104,
+      989.6644545,
+      1015.708256
+     ],
+     "reinvestment": [
+      172.8,
+      198.72,
+      228.528,
+      262.8072,
+      257.9014656,
+      240.9122066,
+      211.1481853,
+      168.9386576,
+      115.7502286,
+      120.3802377
+     ],
+     "fcff": [
+      186.624,
+      230.5152,
+      283.37472,
+      346.905504,
+      467.4464064,
+      567.0527881,
+      671.1495889,
+      775.2104528,
+      873.9142259,
+      895.3280182
+     ],
+     "wacc": [
+      0.096,
+      0.096,
+      0.096,
+      0.096,
+      0.096,
+      0.0948,
+      0.0936,
+      0.0924,
+      0.0912,
+      0.09
+     ],
+     "pv_fcff": [
+      170.2773723,
+      191.9015398,
+      215.2432008,
+      240.4191037,
+      295.5827291,
+      327.5185711,
+      354.4649251,
+      374.7933422,
+      387.2012041,
+      363.9347851
+     ]
+    },
+    "history": {
+     "years": [
+      2022,
+      2023,
+      2024
+     ],
+     "revenue": [
+      1000.0,
+      1200.0,
+      1440.0
+     ],
+     "operating_margin": [
+      0.25,
+      0.25,
+      0.25
+     ],
+     "fcff": [
+      null,
+      240.0,
+      288.0
+     ]
+    },
+    "sensitivity": {
+     "wacc": [
+      0.086,
+      0.091,
+      0.096,
+      0.101,
+      0.106
+     ],
+     "growth": [
+      0.03,
+      0.035,
+      0.04,
+      0.045,
+      0.05
+     ],
+     "values": [
+      [
+       84.64651214,
+       85.54342192,
+       86.45305544,
+       87.37555432,
+       88.31106129
+      ],
+      [
+       78.34112892,
+       79.13819908,
+       79.94652768,
+       80.76623979,
+       81.59746146
+      ],
+      [
+       72.78050841,
+       73.49119286,
+       74.21187201,
+       74.94265667,
+       75.68365854
+      ],
+      [
+       67.84532135,
+       68.48082638,
+       69.12522993,
+       69.7786305,
+       70.44112732
+      ],
+      [
+       63.44018353,
+       64.00992415,
+       64.58760766,
+       65.17332179,
+       65.76715497
+      ]
+     ]
+    },
+    "monte_carlo": {
+     "runs": 20000,
+     "valid_share": 1.0,
+     "mean": 66.08846756,
+     "sd": 9.732244796,
+     "percentiles": {
+      "5": 50.15865575,
+      "10": 53.6834444,
+      "25": 59.53133442,
+      "50": 65.97412864,
+      "75": 72.53616135,
+      "90": 78.69484048,
+      "95": 82.27166547
+     },
+     "p_above_price": null,
+     "histogram": {
+      "edges": [
+       41.8647867,
+       43.52784534,
+       45.19090398,
+       46.85396262,
+       48.51702126,
+       50.18007991,
+       51.84313855,
+       53.50619719,
+       55.16925583,
+       56.83231447,
+       58.49537311,
+       60.15843175,
+       61.82149039,
+       63.48454903,
+       65.14760767,
+       66.81066631,
+       68.47372495,
+       70.13678359,
+       71.79984223,
+       73.46290087,
+       75.12595952,
+       76.78901816,
+       78.4520768,
+       80.11513544,
+       81.77819408,
+       83.44125272,
+       85.10431136,
+       86.76737,
+       88.43042864,
+       90.09348728,
+       91.75654592
+      ],
+      "counts": [
+       169,
+       117,
+       161,
+       230,
+       328,
+       425,
+       506,
+       694,
+       777,
+       948,
+       1066,
+       1216,
+       1326,
+       1366,
+       1375,
+       1353,
+       1250,
+       1227,
+       1018,
+       933,
+       758,
+       659,
+       555,
+       435,
+       319,
+       246,
+       173,
+       129,
+       76,
+       165
+      ]
+     },
+     "specs": {
+      "growth_y1": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "growth_y2_5": {
+       "kind": "Fixed",
+       "params": [
+        0.12
+       ]
+      },
+      "terminal_growth": {
+       "kind": "Triangular",
+       "params": [
+        0.03,
+        0.04,
+        0.045
+       ]
+      },
+      "target_margin": {
+       "kind": "Normal",
+       "params": [
+        0.3,
+        0.04
+       ]
+      },
+      "margin_convergence_year": {
+       "kind": "Fixed",
+       "params": [
+        5.0
+       ]
+      },
+      "sales_to_capital": {
+       "kind": "Lognormal",
+       "params": [
+        1.5,
+        0.3
+       ]
+      },
+      "sales_to_capital_6_10": {
+       "kind": "Fixed",
+       "params": [
+        1.5
+       ]
+      },
+      "effective_tax": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "initial_wacc": {
+       "kind": "Normal",
+       "params": [
+        0.096,
+        0.0075
+       ]
+      },
+      "terminal_wacc": {
+       "kind": "Fixed",
+       "params": [
+        0.09
+       ]
+      },
+      "failure_prob": {
+       "kind": "Fixed",
+       "params": [
+        0.0
+       ]
+      }
+     },
+     "kinds": {
+      "Fixed": [
+       "value"
+      ],
+      "Normal": [
+       "mean",
+       "sd"
+      ],
+      "Triangular": [
+       "low",
+       "mode",
+       "high"
+      ],
+      "Uniform": [
+       "low",
+       "high"
+      ],
+      "Lognormal": [
+       "mean",
+       "sd"
+      ]
+     },
+     "tornado": [
+      {
+       "input": "target_margin",
+       "low_input": 0.2487379374,
+       "high_input": 0.3512620626,
+       "low_value": 54.65386326,
+       "high_value": 78.07987298
+      },
+      {
+       "input": "initial_wacc",
+       "low_input": 0.08638836326,
+       "high_input": 0.1056116367,
+       "low_value": 70.06822087,
+       "high_value": 62.902109
+      },
+      {
+       "input": "sales_to_capital",
+       "low_input": 1.141169324,
+       "high_input": 1.895828685,
+       "low_value": 64.44863073,
+       "high_value": 67.64057956
+      },
+      {
+       "input": "terminal_growth",
+       "low_input": 0.03387298335,
+       "high_input": 0.04226138721,
+       "low_value": 65.61088594,
+       "high_value": 66.64918629
+      }
+     ]
+    },
+    "notes": [
+     "No price typed: debt-to-equity uses book equity. Type a price for market weights."
+    ]
+   }
+  }
+ ]
+}

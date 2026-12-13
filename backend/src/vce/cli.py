@@ -109,8 +109,10 @@ def cmd_snapshot(args) -> None:
         json.dump(data, f, separators=(",", ":"))
     print(
         f"Wrote {args.out}: {len(data['links'])} segments, {len(data['companies'])} companies, "
-        f"{len(data['valuations'])} valuations"
+        f"{len(data['valuation_bases'])} valuable companies"
     )
+    if market is not None and not data["valuation_bases"]:
+        print("No company could be valued: run `vce ingest` again so it stores the base-year financials.")
 
 
 def main(argv: list[str] | None = None) -> None:

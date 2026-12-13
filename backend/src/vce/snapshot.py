@@ -37,11 +37,11 @@ def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> di
         for c in companies.values()
         if c["placements"]
     ]
-    valuations = {}
+    valuation_bases = {}  # the browser values companies from these (web/src/engine.ts)
     if market is not None:
         for t in tickers:
             try:
-                valuations[t] = valuation.run(con, t, market, valuation.Request(monte_carlo=True, runs=5_000))
+                valuation_bases[t] = valuation.base(con, t, market)
             except valuation.Unavailable:
                 continue
     return {
@@ -53,5 +53,5 @@ def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> di
         "links": links,
         "companies": companies,
         "company_index": index,
-        "valuations": valuations,
+        "valuation_bases": valuation_bases,
     }

@@ -200,6 +200,49 @@ def suggested_industry(con: sqlite3.Connection, ticker: str, sic: int | None) ->
     return damodaran.industry_for_sic(sic), "SIC code"
 
 
+BOOK_NOTE = "No price typed: debt-to-equity uses book equity. Type a price for market weights."
+INVALID_NOTE = "No valid value: check that terminal cost of capital stays above terminal growth."
+
+
+def fixed_notes(industry: str, currency: str | None) -> list[str]:
+    """Notes that depend on the company and industry only, not on the request."""
+    notes = []
+    if industry in damodaran.FINANCIAL_INDUSTRIES:
+        notes.append(
+            f"{industry} is a financial industry: for banks and insurers debt is raw material, not financing, so an "
+            "FCFF DCF does not fit. Treat the result with great caution."
+        )
+    if currency and currency != "USD":
+        notes.append(
+            f"Figures are in {currency} as filed, so the value is {currency} per ordinary share. "
+            "An ADR can represent several shares: convert before comparing with a US price."
+        )
+    return notes
+
+
+# The keys of `run`'s answer that `base` keeps: everything the browser engine (web/src/engine.ts) needs to rebuild
+# the full answer for any price, overrides and Monte Carlo settings, at the default industry.
+BASE_KEYS = ("ticker", "name", "currency", "base_year", "industry", "suggested_industry", "suggested_from", "damodaran")
+
+
+def base(con: sqlite3.Connection, ticker: str, market: Market) -> dict[str, Any]:
+    """A compact valuation for static snapshots: default inputs with their sources, book equity, history and the
+    request-independent notes. The browser runs the DCF, sensitivity and Monte Carlo from it (web/src/engine.ts),
+    so a snapshot needs no server. Changing the industry still needs the server."""
+    out = run(con, ticker, market, Request(monte_carlo=False))
+    leases = run(con, ticker, market, Request(monte_carlo=False, include_operating_leases=True))
+    debt = next(i for i in leases["inputs"] if i["key"] == "debt")
+    table, _, currency = load_table(con, out["ticker"])
+    return {
+        **{k: out[k] for k in BASE_KEYS},
+        "inputs": [{k: i[k] for k in ("key", "label", "group", "unit", "source", "default", "linked")} for i in out["inputs"]],
+        "lease_debt": {"default": debt["default"], "source": debt["source"]},
+        "book_equity_m": float(table[table["revenue"].notna()]["book_equity"].iloc[-1]) / MILLION,  # as `run`
+        "history": out["history"],
+        "notes": fixed_notes(out["industry"], currency),
+    }
+
+
 def run(con: sqlite3.Connection, ticker: str, market: Market, req: Request) -> dict[str, Any]:
     """Value one company: quickval's defaults, the user's overrides, the DCF, sensitivity and Monte Carlo."""
     row = con.execute("SELECT ticker, name, sic FROM company WHERE ticker = ?", (ticker.upper(),)).fetchone()
@@ -248,21 +291,11 @@ def run(con: sqlite3.Connection, ticker: str, market: Market, req: Request) -> d
     valid = bool(res.valid[0])
     vps = _num(res.value_per_share[0]) if valid else None
 
-    notes = []
-    if industry in damodaran.FINANCIAL_INDUSTRIES:
-        notes.append(
-            f"{industry} is a financial industry: for banks and insurers debt is raw material, not financing, so an "
-            "FCFF DCF does not fit. Treat the result with great caution."
-        )
-    if currency and currency != "USD":
-        notes.append(
-            f"Figures are in {currency} as filed, so the value is {currency} per ordinary share. "
-            "An ADR can represent several shares: convert before comparing with a US price."
-        )
+    notes = fixed_notes(industry, currency)
     if coc.equity_basis == "book":
-        notes.append("No price typed: debt-to-equity uses book equity. Type a price for market weights.")
+        notes.append(BOOK_NOTE)
     if not valid:
-        notes.append("No valid value: check that terminal cost of capital stays above terminal growth.")
+        notes.append(INVALID_NOTE)
 
     years = [d.year for d in table.index]
     out: dict[str, Any] = {
