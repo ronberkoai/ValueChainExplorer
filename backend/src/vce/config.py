@@ -21,6 +21,10 @@ def sample_file() -> Path:
     return BACKEND / "data" / "sample" / "observations.csv"
 
 
+def fx_file() -> Path:
+    return BACKEND / "data" / "fx.yaml"
+
+
 def cache_dir() -> Path:
     return Path(os.environ.get("VCE_CACHE", BACKEND / "data" / "cache" / "edgar"))
 

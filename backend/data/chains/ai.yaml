@@ -1,0 +1,4084 @@
+# AI value chain. Structure, descriptions, drivers and sub-segments come from the AI Value Chain Atlas
+# (floors 1-3 are the levels, floors 4-5 are `subsegments`). Segments with `added` are ours.
+#
+# Companies: `share` is the estimated fraction of the company's revenue that comes from this segment
+# (first pass from segment disclosures, to be refined). It drives the revenue pools and the pure-play
+# test (share >= the user's threshold, 50% by default). `others` names leaders with no SEC filings.
+# Pillar `metrics` lists the extra metrics shown for that pillar, after the common ones.
+id: ai
+name: AI value chain
+description: 'From raw materials to AI applications: 6 pillars, 23 segments, 49 fine segments.'
+min_companies: 0
+links:
+- id: c-raw-materials-and-specialty-inputs
+  name: Raw Materials & Specialty Inputs
+  description: Foundational minerals, ultra-pure specialty chemicals, industrial gases, and engineered substrates required
+    to manufacture AI semiconductors, optics, and power equipment.
+  attributes:
+    drivers:
+    - Geopolitical export controls & reshoring
+    - Ultra-high purity refining bottlenecks
+    - Mining permitting & capex cycles
+    - Leading-edge wafer start volumes
+    metrics:
+    - roic
+    - net_debt_ebitda
+  children:
+  - id: s-critical-minerals-and-metals
+    name: Critical Minerals & Metals
+    description: Refined elemental feedstocks including electronic-grade silicon, high-conductivity copper, and rare earth
+      elements essential for chips, interconnects, and cooling motors.
+    attributes:
+      drivers:
+      - Ore grade depletion & mine lead times
+      - Refining concentration in China
+      - Data center electrification intensity
+      - Strategic mineral stockpiling
+    children:
+    - id: f-silicon-and-high-purity-quartz
+      name: Silicon & High-Purity Quartz
+      description: Ultra-low-impurity quartz sand and refined silicon feedstocks that form the base crystalline substrate
+        for all logic and memory wafers.
+      attributes:
+        drivers:
+        - Spruce Pine quartz supply concentration
+        - Polysilicon energy cost per kg
+        - 300mm wafer demand growth
+        - Crucible purity tolerances
+        subsegments:
+        - name: Metallurgical & Polysilicon Refining
+          description: Chemical conversion of quartz into 9N-to-11N electronic-grade polysilicon via the Siemens or fluidized-bed
+            reactor processes.
+          drivers:
+          - Electricity tariffs at refining hubs
+          - Trichlorosilane distillation efficiency
+          - Zero-defect impurity thresholds (ppt)
+          - Long-term wafer supply contracts
+          children:
+          - name: High-Purity Quartz Mining & Crucibles
+            description: Extraction of ultra-pure quartz sand used to fabricate fused-silica crucibles that hold molten
+              silicon during crystal pulling.
+            drivers:
+            - Single-mine geographic vulnerability
+            - Crucible thermal shock lifespan
+            - Boron & phosphorus trace limits
+            - 300mm ingot diameter expansion
+          - name: Electronic-Grade Polysilicon (11N)
+            description: 99.999999999% pure polycrystalline silicon chunks produced specifically for semiconductor monocrystalline
+              ingot growth.
+            drivers:
+            - Siemens reactor power intensity
+            - Solar vs. semi grade margin spread
+            - Regionalized supply chain mandates
+            - Inventory restocking cycles
+        - name: Monocrystalline Silicon Ingots & Wafers
+          description: Czochralski crystal pulling, slicing, and chemical-mechanical polishing into mirror-flat 300mm bare
+            and epitaxial silicon wafers.
+          drivers:
+          - 300mm wafer fab utilization rates
+          - Epitaxial layer uniformity specs
+          - Crystal-originated particle (COP) density
+          - Long-term LTA pricing power
+          children:
+          - name: 300mm Prime Polished Wafers
+            description: Standard 12-inch monocrystalline silicon discs serving as the physical foundation for leading-edge
+              GPUs, ASICs, and HBM stacks.
+            drivers:
+            - Foundry wafer starts per month (WSPM)
+            - Edge-rolloff & flatness tolerances
+            - Wafer reclaim & recycling rates
+            - Oligopoly capacity discipline
+          - name: Epitaxial & SOI Specialty Wafers
+            description: Wafers coated with precision crystalline layers or buried oxide insulators to reduce leakage in
+              high-speed silicon photonics and RF chips.
+            drivers:
+            - Silicon photonics adoption in AI clusters
+            - Gate-all-around (GAA) transistor specs
+            - RF front-end & edge AI demand
+            - Epi reactor throughput costs
+      others:
+      - Shin-Etsu Chemical
+      - SUMCO
+      - GlobalWafers
+      - Siltronic
+      - Sibelco
+      companies: []
+    - id: f-copper-rare-earths-and-specialty
+      name: Copper, Rare Earths & Specialty Metals
+      description: High-conductivity copper for power/interconnects and specialized metals (gallium, germanium, cobalt,
+        tungsten, neodymium) for transistors and magnets.
+      attributes:
+        drivers:
+        - AI data center copper intensity (tons/MW)
+        - Export licensing on gallium & germanium
+        - Permanent magnet motor demand
+        - By-product metal supply inelasticity
+        subsegments:
+        - name: High-Conductivity Copper & Metallization
+          description: Ultra-pure copper cathodes and electroplating anodes used in chip interconnects, PCB traces, busbars,
+            and substation transformers.
+          drivers:
+          - Global copper smelting capacity
+          - Power grid & hyperscale buildout
+          - Damascene electroplating purity
+          - Scrap copper recycling rates
+          children:
+          - name: Ultra-Pure Copper Targets & Anodes
+            description: 6N-purity copper sputtering targets and electroplating anodes used to form microscopic interconnect
+              wiring inside AI processors.
+            drivers:
+            - Back-end-of-line (BEOL) metal layer count
+            - Electromigration resistance needs
+            - Advanced packaging RDL density
+            - Precious metal refining capacity
+          - name: Electrolytic Copper Foil & Busbar Stock
+            description: Ultra-thin HVLP copper foils for high-speed AI server PCBs and heavy-gauge copper bars for rack-level
+              power distribution.
+            drivers:
+            - PCIe Gen 6 / 224G SerDes signal loss
+            - 48V/400V DC rack power architecture
+            - Foil surface roughness specs
+            - LME copper price volatility
+        - name: Rare Earths & Compound Metals
+          description: Gallium, indium, cobalt, tungsten, and rare-earth magnets enabling optical lasers, advanced transistor
+            contacts, and cooling fans/robotics.
+          drivers:
+          - Chinese export controls on Ga/Ge
+          - Optical transceiver laser demand
+          - Humanoid & actuator magnet intensity
+          - Tungsten-to-molybdenum transitions
+          children:
+          - name: Gallium & Indium for Compound Semis
+            description: Refined gallium and indium feedstocks required for Indium Phosphide (InP) optical lasers and GaN
+              power conversion chips.
+            drivers:
+            - 800G/1.6T optical transceiver volume
+            - GaN power supply adoption in servers
+            - Bauxite & zinc refining by-product limits
+            - Strategic stockpile mandates
+          - name: Neodymium & Dysprosium Magnets
+            description: High-flux permanent magnets used in precision cooling pumps, HDD voice-coil motors, and robotic
+              actuators.
+            drivers:
+            - Physical AI & humanoid actuator growth
+            - Heavy rare earth separation capacity
+            - Magnet thermal demagnetization limits
+            - Non-China supply chain incentives
+      companies:
+      - ticker: FCX
+        name: Freeport-McMoRan
+        share: 0.8
+      - ticker: SCCO
+        name: Southern Copper
+        share: 0.8
+      - ticker: TECK
+        name: Teck Resources
+        share: 0.9
+      - ticker: MP
+        name: MP Materials
+        share: 1.0
+      - ticker: MTRN
+        name: Materion
+        share: 1.0
+      - ticker: ATI
+        name: ATI
+        share: 1.0
+  - id: s-semiconductor-specialty-chemicals
+    name: Semiconductor Specialty Chemicals & Gases
+    description: Ultra-pure photoresists, wet etchants, CMP slurries, deposition precursors, and lithography gases consumed
+      during wafer fabrication.
+    attributes:
+      drivers:
+      - Wafer layer count & process complexity
+      - Japanese chemical supplier dominance
+      - PFAS & environmental regulations
+      - Parts-per-trillion contamination limits
+    children:
+    - id: f-lithography-photoresists
+      name: Lithography Photoresists & Developers
+      description: Light-sensitive polymer formulations spun onto wafers to transfer sub-10nm circuit patterns during DUV
+        and EUV exposure.
+      attributes:
+        drivers:
+        - EUV multi-patterning adoption
+        - High-NA EUV metal-oxide resists
+        - Line-edge roughness (LER) limits
+        - Qualification cycles (2–4 years)
+        subsegments:
+        - name: EUV & ArF Immersion Photoresists
+          description: Chemically amplified and metal-oxide resists engineered to absorb 13.5nm EUV or 193nm ArF photons
+            with minimal stochastic defects.
+          drivers:
+          - 2nm & 1.4nm node ramp schedules
+          - EUV photon shot-noise mitigation
+          - Resist shelf-life & cold-chain logistics
+          - Proprietary resin IP barriers
+          children:
+          - name: Metal-Oxide EUV Resists (MOR)
+            description: Tin-oxo-based photoresists offering higher EUV photon absorption and thinner film profiles for
+              sub-2nm and High-NA lithography.
+            drivers:
+            - High-NA EUV (0.55 NA) commercialization
+            - Stochastic bridge/break defect reduction
+            - Etch resistance at ultra-thin film heights
+            - Foundry dual-sourcing initiatives
+          - name: ArFi Immersion & KrF Resists
+            description: Workhorse 193nm and 248nm resists used across non-critical logic layers, DRAM, and 3D NAND high-aspect-ratio
+              channels.
+            drivers:
+            - HBM DRAM wafer start expansion
+            - 3D NAND 300+ layer stacking
+            - Mature-node capacity utilization
+            - Monomer raw material availability
+        - name: Ancillary Litho Chemicals & Masks
+          description: Bottom anti-reflective coatings (BARC), topcoats, edge-bead removers, and EUV pellicles that protect
+            photomasks during exposure.
+          drivers:
+          - EUV scanner power scaling (>500W)
+          - Pellicle optical transmittance (>90%)
+          - Defectivity per square centimeter
+          - Mask shop turnaround times
+          children:
+          - name: EUV Pellicles & Photomask Blanks
+            description: Ultra-thin carbon-nanotube or polysilicon membranes and multi-layer mirror blanks that shield EUV
+              reticles from particle contamination.
+            drivers:
+            - EUV source wattage & thermal load
+            - Mask blank defect-free yield
+            - Reticle cost per tape-out ($300K+)
+            - CNT pellicle commercialization
+          - name: Spin-On Carbon & Anti-Reflective Coatings
+            description: Planarizing underlayers that prevent light reflection and enable high-aspect-ratio pattern transfer
+              during dry etching.
+            drivers:
+            - GAA nanosheet & backside power steps
+            - Gap-fill uniformity across dense arrays
+            - Outgassing suppression in vacuum
+            - Wafer-to-wafer film thickness control
+      others:
+      - JSR
+      - Tokyo Ohka Kogyo
+      - Shin-Etsu Chemical
+      - Fujifilm
+      companies:
+      - ticker: Q
+        name: Qnity Electronics
+        share: 0.35
+    - id: f-process-gases-wet-chemicals
+      name: Process Gases, Wet Chemicals & CMP Slurries
+      description: Ultra-high-purity etching gases, ALD precursors, cleaning acids, and abrasive slurries required for deposition,
+        etching, and planarization.
+      attributes:
+        drivers:
+        - 3D stacking & TSV planarization steps
+        - Greenhouse gas abatement rules
+        - Ultra-pure HF & H2O2 supply stability
+        - On-site fab gas generation contracts
+        subsegments:
+        - name: Electronic Specialty Gases & Precursors
+          description: Fluorinated etch gases, neon/krypton excimer laser gases, and organometallic ALD precursors used
+            inside vacuum chambers.
+          drivers:
+          - Excimer laser neon supply diversification
+          - High-k metal gate ALD precursor demand
+          - Low-GWP etch gas substitution
+          - Cylinder purity & valve integrity
+          children:
+          - name: ALD & CVD Organometallic Precursors
+            description: Volatile hafnium, zirconium, tungsten, and molybdenum compounds that deposit atomic-scale insulating
+              and conductive films.
+            drivers:
+            - GAA transistor high-k dielectric steps
+            - Molybdenum replacing tungsten in NAND/Logic
+            - Conformal step coverage in 3D structures
+            - Precursor thermal stability
+          - name: Ultra-Pure Etch & Litho Rare Gases
+            description: NF3, CF4, HBr, and purified neon/xenon mixtures used for plasma etching, chamber cleaning, and
+              DUV laser generation.
+            drivers:
+            - High-aspect-ratio cryogenic etching
+            - Air separation unit (ASU) neon capture
+            - Fab emissions & ESG compliance
+            - Gas abatement system capex
+        - name: CMP Slurries & Ultra-Pure Wet Chemicals
+          description: Nanoparticle abrasive slurries, polyurethane polishing pads, and PPT-grade hydrofluoric/sulfuric
+            acids for wafer planarization and cleaning.
+          drivers:
+          - Hybrid bonding flatness (<0.5nm)
+          - CMP steps per leading-edge wafer (>40)
+          - Slurry selectivity (oxide vs. metal)
+          - Local chemical blending near fabs
+          children:
+          - name: Ceria & Silica CMP Slurries & Pads
+            description: Engineered nanoparticle suspensions and grooved pads that polish wafer surfaces to atomic flatness
+              between interconnect layers.
+            drivers:
+            - 3D hybrid bonding & HBM TSV polishing
+            - Backside power delivery (BSPDN) thinning
+            - Scratch-free defectivity requirements
+            - Pad conditioning & lifetime economics
+          - name: Electronic-Grade Wet Etchants & Cleaners
+            description: Ultra-pure HF, H2O2, NH4OH, and formulated post-CMP cleaners that remove microscopic residues without
+              damaging fragile nanostructures.
+            drivers:
+            - High-aspect-ratio pattern collapse prevention
+            - Zero-metal-ion contamination specs
+            - Regional chemical plant permitting
+            - Closed-loop acid recycling
+      companies:
+      - ticker: LIN
+        name: Linde
+        share: 0.09
+      - ticker: APD
+        name: Air Products & Chemicals
+        share: 0.1
+      - ticker: ENTG
+        name: Entegris
+        share: 1.0
+      - ticker: Q
+        name: Qnity Electronics
+        share: 0.25
+      - ticker: SOLS
+        name: Solstice Advanced Materials
+        share: 0.3
+      - ticker: CC
+        name: Chemours
+        share: 0.1
+      - ticker: MKSI
+        name: MKS
+        share: 0.2
+  - id: s-advanced-substrates-and-optical
+    name: Advanced Substrates & Optical Glass
+    description: High-density IC package substrates, glass cores, ultra-low-loss PCB laminates, and specialty optical glass
+      enabling massive AI chip packages and fiber links.
+    attributes:
+      drivers:
+      - AI package size expansion (>100x100mm)
+      - Signal integrity at 224G SerDes
+      - Thermal warpage management
+      - Substrate supply bottlenecks
+    children:
+    - id: f-ic-package-substrates-and-glass
+      name: IC Package Substrates & Glass Cores
+      description: Multi-layer build-up substrates that bridge microscopic silicon die bumps to macroscopic server motherboards.
+      attributes:
+        drivers:
+        - Layer counts exceeding 20+ layers
+        - Chiplet & HBM footprint growth
+        - Glass core substrate (GCS) transition
+        - ABF film capacity constraints
+        subsegments:
+        - name: ABF Build-Up Substrates
+          description: Ajinomoto Build-up Film dielectric layers laminated onto BT or glass cores to route thousands of
+            high-speed signals from AI GPUs.
+          drivers:
+          - GPU/ASIC package area growth (2x–4x)
+          - Fine line/space scaling (<5/5 µm)
+          - Substrate yield loss on large bodies
+          - Ajinomoto resin supply concentration
+          children:
+          - name: ABF Dielectric Film & Resin
+            description: Proprietary epoxy-silica insulating film engineered for laser microvia drilling and ultra-fine
+              copper trace adhesion.
+            drivers:
+            - Low dielectric loss (Df) formulations
+            - Coefficient of thermal expansion (CTE) match
+            - Sole-source supplier capacity expansion
+            - High-layer-count yield stability
+          - name: High-Layer-Count ABF Substrate Fab
+            description: Specialized manufacturing of 16-to-26-layer organic package substrates for hyperscale AI accelerators
+              and network switches.
+            drivers:
+            - Substrate warpage during reflow
+            - Dedicated hyperscaler capacity reservations
+            - Capex intensity per substrate line
+            - Optical inspection & electrical test yields
+        - name: Next-Gen Glass Core Substrates
+          description: Rigid, ultra-flat glass panels with Through-Glass Vias (TGVs) replacing organic cores to support
+            massive multi-chiplet AI packages.
+          drivers:
+          - Organic core warpage limits >120mm
+          - Co-packaged optics (CPO) integration
+          - TGV laser drilling & copper fill yield
+          - Thermal & mechanical reliability testing
+          children:
+          - name: Specialty Aluminosilicate Glass Panels
+            description: Thin, low-loss engineered glass sheets matched to silicon thermal expansion for next-generation
+              AI package cores.
+            drivers:
+            - Panel-level packaging (510x515mm) standards
+            - Micro-crack resistance during dicing
+            - Dielectric loss at mmWave/224G
+            - Glass maker capex commitments
+          - name: Through-Glass Via (TGV) Metallization
+            description: Laser-induced deep etching and void-free copper plating of vertical electrical vias through glass
+              substrates.
+            drivers:
+            - High-aspect-ratio via pitch (<50 µm)
+            - Copper-to-glass adhesion reliability
+            - Laser throughput per panel
+            - Foundry vs. OSAT ecosystem alignment
+      others:
+      - Ibiden
+      - Unimicron
+      - Shinko Electric
+      - AT&S
+      - Ajinomoto (ABF film)
+      companies: []
+    - id: f-high-speed-pcb-laminates
+      name: High-Speed PCB Laminates & Optical Glass
+      description: Ultra-low-loss copper-clad laminates for AI server backplanes and ultra-pure silica glass preforms for
+        optical fiber and lithography lenses.
+      attributes:
+        drivers:
+        - PCIe 6.0 / 224G electrical attenuation
+        - Low-Dk quartz glass cloth shortages
+        - Data center optical fiber density
+        - EUV mirror & lens glass precision
+        subsegments:
+        - name: Ultra-Low-Loss CCL & Glass Cloth
+          description: M8/M9-grade hydrocarbon/PTFE resins reinforced with low-dielectric-constant (Low-Dk) fiberglass cloth
+            for AI server motherboards.
+          drivers:
+          - AI GPU baseboard layer counts (24–36+)
+          - Quartz & NE-glass fiber weave shortages
+          - High-frequency insertion loss budgets
+          - Lead-free thermal cycling durability
+          children:
+          - name: Low-Dk / Quartz Fiberglass Cloth
+            description: Specialized woven glass fabrics that minimize signal skew and dielectric loss in 112G/224G high-speed
+              AI server PCBs.
+            drivers:
+            - Glass furnace melting capacity limits
+            - Weave-skew mitigation in differential pairs
+            - Hyperscaler qualification cycles
+            - Japanese & Taiwanese weaver concentration
+          - name: M8/M9 Copper-Clad Laminates (CCL)
+            description: Engineered resin-and-copper sheets forming the structural and electrical backbone of AI accelerator
+              modules (UBB/OAM) and switches.
+            drivers:
+            - Switch ASIC 51.2T/102.4T radix upgrades
+            - HVLP-4 copper foil adhesion
+            - Thermal conductivity & Tg ratings
+            - Tier-1 PCB maker allocation
+        - name: Optical Fiber Preforms & Precision Optics
+          description: Synthetic fused silica preforms drawn into low-loss optical fiber and ultra-low-expansion glass used
+            in lithography optics.
+          drivers:
+          - Hollow-core & multi-core fiber R&D
+          - AI cluster fiber strand count per rack
+          - Subsea & DCI metro fiber buildouts
+          - EUV collector & mirror blank precision
+          children:
+          - name: Single-Mode & Hollow-Core Fiber Preforms
+            description: Ultra-pure vapor-deposited silica rods drawn into high-density optical fibers connecting GPU pods
+              and regional AI campuses.
+            drivers:
+            - Latency reduction via hollow-core fiber
+            - High-count ribbon cable (6,912+ fibers)
+            - Attenuation per km at 1310/1550nm
+            - DCI interconnect expansion
+          - name: Ultra-Low Expansion Litho & Optical Glass
+            description: Zero-thermal-expansion glass ceramics used for EUV reflective mirrors, optical prisms, and precision
+              metrology lenses.
+            drivers:
+            - ASML EUV & High-NA unit shipments
+            - Sub-nanometer surface figure polishing
+            - Thermal stability under high-power lasers
+            - Multi-year glass annealing lead times
+      companies:
+      - ticker: GLW
+        name: Corning
+        share: 0.55
+      - ticker: TTMI
+        name: TTM Technologies
+        share: 1.0
+      - ticker: ROG
+        name: Rogers
+        share: 0.6
+      - ticker: AXTI
+        name: AXT
+        share: 1.0
+      - ticker: PLAB
+        name: Photronics
+        share: 1.0
+- id: c-energy-and-power-infrastructure
+  name: Energy & Power Infrastructure
+  description: Baseload and renewable power generation, high-voltage grid transmission, and behind-the-meter power systems
+    required to energize gigawatt-scale AI data centers.
+  attributes:
+    drivers:
+    - AI data center power demand (GW scale)
+    - Grid interconnection queues (5–7 years)
+    - 24/7 carbon-free baseload mandates
+    - Transformer & gas turbine lead times
+    metrics:
+    - roic
+    - net_debt_ebitda
+  children:
+  - id: s-power-generation
+    name: Power Generation
+    description: Utility-scale and dedicated electricity generation assets providing continuous, high-availability power
+      for AI training and inference campuses.
+    attributes:
+      drivers:
+      - Capacity factor & 99.99% uptime needs
+      - Long-term hyperscaler PPA pricing
+      - Nuclear & gas permitting timelines
+      - LCOE vs. firming cost economics
+    children:
+    - id: f-nuclear-and-firm-zero-carbon
+      name: Nuclear & Firm Zero-Carbon Baseload
+      description: Existing nuclear fleets, plant restarts, Small Modular Reactors (SMRs), and enhanced geothermal providing
+        24/7 carbon-free baseload power.
+      attributes:
+        drivers:
+        - Hyperscaler 24/7 CFE commitments
+        - NRC/regulatory design certifications
+        - HALEU & uranium enrichment supply
+        - Behind-the-meter co-location rulings
+        subsegments:
+        - name: Utility Nuclear Fleets & Restarts
+          description: Existing pressurized/boiling water reactors offering uprates, license extensions, and direct co-located
+            power purchase agreements.
+          drivers:
+          - FERC co-location tariff frameworks
+          - Reactor license renewal (60–80 yrs)
+          - Nuclear production tax credits (PTC)
+          - Cooling water & site availability
+          children:
+          - name: Nuclear Fuel Cycle & Uranium Enrichment
+            description: Uranium mining, conversion, and centrifuge enrichment into LEU and HALEU fuel assemblies for conventional
+              and advanced reactors.
+            drivers:
+            - Russian enrichment import bans
+            - Western centrifuge capacity expansion
+            - HALEU supply for advanced SMRs
+            - Long-term utility fuel contracting
+          - name: Nuclear Plant Uprates & Life Extensions
+            description: Turbine upgrades, digital I&C modernization, and regulatory recommissioning that add hundreds of
+              MWs of firm baseload at existing sites.
+            drivers:
+            - Speed-to-power vs. greenfield builds
+            - Hyperscaler 20-year premium PPAs
+            - Steam generator & turbine lead times
+            - Grid interconnection reuse
+        - name: Small Modular Reactors (SMRs) & Geothermal
+          description: Factory-fabricated modular nuclear reactors (50–300 MW) and next-gen enhanced geothermal systems
+            (EGS) tailored for dedicated AI campuses.
+          drivers:
+          - First-of-a-kind (FOAK) cost curves
+          - Modular factory manufacturing scale
+          - Horizontal drilling cost declines (EGS)
+          - State & federal loan guarantees
+          children:
+          - name: Gen III+ & Gen IV SMR Developers
+            description: Light-water, sodium-cooled, and molten-salt modular reactors designed for incremental multi-module
+              deployment alongside AI campuses.
+            drivers:
+            - NRC licensing & siting timelines
+            - Passive safety & reduced EPZ radius
+            - Hyperscaler anchor off-take deals
+            - EPC construction risk sharing
+          - name: Enhanced Geothermal Systems (EGS)
+            description: Closed-loop and stimulated deep-rock geothermal wells using oil-and-gas directional drilling to
+              deliver 24/7 renewable baseload.
+            drivers:
+            - Drilling speed & bit durability
+            - High-temperature downhole sensors
+            - Western US & Rift Valley geology
+            - PPA pricing vs. solar-plus-storage
+      companies:
+      - ticker: CEG
+        name: Constellation Energy
+        share: 0.6
+      - ticker: VST
+        name: Vistra
+        share: 0.2
+      - ticker: TLN
+        name: Talen Energy
+        share: 0.5
+      - ticker: OKLO
+        name: Oklo
+        share: 1.0
+      - ticker: SMR
+        name: Nuscale Power
+        share: 1.0
+      - ticker: CCJ
+        name: Cameco
+        share: 1.0
+      - ticker: BWXT
+        name: BWX Technologies
+        share: 0.8
+      - ticker: LEU
+        name: Centrus Energy
+        share: 1.0
+    - id: f-natural-gas-and-renewables
+      name: Natural Gas & Renewables Integration
+      description: Combined-cycle natural gas turbines providing rapid-dispatch firm power alongside utility-scale solar
+        and wind generation.
+      attributes:
+        drivers:
+        - Gas turbine OEM backlog (3–5 years)
+        - Pipeline takeaway capacity constraints
+        - Solar/wind curtailment & transmission
+        - Carbon capture (CCUS) retrofits
+        subsegments:
+        - name: Natural Gas Turbines & Pipelines
+          description: Heavy-duty combined-cycle (CCGT) and aeroderivative gas turbines delivering fast-ramp, high-reliability
+            power near gas basins.
+          drivers:
+          - GE Vernova / Siemens / MHI slot queues
+          - Henry Hub & regional gas basis spreads
+          - Bridge-power demand for 2026–2030
+          - Hydrogen-blend readiness
+          children:
+          - name: Combined-Cycle Gas Turbines (CCGT)
+            description: High-efficiency (>62%) utility-scale gas-and-steam turbine plants serving as the primary near-term
+              firm power source for AI growth.
+            drivers:
+            - Hot-gas-path blade metallurgy limits
+            - Air permitting & NOx abatement
+            - Long-term service agreements (LTSA)
+            - Regional capacity market prices
+          - name: Aeroderivative & Bridge Gas Units
+            description: Fast-deploying jet-engine-derived turbines (30–100 MW) installed on-site to energize AI clusters
+              while awaiting grid upgrades.
+            drivers:
+            - Speed-to-market (<18 months)
+            - Fast-start load-following capability
+            - Mobile & modular skid configurations
+            - Natural gas lateral pipeline access
+        - name: Utility-Scale Solar & Wind
+          description: Low-LCOE photovoltaic farms and onshore/offshore wind arrays contracted via virtual and physical
+            PPAs to offset AI carbon footprints.
+          drivers:
+          - PV module & tracker capex deflation
+          - Interconnection queue congestion
+          - Hourly matching (24/7) vs. annual RECs
+          - Land & permitting opposition
+          children:
+          - name: Utility PV & Bifacial Tracking Systems
+            description: Single-axis solar trackers and high-efficiency TOPCon/HJT/CdTe modules delivering low-cost daytime
+              electricity.
+            drivers:
+            - Domestic manufacturing tax credits
+            - Solar tariff & AD/CVD trade policies
+            - Inverter grid-forming firmware
+            - Co-located battery pairing ratios
+          - name: Onshore Wind & Repowering
+            description: High-capacity-factor wind turbines providing complementary nighttime generation profiles for AI
+              data center load curves.
+            drivers:
+            - Blade & tower logistics constraints
+            - Nighttime wind-solar complementarity
+            - Transmission line buildout (ERCOT/MISO)
+            - Turbine OEM margin recovery
+      companies:
+      - ticker: NRG
+        name: NRG Energy
+        share: 0.3
+      - ticker: NEE
+        name: Nextera Energy
+        share: 0.7
+      - ticker: GEV
+        name: GE Vernova
+        share: 0.7
+      - ticker: EQT
+        name: EQT
+        share: 1.0
+      - ticker: FSLR
+        name: First Solar
+        share: 1.0
+  - id: s-grid-transmission-and-distribution
+    name: Grid Transmission & Distribution
+    description: High-voltage transmission lines, step-down transformers, substations, and switchgear that move gigawatts
+      of power from generators to AI campuses.
+    attributes:
+      drivers:
+      - Aging grid replacement supercycle
+      - Large Power Transformer (LPT) shortages
+      - FERC transmission siting reforms
+      - Utility rate-base capex expansion
+    children:
+    - id: f-high-voltage-transmission-and-grid
+      name: High-Voltage Transmission & Grid Hardware
+      description: Overhead conductors, HVDC converter stations, and dynamic line rating technologies expanding grid transfer
+        capacity.
+      attributes:
+        drivers:
+        - Multi-state right-of-way permitting
+        - Reconductoring with composite cores
+        - HVDC subsea & long-haul interconnects
+        - Grid congestion costs
+        subsegments:
+        - name: HVDC & Advanced Conductors
+          description: High-voltage direct current lines and carbon-core conductors that double power transfer capacity
+            on existing transmission towers.
+          drivers:
+          - IGBT/SiC HVDC converter bottlenecks
+          - Permitting speed of reconductoring
+          - Long-distance renewable-to-load links
+          - Aluminum & steel commodity prices
+          children:
+          - name: HVDC Converter Stations & Cables
+            description: Power-electronics stations and extruded HVDC cables enabling low-loss bulk power transmission over
+              hundreds of kilometers.
+            drivers:
+            - Specialized cable-laying vessel supply
+            - Power semiconductor module lead times
+            - Inter-regional grid reliability mandates
+            - EPC backlog visibility
+          - name: High-Capacity Composite Conductors
+            description: Low-sag, high-temperature aluminum-composite overhead lines that boost thermal capacity without
+              building new pylons.
+            drivers:
+            - Grid-enhancing technology (GETs) incentives
+            - Wildfire sag-mitigation requirements
+            - Utility asset-life extension
+            - Installation outage windows
+        - name: Grid Automation & Interconnect Software
+          description: SCADA, wide-area monitoring, and AI-assisted grid orchestration software that manage volatile AI
+            training load swings.
+          drivers:
+          - Synchronous GPU training load spikes
+          - Dynamic line rating (DLR) adoption
+          - NERC CIP cybersecurity standards
+          - Automated queue study tools
+          children:
+          - name: Dynamic Line Rating & Grid Sensors
+            description: Real-time thermal and wind sensors mounted on transmission lines to safely unlock 15–30% additional
+              transfer capacity.
+            drivers:
+            - FERC Order 881 ambient-adjusted ratings
+            - Congestion relief in Northern Virginia
+            - Low capex vs. new line construction
+            - IoT sensor battery & comms reliability
+          - name: DERMS & Load-Flexibility Platforms
+            description: Software orchestrating data center load curtailment, backup batteries, and grid-interactive demand
+              response during peak events.
+            drivers:
+            - Utility peak-shaving tariff structures
+            - Interruptible power interconnect fast-tracks
+            - AI training checkpoint-and-pause support
+            - Real-time telemetry latency
+      companies:
+      - ticker: PWR
+        name: Quanta Services
+        share: 0.75
+      - ticker: MYRG
+        name: MYR Group
+        share: 0.6
+      - ticker: PRIM
+        name: Primoris Services
+        share: 0.35
+      - ticker: AEP
+        name: American Electric Power
+        share: 1.0
+      - ticker: MTZ
+        name: MasTec
+        share: 0.3
+    - id: f-substations-transformers
+      name: Substations, Transformers & Switchgear
+      description: Dedicated utility-to-campus substations, step-down transformers, and medium-voltage switchgear that condition
+        power for data halls.
+      attributes:
+        drivers:
+        - 2–4 year LPT manufacturing lead times
+        - Grain-oriented electrical steel (GOES) supply
+        - SF6-free switchgear regulations
+        - Hyperscaler direct OEM procurement
+        subsegments:
+        - name: Power & Distribution Transformers
+          description: Large power transformers (100–500 MVA) and pad-mounted distribution units stepping voltage down from
+            230kV/500kV to 34.5kV/480V.
+          drivers:
+          - GOES core steel global capacity
+          - Skilled coil-winding labor shortages
+          - Thermal overload resilience
+          - DOE efficiency standards
+          children:
+          - name: Large Power Transformers (LPTs)
+            description: Custom-engineered 230kV–500kV substation transformers required to interconnect 100MW+ AI campuses
+              to the bulk transmission grid.
+            drivers:
+            - 150–210 week OEM delivery queues
+            - Heavy-haul rail/road transport limits
+            - Hyperscaler standardized fleet spares
+            - Copper winding & insulating oil costs
+          - name: Medium-Voltage Dry & Liquid Transformers
+            description: Campus-level distribution transformers stepping 34.5kV feeds down to 480V/415V for data hall UPS
+              and PDU lineups.
+            drivers:
+            - Modular data center block deployments
+            - Harmonic distortion from GPU power supplies
+            - Indoor fire-safety dry-type demand
+            - Regional assembly plant expansion
+        - name: High & Medium-Voltage Switchgear
+          description: Circuit breakers, gas-insulated switchgear (GIS), and protection relays that isolate faults and ensure
+            uninterrupted power routing.
+          drivers:
+          - Substation footprint constraints (GIS)
+          - Arc-flash & fault-current ratings
+          - SF6 greenhouse gas phase-out
+          - Data center Tier III/IV redundancy
+          children:
+          - name: Gas-Insulated Switchgear (GIS)
+            description: Compact, enclosed high-voltage switchgear enabling dense substations on land-constrained urban
+              and hyperscale sites.
+            drivers:
+            - SF6-free clean-air/fluoronitrile adoption
+            - Urban colocation real estate costs
+            - Factory-tested modular substation skids
+            - High-voltage breaker interrupting speed
+          - name: Medium-Voltage Metal-Clad Switchgear
+            description: Automated 15kV–38kV distribution switchgear lineups with static transfer switches for zero-downtime
+              data hall power paths.
+            drivers:
+            - Dual-corded (2N / N+1) redundancy
+            - Digital protection relay integration
+            - Switchgear assembly lead times
+            - UL/IEC certification standards
+      others:
+      - Siemens Energy
+      - Hitachi Energy
+      - Schneider Electric
+      companies:
+      - ticker: ETN
+        name: Eaton
+        share: 0.35
+      - ticker: HUBB
+        name: Hubbell
+        share: 0.6
+      - ticker: POWL
+        name: Powell Industries
+        share: 0.7
+      - ticker: ABBNY
+        name: ABB
+        share: 0.45
+      - ticker: GEV
+        name: GE Vernova
+        share: 0.25
+  - id: s-behind-the-meter-and-backup-power
+    name: Behind-the-Meter & Backup Power
+    description: On-site generation, energy storage, fuel cells, and backup generators that bypass grid queues and guarantee
+      99.999% uptime for AI clusters.
+    attributes:
+      drivers:
+      - Speed-to-power (months vs. years)
+      - GPU training load-step transient smoothing
+      - Local air-quality & noise ordinances
+      - Grid reliability & weather resilience
+    children:
+    - id: f-battery-energy-storage
+      name: Battery Energy Storage & Microgrids
+      description: Grid-scale lithium-ion batteries and microgrid controllers that buffer AI power spikes, provide bridge
+        backup, and arbitrage energy tariffs.
+      attributes:
+        drivers:
+        - LFP battery pack price deflation ($/kWh)
+        - Training cluster millisecond load swings
+        - Peak demand charge avoidance
+        - UL 9540A thermal runaway safety
+        subsegments:
+        - name: Utility & Campus BESS
+          description: Containerized LFP and sodium-ion battery blocks paired with grid-forming inverters for 2-to-4-hour
+            energy shifting and frequency response.
+          drivers:
+          - Cell manufacturing overcapacity & pricing
+          - Inverter grid-forming software
+          - Fire suppression & spacing codes
+          - ITC standalone storage tax credits
+          children:
+          - name: LFP Containerized Storage Blocks
+            description: High-cycle-life Lithium Iron Phosphate battery enclosures delivering safe, dense energy storage
+              for AI campus microgrids.
+            drivers:
+            - LFP cathode & lithium carbonate prices
+            - Liquid-cooled pack thermal uniformity
+            - 20-year augmentation warranty costs
+            - Domestic cell content rules
+          - name: Grid-Forming Power Conversion (PCS)
+            description: Bi-directional inverters capable of establishing stable voltage and frequency during islanded microgrid
+              operation.
+            drivers:
+            - Synthetic inertia for AI load steps
+            - SiC semiconductor switching efficiency
+            - Sub-cycle fault ride-through specs
+            - Harmonic filtering performance
+        - name: Microgrid Controllers & Load Buffers
+          description: Real-time power management systems and supercapacitor/flywheel buffers that absorb violent megawatt-scale
+            AI training power transients.
+          drivers:
+          - Synchronous All-Reduce GPU power spikes
+          - Preventing utility breaker trips
+          - Multi-asset dispatch (Gas + BESS + Solar)
+          - Millisecond telemetry & control loops
+          children:
+          - name: Supercapacitor & Flywheel Transient Buffers
+            description: High-power-density kinetic and electrostatic storage systems that smooth sub-second GPU rack power
+              surges before they hit the grid.
+            drivers:
+            - 100kW+ rack load-step slew rates
+            - Cycle life (>1M cycles vs. batteries)
+            - Footprint inside electrical rooms
+            - Reduced generator oversizing
+          - name: Autonomous Microgrid Control Systems
+            description: Hardware-in-the-loop controllers orchestrating seamless islanding, black-start recovery, and economic
+              dispatch across on-site power assets.
+            drivers:
+            - Zero-transfer-time islanding
+            - Real-time wholesale power price feeds
+            - Cyber-hardened PLC/FPGA controllers
+            - Utility parallel-operation protection
+      others:
+      - CATL
+      - BYD
+      - Sungrow
+      companies:
+      - ticker: FLNC
+        name: Fluence Energy
+        share: 1.0
+      - ticker: TSLA
+        name: Tesla
+        share: 0.12
+      - ticker: EOSE
+        name: Eos Energy Enterprises
+        share: 1.0
+      - ticker: ENPH
+        name: Enphase Energy
+        share: 1.0
+      - ticker: STEM
+        name: Stem
+        share: 1.0
+    - id: f-fuel-cells-and-backup-generators
+      name: Fuel Cells & Backup Generators
+      description: Continuous-duty solid oxide fuel cells and standby diesel/HVO/natural-gas reciprocating engines ensuring
+        uninterrupted power during outages.
+      attributes:
+        drivers:
+        - Zero-NOx/particulate air permit limits
+        - Natural gas pipeline availability
+        - HVO renewable diesel adoption
+        - Generator OEM engine block capacity
+        subsegments:
+        - name: Solid Oxide Fuel Cells (SOFC)
+          description: Electrochemical power servers converting natural gas or biogas directly into DC/AC electricity without
+            combustion or air-permit delays.
+          drivers:
+          - Rapid 6–12 month deployment timelines
+          - High electrical efficiency (55–65%)
+          - Native DC output for AI racks
+          - Stack replacement lifecycle costs
+          children:
+          - name: Modular SOFC Power Servers
+            description: Skid-mounted solid oxide fuel cell arrays deployed behind-the-meter to provide primary baseload
+              power for 50–100MW AI data centers.
+            drivers:
+            - Hyperscaler time-to-power urgency
+            - Zero water consumption during operation
+            - Low acoustic & emissions footprint
+            - Manufacturing scale-up of ceramic stacks
+          - name: Fuel Cell Carbon Capture & H2 Readiness
+            description: Exhaust CO2 concentration modules and hydrogen-compatible fuel cell architectures supporting net-zero
+              corporate mandates.
+            drivers:
+            - 45Q carbon capture tax incentives
+            - Concentrated CO2 exhaust stream purity
+            - Green hydrogen pipeline development
+            - Long-term ESG compliance
+        - name: Standby Diesel, HVO & Gas Gensets
+          description: Multi-megawatt reciprocating engines (2.5–4 MW each) providing 24–72 hours of emergency backup power
+            during grid blackouts.
+          drivers:
+          - EPA Tier 4 Final emissions standards
+          - Hydrotreated Vegetable Oil (HVO) fuel
+          - Engine block & alternator lead times
+          - Acoustic enclosure & fuel tank zoning
+          children:
+          - name: 3MW–4MW Tier-4 Diesel/HVO Gensets
+            description: High-displacement standby generators engineered to start and accept full AI data center load within
+              10–15 seconds of a grid failure.
+            drivers:
+            - Caterpillar/Cummins/MTU engine queues
+            - HVO drop-in biofuel carbon reduction
+            - SCR exhaust aftertreatment capex
+            - On-site underground fuel storage
+          - name: Natural Gas Reciprocating Engines
+            description: Continuous-duty spark-ignited gas engines used for both prime behind-the-meter generation and extended-duration
+              backup.
+            drivers:
+            - Unlimited fuel runtime via gas mains
+            - Lower NOx/particulate vs. diesel
+            - Modular 2–10MW block scaling
+            - Combined heat & power (CHP) efficiency
+      companies:
+      - ticker: BE
+        name: Bloom Energy
+        share: 1.0
+      - ticker: GNRC
+        name: Generac
+        share: 0.8
+      - ticker: CMI
+        name: Cummins
+        share: 0.15
+      - ticker: CAT
+        name: Caterpillar
+        share: 0.1
+      - ticker: PLUG
+        name: Plug Power
+        share: 1.0
+- id: c-semiconductors-and-compute
+  name: Semiconductors & Compute Hardware
+  description: The silicon engine of AI—spanning chip design/EDA, wafer fabrication equipment, leading-edge foundries, advanced
+    packaging, HBM memory, and full AI server systems.
+  attributes:
+    drivers:
+    - AI compute scaling laws (FLOPs/watt)
+    - Leading-edge foundry & CoWoS capacity
+    - HBM memory bandwidth bottlenecks
+    - Hyperscaler custom ASIC vs. GPU mix
+    metrics:
+    - rd_pct_revenue
+    - inventory_days
+  children:
+  - id: s-chip-design-and-eda
+    name: Chip Design & EDA
+    description: Electronic Design Automation software, reusable IP cores, and fabless semiconductor architecture for GPUs,
+      custom AI ASICs, and host CPUs.
+    attributes:
+      drivers:
+      - Design cost per 2nm tape-out ($500M+)
+      - AI-assisted chip layout & verification
+      - Chiplet UCIe interconnect standards
+      - Software-hardware co-design moats
+    children:
+    - id: f-eda-software-and-silicon-ip
+      name: EDA Software & Silicon IP
+      description: Mission-critical simulation, verification, place-and-route software, and licensable high-speed interface
+        IP cores.
+      attributes:
+        drivers:
+        - Duopoly/triopoly pricing power
+        - 3D-IC multiphysics thermal simulation
+        - 224G SerDes & HBM4 controller IP
+        - R&D headcount & compute intensity
+        subsegments:
+        - name: EDA Tools & Formal Verification
+          description: Software suites for RTL synthesis, timing closure, physical verification, and hardware emulation
+            of billion-transistor AI chips.
+          drivers:
+          - Transistor counts exceeding 200B+
+          - Hardware emulator & prototyping demand
+          - AI-driven place-and-route optimization
+          - Multi-die 2.5D/3D sign-off complexity
+          children:
+          - name: Physical Implementation & Sign-Off EDA
+            description: Place-and-route, static timing analysis, and thermal/warpage sign-off tools tuned for 2nm GAA and
+              multi-chiplet packages.
+            drivers:
+            - Backside power routing complexity
+            - Foundry PDK co-development
+            - Cloud-burst EDA license models
+            - IR-drop & electromigration accuracy
+          - name: Hardware Emulation & Verification
+            description: Specialized FPGA/ASIC emulation boxes that allow AI chipmakers to boot software stacks and validate
+              silicon months before tape-out.
+            drivers:
+            - First-pass silicon success imperatives
+            - AI software/compiler pre-silicon co-design
+            - Emulator gate capacity scaling
+            - Time-to-market compression (1-yr cadence)
+        - name: Interface & Compute IP Cores
+          description: Pre-verified silicon building blocks including Arm CPU cores, PCIe Gen 6/7 controllers, HBM4 PHYs,
+            and UCIe die-to-die links.
+          drivers:
+          - Custom hyperscaler ASIC proliferation
+          - Chiplet die-to-die bandwidth density
+          - Arm server CPU adoption in AI racks
+          - Royalty rate expansion on v9/CSS
+          children:
+          - name: High-Speed SerDes & Memory PHYs
+            description: Analog/mixed-signal IP blocks for 224G Ethernet, PCIe 6.0, UCIe, and HBM4 that govern data movement
+              on and off AI chips.
+            drivers:
+            - Signal integrity at 224 Gbps PAM4
+            - Die-edge shoreline bandwidth density
+            - Power per bit (pJ/bit) efficiency
+            - Leading-edge node porting timelines
+          - name: CPU & Compute Subsystem IP
+            description: Licensable Arm Neoverse and RISC-V processor architectures serving as host CPUs and control planes
+              inside AI accelerators.
+            drivers:
+            - Integrated CPU-GPU coherent memory
+            - Hyperscaler vertical integration (Grace/Graviton)
+            - RISC-V adoption in edge & inference ASICs
+            - Compute Subsystem (CSS) turnkey licensing
+      companies:
+      - ticker: SNPS
+        name: Synopsys
+        share: 0.9
+      - ticker: CDNS
+        name: Cadence Design Systems
+        share: 0.9
+      - ticker: ARM
+        name: Arm Holdings
+        share: 1.0
+      - ticker: RMBS
+        name: Rambus
+        share: 0.45
+      - ticker: CEVA
+        name: Ceva
+        share: 1.0
+      - ticker: KEYS
+        name: Keysight
+        share: 0.05
+      - ticker: PDFS
+        name: PDF Solutions
+        share: 1.0
+    - id: f-ai-compute-silicon-gpus-asics
+      name: AI Compute Silicon (GPUs, ASICs & CPUs)
+      description: Fabless design of parallel matrix-compute engines—merchant GPUs, custom hyperscaler ASICs/TPUs, and high-core-count
+        host CPUs.
+      attributes:
+        drivers:
+        - Annual product cadence (12-month cycles)
+        - FP4/FP8 tensor throughput scaling
+        - CUDA vs. open compiler ecosystems
+        - Total Cost of Ownership (TCO) per token
+        subsegments:
+        - name: Merchant AI GPUs
+          description: Programmable, massively parallel accelerators dominating frontier model training and versatile inference
+            workloads.
+          drivers:
+          - CUDA & full-stack software lock-in
+          - Rack-scale NVLink coherence
+          - Reticle-limit dual-die architectures
+          - Gross margin & supply allocation
+          children:
+          - name: Frontier Training & Scale-Up GPUs
+            description: Flagship multi-die GPUs with massive HBM3E/HBM4 capacity and high-speed coherent fabrics built
+              for trillion-parameter model training.
+            drivers:
+            - FP4/FP8 transformer engine efficiency
+            - CoWoS-L & HBM stack allocation
+            - Rack-scale power envelopes (120kW+)
+            - Hyperscaler capex concentration
+          - name: Inference-Optimized & Sovereign GPUs
+            description: Cost- and power-optimized GPU SKUs tailored for high-throughput token generation, enterprise RAG,
+              and export-compliant regions.
+            drivers:
+            - Cost per million output tokens
+            - Memory bandwidth per dollar
+            - Export control performance thresholds
+            - Enterprise PCIe air-cooled form factors
+        - name: Custom AI ASICs, TPUs & Inference Chips
+          description: Application-specific silicon (TPUs, Trainium, Maia, MTIA) and SRAM-centric inference chips built
+            for maximum efficiency on known architectures.
+          drivers:
+          - Hyperscaler margin & vendor diversification
+          - ASIC design partner (Broadcom/Marvell) capacity
+          - Deterministic low-latency inference
+          - Compiler maturity vs. model churn
+          children:
+          - name: Hyperscaler Custom AI ASICs (TPUs/XPUs)
+            description: Bespoke internal accelerators co-designed by cloud giants and ASIC houses to run internal search,
+              ads, and frontier AI workloads at lower TCO.
+            drivers:
+            - Internal workload stability & scale
+            - Eliminating merchant GPU margin stack
+            - Custom optical/fabric integration
+            - Multi-year NRE & engineering talent
+          - name: Wafer-Scale & On-Chip SRAM Accelerators
+            description: Alternative architectures using massive on-chip SRAM or wafer-scale integration to eliminate external
+              HBM bottlenecks for ultra-fast inference.
+            drivers:
+            - Real-time agentic & voice latency (<50ms)
+            - Tokens-per-second-per-user records
+            - SRAM cost per gigabyte vs. HBM
+            - Model partitioning across chips
+      companies:
+      - ticker: NVDA
+        name: NVIDIA
+        share: 0.95
+      - ticker: AMD
+        name: AMD
+        share: 1.0
+      - ticker: AVGO
+        name: Broadcom
+        share: 0.55
+      - ticker: MRVL
+        name: Marvell
+        share: 0.7
+      - ticker: QCOM
+        name: Qualcomm
+        share: 0.85
+      - ticker: INTC
+        name: Intel
+        share: 0.85
+      - ticker: ALAB
+        name: Astera Labs
+        share: 0.5
+      - ticker: LSCC
+        name: Lattice Semiconductor
+        share: 1.0
+      - ticker: QUIK
+        name: QuickLogic
+        share: 1.0
+    - id: f-analog-power-and-connectivity
+      name: Analog, Power & Connectivity Chips
+      description: Analog, mixed-signal, power-management, RF and timing chips that feed, regulate and connect AI systems
+        from the data hall to the edge.
+      attributes:
+        drivers:
+        - Data center power density (kW per rack)
+        - Industrial and automotive inventory cycles
+        - 48V and high-voltage DC power architectures
+        - Silicon carbide and gallium nitride adoption
+        added: Not in the source atlas; added to place listed companies
+      companies:
+      - ticker: TXN
+        name: Texas Instruments
+        share: 1.0
+      - ticker: ADI
+        name: Analog Devices
+        share: 1.0
+      - ticker: MCHP
+        name: Microchip Technology
+        share: 1.0
+      - ticker: NXPI
+        name: NXP Semiconductors
+        share: 1.0
+      - ticker: 'ON'
+        name: onsemi
+        share: 1.0
+      - ticker: MPWR
+        name: Monolithic Power Systems
+        share: 1.0
+      - ticker: SWKS
+        name: Skyworks Solutions
+        share: 1.0
+      - ticker: ALGM
+        name: Allegro MicroSystems
+        share: 1.0
+      - ticker: POWI
+        name: Power Integrations
+        share: 1.0
+      - ticker: DIOD
+        name: Diodes
+        share: 1.0
+      - ticker: VSH
+        name: Vishay Intertechnology
+        share: 1.0
+      - ticker: WOLF
+        name: Wolfspeed
+        share: 1.0
+      - ticker: SLAB
+        name: Silicon Labs
+        share: 1.0
+      - ticker: MXL
+        name: MaxLinear
+        share: 1.0
+      - ticker: SITM
+        name: SiTime
+        share: 1.0
+      - ticker: RMBS
+        name: Rambus
+        share: 0.55
+  - id: s-semiconductor-manufacturing
+    name: Semiconductor Manufacturing Equipment (SME)
+    description: Ultra-precision capital equipment used inside wafer fabs to pattern, deposit, etch, inspect, and package
+      leading-edge AI chips.
+    attributes:
+      drivers:
+      - Wafer Fab Equipment (WFE) capex cycles
+      - GAA & backside power equipment intensity
+      - Export restrictions to China
+      - Monopoly/oligopoly tool lead times
+    children:
+    - id: f-lithography-systems
+      name: Lithography Systems
+      description: Optical patterning machines that project circuit blueprints onto silicon wafers using extreme ultraviolet
+        (EUV) and deep ultraviolet (DUV) light.
+      attributes:
+        drivers:
+        - ASML 100% EUV monopoly
+        - High-NA EUV ($380M+ per tool) adoption
+        - Wafers-per-hour (WPH) throughput
+        - Laser source power & uptime
+        subsegments:
+        - name: EUV & High-NA EUV Scanners
+          description: 13.5nm plasma-light-source lithography systems essential for patterning critical layers at 5nm, 3nm,
+            2nm, and sub-2nm nodes.
+          drivers:
+          - Single-patterning vs. multi-patterning cost
+          - 0.55 NA anamorphic optics ramp
+          - Tin-droplet CO2 laser reliability
+          - Foundry & DRAM EUV layer counts
+          children:
+          - name: Low-NA (0.33 NA) EUV Systems
+            description: Workhorse EUV scanners deployed across leading-edge logic foundries and advanced HBM DRAM lines
+              worldwide.
+            drivers:
+            - Wafers-per-hour (>220 WPH) upgrades
+            - Installed-base service & upgrade revenue
+            - DRAM 1b/1c EUV layer insertion
+            - Export control licensing
+          - name: High-NA (0.55 NA) EUV Systems
+            description: Next-generation 8nm-resolution EUV scanners enabling 1.4nm logic and future DRAM scaling without
+              complex double patterning.
+            drivers:
+            - Half-field stitching throughput
+            - Capital intensity per 10k WSPM
+            - Metal-oxide resist ecosystem readiness
+            - Intel/TSMC/Samsung adoption timing
+        - name: DUV Immersion & Dry Scanners
+          description: 193nm ArFi and 248nm KrF lithography tools handling non-critical logic layers, 3D NAND, and advanced
+            packaging redistribution layers.
+          drivers:
+          - Mature & specialty node expansion
+          - Advanced packaging RDL lithography
+          - Overlay accuracy with EUV layers
+          - Installed base longevity
+          children:
+          - name: ArF Immersion (193nm) Scanners
+            description: Water-immersion DUV tools patterning intermediate metal layers, memory arrays, and silicon interposers.
+            drivers:
+            - CoWoS & interposer patterning demand
+            - Overlay matching to EUV layers
+            - Export control thresholds
+            - High-volume DRAM fab utilization
+          - name: Advanced Packaging Steppers
+            description: Large-field i-line and KrF lithography tools built to pattern thick photoresists and copper pillars
+              on interposers and panels.
+            drivers:
+            - 2.5D/3D chiplet packaging surge
+            - Warped wafer/panel handling
+            - Sub-2µm RDL line/space scaling
+            - OSAT capex budgets
+      others:
+      - Canon
+      - Nikon
+      companies:
+      - ticker: ASML
+        name: ASML
+        share: 1.0
+    - id: f-deposition-etch-metrology
+      name: Deposition, Etch, Metrology & Packaging Tools
+      description: Vacuum chambers that build atomic layers, carve vertical 3D structures, inspect nanoscale defects, and
+        bond chiplets together.
+      attributes:
+        drivers:
+        - GAA nanosheet & selective etch steps
+        - 3D NAND 300+ layer cryo-etching
+        - Hybrid bonding alignment (<100nm)
+        - Inline AI defect metrology
+        subsegments:
+        - name: Deposition & Plasma Etch Equipment
+          description: Atomic Layer Deposition (ALD), CVD, PVD, and high-aspect-ratio plasma etchers forming transistors
+            and 3D memory cells.
+          drivers:
+          - ALD steps per wafer doubling at 2nm
+          - Cryogenic etch for 3D NAND channels
+          - Backside power metal-fill tools
+          - Chamber-to-chamber matching
+          children:
+          - name: ALD & Epitaxy Deposition Tools
+            description: Precision chambers depositing single-atom-thick dielectric and metal films around 3D Gate-All-Around
+              nanosheets.
+            drivers:
+            - GAA Si/SiGe superlattice epitaxy
+            - Molybdenum ALD metalization
+            - Throughput vs. film conformality
+            - Equipment OEM share shifts
+          - name: High-Aspect-Ratio & Selective Etchers
+            description: Plasma etch systems carving ultra-deep vertical holes in 3D NAND/DRAM and selectively removing
+              sacrificial layers in GAA logic.
+            drivers:
+            - Channel aspect ratios >100:1
+            - Atomic Layer Etch (ALE) precision
+            - Wafer-edge yield recovery
+            - Cryogenic chuck adoption
+        - name: Metrology, Inspection & Hybrid Bonders
+          description: Optical/e-beam inspection systems for yield control and ultra-precise die-to-wafer bonders for 3D
+            chiplet and HBM stacking.
+          drivers:
+          - Zero-defect known-good-die (KGD) testing
+          - HBM4 16-Hi hybrid bonding ramp
+          - Sub-nanometer overlay metrology
+          - Automated optical inspection (AOI)
+          children:
+          - name: Optical & E-Beam Process Control
+            description: Broadband plasma and multi-beam electron microscopes detecting killer defects and measuring 3D
+              transistor dimensions inline.
+            drivers:
+            - Yield ramp speed on new nodes
+            - Hidden buried-defect detection (BSPDN)
+            - Inspection intensity per wafer
+            - AI-powered defect classification
+          - name: TCB & Hybrid Bonding Equipment
+            description: Thermo-compression bonders (TCB) and direct copper-to-copper hybrid bonders stacking HBM DRAM dies
+              and 3D logic chiplets.
+            drivers:
+            - Bump pitch shrinking below 10 µm
+            - HBM3E/HBM4 thermal & height limits
+            - Sub-100nm placement accuracy
+            - Cleanroom particle control
+      others:
+      - Tokyo Electron
+      - Advantest
+      - Disco
+      - ASM International
+      companies:
+      - ticker: AMAT
+        name: Applied Materials
+        share: 0.75
+      - ticker: LRCX
+        name: Lam Research
+        share: 1.0
+      - ticker: KLAC
+        name: KLA
+        share: 1.0
+      - ticker: TER
+        name: Teradyne
+        share: 0.75
+      - ticker: ONTO
+        name: Onto Innovation
+        share: 1.0
+      - ticker: NVMI
+        name: Nova
+        share: 1.0
+      - ticker: ACLS
+        name: Axcelis
+        share: 1.0
+      - ticker: KLIC
+        name: Kulicke & Soffa Industries
+        share: 1.0
+      - ticker: FORM
+        name: FormFactor
+        share: 1.0
+      - ticker: CAMT
+        name: Camtek
+        share: 1.0
+      - ticker: VECO
+        name: Veeco
+        share: 1.0
+      - ticker: ACMR
+        name: ACM Research
+        share: 1.0
+    - id: f-test-subsystems-and-components
+      name: Test, Subsystems & Components
+      description: Burn-in and final test systems, plus the RF power, gas delivery, vacuum and precision subsystems that
+        tool makers build into every machine.
+      attributes:
+        drivers:
+        - Wafer fab equipment spend
+        - Tool maker outsourcing of subsystems
+        - Advanced packaging test intensity
+        - Customer concentration in a few tool makers
+        added: Not in the source atlas; added to place listed companies
+      companies:
+      - ticker: AEHR
+        name: Aehr Test Systems
+        share: 1.0
+      - ticker: COHU
+        name: Cohu
+        share: 1.0
+      - ticker: UCTT
+        name: Ultra Clean
+        share: 1.0
+      - ticker: ICHR
+        name: Ichor
+        share: 1.0
+      - ticker: AEIS
+        name: Advanced Energy
+        share: 0.6
+      - ticker: MKSI
+        name: MKS
+        share: 0.4
+  - id: s-wafer-fabrication-and-advanced
+    name: Wafer Fabrication & Advanced Packaging
+    description: Leading-edge contract foundries that manufacture AI silicon wafers and advanced 2.5D/3D packaging lines
+      that integrate compute chiplets with HBM.
+    attributes:
+      drivers:
+      - TSMC leading-edge foundry dominance
+      - CoWoS & 2.5D interposer bottlenecks
+      - Geopolitical fab reshoring (US/EU/JP)
+      - 2nm GAA & backside power yields
+    children:
+    - id: f-leading-edge-logic-foundries
+      name: Leading-Edge Logic Foundries
+      description: Multi-billion-dollar mega-fabs fabricating 5nm, 3nm, 2nm, and sub-2nm AI processors, network switches,
+        and custom ASICs.
+      attributes:
+        drivers:
+        - Fab construction cost ($20B+ per fab)
+        - Yield learning curve & defect density
+        - Wafer pricing power ($20k–$30k/wafer)
+        - CHIPS Act & sovereign subsidies
+        subsegments:
+        - name: FinFET (5nm/4nm/3nm) High-Volume Nodes
+          description: Mature-yield leading-edge nodes currently producing the vast majority of global AI GPUs, TPUs, and
+            hyperscale server CPUs.
+          drivers:
+          - Peak fab utilization (>95%)
+          - Design ecosystem & IP maturity
+          - Cost-per-transistor optimization
+          - Multi-year capacity commitments
+          children:
+          - name: 4nm/5nm AI Accelerator Production
+            description: High-yield workhorse process nodes manufacturing flagship AI GPUs, custom ASICs, and high-radix
+              Ethernet switches.
+            drivers:
+            - Proven reticle-size die yields
+            - Favorable wafer-cost-to-performance
+            - Taiwan & Arizona fab ramp
+            - Long product lifecycle tails
+          - name: 3nm FinFET Leading-Edge Production
+            description: High-density 3nm nodes delivering 15–20% power reduction for next-gen frontier AI accelerators
+              and flagship mobile/edge AI.
+            drivers:
+            - Power-per-FLOP efficiency gains
+            - High EUV layer count costs
+            - Capacity allocation across AI & mobile
+            - N3E/N3P process enhancements
+        - name: 2nm Gate-All-Around (GAA) & Backside Power
+          description: Next-generation nanosheet transistor nodes with backside power delivery networks (BSPDN) built for
+            post-2026 frontier AI silicon.
+          drivers:
+          - IR-drop reduction via backside power
+          - Transistor density & leakage control
+          - Foundry competition (TSMC/Intel/Samsung)
+          - Early-adopter wafer pricing
+          children:
+          - name: GAA Nanosheet Logic Fabrication
+            description: Horizontally stacked silicon nanosheet transistors providing superior electrostatic gate control
+              at 2nm and 1.8nm.
+            drivers:
+            - Dynamic power reduction at iso-speed
+            - Variable nanosheet width tuning
+            - Initial yield ramp trajectories
+            - EDA & PDK ecosystem readiness
+          - name: Backside Power Delivery (BSPDN)
+            description: Routing power rails on the rear of the silicon wafer to decouple power delivery from frontside
+              signal interconnects.
+            drivers:
+            - Thermal dissipation through thinned wafers
+            - Frontside routing congestion relief
+            - Wafer-to-wafer carrier bonding yield
+            - High-current AI die power density
+      others:
+      - Samsung Foundry
+      - Rapidus
+      companies:
+      - ticker: TSM
+        name: TSMC
+        share: 0.9
+      - ticker: INTC
+        name: Intel
+        share: 0.05
+    - id: f-mature-and-specialty-foundries
+      name: Mature & Specialty Foundries
+      description: Contract fabs on 12nm and older nodes, specialising in RF, power, analog, silicon photonics and embedded
+        memory processes.
+      attributes:
+        drivers:
+        - Mature-node utilisation and pricing
+        - China capacity additions
+        - Silicon photonics for optical interconnects
+        - Automotive and industrial demand
+        added: Not in the source atlas; added to place listed companies
+      others:
+      - SMIC
+      - Hua Hong
+      companies:
+      - ticker: GFS
+        name: GlobalFoundries
+        share: 1.0
+      - ticker: UMC
+        name: United Microelectronics (UMC)
+        share: 1.0
+      - ticker: TSEM
+        name: Tower Semiconductor
+        share: 1.0
+    - id: f-advanced-2-5d-and-3d-packaging
+      name: Advanced 2.5D & 3D Packaging
+      description: Heterogeneous integration technologies combining multiple logic chiplets and 8–12 HBM stacks inside a
+        single ultra-high-bandwidth package.
+      attributes:
+        drivers:
+        - Reticle size limit (~858 mm²) bypass
+        - CoWoS-L & silicon bridge capacity
+        - Thermal warpage on giant packages
+        - Foundry vs. OSAT value capture
+        subsegments:
+        - name: 2.5D Interposer Packaging (CoWoS)
+          description: High-density silicon or organic-bridge interposers connecting AI compute dies to adjacent HBM stacks
+            with thousands of parallel traces.
+          drivers:
+          - Package size scaling to 5x–8x reticle
+          - HBM stack count (8 to 12+ per package)
+          - TSMC CoWoS capacity expansion
+          - Known-Good-Die (KGD) yield math
+          children:
+          - name: CoWoS-S (Full Silicon Interposer)
+            description: Monolithic silicon interposer platform offering proven ultra-fine interconnect routing for up to
+              3.3x reticle-size AI packages.
+            drivers:
+            - Mature yield & reliability track record
+            - Silicon interposer wafer cost
+            - Reticle-stitching area ceiling
+            - Migration toward CoWoS-L
+          - name: CoWoS-L & Embedded Silicon Bridges
+            description: Reconstituted organic interposers with embedded local silicon bridges (LSI/EMIB) enabling massive
+              5x–8x reticle AI super-packages.
+            drivers:
+            - Overcoming monolithic interposer warpage
+            - Integrated deep-trench capacitors
+            - Multi-GPU + 12-stack HBM integration
+            - OSAT & foundry capacity scaling
+        - name: 3D Stacking & Panel-Level Packaging
+          description: Vertical die-on-die copper hybrid bonding (SoIC) and rectangular panel-level packaging (FOPLP) to
+            boost density and lower cost.
+          drivers:
+          - 3D vertical interconnect latency & power
+          - Thermal density of stacked logic dies
+          - Rectangular panel area efficiency (>3x)
+          - Co-packaged optics (CPO) assembly
+          children:
+          - name: 3D Hybrid Bonding (SoIC / Foveros Direct)
+            description: Bumpless direct copper-to-copper vertical bonding of SRAM caches, logic chiplets, and base dies
+              at sub-10µm pitch.
+            drivers:
+            - 10x interconnect density vs. microbumps
+            - 3D V-Cache & logic-on-logic scaling
+            - Thermal interface material (TIM) limits
+            - Die-to-wafer cleanliness yields
+          - name: Fan-Out Panel-Level Packaging (FOPLP)
+            description: Processing advanced packages on large square panels (510x515mm+) instead of round 300mm wafers
+              to slash edge waste.
+            drivers:
+            - 3x–4x more giant AI packages per panel
+            - Glass-core panel equipment maturity
+            - Panel warpage & lithography uniformity
+            - Long-term packaging cost reduction
+      others:
+      - JCET
+      - SPIL (part of ASE)
+      companies:
+      - ticker: AMKR
+        name: Amkor
+        share: 1.0
+      - ticker: ASX
+        name: ASE Technology
+        share: 0.55
+      - ticker: IMOS
+        name: ChipMOS
+        share: 1.0
+      - ticker: TSM
+        name: TSMC
+        share: 0.1
+  - id: s-memory-and-storage-silicon
+    name: Memory & Storage Silicon
+    description: High-Bandwidth Memory (HBM), DDR5 server DRAM, and enterprise NVMe NAND flash feeding massive datasets
+      and model weights into AI compute engines.
+    attributes:
+      drivers:
+      - Memory wall (compute vs. bandwidth gap)
+      - HBM wafer-burn ratio (3x vs. standard DRAM)
+      - KV-cache memory capacity explosion
+      - AI data lake & checkpoint storage IOPS
+    children:
+    - id: f-high-bandwidth-memory-hbm
+      name: High-Bandwidth Memory (HBM) & Server DRAM
+      description: 3D-stacked DRAM dies with Through-Silicon Vias (TSVs) and high-capacity DDR5/CXL memory pools.
+      attributes:
+        drivers:
+        - SK Hynix / Micron / Samsung oligopoly
+        - HBM4 custom logic base-die transition
+        - 12-Hi & 16-Hi stacking yield rates
+        - CXL memory pooling adoption
+        subsegments:
+        - name: HBM3E & HBM4 Stacks
+          description: Vertically stacked DRAM cubes delivering 1.2–2.0+ TB/s of bandwidth per stack directly adjacent to
+            AI GPUs and ASICs.
+          drivers:
+          - 2048-bit wide interface in HBM4
+          - MR-MUF vs. TC-NCF thermal bonding
+          - Sold-out annual capacity allocations
+          - Foundry-made custom HBM4 base dies
+          children:
+          - name: HBM3E (8-Hi & 12-Hi) Production
+            description: Current-generation 24GB–36GB high-bandwidth memory stacks powering flagship AI training and inference
+              accelerators.
+            drivers:
+            - 12-Hi thermal dissipation & warpage
+            - DRAM 1b-node die yield
+            - Contract pricing premiums (4x–5x DDR5)
+            - Hyperscaler qualification speed
+          - name: HBM4 & Custom Logic Base Dies
+            description: Next-generation 2048-bit HBM stacks featuring foundry-fabricated logic base dies that embed custom
+              compute and interface functions.
+            drivers:
+            - Foundry-memory co-design (TSMC + SK Hynix)
+            - 16-Hi hybrid bonding transition
+            - Bandwidth-per-watt breakthroughs
+            - Near-memory compute integration
+        - name: High-Density DDR5 & CXL Memory
+          description: High-capacity server DIMMs (128GB–512GB) and CXL memory expanders supporting host CPUs, RAG indexes,
+            and KV-cache offloading.
+          drivers:
+          - Long-context KV-cache memory needs
+          - MRDIMM / MCRDIMM bandwidth boosts
+          - CXL 2.0/3.0 fabric pooling maturity
+          - Server CPU memory channel counts
+          children:
+          - name: High-Capacity DDR5 & MRDIMMs
+            description: Multiplexed-rank DDR5 memory modules delivering high capacity and bandwidth for AI host servers
+              and CPU-based inference.
+            drivers:
+            - 32Gb monolithic DRAM die ramp
+            - RCD & PMIC companion chip demand
+            - AI host-to-GPU memory ratios
+            - Standard DRAM cycle pricing
+          - name: CXL Memory Expanders & Pools
+            description: PCIe-attached coherent memory modules allowing clusters to dynamically pool and share terabytes
+              of DRAM across servers.
+            drivers:
+            - Reducing stranded server DRAM
+            - CXL switch ASIC availability
+            - Large embedding table & RAG workloads
+            - Linux kernel tiering software
+      others:
+      - SK hynix
+      - Samsung Electronics
+      companies:
+      - ticker: MU
+        name: Micron Technology
+        share: 0.75
+    - id: f-enterprise-ai-storage-nvme-ssds
+      name: Enterprise AI Storage (NVMe SSDs & HDDs)
+      description: Ultra-high-IOPS PCIe Gen 5/6 NAND SSDs for GPU Direct Storage and high-capacity nearline HDDs for petabyte-scale
+        AI training data lakes.
+      attributes:
+        drivers:
+        - GPU Direct Storage (GDS) throughput
+        - Frequent LLM training checkpoint writes
+        - 60TB–128TB QLC SSD adoption
+        - Multimodal video/audio dataset growth
+        subsegments:
+        - name: Enterprise NVMe & High-Capacity QLC SSDs
+          description: High-endurance TLC and ultra-dense QLC solid-state drives feeding training pipelines and storing
+            massive vector databases.
+          drivers:
+          - PCIe Gen 5/6 controller throughput
+          - 3D NAND 200–300+ layer cost/GB
+          - Power-per-TB advantage over HDDs
+          - AI checkpoint write-amplification
+          children:
+          - name: High-IOPS PCIe Gen 5/6 AI Cache SSDs
+            description: Ultra-low-latency TLC NVMe drives engineered to keep GPUs 100% saturated during training data ingestion
+              and fast checkpointing.
+            drivers:
+            - Sequential read speeds (>14 GB/s)
+            - Thermal throttling in dense 1U/2U chassis
+            - NVMe-oF storage fabric adoption
+            - Endurance (DWPD) under heavy writes
+          - name: 64TB–128TB QLC Data-Lake SSDs
+            description: Massive-capacity QLC flash drives replacing spinning disks in warm AI data lakes, vector stores,
+              and read-heavy inference repositories.
+            drivers:
+            - Rack-space & watt-per-TB savings
+            - QLC NAND bit-cost parity vs. HDD
+            - High-density E1.S / E3.S form factors
+            - Enterprise controller ECC longevity
+        - name: Nearline HAMR HDDs
+          description: Heat-Assisted Magnetic Recording (HAMR) 30TB–40TB+ hard drives providing the lowest-cost-per-terabyte
+            cold storage for raw AI datasets.
+          drivers:
+          - Cost-per-TB advantage ($/TB)
+          - HAMR laser-head yield & reliability
+          - Raw multimodal & web-crawl retention
+          - Duopoly supply discipline
+          children:
+          - name: 30TB+ HAMR Nearline Drives
+            description: High-areal-density helium-filled hard drives storing exabytes of raw training corpora, synthetic
+              data, and archival model weights.
+            drivers:
+            - Platter areal density scaling
+            - Hyperscaler cloud storage capex
+            - Drive-per-rack density limits
+            - Rebuild times on massive capacities
+          - name: HDD Media, Heads & Controllers
+            description: Specialized iron-platinum magnetic platters and plasmonic laser read/write heads enabling HAMR
+              areal density breakthroughs.
+            drivers:
+            - Laser diode thermal reliability
+            - Glass substrate platter supply
+            - Precision actuator motor availability
+            - Yield ramp on 10+ platter designs
+      companies:
+      - ticker: WDC
+        name: Western Digital
+        share: 1.0
+      - ticker: STX
+        name: Seagate
+        share: 1.0
+      - ticker: SNDK
+        name: Sandisk
+        share: 1.0
+      - ticker: SIMO
+        name: Silicon Motion
+        share: 1.0
+      - ticker: P
+        name: Everpure
+        share: 1.0
+      - ticker: NTAP
+        name: NetApp
+        share: 1.0
+      - ticker: MU
+        name: Micron Technology
+        share: 0.25
+  - id: s-compute-systems-and-server-oems
+    name: Compute Systems & Server OEMs
+    description: System-level integration of AI chips, motherboards, power shelves, and liquid cooling manifolds into rack-scale
+      AI supercomputers and edge modules.
+    attributes:
+      drivers:
+      - Rack-scale L11/L12 turnkey integration
+      - Liquid-cooling manufacturing readiness
+      - ODM-Direct vs. branded OEM share
+      - Time-to-deploy for new GPU generations
+    children:
+    - id: f-rack-scale-ai-servers-and-odm
+      name: Rack-Scale AI Servers & ODM Integration
+      description: Design and assembly of 8-GPU air-cooled nodes and 72-GPU+ liquid-cooled rack-scale systems functioning
+        as a single unified compute fabric.
+      attributes:
+        drivers:
+        - Rack power scaling (40kW to 120kW+)
+        - NVLink backplane & cable-cartridge assembly
+        - Working capital for $3M+ racks
+        - Factory burn-in & leak testing
+        subsegments:
+        - name: Liquid-Cooled Rack-Scale AI Systems
+          description: Pre-integrated, factory-plumbed server racks (e.g., GB200/GB300 NVL72) combining compute trays, switch
+            trays, and power shelves.
+          drivers:
+          - Direct-to-chip manifold reliability
+          - Floor-loading weight limits (>1,300 kg)
+          - Zero-leak quick-disconnect couplings
+          - Hyperscaler L11/L12 deployment speed
+          children:
+          - name: ODM-Direct Hyperscale Rack Assembly
+            description: Taiwanese and global ODMs (Foxconn, Quanta, Wiwynn, Celestica) building custom rack-scale AI systems
+              directly for cloud giants.
+            drivers:
+            - Near-shoring assembly in US/Mexico
+            - Co-design with hyperscaler teams
+            - Supply chain component orchestration
+            - High-voltage & liquid burn-in bays
+          - name: Branded Enterprise AI Server OEMs
+            description: Turnkey AI server racks and reference architectures sold by Dell, HPE, Supermicro, and Lenovo to
+              enterprises and sovereign clouds.
+            drivers:
+            - Enterprise support & lifecycle SLAs
+            - Modular building-block speed-to-market
+            - Financing & consumption models
+            - Validated RAG/inference blueprints
+        - name: AI Server Motherboards & Chassis Components
+          description: High-layer-count GPU baseboards (UBB/OAM), blind-mate liquid/power connectors, and precision sheet-metal
+            enclosures.
+          drivers:
+          - OAM & OCP open rack standards
+          - 224G PCB signal integrity & impedance
+          - High-current 48V busbar connectors
+          - Precision thermal cold-plate machining
+          children:
+          - name: GPU Baseboards (UBB) & Switch Boards
+            description: Complex 24-to-36-layer PCBs that interconnect 8+ AI accelerators and high-speed retimers inside
+              each compute tray.
+            drivers:
+            - Back-drilling & VIPPO fabrication yields
+            - Ultra-low-loss M8/M9 laminate supply
+            - PCIe/NVLink retimer & clock IC attach
+            - Automated X-ray & flying-probe test
+          - name: Precision Enclosures & Blind-Mate Hardware
+            description: High-rigidity server sleds, slide rails, and blind-mate power/liquid couplings enabling tool-less
+              hot-swapping in dense AI racks.
+            drivers:
+            - Sub-millimeter mechanical alignment
+            - Zero-drip quick-disconnect valves
+            - Rack structural weight support
+            - Serviceability & MTTR reduction
+      others:
+      - Foxconn (Hon Hai)
+      - Quanta
+      - Wistron
+      - Wiwynn
+      - Inventec
+      companies:
+      - ticker: SMCI
+        name: Super Micro Computer
+        share: 1.0
+      - ticker: DELL
+        name: Dell
+        share: 0.5
+      - ticker: HPE
+        name: Hewlett Packard Enterprise
+        share: 0.5
+      - ticker: CLS
+        name: Celestica
+        share: 0.7
+      - ticker: FLEX
+        name: Flex
+        share: 0.35
+      - ticker: JBL
+        name: Jabil
+        share: 0.35
+      - ticker: SANM
+        name: Sanmina
+        share: 0.5
+      - ticker: PENG
+        name: Penguin Solutions
+        share: 1.0
+    - id: f-edge-ai-hardware-and-client
+      name: Edge AI Hardware & Client Devices
+      description: AI-accelerated PCs, smartphones, industrial edge boxes, and embedded robotics compute modules running
+        local inference.
+      attributes:
+        drivers:
+        - On-device privacy & zero cloud latency
+        - NPU TOPS-per-watt efficiency
+        - Unified memory bandwidth on client SoCs
+        - PC & smartphone refresh cycles
+        subsegments:
+        - name: AI PCs & Smartphones (On-Device NPUs)
+          description: Consumer and enterprise laptops and phones equipped with dedicated Neural Processing Units (45–100+
+            TOPS) for local SLM execution.
+          drivers:
+          - OS-level AI agent integration
+          - LPDDR5X/6 unified memory bandwidth
+          - Battery life under continuous NPU load
+          - Enterprise Windows/Mac refresh waves
+          children:
+          - name: AI Workstation & Laptop Systems
+            description: Client laptops and desktop AI workstations featuring high-bandwidth unified memory capable of running
+              30B–120B parameter models locally.
+            drivers:
+            - Developer local-AI workflow demand
+            - Unified memory (64GB–512GB) pricing
+            - Thermal & acoustic envelope limits
+            - Enterprise data-residency policies
+          - name: Flagship AI Smartphones & Wearables
+            description: Mobile handsets and smart glasses running quantized multimodal vision, voice, and translation models
+              directly on-device.
+            drivers:
+            - 3nm/2nm mobile SoC power efficiency
+            - Always-on multimodal sensor fusion
+            - 4-bit/2-bit model quantization quality
+            - Wearable form-factor heat limits
+        - name: Industrial & Robotics Edge Compute
+          description: Ruggedized embedded AI modules (e.g., Jetson/Orin/Thor) powering autonomous vehicles, humanoid robots,
+            drones, and factory vision.
+          drivers:
+          - Real-time deterministic safety (ISO 26262)
+          - Thermal & vibration ruggedization
+          - Sensor-fusion I/O (LiDAR/Camera/CAN)
+          - SWaP (Size, Weight, and Power) budgets
+          children:
+          - name: Automotive & Robotics Compute Modules
+            description: High-TOPS embedded System-on-Modules (SoMs) executing vision-language-action (VLA) models and real-time
+              path planning.
+            drivers:
+            - 1,000+ FP4 TOPS inside <100W envelope
+            - Functional safety certifications (ASIL-D)
+            - Low-latency camera/LiDAR ingestion
+            - Automotive OEM platform wins
+          - name: Factory & Retail Edge Inference Appliances
+            description: Compact, fanless industrial servers deployed on factory floors, hospitals, and stores for real-time
+              computer vision and anomaly detection.
+            drivers:
+            - Zero-cloud-egress bandwidth savings
+            - Air-gapped security & privacy needs
+            - Fleet remote OTA model management
+            - Multi-stream video decode density
+      companies:
+      - ticker: AAPL
+        name: Apple
+        share: 0.75
+      - ticker: HPQ
+        name: HP
+        share: 0.7
+      - ticker: LOGI
+        name: Logitech International
+        share: 1.0
+      - ticker: AMBA
+        name: Ambarella
+        share: 1.0
+      - ticker: SYNA
+        name: Synaptics
+        share: 1.0
+      - ticker: DELL
+        name: Dell
+        share: 0.45
+- id: c-data-centers-networking-and-cloud
+  name: Data Centers, Networking & Cloud Infrastructure
+  description: Physical AI factory campuses, rack-level power and liquid cooling systems, ultra-high-speed optical/copper
+    fabrics, and cloud orchestration platforms.
+  attributes:
+    drivers:
+    - Hyperscaler capex supercycle ($300B+/yr)
+    - Rack power density (100kW–600kW+)
+    - Scale-up & scale-out networking bottlenecks
+    - GPU cluster utilization & uptime
+    metrics:
+    - capex_to_depreciation
+    - roic
+  children:
+  - id: s-data-center-real-estate
+    name: Data Center Real Estate & Colocation
+    description: Powered land, hyperscale AI campuses, and wholesale colocation facilities engineered for massive electrical
+      density and structural floor loads.
+    attributes:
+      drivers:
+      - Powered-shell land scarcity in Tier-1 hubs
+      - Lease pricing ($/kW/month) escalation
+      - Zoning, water, & community permitting
+      - REIT & infrastructure fund capital
+    children:
+    - id: f-hyperscale-and-gigawatt-ai
+      name: Hyperscale & Gigawatt AI Campuses
+      description: Purpose-built 100MW-to-1GW+ single-tenant AI training campuses located near abundant low-cost baseload
+        power and dark fiber.
+      attributes:
+        drivers:
+        - Shift from low-latency hubs to power hubs
+        - Multi-year build-to-suit leases (15 yrs)
+        - Prefabricated modular construction
+        - Substation-first site development
+        subsegments:
+        - name: Powered Land & Site Development
+          description: Acquisition, zoning, and utility interconnection of greenfield and brownfield industrial sites (e.g.,
+            retired coal/steel plants) with 500MW+ capacity.
+          drivers:
+          - Existing high-voltage transmission access
+          - Water rights for closed-loop cooling
+          - Local tax abatements & incentives
+          - Environmental & noise permitting
+          children:
+          - name: Brownfield Industrial-to-AI Conversions
+            description: Repurposing decommissioned power plants, smelters, and crypto-mining sites that already possess
+              active high-voltage grid interconnects.
+            drivers:
+            - 3–5 year speed-to-power advantage
+            - Pre-existing substation infrastructure
+            - Environmental remediation costs
+            - Fiber-route buildout distance
+          - name: Greenfield Gigawatt Campus Parks
+            description: Master-planned multi-building AI campus parks engineered from scratch with dedicated utility substations
+              and on-site gas/SMR pads.
+            drivers:
+            - Massive contiguous acreage (>500 acres)
+            - Hyperscaler anchor tenant pre-leasing
+            - Regional EPC labor availability
+            - Long-haul dark fiber diversity
+        - name: Data Center EPC & Modular Construction
+          description: Engineering, procurement, and construction of reinforced concrete shells, raised/slab floors, and
+            factory-built modular power/cooling skids.
+          drivers:
+          - Skilled electrical & mechanical labor
+          - Prefabricated skid schedule compression
+          - Slab load ratings for liquid-cooled racks
+          - Supply chain lead times on chillers/UPS
+          children:
+          - name: Mission-Critical EPC General Contractors
+            description: Specialized construction firms executing multi-hundred-megawatt data center builds with strict
+              commissioning and uptime standards.
+            drivers:
+            - Master electrician & pipefitter shortages
+            - Multi-site hyperscaler framework deals
+            - BIM digital-twin design coordination
+            - Commissioning (Cx) schedule discipline
+          - name: Prefabricated Modular Data Hall Skids
+            description: Factory-assembled electrical rooms, chiller plants, and drop-in compute modules shipped to sites
+              to cut build times by 30–40%.
+            drivers:
+            - Standardized repeatable reference designs
+            - Higher factory QA vs. field labor
+            - Heavy-transport logistics limits
+            - Rapid deployment for neoclouds
+      companies:
+      - ticker: IREN
+        name: IREN
+        share: 1.0
+      - ticker: CIFR
+        name: Cipher Digital
+        share: 1.0
+      - ticker: APLD
+        name: Applied Digital
+        share: 1.0
+      - ticker: WULF
+        name: TeraWulf
+        share: 1.0
+      - ticker: CORZ
+        name: Core Scientific
+        share: 1.0
+      - ticker: GLXY
+        name: Galaxy Digital
+        share: 0.01
+    - id: f-wholesale-and-edge-colocation
+      name: Wholesale & Edge Colocation
+      description: Multi-tenant data centers providing turnkey powered space, cooling, and rich carrier interconnection
+        for inference and enterprise AI.
+      attributes:
+        drivers:
+        - Low-latency proximity to metro end-users
+        - Retrofit challenges for liquid cooling
+        - Record-low Tier-1 vacancy rates (<2%)
+        - Interconnection cross-connect ecosystems
+        subsegments:
+        - name: Wholesale Turnkey Colocation
+          description: Large-footprint (10MW–100MW+) turnkey data halls leased to hyperscalers, AI labs, and GPU neoclouds
+            with full MEP infrastructure.
+          drivers:
+          - Capital-light expansion for AI labs
+          - Liquid-cooling-ready white space
+          - Long-term escalators & pass-through power
+          - Development yield-on-cost (9–11%)
+          children:
+          - name: High-Density AI-Ready Colocation
+            description: Newly built wholesale suites engineered specifically for 60kW–150kW+ liquid-cooled racks with chilled-water
+              loops to the row.
+            drivers:
+            - Retrofit infeasibility of legacy 10kW halls
+            - Premium pricing per kW
+            - Neocloud & sovereign AI tenant demand
+            - Direct-to-chip facility water specs
+          - name: Interconnection & Carrier Hotels
+            description: Highly networked metro colocation hubs where enterprises, clouds, and telcos exchange low-latency
+              AI inference traffic.
+            drivers:
+            - Sub-5ms inference latency to users
+            - Cloud on-ramp & private peering density
+            - High-margin cross-connect recurring fees
+            - Urban power constraints
+        - name: Regional & Sovereign Edge Facilities
+          description: Smaller (1MW–15MW) distributed data centers in secondary metros and sovereign jurisdictions serving
+            local inference and data residency.
+          drivers:
+          - National data-sovereignty regulations
+          - Voice, video & gaming AI latency
+          - Telco central-office conversions
+          - Local renewable power availability
+          children:
+          - name: Metro Inference Edge Data Centers
+            description: Distributed 2MW–10MW facilities positioned near population centers to run real-time agentic, voice,
+              and autonomous-vehicle inference.
+            drivers:
+            - Real-time latency SLAs (<20ms)
+            - Lower backhaul bandwidth costs
+            - Modular air/liquid hybrid cooling
+            - Enterprise hybrid-cloud adoption
+          - name: Sovereign & Air-Gapped AI Facilities
+            description: High-security national and defense data centers complying with strict local data-residency, clearance,
+              and encryption mandates.
+            drivers:
+            - National AI sovereignty initiatives (EU/ME/Asia)
+            - SCIF & classified physical security
+            - Domestic cloud & model hosting
+            - Government capex funding
+      companies:
+      - ticker: EQIX
+        name: Equinix
+        share: 1.0
+      - ticker: DLR
+        name: Digital Realty Trust
+        share: 1.0
+      - ticker: IRM
+        name: Iron Mountain
+        share: 0.1
+      - ticker: AMT
+        name: American Tower
+        share: 0.07
+      - ticker: CCI
+        name: Crown Castle
+        share: 0.05
+  - id: s-power-delivery-and-thermal
+    name: Power Delivery & Thermal Management
+    description: White-space electrical distribution (UPS, busways, PDUs, 800V DC) and liquid-cooling infrastructure (CDUs,
+      chillers, cold plates) keeping AI racks alive.
+    attributes:
+      drivers:
+      - Chip TDP jumping from 700W to 1,400W+
+      - Air-to-liquid cooling inflection point
+      - PUE (<1.15) & WUE (water-free) targets
+      - 48V/400V/800V DC rack power shifts
+    children:
+    - id: f-data-hall-power-delivery-ups
+      name: Data Hall Power Delivery (UPS, Busways & PDUs)
+      description: Uninterruptible power supplies, overhead busways, rack PDUs, and high-efficiency AC/DC power shelves
+        feeding megawatt rows.
+      attributes:
+        drivers:
+        - Power shelf conversion efficiency (>97%)
+        - GaN & SiC power semiconductor adoption
+        - High-current overhead busway ampacity
+        - Copper savings via 800V DC architectures
+        subsegments:
+        - name: UPS, Busways & Rack Power Shelves
+          description: Double-conversion lithium-ion UPS lineups, overhead tap-off busways, and 48V/54V DC rack power shelves
+            converting AC feeds for GPUs.
+          drivers:
+          - Rack power scaling past 120kW
+          - Compact footprint in electrical galleries
+          - Dynamic load-step transient response
+          - ORv3 (Open Rack v3) standardization
+          children:
+          - name: High-Density AC/DC Power Shelves
+            description: Rack-mounted 33kW–66kW power supply units using SiC/GaN switches to deliver 48V DC power to dense
+              AI compute trays.
+            drivers:
+            - 97.5%+ titanium efficiency ratings
+            - Peak-power holdup & capacitor banks
+            - SiC/GaN MOSFET cost deflation
+            - N+N rack-level power redundancy
+          - name: Overhead Busways & Intelligent PDUs
+            description: High-ampacity overhead copper/aluminum busducts and metered rack PDUs distributing power flexibly
+              across changing AI rows.
+            drivers:
+            - Rapid row reconfiguration without rewiring
+            - Real-time per-outlet power telemetry
+            - Thermal monitoring at tap-off boxes
+            - 415V/480V three-phase distribution
+        - name: 800V HVDC & Board-Level Power Delivery
+          description: Next-generation high-voltage DC room distribution and vertical power delivery (VPD) regulators mounted
+            directly beneath AI chips.
+          drivers:
+          - Eliminating AC-DC conversion losses
+          - Reducing copper busbar weight by 40%+
+          - 1,000+ Amp current delivery to GPU dies
+          - Vertical power delivery (VPD) efficiency
+          children:
+          - name: 800V HVDC Data Hall Architectures
+            description: End-to-end high-voltage direct current power distribution from substation solid-state transformers
+              directly to AI racks.
+            drivers:
+            - Supporting 300kW–600kW+ future racks
+            - Solid-state transformer (SST) maturity
+            - DC circuit-breaker safety standards
+            - 2–4% facility-wide energy savings
+          - name: Vertical Power Delivery (VPD) & VRMs
+            description: Ultra-compact voltage regulator modules placed directly on the underside of AI processor boards
+              to slash resistive I²R losses.
+            drivers:
+            - Sub-1V, 1,500A+ AI chip current draws
+            - Power-delivery-network (PDN) impedance
+            - Inductor & capacitor miniaturization
+            - Thermal coupling with GPU cold plates
+      others:
+      - Schneider Electric
+      - Legrand
+      - ABB
+      - Delta Electronics
+      companies:
+      - ticker: VRT
+        name: Vertiv
+        share: 0.7
+      - ticker: ETN
+        name: Eaton
+        share: 0.25
+      - ticker: HUBB
+        name: Hubbell
+        share: 0.2
+      - ticker: POWL
+        name: Powell Industries
+        share: 0.3
+      - ticker: NVT
+        name: nVent Electric
+        share: 0.4
+    - id: f-liquid-cooling-and-heat-rejection
+      name: Liquid Cooling & Heat Rejection
+      description: Direct-to-chip cold plates, coolant distribution units (CDUs), immersion tanks, and closed-loop chillers
+        removing megawatts of heat.
+      attributes:
+        drivers:
+        - Air cooling physics ceiling (~40–50kW/rack)
+        - Zero-water-evaporation chiller mandates
+        - Coolant chemistry & corrosion prevention
+        - Waste-heat reuse regulations (EU)
+        subsegments:
+        - name: Direct-to-Chip (DLC) Liquid Cooling
+          description: Micro-channel copper cold plates mounted directly on GPUs/CPUs, fed by precision manifolds and rack/row
+            Coolant Distribution Units (CDUs).
+          drivers:
+          - Default cooling standard for 100kW+ racks
+          - CDU pumping capacity (1MW–2MW+)
+          - Dripless quick-disconnect reliability
+          - Micro-channel fin pitch optimization
+          children:
+          - name: Coolant Distribution Units (CDUs)
+            description: Heat-exchanger and redundant pump systems that circulate temperature-controlled, filtered coolant
+              between facility water and AI racks.
+            drivers:
+            - Liquid-to-liquid vs. liquid-to-air CDUs
+            - 25-micron filtration & leak detection
+            - N+1 pump redundancy & telemetry
+            - OEM backlog (Vertiv, Schneider, Boyd)
+          - name: Micro-Channel Cold Plates & Manifolds
+            description: Skived/brazed copper cold plates and stainless-steel rack manifolds extracting 1,000W–2,000W+ directly
+              from each AI processor package.
+            drivers:
+            - Thermal resistance (°C/W) optimization
+            - Die-level hotspot targeting
+            - Quick-disconnect (UQD) valve supply
+            - Propylene-glycol coolant compatibility
+        - name: Immersion Cooling & Heat Rejection Plants
+          description: Single/two-phase dielectric immersion tanks and outdoor closed-loop chillers/dry coolers rejecting
+            megawatts of heat to ambient air.
+          drivers:
+          - Zero-water-consumption (WUE = 0) rules
+          - Higher supply water temps (30–45°C)
+          - PFAS bans on two-phase fluorochemicals
+          - Free-cooling hours in cool climates
+          children:
+          - name: Closed-Loop Chillers & Dry Coolers
+            description: Outdoor heat-rejection plants using air-cooled chillers and adiabatic dry coolers to dissipate
+              heat without depleting local aquifers.
+            drivers:
+            - Warm-water liquid cooling efficiency
+            - Compressor & heat-exchanger lead times
+            - Low-GWP refrigerant transitions
+            - Acoustic attenuation near communities
+          - name: Single-Phase & Two-Phase Immersion
+            description: Submerging entire server blades in thermally conductive, electrically insulating hydrocarbon or
+              engineered fluids for ultra-dense cooling.
+            drivers:
+            - Extreme density (>250kW per tank)
+            - Server warranty & optical transceiver seal
+            - PFAS-free dielectric fluid innovation
+            - Heavy mechanical crane serviceability
+      others:
+      - CoolIT
+      - Asetek
+      - Schneider (Motivair)
+      companies:
+      - ticker: VRT
+        name: Vertiv
+        share: 0.3
+      - ticker: MOD
+        name: Modine
+        share: 0.5
+      - ticker: JCI
+        name: Johnson Controls International
+        share: 0.4
+      - ticker: TT
+        name: Trane
+        share: 0.6
+      - ticker: AAON
+        name: AAON
+        share: 1.0
+      - ticker: NVT
+        name: nVent Electric
+        share: 0.25
+  - id: s-high-speed-networking
+    name: High-Speed Networking & Interconnects
+    description: Scale-up intra-rack fabrics, scale-out cluster switches, high-speed copper cables, and 800G/1.6T optical
+      transceivers unifying 100,000+ GPUs.
+    attributes:
+      drivers:
+      - AI cluster size scaling (100k–1M+ GPUs)
+      - Tail-latency impact on GPU utilization
+      - Optical transceiver power consumption
+      - InfiniBand vs. Ultra Ethernet battle
+    children:
+    - id: f-scale-up-fabrics-and-copper
+      name: Scale-Up Fabrics & Copper Interconnects
+      description: Ultra-low-latency, memory-coherent interconnects linking 8 to 72+ GPUs inside a rack or pod into a single
+        massive virtual accelerator.
+      attributes:
+        drivers:
+        - All-to-all collective comms bandwidth
+        - NVLink vs. UALink open standard
+        - Copper reach limits at 224G/lane
+        - Active Electrical Cable (AEC) adoption
+        subsegments:
+        - name: Scale-Up Switch Silicon & Fabrics
+          description: Dedicated high-radix coherent switch chips (NVLink Switch, UALink, PCIe Gen 6/7) providing terabytes/sec
+            of GPU-to-GPU bandwidth.
+          drivers:
+          - 1.8–3.6 TB/s bidirectional GPU bandwidth
+          - In-network compute (SHARP) aggregation
+          - Multi-rack scale-up domain expansion
+          - Open UALink consortium traction
+          children:
+          - name: Proprietary Scale-Up Fabrics (NVLink)
+            description: NVIDIA’s high-speed coherent switch silicon and backplane fabric unifying 72+ GPUs with shared
+              HBM memory addressing.
+            drivers:
+            - Tight GPU-switch co-design moat
+            - Mixture-of-Experts (MoE) all-to-all speed
+            - Rack-scale system ASP expansion
+            - Liquid-cooled switch tray density
+          - name: Open Scale-Up Standards (UALink & PCIe 6/7)
+            description: Industry-standard coherent interconnects enabling AMD, Intel, and hyperscaler custom ASICs to build
+              multi-rack scale-up pods.
+            drivers:
+            - Hyperscaler multi-vendor interoperability
+            - PCIe Gen 6/7 retimer & switch volume
+            - Lower TCO vs. proprietary fabrics
+            - Ecosystem silicon maturity
+        - name: High-Speed Copper & Active Electrical Cables
+          description: Twinax direct-attach copper (DAC) backplanes and DSP-retimed Active Electrical Cables (AECs) providing
+            low-power short-reach links.
+          drivers:
+          - Lowest cost & power per bit (<3m)
+          - 224G PAM4 signal attenuation limits
+          - Cable cartridge routing in dense racks
+          - Credo/Astera Labs retimer attach rates
+          children:
+          - name: Copper Backplanes & Twinax DACs
+            description: Passive high-frequency twinax cable cartridges and orthogonal backplanes linking GPU trays to switch
+              trays with zero optical conversion.
+            drivers:
+            - Zero power consumption & ultra-low latency
+            - Precision shielding & impedance control
+            - Amphenol/TE Connectivity capacity
+            - Physical bend-radius & airflow limits
+          - name: Active Electrical Cables (AECs) & Retimers
+            description: Copper cables embedded with miniature DSP/retimer chips that extend 800G/1.6T reach up to 5–7 meters
+              at a fraction of optical power.
+            drivers:
+            - Top-of-Rack (ToR) to server links
+            - 30–50% power savings vs. optics
+            - Thinner gauge improving rack airflow
+            - High reliability vs. laser failures
+      companies:
+      - ticker: CRDO
+        name: Credo
+        share: 1.0
+      - ticker: ALAB
+        name: Astera Labs
+        share: 0.5
+      - ticker: APH
+        name: Amphenol
+        share: 0.4
+      - ticker: TEL
+        name: TE Connectivity
+        share: 0.2
+      - ticker: MRVL
+        name: Marvell
+        share: 0.3
+    - id: f-scale-out-fabrics-and-optical
+      name: Scale-Out Fabrics & Optical Networking
+      description: Cluster-wide InfiniBand and AI Ethernet switches paired with 800G/1.6T pluggable optical transceivers
+        and Co-Packaged Optics (CPO).
+      attributes:
+        drivers:
+        - 51.2T & 102.4T switch ASIC ramps
+        - 800G-to-1.6T optical cycle velocity
+        - Linear Pluggable (LPO) & CPO power cuts
+        - Multi-campus DCI optical coherent links
+        subsegments:
+        - name: Scale-Out Switch Silicon & Systems
+          description: High-radix leaf-spine switches running InfiniBand or RoCEv2/Ultra Ethernet with congestion control
+            tailored for lossless AI traffic.
+          drivers:
+          - Eliminating network-induced GPU stalls
+          - Broadcom Tomahawk/Jericho vs. Spectrum-X
+          - Adaptive routing & packet spraying
+          - White-box ODM switch adoption
+          children:
+          - name: 51.2T / 102.4T AI Ethernet Switches
+            description: Ultra-high-radix Ethernet switch ASICs and systems enhanced with Ultra Ethernet / Spectrum-X telemetry
+              for massive GPU clusters.
+            drivers:
+            - Open Ethernet TCO & ops familiarity
+            - Sub-microsecond cut-through latency
+            - 224G SerDes lane doubling
+            - Hyperscaler SONiC OS adoption
+          - name: Quantum InfiniBand Fabrics
+            description: Purpose-built, credit-based lossless networking switches delivering deterministic ultra-low-latency
+              collective communications.
+            drivers:
+            - Out-of-the-box peak training efficiency
+            - 800Gb/s per-port XDR ramp
+            - In-network collective reduction engines
+            - Turnkey reference architecture pairing
+        - name: Optical Transceivers, Lasers & CPO
+          description: 800G/1.6T pluggable optical modules, InP/EML lasers, silicon photonics PICs, and Co-Packaged Optics
+            (CPO) moving light directly to silicon.
+          drivers:
+          - Optics share of cluster capex (>10%)
+          - EML laser & InP wafer supply shortages
+          - Optical DSP power reduction (3nm DSPs)
+          - CPO adoption at 102.4T/204.8T switches
+          children:
+          - name: 800G & 1.6T Pluggable Transceivers
+            description: Hot-swappable OSFP/QSFP-DD optical modules converting electrical signals into laser light across
+              single-mode data center fibers.
+            drivers:
+            - 200G/lane EML & SiPh modulator yields
+            - Optical DSP power (<15W–25W per module)
+            - Linear-drive (LPO) cost/power savings
+            - Hyperscaler annual volume forecasts
+          - name: Co-Packaged Optics (CPO) & Silicon Photonics
+            description: Integrating photonic engines directly onto switch or GPU package substrates to slash electrical-to-optical
+              power by 50–70%.
+            drivers:
+            - Breaking the 224G/448G copper wall
+            - External laser source (ELS) serviceability
+            - Foundry silicon photonics PDK maturity
+            - Thermal isolation of optical modulators
+      companies:
+      - ticker: ANET
+        name: Arista Networks
+        share: 1.0
+      - ticker: CSCO
+        name: Cisco Systems
+        share: 0.55
+      - ticker: CIEN
+        name: Ciena
+        share: 1.0
+      - ticker: COHR
+        name: Coherent
+        share: 0.7
+      - ticker: LITE
+        name: Lumentum
+        share: 1.0
+      - ticker: FN
+        name: Fabrinet
+        share: 0.9
+      - ticker: AAOI
+        name: Applied Optoelectronics
+        share: 1.0
+      - ticker: NOK
+        name: Nokia
+        share: 0.3
+      - ticker: EXTR
+        name: Extreme Networks
+        share: 1.0
+  - id: s-cloud-and-compute-orchestration
+    name: Cloud & Compute Orchestration
+    description: Hyperscale cloud platforms, specialized GPU neoclouds, and cluster scheduling software that virtualize,
+      schedule, and monetize bare-metal AI compute.
+    attributes:
+      drivers:
+      - GPU utilization & Model FLOPs Utilization
+      - Multi-year reserved compute contracts
+      - Kubernetes & Slurm cluster automation
+      - Fault-tolerant auto-healing on 100k GPUs
+    children:
+    - id: f-hyperscalers-and-gpu-neoclouds
+      name: Hyperscalers & GPU Neoclouds
+      description: Global cloud providers and pure-play AI infrastructure clouds offering elastic, bare-metal, and managed
+        GPU clusters.
+      attributes:
+        drivers:
+        - Capital access & GPU-backed debt
+        - First-to-market access to new GPU gens
+        - Data gravity & enterprise cloud lock-in
+        - Spot vs. reserved GPU hourly pricing
+        subsegments:
+        - name: Global Hyperscale Clouds
+          description: AWS, Microsoft Azure, Google Cloud, and Oracle Cloud providing global multi-region AI infrastructure
+            integrated with enterprise data estates.
+          drivers:
+          - Integrated data, security & billing
+          - Custom ASIC + merchant GPU optionality
+          - Global fiber backbone & edge PoPs
+          - Enterprise committed cloud spend
+          children:
+          - name: Hyperscale Managed AI IaaS
+            description: Elastic GPU/TPU virtual machines, bare-metal superclusters, and managed storage/networking offered
+              by global Tier-1 clouds.
+            drivers:
+            - Enterprise compliance (SOC2/HIPAA/FedRAMP)
+            - Seamless integration with cloud data lakes
+            - Global regional availability zones
+            - Multi-year enterprise commit drawdowns
+          - name: Serverless Model Hosting & API Gateways
+            description: Managed multi-model inference platforms (Bedrock, Vertex AI, Azure AI Foundry) abstracting GPU
+              provisioning into pay-per-token APIs.
+            drivers:
+            - Zero-ops developer time-to-market
+            - Model choice & single-vendor billing
+            - Provisioned throughput SLAs
+            - Cross-sell into cloud databases
+        - name: Specialized GPU Neoclouds & Sovereign Clouds
+          description: Purpose-built AI clouds (CoreWeave, Nebius, Lambda, Crusoe) and national sovereign clouds delivering
+            bare-metal, zero-overhead GPU clusters.
+          drivers:
+          - Faster deployment of latest liquid racks
+          - Bare-metal InfiniBand performance
+          - Stranded-energy & low-cost power sites
+          - National sovereign AI funding
+          children:
+          - name: Pure-Play GPU Neoclouds
+            description: High-performance bare-metal AI clouds optimized exclusively for frontier training and high-throughput
+              inference with minimal virtualization tax.
+            drivers:
+            - Take-or-pay contracts with AI labs
+            - GPU depreciation & financing cost
+            - Specialized Slurm/K8s orchestration IP
+            - Rapid liquid-cooled cluster bring-up
+          - name: Sovereign & Telco AI Clouds
+            description: Domestically owned AI compute clouds operated by national champions and telecom carriers to keep
+              strategic data and models in-country.
+            drivers:
+            - Government subsidies & procurement
+            - Strict national privacy regulations
+            - Local language & cultural model training
+            - Telco 5G/fiber edge integration
+      others:
+      - Lambda
+      - Crusoe
+      - Alibaba Cloud
+      companies:
+      - ticker: MSFT
+        name: Microsoft
+        share: 0.4
+      - ticker: AMZN
+        name: Amazon
+        share: 0.18
+      - ticker: GOOGL
+        name: Alphabet
+        share: 0.14
+      - ticker: ORCL
+        name: Oracle
+        share: 0.3
+      - ticker: CRWV
+        name: CoreWeave
+        share: 1.0
+      - ticker: NBIS
+        name: Nebius
+        share: 1.0
+      - ticker: DOCN
+        name: DigitalOcean
+        share: 1.0
+      - ticker: IBM
+        name: IBM
+        share: 0.15
+    - id: f-cluster-orchestration-and-compute
+      name: Cluster Orchestration & Compute Scheduling
+      description: Systems software managing job scheduling, GPU partitioning, hardware failure recovery, and multi-cloud
+        compute arbitrage.
+      attributes:
+        drivers:
+        - Hardware failure MTBF at 100k-GPU scale
+        - Fractional GPU sharing for inference
+        - Zero-downtime elastic checkpointing
+        - Multi-cloud GPU portability
+        subsegments:
+        - name: AI Cluster Schedulers & Resiliency
+          description: Slurm, Kubernetes (K8s) GPU operators, and automated health-check engines that maximize cluster goodput
+            and auto-replace failing nodes.
+          drivers:
+          - Eliminating silent data corruption (SDC)
+          - Automated bad-node cordoning & recovery
+          - Topology-aware NVLink/IB job placement
+          - Multi-tenant queue fairness
+          children:
+          - name: Topology-Aware Schedulers (Slurm/K8s)
+            description: Workload managers that place distributed training and inference jobs to minimize network hops across
+              NVLink and spine switches.
+            drivers:
+            - Gang-scheduling for distributed training
+            - Dynamic fractional GPU (MIG) slicing
+            - Unified training + inference cluster pools
+            - Open-source K8s AI ecosystem maturity
+          - name: Automated Cluster Health & Auto-Healing
+            description: Continuous telemetry and diagnostic agents that detect XID errors, optical link flaps, and thermal
+              anomalies before jobs crash.
+            drivers:
+            - Protecting multi-week training runs
+            - Fast hot-spare node swap-in (<60s)
+            - In-memory asynchronous checkpointing
+            - Predictive hardware failure analytics
+        - name: GPU Virtualization & Inference Routing
+          description: Software layers enabling sub-second container cold starts, multi-region GPU autoscaling, and intelligent
+            inference traffic routing.
+          drivers:
+          - Cold-start latency for serverless GPUs
+          - Disaggregated prefill/decode routing
+          - Cross-cloud spot GPU arbitrage
+          - KV-cache-aware load balancing
+          children:
+          - name: Serverless GPU & Container Runtimes
+            description: High-speed container engines that stream multi-gigabyte model weights into GPU HBM in seconds for
+              elastic inference scaling.
+            drivers:
+            - Scale-to-zero cost optimization
+            - Peer-to-peer weight caching across nodes
+            - Multi-tenant hardware isolation
+            - Spiky consumer & agentic traffic
+          - name: KV-Cache-Aware Inference Routers
+            description: Intelligent load balancers that route incoming prompts to specific GPU replicas already holding
+              matching prefix KV-caches in memory.
+            drivers:
+            - Slashing Time-to-First-Token (TTFT)
+            - 50–80% reduction in redundant prefill
+            - Long-context & multi-turn agent sessions
+            - Disaggregated prefill/decode pools
+      others:
+      - NVIDIA Run:ai
+      - SchedMD (Slurm)
+      - Anyscale
+      companies: []
+- id: c-data-ai-models-and-developer
+  name: Data, AI Models & Developer Tooling
+  description: The intelligence layer—encompassing training data pipelines, frontier and open-weight foundation models,
+    training/inference engines, and agentic MLOps/governance.
+  attributes:
+    drivers:
+    - Pre-training vs. test-time compute scaling
+    - High-quality synthetic & RL data moats
+    - Inference cost deflation (10x/year)
+    - Enterprise agent reliability & governance
+    metrics:
+    - fcf_margin
+    - sbc_pct_revenue
+    - rd_pct_revenue
+  children:
+  - id: s-data-infrastructure-and-curation
+    name: Data Infrastructure & Curation
+    description: Sourcing, licensing, cleaning, synthesizing, and indexing massive multimodal corpora and enterprise knowledge
+      bases for training and RAG.
+    attributes:
+      drivers:
+      - Public web-text exhaustion ("Data Wall")
+      - Copyright & publisher licensing deals
+      - Domain-expert RLHF & verifier data
+      - Real-time enterprise RAG freshness
+    children:
+    - id: f-training-data-sourcing
+      name: Training Data Sourcing & Synthetic Generation
+      description: Web-scale crawling, licensed multimodal archives, human expert annotation, and automated synthetic reasoning-trace
+        generation.
+      attributes:
+        drivers:
+        - PhD-level STEM & coding annotation
+        - Verifiable RL environments (code/math)
+        - Video/audio/3D physical data scarcity
+        - Data provenance & copyright compliance
+        subsegments:
+        - name: Data Licensing, Crawling & Deduplication
+          description: Acquisition and filtering of web archives, scientific literature, code repositories, and licensed
+            media into high-signal pre-training tokens.
+          drivers:
+          - Publisher & media licensing economics
+          - Toxicity, PII & near-duplicate filtering
+          - Multimodal video/audio transcription
+          - Bot-blocking & crawler paywalls
+          children:
+          - name: Licensed Media & Domain Corpora
+            description: Structured commercial licensing of news archives, academic journals, stock video, and proprietary
+              industry datasets for model training.
+            drivers:
+            - Copyright litigation & indemnification
+            - Unique non-public domain alpha
+            - Per-token vs. flat-fee licensing deals
+            - Data-marketplace intermediaries
+          - name: Petabyte-Scale Filtering & Curation Pipelines
+            description: Distributed data-processing pipelines performing fuzzy deduplication, quality scoring, and synthetic
+              rephrasing across trillions of tokens.
+            drivers:
+            - Data quality > raw token count
+            - GPU-accelerated ETL (cuDF/Ray)
+            - Eliminating benchmark contamination
+            - Curriculum-learning data mixing
+        - name: RLHF, Expert Annotation & Synthetic Data
+          description: Human-expert preference labeling, verifiable reinforcement learning sandboxes, and teacher-model
+            synthetic data generation.
+          drivers:
+          - Shift from crowdsourcing to PhD experts
+          - Automated code/math verifier rewards
+          - Avoiding synthetic model collapse
+          - Agentic multi-step trajectory data
+          children:
+          - name: Domain-Expert RLHF & Red-Teaming
+            description: Networks of software engineers, doctors, lawyers, and scientists creating complex prompts, rubrics,
+              and adversarial safety evaluations.
+            drivers:
+            - Rubric-based reward modeling
+            - High-wage specialist talent sourcing
+            - Post-training capability differentiation
+            - Multi-lingual & cultural alignment
+          - name: Synthetic Reasoning & RL Environments
+            description: Simulated software, browser, and physical sandboxes where models generate millions of verified
+              problem-solving trajectories via RL.
+            drivers:
+            - Test-time reasoning breakthroughs
+            - Unlimited verifiable STEM/code data
+            - Computer-use & GUI agent environments
+            - Compute cost of rollout generation
+      others:
+      - Scale AI
+      - Surge AI
+      - Mercor
+      companies:
+      - ticker: INOD
+        name: Innodata
+        share: 1.0
+      - ticker: TASK
+        name: TaskUs
+        share: 0.3
+      - ticker: RDDT
+        name: Reddit
+        share: 0.1
+    - id: f-enterprise-data-platforms
+      name: Enterprise Data Platforms & Vector Databases
+      description: Lakehouses, real-time streaming pipelines, and hybrid vector/graph databases grounding AI models in live
+        proprietary enterprise data.
+      attributes:
+        drivers:
+        - Enterprise RAG accuracy & freshness
+        - Fine-grained RBAC & document permissions
+        - Unstructured PDF/video/table parsing
+        - Hybrid lexical + semantic search
+        subsegments:
+        - name: Vector & Hybrid Search Databases
+          description: Specialized indexing engines storing high-dimensional embeddings alongside metadata filters for millisecond
+            semantic retrieval.
+          drivers:
+          - Billion-scale ANN index memory cost
+          - Disk-based & quantized vector indexes
+          - Incumbent DB (Postgres/Elastic) bundling
+          - Real-time streaming index updates
+          children:
+          - name: Purpose-Built Vector Databases
+            description: Cloud-native vector engines (Pinecone, Qdrant, Milvus, Weaviate) optimized for ultra-low-latency
+              hybrid retrieval at massive scale.
+            drivers:
+            - Multi-tenant namespace isolation
+            - Binary/scalar quantization RAM savings
+            - Serverless pay-per-query economics
+            - Native reranking & sparse-dense fusion
+          - name: Lakehouse & Enterprise Knowledge Graphs
+            description: Unified data platforms (Snowflake, Databricks) and GraphRAG stores mapping complex entity relationships
+              across enterprise silos.
+            drivers:
+            - Data gravity & zero-copy governance
+            - Multi-hop reasoning via GraphRAG
+            - Row-level & document-level ACL security
+            - Automated unstructured ETL ingestion
+        - name: Unstructured Data Parsing & Context Engines
+          description: Document-intelligence pipelines converting messy PDFs, financial tables, CAD drawings, and audio
+            into clean, chunked model context.
+          drivers:
+          - Garbage-in-garbage-out RAG failure modes
+          - Vision-language OCR for complex tables
+          - Real-time enterprise connector sync
+          - Long-context vs. chunked RAG tradeoffs
+          children:
+          - name: Multimodal Document & Table Parsers
+            description: Layout-aware VLM parsers extracting structured hierarchies, charts, and formulas from enterprise
+              PDFs, slides, and scans.
+            drivers:
+            - Financial & legal table accuracy (>99%)
+            - Preserving citations & bounding boxes
+            - High-throughput batch ingestion cost
+            - Handling handwritten & legacy scans
+          - name: Real-Time Enterprise Context Connectors
+            description: Permission-aware sync engines streaming live updates from Slack, Jira, Salesforce, and SharePoint
+              into AI agent memory.
+            drivers:
+            - Zero-lag permission mirroring (OAuth/ACL)
+            - MCP (Model Context Protocol) adoption
+            - Rate-limit & webhook reliability
+            - Audit trails for agent data access
+      companies:
+      - ticker: SNOW
+        name: Snowflake
+        share: 1.0
+      - ticker: MDB
+        name: MongoDB
+        share: 1.0
+      - ticker: DDOG
+        name: Datadog
+        share: 0.2
+      - ticker: ESTC
+        name: Elastic
+        share: 1.0
+      - ticker: TDC
+        name: Teradata
+        share: 1.0
+      - ticker: IBM
+        name: IBM
+        share: 0.3
+  - id: s-foundation-and-frontier-models
+    name: Foundation & Frontier Models
+    description: Large-scale neural networks pre-trained and post-trained on massive compute—spanning proprietary frontier
+      models, open-weight ecosystems, and scientific models.
+    attributes:
+      drivers:
+      - Pre-training & RL compute budgets ($1B+)
+      - Reasoning & test-time compute scaling
+      - Open-weight parity compressing API margins
+      - Native omni-modal (text/vision/audio/video)
+    children:
+    - id: f-proprietary-frontier-and-reasoning
+      name: Proprietary Frontier & Reasoning Models
+      description: Closed-weight flagship models from leading AI labs pushing the absolute frontier of reasoning, coding,
+        and native multimodality.
+      attributes:
+        drivers:
+        - Frontier benchmark & coding leadership
+        - API pricing vs. reasoning token volume
+        - Enterprise zero-data-retention SLAs
+        - Talent concentration in top labs
+        subsegments:
+        - name: Frontier Reasoning & Agentic Models
+          description: Chain-of-thought RL models capable of multi-hour autonomous planning, complex software engineering,
+            and PhD-level scientific synthesis.
+          drivers:
+          - Test-time compute scaling laws
+          - Tool-use & multi-step reliability
+          - Long-horizon context coherence (1M+)
+          - Enterprise willingness to pay for IQ
+          children:
+          - name: Flagship Omni-Modal Reasoning Models
+            description: Top-tier closed models (e.g., GPT, Claude, Gemini) unifying deep reasoning, vision, audio, and
+              tool execution under one architecture.
+            drivers:
+            - Coding & agentic benchmark leadership
+            - Native audio/video stream latency
+            - API token-cost vs. accuracy frontier
+            - Ecosystem & developer mindshare
+          - name: High-Speed Distilled & Mini Models
+            description: Compact, ultra-cheap closed models distilled from frontier teachers to handle 80% of high-volume
+              enterprise routing and extraction tasks.
+            drivers:
+            - Sub-10-cent per million token pricing
+            - Ultra-fast tokens/sec (>200 tok/s)
+            - Replacing legacy deterministic scripts
+            - Cascaded model routing architectures
+        - name: Generative Media Foundation Models
+          description: Diffusion and autoregressive foundation models generating photorealistic video, spatial 3D assets,
+            music, and expressive human voice.
+          drivers:
+          - Temporal & physical world consistency
+          - Controllable camera & character rigging
+          - Real-time voice latency (<300ms)
+          - Copyright & provenance watermarking
+          children:
+          - name: Video & World-Simulation Models
+            description: Large video diffusion and world models capable of generating coherent, physics-aware HD video and
+              interactive 3D environments.
+            drivers:
+            - Compute cost per generated second
+            - Physics & object-permanence fidelity
+            - Film/ad studio workflow integration
+            - Robotics simulation & synthetic training
+          - name: Real-Time Speech & Audio Models
+            description: Native speech-to-speech and music generation models delivering human-like prosody, emotion, and
+              zero-lag conversational turn-taking.
+            drivers:
+            - End-to-end latency (<250ms)
+            - Interruptibility & background noise handling
+            - Voice cloning consent & anti-fraud
+            - Contact-center automation ROI
+      others:
+      - OpenAI
+      - Anthropic
+      - xAI
+      - Google DeepMind (in Alphabet)
+      companies:
+      - ticker: GOOGL
+        name: Alphabet
+        share: 0.05
+      - ticker: MSFT
+        name: Microsoft
+        share: 0.05
+    - id: f-open-weight-and-domain-specific
+      name: Open-Weight & Domain-Specific Models
+      description: Downloadable open-weight LLMs (Llama, DeepSeek, Qwen, Mistral) and specialized scientific/biological/physical
+        foundation models.
+      attributes:
+        drivers:
+        - MoE (Mixture-of-Experts) efficiency
+        - Data privacy & self-hosting control
+        - Fine-tuning & LoRA customization
+        - Scientific IP & wet-lab validation
+        subsegments:
+        - name: Open-Weight General & MoE Models
+          description: Permissively licensed dense and sparse Mixture-of-Experts models allowing enterprises and sovereign
+            clouds to own and host their weights.
+          drivers:
+          - Near-frontier performance at 1/10th cost
+          - Active-parameter sparsity (e.g., 30B/600B)
+          - Eliminating vendor lock-in & API outages
+          - Global open-source research velocity
+          children:
+          - name: Frontier Open-Weight MoE Models
+            description: Massive sparse Mixture-of-Experts models delivering frontier reasoning and coding while activating
+              only a fraction of parameters per token.
+            drivers:
+            - FP8 training & inference efficiency
+            - Multi-head Latent Attention (MLA) KV cuts
+            - Sovereign & enterprise self-hosting
+            - Community fine-tuning ecosystems
+          - name: Small Language Models (SLMs) for Edge
+            description: 1B-to-14B parameter open models engineered to run locally on laptops, smartphones, and industrial
+              edge devices with high accuracy.
+            drivers:
+            - High-quality synthetic distillation
+            - 4-bit quantization without IQ collapse
+            - Zero cloud inference cost
+            - Offline & air-gapped deployment
+        - name: Scientific, Bio & Physical Foundation Models
+          description: Non-language foundation models trained on protein sequences, molecular structures, weather physics,
+            and robotic kinematics.
+          drivers:
+          - Proprietary wet-lab & sensor datasets
+          - 100x–1000x speedup over PDE simulations
+          - Drug-discovery & materials IP value
+          - Physical world grounding
+          children:
+          - name: Biomolecular & Protein Foundation Models
+            description: Models (e.g., AlphaFold, ESM, Evo) predicting 3D biomolecular interactions and designing novel
+              proteins, antibodies, and small molecules.
+            drivers:
+            - Multi-modal DNA/RNA/protein unification
+            - Closed-loop wet-lab validation speed
+            - Pharma co-development milestones
+            - Biosecurity screening protocols
+          - name: Vision-Language-Action (VLA) Robotics Models
+            description: Embodied foundation models mapping camera/tactile inputs and natural language commands directly
+              into continuous robotic motor actions.
+            drivers:
+            - Teleoperation & sim-to-real data scale
+            - Generalization to unseen objects
+            - Real-time 50Hz+ control-loop latency
+            - Cross-embodiment transfer learning
+      others:
+      - Mistral AI
+      - DeepSeek
+      - Alibaba (Qwen)
+      companies:
+      - ticker: META
+        name: Meta Platforms
+        share: 0.02
+  - id: s-model-training-and-inference
+    name: Model Training & Inference Optimization
+    description: Low-level compilers, distributed training frameworks, quantization toolkits, and high-throughput inference
+      serving engines maximizing hardware FLOPs.
+    attributes:
+      drivers:
+      - Hardware utilization (MFU) optimization
+      - Inference cost-per-million-tokens race
+      - Cross-silicon compiler portability
+      - Long-context KV-cache compression
+    children:
+    - id: f-distributed-training-and-compiler
+      name: Distributed Training & Compiler Stacks
+      description: Frameworks and GPU kernel compilers coordinating 3D parallelism (data, tensor, pipeline) across tens
+        of thousands of accelerators.
+      attributes:
+        drivers:
+        - CUDA/Triton kernel engineering efficiency
+        - FP8/FP4 low-precision training stability
+        - Overlap of compute and All-Reduce comms
+        - Open compilers (Triton/MLIR/ROCm)
+        subsegments:
+        - name: Deep Learning Frameworks & Parallelism
+          description: PyTorch, JAX, Megatron-LM, and DeepSpeed libraries orchestrating massive distributed pre-training
+            and post-training RL runs.
+          drivers:
+          - PyTorch ecosystem ubiquity
+          - ZeRO & FSDP memory-sharding efficiency
+          - Context-parallelism for 1M+ tokens
+          - Asynchronous RL training pipelines
+          children:
+          - name: Distributed Training Engines (PyTorch/JAX)
+            description: Core tensor libraries and distributed wrappers managing gradient synchronization, activation checkpointing,
+              and mixed-precision math.
+            drivers:
+            - Zero-overhead Python-to-C++ graph capture
+            - Multi-node communication overlap
+            - Elastic fault-tolerant training recovery
+            - Hardware vendor backend support
+          - name: GPU Kernel Compilers (CUDA/Triton/XLA)
+            description: Domain-specific compilers generating fused, hardware-optimal GPU kernels (e.g., FlashAttention)
+              to minimize HBM memory traffic.
+            drivers:
+            - FlashAttention-3/4 hardware fusion
+            - Breaking CUDA lock-in via Triton/MLIR
+            - Automated kernel search & tuning
+            - Custom ASIC compiler maturity
+        - name: Post-Training & Fine-Tuning Toolkits
+          description: Parameter-efficient fine-tuning (LoRA/QLoRA), preference optimization (DPO/GRPO), and distillation
+            frameworks for enterprise customization.
+          drivers:
+          - Low-cost domain adaptation
+          - Multi-LoRA hot-swapping in serving
+          - GRPO/RLVR reasoning fine-tuning
+          - Preventing catastrophic forgetting
+          children:
+          - name: PEFT & Multi-LoRA Adaptation Tools
+            description: Lightweight adapter training libraries allowing enterprises to specialize 70B+ models on proprietary
+              data using a single GPU node.
+            drivers:
+            - 99% reduction in trainable parameters
+            - Serving 100s of tenant adapters per GPU
+            - Rapid iteration on proprietary tasks
+            - Open-source Hugging Face ecosystem
+          - name: RL Post-Training & Distillation Suites
+            description: Frameworks executing Group Relative Policy Optimization (GRPO) and teacher-student distillation
+              to compress reasoning into small models.
+            drivers:
+            - Transferring frontier IQ to cheap models
+            - Verifiable reward function design
+            - Rollout-vs-training GPU balancing
+            - Enterprise custom reasoning agents
+      others:
+      - Modular
+      - PyTorch Foundation
+      - OpenAI Triton
+      companies:
+      - ticker: NVDA
+        name: NVIDIA
+        share: 0.05
+    - id: f-inference-serving-and-compression
+      name: Inference Serving & Compression Engines
+      description: High-throughput serving runtimes (vLLM, TensorRT-LLM, SGLang), quantization algorithms, and speculative
+        decoding engines.
+      attributes:
+        drivers:
+        - PagedAttention & continuous batching
+        - FP4/INT4 weight & KV-cache quantization
+        - Disaggregated prefill-decode serving
+        - Speculative decoding 2x–3x speedups
+        subsegments:
+        - name: High-Throughput LLM Serving Engines
+          description: Specialized inference servers managing continuous batching, PagedAttention memory allocation, and
+            prefix KV-cache reuse.
+          drivers:
+          - Maximizing tokens/sec per GPU dollar
+          - Strict TTFT & inter-token latency SLAs
+          - Structured JSON/grammar constrained output
+          - Multi-node MoE expert parallelism
+          children:
+          - name: Open Serving Runtimes (vLLM / SGLang)
+            description: Community-driven inference engines delivering state-of-the-art throughput, RadixAttention prefix
+              caching, and zero-day new model support.
+            drivers:
+            - Day-zero support for new open models
+            - Disaggregated prefill/decode orchestration
+            - Structured output FSM acceleration
+            - Multi-vendor GPU compatibility
+          - name: Hardware-Native Runtimes (TensorRT-LLM)
+            description: Silicon-vendor-optimized inference compilers squeezing maximum FP4/FP8 tensor core utilization
+              out of specific GPU/ASIC generations.
+            drivers:
+            - Peak benchmarked tokens/sec/watt
+            - Custom fused attention & MoE kernels
+            - In-flight batching & speculative hooks
+            - Tight hardware release synchronization
+        - name: Quantization & Speculative Decoding
+          description: Algorithmic compression techniques reducing model weights/activations to 4-bit/2-bit and predicting
+            multiple tokens per forward pass.
+          drivers:
+          - Cutting HBM memory footprint by 4x
+          - Overcoming memory-bandwidth-bound decode
+          - Zero-perplexity-loss calibration
+          - Hardware FP4/MXFP4 tensor support
+          children:
+          - name: FP4 / INT4 Quantization & Pruning
+            description: Post-training and quantization-aware compression (AWQ, GPTQ, FP4) shrinking massive models to fit
+              on fewer GPUs with minimal IQ loss.
+            drivers:
+            - Microscaling (MXFP4) hardware support
+            - KV-cache FP8/INT4 compression
+            - Enabling 70B+ models on single GPUs
+            - Edge & client deployment viability
+          - name: Speculative & Medusa Multi-Token Decoding
+            description: Using lightweight draft models or parallel prediction heads to verify 3–5 output tokens in a single
+              target-model forward pass.
+            drivers:
+            - 2x–3x faster token generation speed
+            - Lossless mathematical output equivalence
+            - High speedup on coding & structured text
+            - Real-time voice & agentic UX
+      others:
+      - Together AI
+      - Fireworks AI
+      - Groq
+      companies:
+      - ticker: NET
+        name: Cloudflare
+        share: 1.0
+      - ticker: AKAM
+        name: Akamai
+        share: 0.3
+      - ticker: FSLY
+        name: Fastly
+        share: 1.0
+  - id: s-ai-engineering-mlops
+    name: AI Engineering, MLOps & Governance
+    description: Developer frameworks for building reliable multi-step AI agents, continuous evaluation and observability
+      platforms, and runtime AI security/guardrails.
+    attributes:
+      drivers:
+      - Transition from chatbots to autonomous agents
+      - Enterprise trust, hallucination & auditability
+      - EU AI Act & global compliance mandates
+      - Prompt injection & agentic security risks
+    children:
+    - id: f-agentic-frameworks-and-tool-use
+      name: Agentic Frameworks & Tool-Use Protocols
+      description: Orchestration SDKs, standardized tool-calling protocols (MCP), and stateful memory layers enabling AI
+        agents to execute multi-step workflows.
+      attributes:
+        drivers:
+        - Model Context Protocol (MCP) standardization
+        - Durable execution & human-in-the-loop
+        - Sandboxed code & browser execution
+        - Multi-agent handoff reliability
+        subsegments:
+        - name: Agent Orchestration & Workflow SDKs
+          description: Graph-based and durable-execution frameworks managing agent state, tool retries, memory persistence,
+            and multi-agent coordination.
+          drivers:
+          - Deterministic guardrails around stochastic LLMs
+          - Long-running async task statefulness
+          - Visual workflow debugging & replay
+          - Enterprise IAM & approval gates
+          children:
+          - name: Stateful Agentic Frameworks (LangGraph/Crew)
+            description: Developer SDKs structuring complex agent loops, cyclic reasoning, tool routing, and persistent
+              episodic memory.
+            drivers:
+            - Cycle & infinite-loop cost controls
+            - Time-travel debugging & state forks
+            - Model-agnostic provider switching
+            - Enterprise production deployment templates
+          - name: Standardized Tool Protocols (MCP) & Sandboxes
+            description: Universal Model Context Protocol (MCP) servers and ephemeral microVM sandboxes allowing agents
+              to safely run code and call APIs.
+            drivers:
+            - Plug-and-play SaaS tool connectivity
+            - Zero-trust microVM code isolation (Firecracker)
+            - Sub-100ms sandbox spin-up times
+            - Scoped OAuth credential brokering
+        - name: AI Gateways & Model Routers
+          description: Unified API proxies sitting between applications and LLM providers to handle fallback routing, semantic
+            caching, and token cost governance.
+          drivers:
+          - Multi-model cost/latency optimization
+          - Zero-downtime provider failover
+          - Centralized API key & budget controls
+          - Semantic response caching
+          children:
+          - name: Intelligent Multi-Model Routers
+            description: Dynamic proxies that classify prompt complexity in milliseconds and route easy queries to cheap
+              models and hard queries to frontier models.
+            drivers:
+            - 40–70% inference bill reduction
+            - Eliminating single-provider outage risk
+            - Automated A/B testing of new models
+            - Latency-aware regional routing
+          - name: Enterprise Token Governance & FinOps
+            description: Chargeback, rate-limiting, and budget-enforcement layers tracking AI spend across departments,
+              agents, and customer tenants.
+            drivers:
+            - Preventing runaway agent token loops
+            - Gross-margin visibility for AI SaaS
+            - Per-user & per-team spend quotas
+            - Automated prompt-compression savings
+      others:
+      - LangChain
+      - OpenAI
+      - Anthropic (MCP)
+      companies:
+      - ticker: MSFT
+        name: Microsoft
+        share: 0.02
+      - ticker: CRM
+        name: Salesforce
+        share: 0.03
+      - ticker: NOW
+        name: ServiceNow
+        share: 0.05
+      - ticker: PATH
+        name: UiPath
+        share: 1.0
+      - ticker: AI
+        name: C3.ai
+        share: 1.0
+    - id: f-ai-evals-observability
+      name: AI Evals, Observability & Security Guardrails
+      description: Automated testing harnesses, LLM trace observability, runtime prompt-injection firewalls, and regulatory
+        compliance platforms.
+      attributes:
+        drivers:
+        - Non-deterministic software QA challenges
+        - Agentic privilege-escalation threats
+        - EU AI Act & NIST RMF compliance
+        - Hallucination & citation verification
+        subsegments:
+        - name: Automated Evals & Agent Observability
+          description: Platforms capturing full multi-step agent traces and running LLM-as-a-judge regression suites before
+            every prompt or model update.
+          drivers:
+          - Continuous CI/CD for prompts & models
+          - Root-cause tracing of multi-agent failures
+          - LLM-as-a-judge alignment with humans
+          - Production drift & hallucination alerts
+          children:
+          - name: LLM-as-a-Judge & CI/CD Eval Suites
+            description: Automated testing frameworks scoring accuracy, faithfulness, latency, and tool-call validity across
+              thousands of golden test cases.
+            drivers:
+            - Preventing silent regressions on model swaps
+            - Domain-specific rubric scoring
+            - Synthetic edge-case test generation
+            - Faster enterprise sign-off to production
+          - name: Distributed Agent Trace & Telemetry
+            description: OpenTelemetry-native observability tools visualizing every retrieval step, tool call, token count,
+              and latency bottleneck in live agents.
+            drivers:
+            - Debugging non-deterministic agent paths
+            - Real-time user feedback capture
+            - PII redaction in production logs
+            - Integration with Datadog/Grafana stacks
+        - name: AI Security, Guardrails & Compliance
+          description: Runtime input/output firewalls, automated red-teaming, and governance registries enforcing data privacy
+            and regulatory compliance.
+          drivers:
+          - Indirect prompt injection defense
+          - Preventing sensitive PII/IP data leaks
+          - Shadow AI discovery in enterprises
+          - Mandatory AI risk-tier auditing
+          children:
+          - name: Runtime AI Firewalls & Guardrails
+            description: Ultra-low-latency classifiers inspecting prompts and agent tool calls in real time to block jailbreaks,
+              PII leaks, and unauthorized actions.
+            drivers:
+            - Sub-20ms guardrail latency overhead
+            - Defending against indirect prompt injection
+            - Enforcing deterministic policy boundaries
+            - Zero-false-positive UX balance
+          - name: AI Governance, Risk & Compliance (GRC)
+            description: Centralized model registries, lineage tracking, and automated audit documentation required by the
+              EU AI Act and regulated industries.
+            drivers:
+            - EU AI Act high-risk system penalties
+            - Financial & healthcare model-risk (SR 11-7)
+            - Automated model cards & bias audits
+            - Shadow-AI employee usage monitoring
+      companies:
+      - ticker: DDOG
+        name: Datadog
+        share: 0.7
+      - ticker: CRWD
+        name: Crowdstrike
+        share: 1.0
+      - ticker: PANW
+        name: Palo Alto Networks
+        share: 1.0
+      - ticker: ZS
+        name: Zscaler
+        share: 1.0
+      - ticker: S
+        name: SentinelOne
+        share: 1.0
+      - ticker: DT
+        name: Dynatrace
+        share: 1.0
+- id: c-ai-applications-and-end-user
+  name: AI Applications & End-User Solutions
+  description: Value-capture layer where AI intelligence is productized into horizontal enterprise copilots, vertical industry
+    workflows, consumer media, and physical autonomous systems.
+  attributes:
+    drivers:
+    - Measurable enterprise ROI & outcome pricing
+    - Workflow & system-of-record lock-in
+    - Shift from human copilots to autonomous agents
+    - Physical-world safety & regulatory clearance
+    metrics:
+    - fcf_margin
+    - sbc_pct_revenue
+    - rd_pct_revenue
+  children:
+  - id: s-enterprise-horizontal-applications
+    name: Enterprise Horizontal Applications
+    description: Cross-industry AI software transforming software engineering, knowledge work, customer operations, and
+      revenue teams across every enterprise.
+    attributes:
+      drivers:
+      - Seat-based to outcome-based pricing shift
+      - Incumbent SaaS bundling vs. AI-native startups
+      - Deep integration into enterprise workflows
+      - Quantifiable labor productivity gains
+    children:
+    - id: f-ai-software-engineering-and-devops
+      name: AI Software Engineering & DevOps
+      description: AI-native IDEs, autonomous coding agents, and automated QA/SecOps platforms accelerating the entire software
+        development lifecycle.
+      attributes:
+        drivers:
+        - Highest immediate enterprise ROI
+        - Codebase-wide context understanding
+        - Autonomous PR, testing & bug-fix loops
+        - Security & IP indemnification
+        subsegments:
+        - name: AI-Native IDEs & Autonomous Coding Agents
+          description: Developer environments and background agents capable of planning features, editing multi-file repositories,
+            and resolving GitHub issues.
+          drivers:
+          - 2x–5x developer velocity gains
+          - Repo-scale semantic indexing
+          - Terminal & CI/CD sandbox execution
+          - Enterprise codebase privacy
+          children:
+          - name: AI-Native Code Editors (Cursor / Windsurf)
+            description: Next-generation IDEs deeply integrating multi-file agentic editing, tab-autocomplete, and inline
+              chat directly into the developer workflow.
+            drivers:
+            - Sub-200ms tab-completion latency
+            - Multi-model flexibility (Claude/GPT/o-series)
+            - Bottom-up developer viral adoption
+            - Enterprise seat & usage expansion
+          - name: Autonomous Background Software Agents
+            description: Asynchronous engineering agents assigned directly to Jira tickets or legacy migrations that write,
+              test, and submit pull requests autonomously.
+            drivers:
+            - Legacy COBOL/Java modernization ROI
+            - Automated unit & integration test passing
+            - Human code-review bottleneck management
+            - Compute-per-task vs. engineer cost
+        - name: Automated QA, SecOps & SRE Agents
+          description: AI agents that autonomously generate end-to-end tests, triage security vulnerabilities, and resolve
+            production cloud incidents.
+          drivers:
+          - Alert-fatigue elimination in SOC/SRE
+          - Mean-Time-to-Resolution (MTTR) cuts
+          - AI-generated code increasing bug volume
+          - Automated patch verification
+          children:
+          - name: Autonomous SRE & Incident-Response Agents
+            description: On-call AI agents that correlate logs, metrics, and recent deployments to diagnose root causes
+              and execute safe rollbacks in minutes.
+            drivers:
+            - 24/7 downtime cost avoidance
+            - Deep Datadog/PagerDuty/K8s integration
+            - Human-approved remediation guardrails
+            - Complex microservice topology mapping
+          - name: AI AppSec & Autonomous Penetration Testing
+            description: Continuous security agents that discover zero-day logic flaws, auto-patch vulnerable dependencies,
+              and simulate adversarial attacks.
+            drivers:
+            - Rising AI-assisted cyber threats
+            - Shift-left PR vulnerability blocking
+            - SOC analyst talent shortages
+            - Compliance audit automation
+      others:
+      - Cursor (Anysphere)
+      - Cognition
+      companies:
+      - ticker: GTLB
+        name: GitLab
+        share: 1.0
+      - ticker: TEAM
+        name: Atlassian
+        share: 0.6
+      - ticker: MSFT
+        name: Microsoft
+        share: 0.03
+      - ticker: DDOG
+        name: Datadog
+        share: 0.1
+      - ticker: FROG
+        name: JFrog
+        share: 1.0
+    - id: f-workplace-productivity-cx
+      name: Workplace Productivity, CX & Revenue AI
+      description: Enterprise knowledge copilots, autonomous customer-support voice/chat agents, and AI-driven sales and
+        marketing orchestration.
+      attributes:
+        drivers:
+        - Per-resolution outcome pricing
+        - Enterprise knowledge graph grounding
+        - Voice AI human-parity breakthroughs
+        - CRM & ERP system-of-record integration
+        subsegments:
+        - name: Enterprise Knowledge & Office Copilots
+          description: Unified workplace search and document/spreadsheet/email copilots embedded across Microsoft 365, Google
+            Workspace, and enterprise search.
+          drivers:
+          - Distribution power of incumbent suites
+          - Cross-app enterprise search (Glean)
+          - Employee adoption & daily active usage
+          - Permission-aware data governance
+          children:
+          - name: Productivity Suite Copilots
+            description: Native AI assistants embedded in email, docs, slides, and spreadsheets automating drafting, financial
+              modeling, and meeting synthesis.
+            drivers:
+            - Zero-friction incumbent distribution
+            - Enterprise license uplift ($20–$30/seat)
+            - Deep spreadsheet & formula accuracy
+            - Organizational change management
+          - name: Enterprise AI Search & Work Assistants
+            description: Cross-silo RAG and agent platforms unifying Slack, Confluence, Salesforce, and Drive into a single
+              permissioned company brain.
+            drivers:
+            - Eliminating knowledge-worker search time
+            - 100+ native enterprise connectors
+            - Strict real-time ACL enforcement
+            - Custom departmental agent builders
+        - name: Autonomous Customer Support & Revenue Agents
+          description: Omnichannel voice/chat support agents resolving 70%+ of tier-1/2 tickets end-to-end, alongside AI
+            SDRs and marketing personalization.
+          drivers:
+          - Direct BPO & call-center cost replacement
+          - Real-time voice latency & empathy
+          - Backend ERP/billing action execution
+          - Outcome-based ($1/resolution) billing
+          children:
+          - name: Autonomous Voice & Chat CX Agents
+            description: End-to-end customer service agents capable of authenticating users, processing refunds, and resolving
+              complex billing issues via phone or chat.
+            drivers:
+            - 60–80% autonomous resolution rates
+            - Sub-500ms natural voice turn-taking
+            - Zero-hallucination policy adherence
+            - Seamless human-agent escalation
+          - name: AI Sales Development & Marketing Agents
+            description: Autonomous GTM agents researching accounts, personalizing outreach, qualifying inbound leads, and
+              optimizing ad creatives in real time.
+            drivers:
+            - Pipeline conversion rate uplift
+            - CRM hygiene & automated call coaching
+            - Dynamic hyper-personalized ad creative
+            - Deliverability & anti-spam compliance
+      companies:
+      - ticker: CRM
+        name: Salesforce
+        share: 0.95
+      - ticker: NOW
+        name: ServiceNow
+        share: 0.95
+      - ticker: ADBE
+        name: Adobe
+        share: 0.35
+      - ticker: HUBS
+        name: HubSpot
+        share: 1.0
+      - ticker: PLTR
+        name: Palantir
+        share: 1.0
+      - ticker: WDAY
+        name: Workday
+        share: 1.0
+  - id: s-enterprise-vertical-applications
+    name: Enterprise Vertical Applications
+    description: Deeply specialized AI solutions built for high-stakes regulated industries—healthcare, life sciences, financial
+      services, and legal.
+    attributes:
+      drivers:
+      - Domain-specific accuracy & zero-error tolerance
+      - Proprietary vertical data & workflow moats
+      - FDA, SEC, & bar regulatory frameworks
+      - High ACV & multi-year enterprise stickiness
+    children:
+    - id: f-healthcare-and-ai-life-sciences
+      name: Healthcare & AI Life Sciences
+      description: Clinical documentation scribes, diagnostic imaging AI, and generative AI platforms accelerating drug
+        discovery and clinical trials.
+      attributes:
+        drivers:
+        - Clinician burnout & staffing shortages
+        - R&D cost per approved drug ($2B+)
+        - HIPAA & FDA SaMD regulatory clearance
+        - EHR (Epic/Cerner) integration moats
+        subsegments:
+        - name: AI Clinical Workflows & Diagnostics
+          description: Ambient clinical scribes, prior-authorization automation, and radiology/pathology AI systems embedded
+            directly into hospital workflows.
+          drivers:
+          - Immediate physician time savings (2h/day)
+          - Health-system revenue-cycle ROI
+          - Reimbursement & CPT code coverage
+          - Zero-hallucination clinical safety
+          children:
+          - name: Ambient Clinical Scribes & Coding AI
+            description: Voice-AI systems that listen to doctor-patient visits and automatically generate structured EHR
+              notes, orders, and billing codes.
+            drivers:
+            - Rapid health-system enterprise rollouts
+            - Deep bidirectional Epic EHR integration
+            - Medical-coding accuracy & denial reduction
+            - Multilingual patient-visit support
+          - name: AI Medical Imaging & Pathology
+            description: FDA-cleared computer-vision models detecting cancers, strokes, and anomalies in CT, MRI, and digital
+              pathology slides.
+            drivers:
+            - Radiologist workload & backlog growth
+            - FDA 510(k) & De Novo clearances
+            - Hospital PACS workflow integration
+            - Proven clinical outcome improvements
+        - name: AI Drug Discovery & Clinical Trials
+          description: Generative biology platforms designing novel therapeutics and AI trial-matching engines slashing
+            clinical development timelines.
+          drivers:
+          - Cutting preclinical timelines by 50%
+          - Closed-loop automated wet-lab robotics
+          - Pharma milestone & royalty partnerships
+          - Clinical trial patient recruitment speed
+          children:
+          - name: Generative Therapeutics & Biologics AI
+            description: End-to-end AI biotech platforms generating de novo antibodies, peptides, and small molecules optimized
+              for binding, safety, and manufacturability.
+            drivers:
+            - First AI-designed drugs in Phase II/III
+            - Proprietary high-throughput assay data
+            - Multi-target undruggable protein access
+            - Big-pharma M&A & licensing deals
+          - name: AI Clinical Trial Design & Recruitment
+            description: Platforms analyzing EHR and genomic records to optimize trial protocols, identify eligible patients,
+              and generate synthetic control arms.
+            drivers:
+            - 80% of trials delayed by recruitment
+            - FDA acceptance of digital twins/controls
+            - Automated regulatory submission drafting
+            - CRO margin & timeline compression
+      companies:
+      - ticker: VEEV
+        name: Veeva Systems
+        share: 1.0
+      - ticker: TEM
+        name: Tempus AI
+        share: 1.0
+      - ticker: RXRX
+        name: Recursion Pharmaceuticals
+        share: 1.0
+      - ticker: SDGR
+        name: Schrodinger
+        share: 1.0
+      - ticker: DOCS
+        name: Doximity
+        share: 1.0
+    - id: f-financial-services-and-legal-ai
+      name: Financial Services & Legal AI
+      description: AI platforms for institutional investment research, quantitative trading, fraud detection, contract review,
+        and legal litigation workflows.
+      attributes:
+        drivers:
+        - High billable-hour & analyst leverage
+        - Strict auditability & source citations
+        - SEC/FINRA & data-residency compliance
+        - Proprietary financial & legal datasets
+        subsegments:
+        - name: Institutional Finance & Risk AI
+          description: AI research analysts, automated underwriting/compliance engines, and real-time transaction fraud-detection
+            models.
+          drivers:
+          - Alpha generation & research speed
+          - Real-time payment fraud reduction
+          - Automated KYC/AML compliance costs
+          - Zero-data-retention security guarantees
+          children:
+          - name: AI Financial Research & Deal Copilots
+            description: Specialized research agents synthesizing SEC filings, earnings transcripts, and expert calls into
+              financial models and investment memos.
+            drivers:
+            - Cell-level audit trails & citations
+            - Integration with Bloomberg/FactSet/Excel
+            - Private equity & IB analyst leverage
+            - Strict MNPI & information-barrier rules
+          - name: AI Underwriting, Fraud & AML Engines
+            description: Real-time ML and agentic investigation systems scoring credit/insurance risk and flagging complex
+              money-laundering networks.
+            drivers:
+            - Milliseconds-latency payment scoring
+            - 80% reduction in false-positive AML alerts
+            - Explainability for credit regulators
+            - Rising synthetic-identity deepfake fraud
+        - name: Legal AI & Contract Intelligence
+          description: Domain-specific legal workspaces automating M&A due diligence, contract redlining, regulatory compliance,
+            and litigation discovery.
+          drivers:
+          - AmLaw 100 & corporate GC adoption
+          - Citation accuracy & zero hallucination
+          - DMS (iManage/NetDocuments) integration
+          - Shift from billable hours to fixed fees
+          children:
+          - name: AI Legal Research & Litigation Platforms
+            description: Specialized legal AI suites (e.g., Harvey, CoCounsel) grounded in verified case law and statutes
+              for brief drafting and e-discovery.
+            drivers:
+            - Verified primary-law database licensing
+            - Multi-thousand-document discovery scale
+            - Law firm partner-level quality bars
+            - Client confidentiality & zero retention
+          - name: Autonomous Contract Lifecycle (CLM) AI
+            description: In-house corporate legal agents that automatically redline NDAs, MSAs, and vendor agreements against
+              company playbooks.
+            drivers:
+            - Accelerating enterprise sales deal cycles
+            - Playbook-driven deterministic guardrails
+            - Native Microsoft Word & CRM integration
+            - Reducing outside-counsel spend
+      companies:
+      - ticker: UPST
+        name: Upstart
+        share: 1.0
+      - ticker: AFRM
+        name: Affirm
+        share: 1.0
+      - ticker: INTU
+        name: Intuit
+        share: 1.0
+      - ticker: FICO
+        name: Fair Isaac
+        share: 1.0
+      - ticker: TRI
+        name: Thomson Reuters
+        share: 0.9
+  - id: s-consumer-ai-and-digital-media
+    name: Consumer AI & Digital Media
+    description: Mass-market AI assistants, conversational search engines, personalized tutors, and generative video, gaming,
+      and creator media platforms.
+    attributes:
+      drivers:
+      - Billion-user distribution & habit formation
+      - Ad-supported vs. $20/mo subscription ARPU
+      - Inference cost per free user
+      - Personalization & long-term user memory
+    children:
+    - id: f-ai-assistants-search
+      name: AI Assistants, Search & Personalization
+      description: General-purpose consumer AI companions, citation-backed answer engines, and adaptive AI education/health
+        tutors.
+      attributes:
+        drivers:
+        - Shift from 10 blue links to direct answers
+        - Shopping & agentic commerce take-rates
+        - Voice-first & mobile-native UX
+        - Cross-session personal memory
+        subsegments:
+        - name: Consumer AI Assistants & Answer Engines
+          description: Mass-market conversational platforms (ChatGPT, Gemini, Perplexity, Meta AI) handling search, shopping,
+            travel, and daily life tasks.
+          drivers:
+          - Weekly active user (WAU) retention
+          - Live web-index freshness & grounding
+          - Sponsored answer & commerce monetization
+          - OS & browser default placement
+          children:
+          - name: Conversational AI Answer Engines
+            description: Real-time search-grounded AI interfaces synthesizing web sources into concise, cited answers and
+              interactive product comparisons.
+            drivers:
+            - Query latency & live index quality
+            - Publisher revenue-sharing models
+            - Disruption of traditional search ads
+            - Deep-research multi-step synthesis
+          - name: Personal Agentic Commerce Assistants
+            description: Consumer AI agents that autonomously compare products, book travel, manage calendars, and execute
+              checkout transactions.
+            drivers:
+            - Merchant API & payment-rail integration
+            - User trust & spending guardrails
+            - Affiliate & transaction take-rate economics
+            - Personal preference memory graphs
+        - name: AI Education & Personal Companions
+          description: Adaptive 1-on-1 AI tutors for STEM/languages and emotionally intelligent voice/chat companions for
+            coaching and wellness.
+          drivers:
+          - Proven learning-outcome acceleration
+          - Gamified daily retention loops
+          - Youth safety & parental controls
+          - Low-cost subscription affordability
+          children:
+          - name: Adaptive 1-on-1 AI Tutors
+            description: Multimodal Socratic tutors (e.g., Duolingo Max, Khanmigo) guiding students step-by-step through
+              math, coding, and language mastery.
+            drivers:
+            - Voice & whiteboard visual interaction
+            - Curriculum alignment & pedagogy
+            - School district & consumer B2C reach
+            - Personalized mastery tracking
+          - name: Social & Wellness AI Companions
+            description: Persistent conversational personas providing language practice, executive coaching, and interactive
+              entertainment.
+            drivers:
+            - Long-term episodic memory depth
+            - Expressive real-time voice synthesis
+            - Safety, age-gating & mental-health guardrails
+            - High session-time engagement
+      companies:
+      - ticker: GOOGL
+        name: Alphabet
+        share: 0.6
+      - ticker: META
+        name: Meta Platforms
+        share: 0.95
+      - ticker: AMZN
+        name: Amazon
+        share: 0.1
+      - ticker: AAPL
+        name: Apple
+        share: 0.2
+      - ticker: MSFT
+        name: Microsoft
+        share: 0.25
+      - ticker: DUOL
+        name: Duolingo
+        share: 1.0
+      - ticker: SOUN
+        name: SoundHound AI
+        share: 1.0
+    - id: f-generative-media-entertainment
+      name: Generative Media, Entertainment & Gaming
+      description: AI-native studios and creator tools transforming video production, advertising, music, and interactive
+        3D gaming.
+      attributes:
+        drivers:
+        - 10x–100x reduction in content production cost
+        - Director-level granular creative control
+        - Hollywood/label IP licensing deals
+        - Real-time interactive world rendering
+        subsegments:
+        - name: AI Video, Audio & Creative Suites
+          description: Creator and studio platforms generating broadcast-quality video, visual effects, voiceovers, and
+            commercial ad campaigns.
+          drivers:
+          - Character & scene consistency across shots
+          - Lip-sync & multi-language dubbing
+          - Integration into Adobe/NLE pipelines
+          - Brand-safe copyright indemnification
+          children:
+          - name: AI Film, VFX & Ad-Production Studios
+            description: End-to-end generative video and VFX suites (Runway, Sora, Veo, Kling) enabling small teams to produce
+              studio-grade commercials and films.
+            drivers:
+            - Camera motion & physics controllability
+            - 4K upscaling & temporal stability
+            - Performance-marketing ad creative ROI
+            - Guild & studio licensing agreements
+          - name: AI Music, Dubbing & Audio Production
+            description: Platforms generating studio-quality music stems, sound effects, and emotion-preserving multilingual
+              dubbing for global media.
+            drivers:
+            - Global streaming localization speed
+            - Record-label licensing & royalty splits
+            - Stem-level editing & DAW integration
+            - Creator-economy monetization
+        - name: AI-Native Gaming & 3D Worlds
+          description: Generative 3D asset pipelines, autonomous NPCs with dynamic dialogue, and real-time neural game engines.
+          drivers:
+          - AAA game development cost inflation
+          - Real-time 60fps neural rendering
+          - Emergent unscripted NPC gameplay
+          - UGC platform (Roblox/Fortnite) integration
+          children:
+          - name: Generative 3D Asset & World Builders
+            description: Tools converting text or sketches into rigged, textured 3D meshes and playable game levels in minutes
+              instead of weeks.
+            drivers:
+            - Clean polygon topology & UV unwrapping
+            - Unity & Unreal Engine native plugins
+            - Indie & UGC creator productivity
+            - Consistent art-style locking
+          - name: Autonomous NPCs & Neural Game Engines
+            description: In-game AI characters with persistent memory and real-time voice, plus world-model engines generating
+              interactive frames on the fly.
+            drivers:
+            - Ultra-low inference cost per player-hour
+            - Sub-300ms NPC voice/action response
+            - On-device GPU/NPU local execution
+            - Guardrails keeping NPCs in-lore
+      companies:
+      - ticker: ADBE
+        name: Adobe
+        share: 0.6
+      - ticker: RBLX
+        name: Roblox
+        share: 1.0
+      - ticker: U
+        name: Unity Software
+        share: 1.0
+      - ticker: APP
+        name: AppLovin
+        share: 1.0
+      - ticker: SPOT
+        name: Spotify
+        share: 1.0
+  - id: s-physical-ai-and-autonomous-systems
+    name: Physical AI & Autonomous Systems
+    description: Embodied AI systems that perceive, reason, and act safely in the physical world—spanning autonomous vehicles,
+      humanoid/industrial robotics, and defense drones.
+    attributes:
+      drivers:
+      - End-to-end VLA & world-model breakthroughs
+      - Global demographic & physical labor shortages
+      - Actuator, battery & sensor cost deflation
+      - Safety certification & liability frameworks
+    children:
+    - id: f-autonomous-vehicles-and-mobility
+      name: Autonomous Vehicles & Mobility
+      description: L4 urban robotaxis, consumer L2+/L3 supervised autonomy, and autonomous long-haul freight trucks.
+      attributes:
+        drivers:
+        - Cost-per-mile vs. human rideshare
+        - End-to-end neural driving stacks
+        - Municipal & federal AV permitting
+        - Fleet utilization & depot operations
+        subsegments:
+        - name: Urban Robotaxis & Consumer ADAS
+          description: Driverless ride-hailing fleets (Waymo, Baidu) and vision-based consumer supervised-driving systems
+            scaling across major cities.
+          drivers:
+          - Superhuman safety statistics (10x fewer crashes)
+          - Sensor-suite BOM cost reduction
+          - High-definition mapless generalization
+          - Ride-hail network partnerships
+          children:
+          - name: L4 Commercial Robotaxi Fleets
+            description: Fully driverless urban mobility networks operating 24/7 commercial passenger service with remote
+              fleet-assistance oversight.
+            drivers:
+            - Sensor & compute BOM (<$15k/vehicle)
+            - Multi-city expansion speed
+            - 24/7 charging & cleaning depot ops
+            - Public trust & city regulator approvals
+          - name: Consumer L2+/L3 End-to-End Autonomy
+            description: Software-defined passenger vehicles running neural point-to-point driving stacks trained on billions
+              of fleet-video miles.
+            drivers:
+            - High-margin recurring FSD subscriptions
+            - Fleet data flywheel for edge cases
+            - In-vehicle inference compute headroom
+            - OEM software-defined vehicle transitions
+        - name: Autonomous Freight & Logistics
+          description: Driverless Class-8 highway trucks and autonomous yard/port vehicles addressing long-haul driver shortages
+            and 24/7 freight movement.
+          drivers:
+          - Long-haul truck driver shortages
+          - 20+ hour/day asset utilization
+          - Structured highway ODD simplicity
+          - Shipper & carrier safety validation
+          children:
+          - name: Autonomous Highway Trucking
+            description: L4 hub-to-hub autonomous semi-trucks hauling freight across Sunbelt interstate corridors with long-range
+              LiDAR and radar.
+            drivers:
+            - Driver-out commercial lane launches
+            - 400m+ long-range perception reliability
+            - OEM truck-platform factory integration
+            - Fuel-efficiency & insurance savings
+          - name: Autonomous Yard, Port & Mining Vehicles
+            description: Driverless terminal tractors, haul trucks, and agricultural equipment operating inside geofenced
+              industrial sites.
+            drivers:
+            - Private-property regulatory freedom
+            - Immediate 24/7 shift-labor ROI
+            - Harsh-weather sensor ruggedization
+            - Fleet orchestration software
+      others:
+      - Waymo (in Alphabet)
+      - Baidu Apollo
+      - Pony.ai
+      - WeRide
+      companies:
+      - ticker: TSLA
+        name: Tesla
+        share: 0.75
+      - ticker: UBER
+        name: Uber
+        share: 1.0
+      - ticker: MBLY
+        name: Mobileye Global
+        share: 1.0
+      - ticker: LYFT
+        name: Lyft
+        share: 1.0
+      - ticker: AUR
+        name: Aurora Innovation
+        share: 1.0
+    - id: f-humanoid-industrial-robotics
+      name: Humanoid, Industrial Robotics & Defense
+      description: General-purpose humanoid robots, AI-guided warehouse/factory manipulators, and autonomous defense/industrial
+        drone swarms.
+      attributes:
+        drivers:
+        - Dexterous manipulation & tactile sensing
+        - Bill-of-materials target (<$25k/humanoid)
+        - Manufacturing & warehouse labor gaps
+        - Asymmetric defense autonomy budgets
+        subsegments:
+        - name: Humanoid & Warehouse Robotics
+          description: Bipedal general-purpose robots and mobile manipulators performing unstructured picking, assembly,
+            and logistics tasks.
+          drivers:
+          - VLA policy generalization to new tasks
+          - Precision harmonic/planetary actuator cost
+          - Battery runtime (4–8+ hours) & hot-swap
+          - Human-safe collaborative force limits
+          children:
+          - name: General-Purpose Humanoid Robots
+            description: Human-form bipedal robots designed to operate inside existing factories, warehouses, and eventually
+              homes without facility retrofits.
+            drivers:
+            - Dexterous 5-fingered hand reliability
+            - Sim-to-real training velocity (Isaac/Genesis)
+            - Automotive & logistics pilot conversions
+            - RaaS (Robotics-as-a-Service) economics
+          - name: AI Warehouse & Factory Manipulators
+            description: Vision-guided robotic arms and autonomous mobile robots (AMRs) handling high-mix SKU picking, palletizing,
+              and precision assembly.
+            drivers:
+            - E-commerce fulfillment speed & labor cost
+            - Zero-shot grasping of deformable items
+            - Sub-18-month factory payback periods
+            - Fleet-wide multi-robot coordination
+        - name: Autonomous Defense & Industrial Drones
+          description: GPS-denied autonomous aerial/maritime drones and AI command-and-control platforms for defense, infrastructure
+            inspection, and agriculture.
+          drivers:
+          - Modern asymmetric warfare doctrine
+          - GPS-denied visual-inertial navigation
+          - Low-cost attritable swarm economics
+          - Human-on-the-loop ethical rules
+          children:
+          - name: Autonomous Defense & Swarm Systems
+            description: Attritable unmanned aerial, surface, and undersea vehicles executing coordinated reconnaissance
+              and defense missions in contested environments.
+            drivers:
+            - Electronic-warfare & jamming resilience
+            - On-board edge AI target recognition
+            - Rapid software-defined hardware iteration
+            - Allied defense procurement budgets
+          - name: Industrial Inspection & Delivery Drones
+            description: Autonomous BVLOS drones inspecting power lines, solar farms, and pipelines or executing rapid last-mile
+              medical/retail deliveries.
+            drivers:
+            - FAA Part 108 BVLOS regulatory clarity
+            - Automated drone-in-a-box charging nests
+            - Thermal/LiDAR anomaly detection AI
+            - Replacing hazardous human inspections
+      others:
+      - Fanuc
+      - ABB Robotics
+      - Figure
+      - Anduril
+      companies:
+      - ticker: ISRG
+        name: Intuitive Surgical
+        share: 1.0
+      - ticker: ROK
+        name: Rockwell Automation
+        share: 1.0
+      - ticker: TER
+        name: Teradyne
+        share: 0.15
+      - ticker: ZBRA
+        name: Zebra
+        share: 1.0
+      - ticker: SYM
+        name: Symbotic
+        share: 1.0

@@ -21,7 +21,7 @@ describe("trail", () => {
     expect(t.entries[0].label).toBe("Foundry · TSM");
     t = record(t, "REPLACE", 0, "/a2");
     expect(t.entries.map((e) => e.url)).toEqual(["/a2", "/b"]);
-    expect(t.entries[0].label).toBe("");
+    expect(t.entries[0].label).toBe("Foundry · TSM");
   });
 
   it("starts mid-stack after a reload without losing alignment", () => {

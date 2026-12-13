@@ -19,7 +19,18 @@ def fact(val, end, start=None, form="10-K", filed=None, accn="0000000000-25-0000
 def company_facts(years: dict[int, dict[str, float]], taxonomy: str = "us-gaap", unit: str = "USD") -> dict:
     """Minimal XBRL companyfacts JSON: {year: {concept: value}}; flows span the calendar year."""
     out: dict = {"facts": {taxonomy: {}}}
-    flows_hint = ("Revenue", "Profit", "Cost", "Income", "Payments", "Purchase")
+    flows_hint = (
+        "Revenue",
+        "Profit",
+        "Cost",
+        "Income",
+        "Payments",
+        "Purchase",
+        "Expense",
+        "Compensation",
+        "NetCash",
+        "Depreciation",
+    )
     for y, concepts in years.items():
         for concept, val in concepts.items():
             is_flow = any(h in concept for h in flows_hint)
@@ -39,6 +50,7 @@ def con():
     c = db.connect(":memory:")
     for ch in chains.load_dir(DATA / "chains"):
         chains.store(c, ch)
+    chains.load_fx(c, DATA / "fx.yaml")
     ingest.load_sample(c, DATA / "sample" / "observations.csv")
     yield c
     c.close()

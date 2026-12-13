@@ -10,6 +10,7 @@ backend/data/cache/
 # Web
 web/node_modules/
 web/dist/
+web/dist-static/
 *.tsbuildinfo
 # Local settings
 .env

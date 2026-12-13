@@ -26,6 +26,25 @@ EXTRA_FLOWS: dict[str, list[str]] = {
         "ifrs-full:CostOfSales",
     ],
     "capex_alt": ["us-gaap:PaymentsToAcquireProductiveAssets"],
+    # Total revenue including lease income; finkit prefers contract revenue (ASC 606), which leaves out the
+    # rental income of lessors such as tower and data center REITs. See normalize().
+    "revenues_total": ["us-gaap:Revenues", "us-gaap:RevenuesNetOfInterestExpense"],
+    "rd_expense": [
+        "us-gaap:ResearchAndDevelopmentExpense",
+        "us-gaap:ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost",
+        "ifrs-full:ResearchAndDevelopmentExpense",
+    ],
+    "sbc": ["us-gaap:ShareBasedCompensation", "us-gaap:AllocatedShareBasedCompensationExpense"],
+    "operating_cash_flow": [
+        "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+        "us-gaap:NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+        "ifrs-full:CashFlowsFromUsedInOperatingActivities",
+    ],
+    "depreciation_alt": [
+        "us-gaap:Depreciation",
+        "us-gaap:DepreciationAmortizationAndAccretionNet",
+        "ifrs-full:DepreciationAndAmortisationExpense",
+    ],
 }
 EXTRA_INSTANTS: dict[str, list[str]] = {
     "receivables": [
@@ -127,6 +146,111 @@ def owc_pct_revenue(items: Items, end: date) -> Result | None:
     return _ratio(ar.val + inventory - ap.val, [ar, *inv_facts, ap], rev)
 
 
+def _prior(items: Items, key: str, end: date) -> xbrl.Fact | None:
+    """The fact for the fiscal year before `end` (a year end 300 to 430 days earlier)."""
+    return next((f for e, f in items.get(key, {}).items() if 300 <= (end - e).days <= 430), None)
+
+
+def revenue_growth(items: Items, end: date) -> Result | None:
+    rev, prev = _get(items, "revenue", end), _prior(items, "revenue", end)
+    if not (rev and prev) or prev.val <= 0 or rev.unit != prev.unit:
+        return None
+    return Result(rev.val / prev.val - 1, None, (rev, prev))
+
+
+def rd_pct_revenue(items: Items, end: date) -> Result | None:
+    rev, rd = _get(items, "revenue", end), _get(items, "rd_expense", end)
+    return _ratio(rd.val, [rd], rev) if rev and rd else None
+
+
+def sbc_pct_revenue(items: Items, end: date) -> Result | None:
+    rev, sbc = _get(items, "revenue", end), _get(items, "sbc", end)
+    return _ratio(sbc.val, [sbc], rev) if rev and sbc else None
+
+
+def fcf_margin(items: Items, end: date) -> Result | None:
+    """(Operating cash flow - capex) / revenue."""
+    rev, ocf = _get(items, "revenue", end), _get(items, "operating_cash_flow", end)
+    capex = _get(items, "capex", end) or _get(items, "capex_alt", end)
+    return _ratio(ocf.val - abs(capex.val), [ocf, capex], rev) if rev and ocf and capex else None
+
+
+def _depreciation(items: Items, end: date) -> xbrl.Fact | None:
+    return _get(items, "depreciation_amortization", end) or _get(items, "depreciation_alt", end)
+
+
+def capex_to_depreciation(items: Items, end: date) -> Result | None:
+    capex = _get(items, "capex", end) or _get(items, "capex_alt", end)
+    da = _depreciation(items, end)
+    if not (capex and da) or da.val <= 0:
+        return None
+    return Result(abs(capex.val) / da.val, None, (capex, da))
+
+
+def inventory_days(items: Items, end: date) -> Result | None:
+    """Year-end inventory / cost of revenue x 365. None for companies that report no inventory."""
+    rev, inv = _get(items, "revenue", end), _get(items, "inventory", end)
+    if not (rev and inv):
+        return None
+    if cost := _get(items, "cost_of_revenue", end):
+        cogs, facts = cost.val, [inv, cost]
+    elif gp := _get(items, "gross_profit", end):
+        cogs, facts = rev.val - gp.val, [inv, gp, rev]
+    else:
+        return None
+    return Result(inv.val / cogs * 365, "days", tuple(facts)) if cogs > 0 else None
+
+
+def _debt(items: Items, end: date) -> tuple[Decimal, list[xbrl.Fact]] | None:
+    """Total financial debt: reported total, else non-current plus current; plus short-term borrowings."""
+    if total := _get(items, "long_term_debt_total", end):
+        parts = [total]
+    else:
+        parts = [f for k in ("long_term_debt_noncurrent", "debt_current") if (f := _get(items, k, end))]
+    if cp := _get(items, "commercial_paper", end):
+        parts.append(cp)
+    if not parts:
+        return None
+    return sum((f.val for f in parts), Decimal(0)), parts
+
+
+TAX_DEFAULT = Decimal("0.21")
+
+
+def roic(items: Items, end: date) -> Result | None:
+    """Operating income after tax / (debt + equity - cash) at year end.
+
+    The tax rate is the year's effective rate (income tax / pretax income), kept within 0-35%; 21% when
+    it cannot be computed. Companies with no reported debt count as debt-free."""
+    oi, eq = _get(items, "operating_income", end), _get(items, "book_equity", end)
+    if not (oi and eq):
+        return None
+    tax, pre = _get(items, "income_tax", end), _get(items, "pretax_income", end)
+    rate = tax.val / pre.val if tax and pre and pre.val > 0 else TAX_DEFAULT
+    rate = min(max(rate, Decimal(0)), Decimal("0.35"))
+    debt, dfacts = _debt(items, end) or (Decimal(0), [])
+    cash = _get(items, "cash", end)
+    invested = debt + eq.val - (cash.val if cash else 0)
+    if invested <= 0:
+        return None
+    facts = [oi, eq, *dfacts, *(f for f in (cash, tax, pre) if f)]
+    return Result(oi.val * (1 - rate) / invested, None, tuple(facts))
+
+
+def net_debt_ebitda(items: Items, end: date) -> Result | None:
+    """(Debt - cash - short-term investments) / (operating income + depreciation and amortization)."""
+    oi, da = _get(items, "operating_income", end), _depreciation(items, end)
+    if not (oi and da):
+        return None
+    ebitda = oi.val + da.val
+    if ebitda <= 0:
+        return None
+    debt, dfacts = _debt(items, end) or (Decimal(0), [])
+    liquid = [f for k in ("cash", "marketable_securities") if (f := _get(items, k, end))]
+    net = debt - sum((f.val for f in liquid), Decimal(0))
+    return Result(net / ebitda, "x", (oi, da, *dfacts, *liquid))
+
+
 REGISTRY: list[Metric] = [
     Metric(
         "gross_margin",
@@ -167,6 +291,86 @@ REGISTRY: list[Metric] = [
         owc_pct_revenue,
         None,
         axis=(-0.15, 0.6),
+    ),
+    Metric(
+        "revenue_growth",
+        "Revenue growth",
+        "Growth",
+        "ratio",
+        "Revenue / prior fiscal year revenue - 1",
+        revenue_growth,
+        True,
+        axis=(-0.3, 1.0),
+    ),
+    Metric(
+        "rd_pct_revenue",
+        "R&D % of revenue",
+        "R&D",
+        "ratio",
+        "Research and development expense / revenue",
+        rd_pct_revenue,
+        None,
+        axis=(0, 0.4),
+    ),
+    Metric(
+        "inventory_days",
+        "Inventory days",
+        "Inv. days",
+        "days",
+        "Year-end inventory / cost of revenue x 365",
+        inventory_days,
+        False,
+        axis=(0, 250),
+    ),
+    Metric(
+        "fcf_margin",
+        "Free cash flow margin",
+        "FCF",
+        "ratio",
+        "(Operating cash flow - purchases of PP&E) / revenue",
+        fcf_margin,
+        True,
+        axis=(-0.3, 0.5),
+    ),
+    Metric(
+        "sbc_pct_revenue",
+        "Stock compensation % of revenue",
+        "SBC",
+        "ratio",
+        "Share-based compensation / revenue",
+        sbc_pct_revenue,
+        False,
+        axis=(0, 0.4),
+    ),
+    Metric(
+        "roic",
+        "Return on invested capital",
+        "ROIC",
+        "ratio",
+        "Operating income after tax / (debt + equity - cash) at year end",
+        roic,
+        True,
+        axis=(-0.1, 0.5),
+    ),
+    Metric(
+        "net_debt_ebitda",
+        "Net debt / EBITDA",
+        "ND/EBITDA",
+        "multiple",
+        "(Debt - cash - short-term investments) / (operating income + D&A)",
+        net_debt_ebitda,
+        False,
+        axis=(-2, 6),
+    ),
+    Metric(
+        "capex_to_depreciation",
+        "Capex / depreciation",
+        "Capex/D&A",
+        "multiple",
+        "Purchases of PP&E / depreciation and amortization",
+        capex_to_depreciation,
+        None,
+        axis=(0, 5),
     ),
     Metric(
         "revenue",
@@ -234,8 +438,19 @@ def sync_registry(con, extra: list[dict] | None = None) -> None:
     con.commit()
 
 
+def normalize(items: Items) -> Items:
+    """Use total revenue where a filer reports one larger than its contract revenue (lessors, e.g. REITs)."""
+    rev = dict(items.get("revenue", {}))
+    for end, total in items.get("revenues_total", {}).items():
+        cur = rev.get(end)
+        if total.unit and (cur is None or (total.unit == cur.unit and total.val > cur.val)):
+            rev[end] = total
+    return {**items, "revenue": rev}
+
+
 def compute(items: Items, years: int = 5) -> dict[str, dict[date, Result]]:
     """Every registry metric with a calculator, for the last `years` revenue year-ends."""
+    items = normalize(items)
     ends = sorted(items.get("revenue", {}))[-years:]
     out: dict[str, dict[date, Result]] = {}
     for m in REGISTRY:

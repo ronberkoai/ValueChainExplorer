@@ -5,7 +5,12 @@ level 2, and so on. Every leaf sits at the same depth and lists its key companie
 
 - `metrics:` (chain top level) defines manual metrics, e.g. a market size entered from a report.
 - `data:` on a link or company entry holds manual values: {metric_key: {value, period, source}}.
-- `attributes:` on a link or company holds free-form facts stored as JSON.
+- `attributes:` on a link or company holds free-form facts stored as JSON (e.g. `drivers`, `subsegments`).
+- `share:` on a company entry is the estimated fraction of its revenue that comes from that link (0 to 1).
+  It sizes revenue pools and drives the pure-play test. A company may sit on several leaves; its shares
+  must not add up to more than 1.
+- `others:` on a leaf names leading players with no SEC filings; they are shown without figures.
+- `min_companies:` (chain top level) is the minimum number of companies per leaf (default 5).
 """
 
 from __future__ import annotations
@@ -38,7 +43,9 @@ class Chain:
         return max(link["level"] for link in self.links)
 
 
-def parse(doc: dict[str, Any], *, min_companies: int = MIN_COMPANIES) -> Chain:
+def parse(doc: dict[str, Any], *, min_companies: int | None = None) -> Chain:
+    if min_companies is None:
+        min_companies = int(doc.get("min_companies", MIN_COMPANIES))
     for key in ("id", "name", "links"):
         if key not in doc:
             raise ChainError(f"chain file is missing '{key}'")
@@ -57,6 +64,8 @@ def parse(doc: dict[str, Any], *, min_companies: int = MIN_COMPANIES) -> Chain:
             cos = node.get("companies") or []
             if kids and cos:
                 raise ChainError(f"link '{lid}' has both children and companies; companies go on leaf links")
+            if node.get("others") and kids:
+                raise ChainError(f"link '{lid}': 'others' go on leaf links")
             flat.append(
                 {
                     "id": lid,
@@ -66,7 +75,10 @@ def parse(doc: dict[str, Any], *, min_companies: int = MIN_COMPANIES) -> Chain:
                     "description": node.get("description", ""),
                     "companies": cos,
                     "data": node.get("data") or {},
-                    "attributes": node.get("attributes") or {},
+                    "attributes": {
+                        **(node.get("attributes") or {}),
+                        **({"others": node["others"]} if node.get("others") else {}),
+                    },
                 }
             )
             walk(kids, lid, level + 1)
@@ -86,6 +98,17 @@ def parse(doc: dict[str, Any], *, min_companies: int = MIN_COMPANIES) -> Chain:
             raise ChainError(f"link '{leaf['id']}' lists {len(tickers)} companies; at least {min_companies} needed")
         if len(set(tickers)) != len(tickers):
             raise ChainError(f"link '{leaf['id']}' lists a company twice")
+        for c in leaf["companies"]:
+            share = c.get("share")
+            if share is not None and not (isinstance(share, int | float) and 0 < share <= 1):
+                raise ChainError(f"link '{leaf['id']}': {c['ticker']} share must be a number in (0, 1]")
+    totals: dict[str, float] = {}
+    for leaf in leaves:
+        for c in leaf["companies"]:
+            totals[c["ticker"]] = totals.get(c["ticker"], 0.0) + (c.get("share") or 0.0)
+    over = sorted(t for t, v in totals.items() if v > 1.0001)
+    if over:
+        raise ChainError(f"revenue shares add up to more than 1 for {', '.join(over)}")
     # A link without a description of its own inherits its parent's
     by_id = {link["id"]: link for link in flat}
     for link in flat:
@@ -147,8 +170,8 @@ def store(con: sqlite3.Connection, chain: Chain) -> None:
                 (c["ticker"], c.get("name") or c["ticker"]),
             )
             con.execute(
-                "INSERT INTO membership (ticker, link_id, role) VALUES (?,?,?)",
-                (c["ticker"], link["id"], c.get("role", "key")),
+                "INSERT INTO membership (ticker, link_id, role, share) VALUES (?,?,?,?)",
+                (c["ticker"], link["id"], c.get("role", "key"), c.get("share")),
             )
             _manual_values(con, "company", c["ticker"], c.get("data") or {})
             for k, v in (c.get("attributes") or {}).items():
@@ -156,3 +179,12 @@ def store(con: sqlite3.Connection, chain: Chain) -> None:
                     "INSERT OR REPLACE INTO attribute VALUES ('company',?,?,?)", (c["ticker"], k, json.dumps(v))
                 )
     con.commit()
+
+
+def load_fx(con: sqlite3.Connection, path: str | Path) -> int:
+    """Load annual average FX rates (US dollars per unit) from a YAML file. Returns rows written."""
+    doc = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    rows = [(cur, int(y), float(v), doc.get("source", "")) for cur, by in doc["rates"].items() for y, v in by.items()]
+    con.executemany("INSERT OR REPLACE INTO fx_rate (currency, year, usd, source) VALUES (?,?,?,?)", rows)
+    con.commit()
+    return len(rows)

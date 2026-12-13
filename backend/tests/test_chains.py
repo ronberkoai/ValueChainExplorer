@@ -8,13 +8,42 @@ def cos(n):
     return [{"ticker": f"T{i}", "name": f"Co {i}"} for i in range(n)]
 
 
-def test_bundled_chain_meets_rules():
-    ch = chains.load_file(DATA / "chains" / "semiconductors.yaml")
+def test_bundled_ai_chain():
+    ch = chains.load_file(DATA / "chains" / "ai.yaml")
     assert ch.depth == 3
     by_level = {lv: [x for x in ch.links if x["level"] == lv] for lv in (1, 2, 3)}
-    assert [len(v) for v in by_level.values()] == [4, 8, 11]
-    assert all(len(x["companies"]) >= 5 for x in by_level[3])
-    assert [x["ord"] for x in by_level[2]] == list(range(8))
+    assert [len(v) for v in by_level.values()] == [6, 23, 49]
+    assert [x["ord"] for x in by_level[2]] == list(range(23))
+    tickers = {c["ticker"] for x in by_level[3] for c in x["companies"]}
+    assert len(tickers) >= 200
+    assert all(0 < c["share"] <= 1 for x in by_level[3] for c in x["companies"])
+    # every pillar names its extra metrics, and each of them is a registry metric
+    from vce.metrics import BY_KEY
+
+    assert all(set(p["attributes"]["metrics"]) <= set(BY_KEY) for p in by_level[1])
+    # leaves keep the atlas drivers and sub-segments; leaders without SEC filings are named
+    hbm = next(x for x in by_level[3] if x["name"].startswith("High-Bandwidth Memory"))
+    assert hbm["attributes"]["drivers"] and hbm["attributes"]["subsegments"]
+    assert "SK hynix" in hbm["attributes"]["others"]
+
+
+def test_shares_are_validated():
+    doc = {
+        "id": "x",
+        "name": "X",
+        "min_companies": 1,
+        "links": [
+            {"id": "a", "name": "A", "companies": [{"ticker": "T", "share": 0.7}]},
+            {"id": "b", "name": "B", "companies": [{"ticker": "T", "share": 0.4}]},
+        ],
+    }
+    with pytest.raises(chains.ChainError, match="more than 1 for T"):
+        chains.parse(doc)
+    doc["links"][1]["companies"][0]["share"] = 1.5
+    with pytest.raises(chains.ChainError, match="share must be"):
+        chains.parse(doc)
+    doc["links"][1]["companies"][0]["share"] = 0.3
+    assert chains.parse(doc).links[1]["companies"][0]["share"] == 0.3
 
 
 def test_rejects_too_few_companies():

@@ -1,0 +1,145 @@
+// App shell: top bar, breadcrumb trail of visited pages, exposure settings, and the page outlet.
+// Every page is a URL, so back/forward, bookmarks and the trail work like ordinary browser pages:
+//   /                         market map
+//   /chain/:chainId?link=&co= chain view (the link sets the resolution; level= when only a company is given)
+//   /chain/:chainId/tree      full tree
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
+import { api, type Rules } from "./api";
+import { Breadcrumbs, TopBar } from "./components";
+import * as trail from "./trail";
+import { useData } from "./useData";
+
+export const DEFAULT_RULES: Rules = { pure: 0.5, sig: 0.15 };
+const TRAIL_KEY = "vce.trail";
+const RULES_KEY = "vce.rules";
+
+function load<T>(store: Storage, key: string, fallback: T): T {
+  try {
+    return { ...fallback, ...(JSON.parse(store.getItem(key) || "") as T) };
+  } catch {
+    return fallback;
+  }
+}
+
+type Shell = {
+  chainId: string;
+  rules: Rules;
+  setRules: (r: Rules) => void;
+  setLabel: (label: string) => void;
+  /** resolution shown in the top bar and changed from it; pages register a handler */
+  level: number | null;
+  setLevelControl: (c: { level: number; onLevel: (lv: number) => void } | null) => void;
+};
+const Ctx = createContext<Shell | null>(null);
+export function useShell(): Shell {
+  const s = useContext(Ctx);
+  if (!s) throw new Error("useShell outside the shell");
+  return s;
+}
+
+/** Name this page in the breadcrumb trail. */
+export function usePageLabel(label: string | null | undefined) {
+  const { setLabel } = useShell();
+  useEffect(() => {
+    if (label) setLabel(label);
+  }, [label, setLabel]);
+}
+
+export const chainUrl = (chainId: string, p: { link?: string | null; co?: string | null; level?: number }) => {
+  const q = new URLSearchParams();
+  if (p.link) q.set("link", p.link);
+  if (p.co) q.set("co", p.co);
+  if (p.level && !p.link) q.set("level", String(p.level));
+  const s = q.toString();
+  return `/chain/${chainId}${s ? "?" + s : ""}`;
+};
+
+export default function ShellLayout() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const navType = useNavigationType();
+  const chains = useData("chains", api.chains);
+  const chainId = location.pathname.match(/^\/chain\/([^/]+)/)?.[1] ?? chains.data?.[0]?.id ?? "ai";
+
+  const [rules, setRulesState] = useState<Rules>(() => load(localStorage, RULES_KEY, DEFAULT_RULES));
+  const setRules = useCallback((r: Rules) => {
+    setRulesState(r);
+    try {
+      localStorage.setItem(RULES_KEY, JSON.stringify(r));
+    } catch {
+      /* private mode: the setting lasts for this page */
+    }
+  }, []);
+
+  // Breadcrumb trail, mirrored onto the browser history stack.
+  const [t, setT] = useState<trail.Trail>(() => load(sessionStorage, TRAIL_KEY, trail.empty));
+  const idx = (window.history.state?.idx as number | undefined) ?? 0;
+  // a layout effect, so the entry exists before the page's own (passive) effect names it
+  useLayoutEffect(() => {
+    setT((prev) => trail.record(prev, navType, idx, location.pathname + location.search));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
+  const setLabel = useCallback(
+    (label: string) => setT((prev) => trail.label(prev, (window.history.state?.idx as number | undefined) ?? 0, label)),
+    [],
+  );
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(TRAIL_KEY, JSON.stringify(t));
+    } catch {
+      /* the trail still works for this tab */
+    }
+  }, [t]);
+
+  const [levelControl, setLevelControl] = useState<{ level: number; onLevel: (lv: number) => void } | null>(null);
+  const shell = useMemo<Shell>(
+    () => ({ chainId, rules, setRules, setLabel, level: levelControl?.level ?? null, setLevelControl }),
+    [chainId, rules, setRules, setLabel, levelControl],
+  );
+
+  // "/" focuses search from anywhere
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+      if (e.key === "/" && !typing && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        document.getElementById("search")?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const levels = chains.data?.find((c) => c.id === chainId)?.levels ?? [1, 2, 3];
+  const onTree = location.pathname.endsWith("/tree");
+  return (
+    <Ctx.Provider value={shell}>
+      <TopBar
+        levels={levels}
+        level={levelControl?.level ?? null}
+        onLevel={levelControl?.onLevel}
+        canBack={idx > 0}
+        canForward={idx < t.entries.length - 1}
+        onBack={() => navigate(-1)}
+        onForward={() => navigate(1)}
+        onHome={() => navigate("/")}
+        tree={onTree}
+        onTree={() => (onTree ? navigate(-1) : navigate(`/chain/${chainId}/tree`))}
+        rules={rules}
+        onRules={setRules}
+        onPick={(hit) =>
+          navigate(
+            hit.type === "company"
+              ? chainUrl(hit.chain_id, { co: hit.ticker, level: levelControl?.level ?? 2 })
+              : chainUrl(hit.chain_id, { link: hit.link_id }),
+          )
+        }
+      />
+      <Breadcrumbs trail={t} current={idx} onJump={(pos) => navigate(pos - idx)} />
+      <main>
+        <Outlet />
+      </main>
+    </Ctx.Provider>
+  );
+}
