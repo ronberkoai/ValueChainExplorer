@@ -5,13 +5,13 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 
 ## Commands
 - Backend (from `backend/`): `uv sync` · tests `uv run pytest -q` · lint `uv run ruff check . && uv run ruff format .`
-- Data: `uv run vce load` (chain YAML + sample values) · `SEC_USER_AGENT="Name you@domain" uv run vce ingest`
+- Data: `uv run vce load` (chain YAML + sample values) · `SEC_USER_AGENT="Name you@domain" uv run vce ingest` (then `vce segments`)
 - Serve: `uv run vce serve` (API on :8000, plus `web/dist` when built)
 - Web (from `web/`): `npm install` · dev `npm run dev` (proxies /api to :8000) · `npm test` · `npm run typecheck`
 
 ## Layout
 - `backend/data/chains/ai.yaml` - the AI chain (links as a tree; depth = resolution; companies on leaf links with
-  a revenue `share`; `others` = leaders without SEC filings). `backend/data/fx.yaml` - FX rates.
+  a revenue `share`, and `members` when the share comes from reported segment revenue; `others` = leaders without SEC filings). `backend/data/fx.yaml` - FX rates.
 - `backend/src/vce/metrics.py` - metric registry and XBRL calculators. New data point = new `Metric` entry.
 - `backend/src/vce/db.py` - SQLite schema; values are rows in `observation`, never new columns.
 - `backend/src/vce/queries.py` - read side: revenue pools, core companies (`Rules`), medians, search.

@@ -2,7 +2,8 @@
 # (floors 1-3 are the levels, floors 4-5 are `subsegments`). Segments with `added` are ours.
 #
 # Companies: `share` is the estimated fraction of the company's revenue that comes from this segment
-# (first pass from segment disclosures, to be refined). It drives the revenue pools and the pure-play
+# (first pass from segment disclosures). `members` names the reported segments or products that make up the
+# placement; with filing data loaded (`vce segments`) the share is computed from them instead. It drives the revenue pools and the pure-play
 # test (share >= the user's threshold, 50% by default). `others` names leaders with no SEC filings.
 # Pillar `metrics` lists the extra metrics shown for that pillar, after the common ones.
 id: ai
@@ -167,13 +168,27 @@ links:
       companies:
       - ticker: FCX
         name: Freeport-McMoRan
-        share: 0.8
+        share: 0.845
+        members:
+        - fcx:CopperCathodeMember
+        - fcx:CopperInConcentratesMember
+        - fcx:RefinedCopperProductsMember
+        - fcx:PurchasedCopperMember
+        - fcx:MolybdenumMember
       - ticker: SCCO
         name: Southern Copper
-        share: 0.8
+        share: 0.927
+        members:
+        - scco:CopperMember
+        - scco:MolybdenumMember
+        - scco:ZincMember
+        - scco:OtherMetalsMember
       - ticker: TECK
         name: Teck Resources
-        share: 0.9
+        share: 1.0
+        members:
+        - teck:CopperSegmentMember
+        - teck:ZincSegmentMember
       - ticker: MP
         name: MP Materials
         share: 1.0
@@ -340,13 +355,17 @@ links:
         share: 0.25
       - ticker: SOLS
         name: Solstice Advanced Materials
-        share: 0.3
+        share: 0.282
+        members:
+        - sols:ElectronicSpecialtyMaterialsMember
       - ticker: CC
         name: Chemours
         share: 0.1
       - ticker: MKSI
         name: MKS
-        share: 0.2
+        share: 0.283
+        members:
+        - mksi:ElectronicsAndPackagingMember
   - id: s-advanced-substrates-and-optical
     name: Advanced Substrates & Optical Glass
     description: High-density IC package substrates, glass cores, ultra-low-loss PCB laminates, and specialty optical glass
@@ -489,13 +508,18 @@ links:
       companies:
       - ticker: GLW
         name: Corning
-        share: 0.55
+        share: 0.541
+        members:
+        - glw:OpticalCommunicationsMember
+        - glw:SpecialtyMaterialsProductsMember
       - ticker: TTMI
         name: TTM Technologies
         share: 1.0
       - ticker: ROG
         name: Rogers
-        share: 0.6
+        share: 0.549
+        members:
+        - rog:AdvancedElectronicsSolutionsMember
       - ticker: AXTI
         name: AXT
         share: 1.0
@@ -765,19 +789,27 @@ links:
       companies:
       - ticker: PWR
         name: Quanta Services
-        share: 0.75
+        share: 0.808
+        members:
+        - pwr:ElectricPowerMember
       - ticker: MYRG
         name: MYR Group
-        share: 0.6
+        share: 0.547
+        members:
+        - myrg:TransmissionAndDistributionMember
       - ticker: PRIM
         name: Primoris Services
-        share: 0.35
+        share: 0.355
+        members:
+        - prim:UAndDSegmentMember
       - ticker: AEP
         name: American Electric Power
         share: 1.0
       - ticker: MTZ
         name: MasTec
-        share: 0.3
+        share: 0.292
+        members:
+        - mtz:PowerDeliveryMember
     - id: f-substations-transformers
       name: Substations, Transformers & Switchgear
       description: Dedicated utility-to-campus substations, step-down transformers, and medium-voltage switchgear that condition
@@ -849,13 +881,17 @@ links:
         share: 0.35
       - ticker: HUBB
         name: Hubbell
-        share: 0.6
+        share: 0.628
+        members:
+        - hubb:UtilitySolutionsSegmentMember
       - ticker: POWL
         name: Powell Industries
         share: 0.7
       - ticker: ABBNY
         name: ABB
-        share: 0.45
+        share: 0.452
+        members:
+        - abb:ElectrificationMember
       - ticker: GEV
         name: GE Vernova
         share: 0.25
@@ -941,7 +977,9 @@ links:
         share: 1.0
       - ticker: TSLA
         name: Tesla
-        share: 0.12
+        share: 0.135
+        members:
+        - tsla:EnergyGenerationAndStorageSegmentMember
       - ticker: EOSE
         name: Eos Energy Enterprises
         share: 1.0
@@ -1018,7 +1056,10 @@ links:
         share: 1.0
       - ticker: GNRC
         name: Generac
-        share: 0.8
+        share: 0.885
+        members:
+        - gnrc:ResidentialPowerProductsMember
+        - gnrc:CommercialAndIndustrialPowerProductsMember
       - ticker: CMI
         name: Cummins
         share: 0.15
@@ -1117,7 +1158,10 @@ links:
       companies:
       - ticker: SNPS
         name: Synopsys
-        share: 0.9
+        share: 1.0
+        members:
+        - snps:DesignAutomationSegmentMember
+        - snps:DesignIPSegmentMember
       - ticker: CDNS
         name: Cadence Design Systems
         share: 0.9
@@ -1126,7 +1170,10 @@ links:
         share: 1.0
       - ticker: RMBS
         name: Rambus
-        share: 0.45
+        share: 0.509
+        members:
+        - us-gaap:RoyaltyMember
+        - rmbs:ContractandotherRevenueMember
       - ticker: CEVA
         name: Ceva
         share: 1.0
@@ -1200,22 +1247,37 @@ links:
       companies:
       - ticker: NVDA
         name: NVIDIA
-        share: 0.95
+        share: 0.855
+        members:
+        - nvda:ComputeMember
+        - nvda:GamingMember
+        - nvda:ProfessionalVisualizationMember
+        - nvda:AutomotiveMember
+        - nvda:OEMAndOtherMember
       - ticker: AMD
         name: AMD
         share: 1.0
       - ticker: AVGO
         name: Broadcom
-        share: 0.55
+        share: 0.577
+        members:
+        - avgo:SemiconductorSolutionsMember
       - ticker: MRVL
         name: Marvell
-        share: 0.7
+        share: 0.744
+        members:
+        - mrvl:DataCenterMember
       - ticker: QCOM
         name: Qualcomm
-        share: 0.85
+        share: 0.863
+        members:
+        - qcom:QctMember
       - ticker: INTC
         name: Intel
-        share: 0.85
+        share: 0.93
+        members:
+        - intc:ClientComputingGroupMember
+        - intc:DatacenterAndAIMember
       - ticker: ALAB
         name: Astera Labs
         share: 0.5
@@ -1284,7 +1346,9 @@ links:
         share: 1.0
       - ticker: RMBS
         name: Rambus
-        share: 0.55
+        share: 0.491
+        members:
+        - rmbs:ProductRevenueMember
   - id: s-semiconductor-manufacturing
     name: Semiconductor Manufacturing Equipment (SME)
     description: Ultra-precision capital equipment used inside wafer fabs to pattern, deposit, etch, inspect, and package
@@ -1492,10 +1556,14 @@ links:
         share: 1.0
       - ticker: AEIS
         name: Advanced Energy
-        share: 0.6
+        share: 0.467
+        members:
+        - aeis:SemiconductorEquipmentMember
       - ticker: MKSI
         name: MKS
-        share: 0.4
+        share: 0.431
+        members:
+        - mksi:SemiconductorMember
   - id: s-wafer-fabrication-and-advanced
     name: Wafer Fabrication & Advanced Packaging
     description: Leading-edge contract foundries that manufacture AI silicon wafers and advanced 2.5D/3D packaging lines
@@ -1672,7 +1740,10 @@ links:
         share: 1.0
       - ticker: ASX
         name: ASE Technology
-        share: 0.55
+        share: 0.589
+        members:
+        - asx:PackagingSegmentMember
+        - asx:TestingSegmentMember
       - ticker: IMOS
         name: ChipMOS
         share: 1.0
@@ -1756,7 +1827,9 @@ links:
       companies:
       - ticker: MU
         name: Micron Technology
-        share: 0.75
+        share: 0.756
+        members:
+        - mu:DRAMProductsMember
     - id: f-enterprise-ai-storage-nvme-ssds
       name: Enterprise AI Storage (NVMe SSDs & HDDs)
       description: Ultra-high-IOPS PCIe Gen 5/6 NAND SSDs for GPU Direct Storage and high-capacity nearline HDDs for petabyte-scale
@@ -1839,7 +1912,9 @@ links:
         share: 1.0
       - ticker: MU
         name: Micron Technology
-        share: 0.25
+        share: 0.239
+        members:
+        - mu:NANDProductsMember
   - id: s-compute-systems-and-server-oems
     name: Compute Systems & Server OEMs
     description: System-level integration of AI chips, motherboards, power shelves, and liquid cooling manifolds into rack-scale
@@ -1927,16 +2002,24 @@ links:
         share: 0.5
       - ticker: HPE
         name: Hewlett Packard Enterprise
-        share: 0.5
+        share: 0.514
+        members:
+        - hpe:ServerSegmentMember
       - ticker: CLS
         name: Celestica
-        share: 0.7
+        share: 0.742
+        members:
+        - cls:CCSSegmentMember
       - ticker: FLEX
         name: Flex
-        share: 0.35
+        share: 0.237
+        members:
+        - flex:CloudPowerInfrastructureCPIMember
       - ticker: JBL
         name: Jabil
-        share: 0.35
+        share: 0.497
+        members:
+        - jbl:IntelligentInfrastructureMember
       - ticker: SANM
         name: Sanmina
         share: 0.5
@@ -2007,7 +2090,9 @@ links:
       companies:
       - ticker: AAPL
         name: Apple
-        share: 0.75
+        share: 0.742
+        members:
+        - us-gaap:ProductMember
       - ticker: HPQ
         name: HP
         share: 0.7
@@ -2198,7 +2283,9 @@ links:
         share: 1.0
       - ticker: IRM
         name: Iron Mountain
-        share: 0.1
+        share: 0.116
+        members:
+        - irm:GlobalDataCenterBusinessMember
       - ticker: AMT
         name: American Tower
         share: 0.07
@@ -2298,6 +2385,11 @@ links:
       - ticker: NVT
         name: nVent Electric
         share: 0.4
+      - ticker: AEIS
+        name: Advanced Energy
+        share: 0.326
+        members:
+        - aeis:DataCenterComputingMember
     - id: f-liquid-cooling-and-heat-rejection
       name: Liquid Cooling & Heat Rejection
       description: Direct-to-chip cold plates, coolant distribution units (CDUs), immersion tanks, and closed-loop chillers
@@ -2369,7 +2461,9 @@ links:
         share: 0.3
       - ticker: MOD
         name: Modine
-        share: 0.5
+        share: 0.35
+        members:
+        - mod:DataCentersMember
       - ticker: JCI
         name: Johnson Controls International
         share: 0.4
@@ -2463,13 +2557,15 @@ links:
         share: 0.5
       - ticker: APH
         name: Amphenol
-        share: 0.4
+        share: 0.522
+        members:
+        - aph:CommunicationsSolutionsSegmentMember
       - ticker: TEL
         name: TE Connectivity
         share: 0.2
       - ticker: MRVL
         name: Marvell
-        share: 0.3
+        share: 0.25
     - id: f-scale-out-fabrics-and-optical
       name: Scale-Out Fabrics & Optical Networking
       description: Cluster-wide InfiniBand and AI Ethernet switches paired with 800G/1.6T pluggable optical transceivers
@@ -2535,27 +2631,41 @@ links:
       - ticker: ANET
         name: Arista Networks
         share: 1.0
+      - ticker: NVDA
+        name: NVIDIA
+        share: 0.145
+        members:
+        - nvda:NetworkingMember
       - ticker: CSCO
         name: Cisco Systems
-        share: 0.55
+        share: 0.547
+        members:
+        - csco:NetworkingMember
       - ticker: CIEN
         name: Ciena
         share: 1.0
       - ticker: COHR
         name: Coherent
-        share: 0.7
+        share: 0.741
+        members:
+        - iivi:DatacenterAndCommunicationsSegmentMember
       - ticker: LITE
         name: Lumentum
         share: 1.0
       - ticker: FN
         name: Fabrinet
-        share: 0.9
+        share: 0.812
+        members:
+        - fn:DataCenterMember
+        - fn:CommunicationsInfrastructureMember
       - ticker: AAOI
         name: Applied Optoelectronics
         share: 1.0
       - ticker: NOK
         name: Nokia
-        share: 0.3
+        share: 0.402
+        members:
+        - nok:NetworkInfrastructure1Member
       - ticker: EXTR
         name: Extreme Networks
         share: 1.0
@@ -2638,16 +2748,24 @@ links:
       companies:
       - ticker: MSFT
         name: Microsoft
-        share: 0.4
+        share: 0.415
+        members:
+        - msft:IntelligentCloudMember
       - ticker: AMZN
         name: Amazon
         share: 0.18
+        members:
+        - amzn:AmazonWebServicesSegmentMember
       - ticker: GOOGL
         name: Alphabet
-        share: 0.14
+        share: 0.146
+        members:
+        - goog:GoogleCloudMember
       - ticker: ORCL
         name: Oracle
-        share: 0.3
+        share: 0.269
+        members:
+        - orcl:CloudInfrastructureMember
       - ticker: CRWV
         name: CoreWeave
         share: 1.0
@@ -2823,10 +2941,14 @@ links:
         share: 1.0
       - ticker: TASK
         name: TaskUs
-        share: 0.3
+        share: 0.181
+        members:
+        - task:AIServicesMember
       - ticker: RDDT
         name: Reddit
-        share: 0.1
+        share: 0.064
+        members:
+        - rddt:OtherRevenueMember
     - id: f-enterprise-data-platforms
       name: Enterprise Data Platforms & Vector Databases
       description: Lakehouses, real-time streaming pipelines, and hybrid vector/graph databases grounding AI models in live
@@ -2987,7 +3109,7 @@ links:
       companies:
       - ticker: GOOGL
         name: Alphabet
-        share: 0.05
+        share: 0.003
       - ticker: MSFT
         name: Microsoft
         share: 0.05
@@ -3059,7 +3181,7 @@ links:
       companies:
       - ticker: META
         name: Meta Platforms
-        share: 0.02
+        share: 0.011
   - id: s-model-training-and-inference
     name: Model Training & Inference Optimization
     description: Low-level compilers, distributed training frameworks, quantization toolkits, and high-throughput inference
@@ -3139,7 +3261,7 @@ links:
       companies:
       - ticker: NVDA
         name: NVIDIA
-        share: 0.05
+        share: 0.0001
     - id: f-inference-serving-and-compression
       name: Inference Serving & Compression Engines
       description: High-throughput serving runtimes (vLLM, TensorRT-LLM, SGLang), quantization algorithms, and speculative
@@ -3563,7 +3685,9 @@ links:
         share: 0.95
       - ticker: ADBE
         name: Adobe
-        share: 0.35
+        share: 0.247
+        members:
+        - adbe:DigitalExperienceMember
       - ticker: HUBS
         name: HubSpot
         share: 1.0
@@ -3737,7 +3861,9 @@ links:
         share: 1.0
       - ticker: TRI
         name: Thomson Reuters
-        share: 0.9
+        share: 0.934
+        members:
+        - tri:ElectronicSoftwareAndServicesMember
   - id: s-consumer-ai-and-digital-media
     name: Consumer AI & Digital Media
     description: Mass-market AI assistants, conversational search engines, personalized tutors, and generative video, gaming,
@@ -3813,19 +3939,29 @@ links:
       companies:
       - ticker: GOOGL
         name: Alphabet
-        share: 0.6
+        share: 0.851
+        members:
+        - goog:GoogleServicesMember
       - ticker: META
         name: Meta Platforms
-        share: 0.95
+        share: 0.989
+        members:
+        - meta:FamilyOfAppsMember
       - ticker: AMZN
         name: Amazon
-        share: 0.1
+        share: 0.096
+        members:
+        - us-gaap:AdvertisingMember
       - ticker: AAPL
         name: Apple
-        share: 0.2
+        share: 0.258
+        members:
+        - us-gaap:ServiceMember
       - ticker: MSFT
         name: Microsoft
-        share: 0.25
+        share: 0.163
+        members:
+        - msft:MorePersonalComputingMember
       - ticker: DUOL
         name: Duolingo
         share: 1.0
@@ -3895,7 +4031,9 @@ links:
       companies:
       - ticker: ADBE
         name: Adobe
-        share: 0.6
+        share: 0.743
+        members:
+        - adbe:DigitalMediaMember
       - ticker: RBLX
         name: Roblox
         share: 1.0
@@ -3987,7 +4125,9 @@ links:
       companies:
       - ticker: TSLA
         name: Tesla
-        share: 0.75
+        share: 0.865
+        members:
+        - tsla:AutomotiveSegmentMember
       - ticker: UBER
         name: Uber
         share: 1.0

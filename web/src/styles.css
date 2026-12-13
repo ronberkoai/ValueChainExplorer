@@ -224,3 +224,12 @@ td.out,b.out{text-decoration:underline dotted var(--neg);text-underline-offset:3
 .scat .pt.hov{stroke:var(--ink)}
 .scat .plab2{font:600 11.5px "Space Grotesk",sans-serif;fill:var(--ink);pointer-events:none}
 .tip{position:absolute;transform:translate(-50%,calc(-100% - 14px));background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0002;padding:7px 10px;font-size:12.5px;pointer-events:none;white-space:nowrap;z-index:5}
+.est{color:var(--mute);font-size:11px;font-weight:500}
+.reported{margin:6px 0 10px;font-size:13px}
+.reported summary{cursor:pointer;font-weight:600;padding:4px 0}
+.reported ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.reported li{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 44px;gap:8px;align-items:center}
+.reported .rn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reported .rb{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.reported .rb i{display:block;height:100%;background:var(--ink);opacity:.55;border-radius:4px}
+.reported .rv{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}

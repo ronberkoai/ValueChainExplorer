@@ -9,6 +9,9 @@ level 2, and so on. Every leaf sits at the same depth and lists its key companie
 - `share:` on a company entry is the estimated fraction of its revenue that comes from that link (0 to 1).
   It sizes revenue pools and drives the pure-play test. A company may sit on several leaves; its shares
   must not add up to more than 1.
+- `members:` on a company entry lists the XBRL members of its reported segment or product revenue that make up
+  the link (e.g. [msft:IntelligentCloudMember]). With the filing data loaded (`vce segments`), the share is
+  computed from them and the YAML `share` is the fallback.
 - `others:` on a leaf names leading players with no SEC filings; they are shown without figures.
 - `min_companies:` (chain top level) is the minimum number of companies per leaf (default 5).
 """
@@ -102,6 +105,11 @@ def parse(doc: dict[str, Any], *, min_companies: int | None = None) -> Chain:
             share = c.get("share")
             if share is not None and not (isinstance(share, int | float) and 0 < share <= 1):
                 raise ChainError(f"link '{leaf['id']}': {c['ticker']} share must be a number in (0, 1]")
+            members = c.get("members")
+            if members is not None and not (
+                isinstance(members, list) and members and all(isinstance(m, str) and ":" in m for m in members)
+            ):
+                raise ChainError(f"link '{leaf['id']}': {c['ticker']} members must be a list of 'prefix:Member' names")
     totals: dict[str, float] = {}
     for leaf in leaves:
         for c in leaf["companies"]:
@@ -170,8 +178,14 @@ def store(con: sqlite3.Connection, chain: Chain) -> None:
                 (c["ticker"], c.get("name") or c["ticker"]),
             )
             con.execute(
-                "INSERT INTO membership (ticker, link_id, role, share) VALUES (?,?,?,?)",
-                (c["ticker"], link["id"], c.get("role", "key"), c.get("share")),
+                "INSERT INTO membership (ticker, link_id, role, share, members) VALUES (?,?,?,?,?)",
+                (
+                    c["ticker"],
+                    link["id"],
+                    c.get("role", "key"),
+                    c.get("share"),
+                    json.dumps(c["members"]) if c.get("members") else None,
+                ),
             )
             _manual_values(con, "company", c["ticker"], c.get("data") or {})
             for k, v in (c.get("attributes") or {}).items():
