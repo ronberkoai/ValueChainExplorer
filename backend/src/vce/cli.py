@@ -86,6 +86,15 @@ def cmd_damodaran(args) -> None:
     print(f"Damodaran datasets in {folder}: " + (f"downloaded {', '.join(fetched)}" if fetched else "already there"))
 
 
+def cmd_macro(args) -> None:
+    from . import macro
+
+    con = db.connect(config.db_path())
+    cat = macro.load_catalogue(config.macro_file())
+    failed = macro.fetch(con, cat, args.series or None, years=args.years, full=args.full)
+    print(f"Done. {len(failed)} failed" + (": " + ", ".join(failed) if failed else ""))
+
+
 def cmd_serve(args) -> None:
     import uvicorn
 
@@ -104,7 +113,9 @@ def cmd_snapshot(args) -> None:
     except valuation.Unavailable as e:
         market = None
         print(f"No valuations in the snapshot: {e}")
-    data = snapshot.build(db.connect(config.db_path()), market)
+    from . import macro
+
+    data = snapshot.build(db.connect(config.db_path()), market, macro.load_catalogue(config.macro_file()))
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(data, f, separators=(",", ":"))
     print(
@@ -137,6 +148,11 @@ def main(argv: list[str] | None = None) -> None:
     s = sub.add_parser("damodaran", help="download Damodaran's industry datasets the valuation uses")
     s.add_argument("--refresh", action="store_true", help="download again (he updates them each January)")
     s.set_defaults(fn=cmd_damodaran)
+    s = sub.add_parser("macro", help="fetch macro and market series (FRED, Damodaran's monthly ERP)")
+    s.add_argument("series", nargs="*", help="limit to these series ids (default: all in data/macro.yaml)")
+    s.add_argument("--years", type=int, default=10, help="history to fetch the first time")
+    s.add_argument("--full", action="store_true", help="fetch the whole window again, not just new values")
+    s.set_defaults(fn=cmd_macro)
     s = sub.add_parser("serve", help="run the API and the built web app")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)
