@@ -349,10 +349,27 @@ def chains(con: sqlite3.Connection) -> list[dict[str, Any]]:
     return out
 
 
-def chain_model(con: sqlite3.Connection, chain_id: str, rules: Rules = Rules()) -> dict[str, Any]:
+def _data(con: sqlite3.Connection, ctx: dict[str, Any] | None) -> Data:
+    """Data for this request; `ctx` (a dict shared across calls, e.g. by the snapshot) reuses it."""
+    if ctx is None:
+        return Data(con)
+    if "data" not in ctx:
+        ctx["data"] = Data(con)
+    return ctx["data"]
+
+
+def _index(con: sqlite3.Connection, chain_id: str, ctx: dict[str, Any] | None) -> ChainIndex:
+    if ctx is None:
+        return ChainIndex(con, chain_id)
+    return ctx.setdefault("idx", {}).get(chain_id) or ctx["idx"].setdefault(chain_id, ChainIndex(con, chain_id))
+
+
+def chain_model(
+    con: sqlite3.Connection, chain_id: str, rules: Rules = Rules(), ctx: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """Every link of a chain at every level with its pool and aggregates: drives the map, rail and tree."""
-    idx = ChainIndex(con, chain_id)
-    data = Data(con)
+    idx = _index(con, chain_id, ctx)
+    data = _data(con, ctx)
     direct = _latest(con, "link", list(idx.links))
     links = sorted(idx.links.values(), key=lambda x: (x["level"], x["ord"]))
     tickers = {t for ms in idx.members.values() for t, _ in ms}
@@ -395,9 +412,11 @@ def _company_row(data: Data, t: str, exp: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def link_view(con: sqlite3.Connection, link_id: str, rules: Rules = Rules()) -> dict[str, Any]:
-    idx = ChainIndex(con, _chain_of_link(con, link_id))
-    data = Data(con)
+def link_view(
+    con: sqlite3.Connection, link_id: str, rules: Rules = Rules(), ctx: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    idx = _index(con, _chain_of_link(con, link_id), ctx)
+    data = _data(con, ctx)
     link = idx.links[link_id]
     seg = segment(
         data, idx.shares(link_id), rules, _latest(con, "link", [link_id]).get(link_id), idx.share_sources(link_id)
@@ -429,16 +448,18 @@ def fiscal_year(period: str) -> int:
     return d.year - 1 if d.month < 6 else d.year
 
 
-def link_history(con: sqlite3.Connection, link_id: str, rules: Rules = Rules()) -> dict[str, Any]:
+def link_history(
+    con: sqlite3.Connection, link_id: str, rules: Rules = Rules(), ctx: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """A segment, industry or sector over time: revenue pool and metric medians by fiscal year.
 
     Uses today's placements and shares for every year, so the series shows how today's companies evolved (no
     survivorship adjustment). Each year's coverage is the share of those companies with a revenue figure for it;
     a recent year with low coverage is still being filed. Pool growth is like-for-like: only companies with
     revenue in both years."""
-    idx = ChainIndex(con, _chain_of_link(con, link_id))
+    idx = _index(con, _chain_of_link(con, link_id), ctx)
     shares = idx.shares(link_id)
-    data = Data(con)
+    data = _data(con, ctx)
     core = {t for t, c in segment(data, shares, rules)["companies"].items() if c["core"]}
     defs = [d for d in data.defs if d["aggregation"] == "median" and d["visible"]]
     keys = ["revenue"] + [d["key"] for d in defs if d["key"] != "revenue"]
@@ -499,7 +520,9 @@ def link_history(con: sqlite3.Connection, link_id: str, rules: Rules = Rules()) 
     }
 
 
-def company_view(con: sqlite3.Connection, ticker: str, rules: Rules = Rules()) -> dict[str, Any]:
+def company_view(
+    con: sqlite3.Connection, ticker: str, rules: Rules = Rules(), ctx: dict[str, Any] | None = None
+) -> dict[str, Any]:
     row = con.execute("SELECT * FROM company WHERE ticker = ?", (ticker.upper(),)).fetchone()
     if not row:
         raise NotFound(f"company '{ticker}'")
@@ -519,7 +542,7 @@ def company_view(con: sqlite3.Connection, ticker: str, rules: Rules = Rules()) -
                 "detail": r["detail"],
             }
         )
-    data = Data(con)
+    data = _data(con, ctx)
     chain_ids = [
         r[0]
         for r in con.execute(
@@ -528,7 +551,7 @@ def company_view(con: sqlite3.Connection, ticker: str, rules: Rules = Rules()) -
     ]
     placements = []
     for cid in chain_ids:
-        idx = ChainIndex(con, cid)
+        idx = _index(con, cid, ctx)
         for lid, share in sorted(idx.placements(t), key=lambda p: -p[1]):
             seg = segment(data, idx.shares(lid), rules, sources=idx.share_sources(lid))
             placements.append(
