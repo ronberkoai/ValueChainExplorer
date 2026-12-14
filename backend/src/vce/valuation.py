@@ -95,8 +95,10 @@ def store_base(con: sqlite3.Connection, ticker: str, facts: dict, years: int = 5
 
 
 def ltm_label(end) -> str:
-    """'LTM Oct 2026': the twelve months to a 10-Q period end."""
-    return "LTM " + pd.Timestamp(end).strftime("%b %Y")
+    """'LTM Q3'26': the twelve months to a 10-Q period end (see queries.ltm_label)."""
+    from .queries import ltm_label as label
+
+    return label(pd.Timestamp(end).date())
 
 
 def ltm_end(con: sqlite3.Connection, ticker: str) -> date | None:
