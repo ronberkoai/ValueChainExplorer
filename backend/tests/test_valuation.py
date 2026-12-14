@@ -238,3 +238,21 @@ def test_browser_engine_cases_are_current():
             if case["expected"]["monte_carlo"]:
                 case["expected"]["monte_carlo"].pop("histogram")
         assert close(f, c), f["request"]
+
+
+def test_base_rows_derive_operating_income_except_for_financials():
+    cf = company_facts(
+        {
+            y: {
+                "Revenues": 1000.0 + y - 2020,
+                "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest": 90.0,
+                "InterestExpense": 10.0,
+            }
+            for y in (2023, 2024)
+        }
+    )
+    rows, _, _ = valuation.base_rows(cf)
+    val, note = rows["operating_income"]["2024-12-31"]
+    assert val == 100 and note.startswith("Not reported: derived as pre-tax income + interest expense")
+    rows, _, _ = valuation.base_rows(cf, financial=True)
+    assert "operating_income" not in rows

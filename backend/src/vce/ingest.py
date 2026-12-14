@@ -134,7 +134,8 @@ def ingest_sec(
             # window cut on finkit's revenue alone dropped later years tagged only as total revenue), and earlier
             # years give the first one its growth rate
             items = xbrl.annual_items(facts, flows=flows, instants=instants)
-            results = metrics.compute(items, years)
+            financial = metrics.is_financial(profile.get("sic"))
+            results = metrics.compute(items, years, financial=financial)
             if not results:
                 raise EdgarError("no annual figures found")
             # the last twelve months, when a 10-Q is newer than the latest 10-K: each company's latest period
@@ -142,11 +143,11 @@ def ingest_sec(
             ltm = None
             if lt:
                 merged = {k: {**items.get(k, {}), **lt.get(k, {})} for k in items.keys() | lt.keys()}
-                ltm = metrics.compute_at(merged, max(lt["revenue"]))
+                ltm = metrics.compute_at(merged, max(lt["revenue"]), financial=financial)
             n = store_company(con, t, profile, results, ltm)
             # base-year financials for the valuation (quickval's annual table)
             unit = next(iter(results.get("revenue", {}).values()), None)
-            n += valuation.store_base(con, t, facts, years, unit.unit if unit else None)
+            n += valuation.store_base(con, t, facts, years, unit.unit if unit else None, financial=financial)
             n += market.compute(con, t)  # net debt, and market values from any stored closes
             progress(f"{t}: {n} values")
         except EdgarError as e:
