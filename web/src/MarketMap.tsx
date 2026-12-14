@@ -79,7 +79,7 @@ export default function MarketMap() {
               </label>
               <span>
                 {fmt(def, 0)}
-                <span className="ramp" style={{ background: `linear-gradient(90deg, ${heat(0, 1)}, ${heat(1, 1)})` }} />
+                <span className="ramp" style={{ background: `linear-gradient(90deg, ${heat(0, 1)}, ${heat(0.5, 1)}, ${heat(1, 1)})` }} />
                 {fmt(def, topOf(def))}+
               </span>
               <span>

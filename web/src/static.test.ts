@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Model } from "./api";
-import { search, words, type Snapshot } from "./static";
+import { search, shard, words, type Snapshot } from "./static";
 
 const snap = {
   company_index: [
@@ -28,5 +28,13 @@ describe("static search", () => {
     const opt = search(snap, "optical");
     expect(opt).toEqual([{ type: "segment", link_id: "f-opt", chain_id: "ai", name: "Scale-Out Fabrics", match: "subsegment", detail: "Optical Transceivers" }]);
     expect(search(snap, "kv")[0]).toMatchObject({ link_id: "f-hbm", match: "driver" });
+  });
+});
+
+describe("shards", () => {
+  it("hash ids like the backend", () => {
+    // the same values are asserted in backend/tests/test_queries.py
+    expect(["NVDA", "MSFT", "a1", "mkt-semis"].map((k) => shard(k, 64))).toEqual([22, 51, 39, 49]);
+    expect(shard("", 7)).toBe(0x811c9dc5 % 7);
   });
 });
