@@ -190,11 +190,14 @@ def test_market_cache_reports_missing_files(tmp_path):
         valuation.MarketCache(tmp_path).get()
 
 
-def test_snapshot_carries_default_valuations(valued):
+def test_snapshot_carries_valuation_bases(valued):
     snap = snapshot.build(valued, MARKET)
-    assert set(snap["valuations"]) == {"NVDA"}
-    assert snap["valuations"]["NVDA"]["monte_carlo"]["runs"] == 5000
-    assert snapshot.build(valued)["valuations"] == {}
+    assert set(snap["valuation_bases"]) == {"NVDA"}
+    b = snap["valuation_bases"]["NVDA"]
+    assert {i["key"] for i in b["inputs"]} >= {"revenue", "initial_wacc", "shares"}
+    assert b["book_equity_m"] == pytest.approx(900)
+    assert "monte_carlo" not in b and len(json.dumps(b)) < 8_000
+    assert snapshot.build(valued)["valuation_bases"] == {}
 
 
 def test_segment_industry_wins_over_shared_sic_code(con):
@@ -211,3 +214,27 @@ def test_segment_industries_name_damodaran_rows(con):
     known = {name for _, _, name in damodaran.SIC_RANGES} | damodaran.FINANCIAL_INDUSTRIES | {damodaran.MARKET_ROW}
     named = {json.loads(v) for (v,) in con.execute("SELECT value FROM attribute WHERE key = 'damodaran'")}
     assert named and named <= known
+
+
+def test_browser_engine_cases_are_current():
+    """web/src/engine.test.ts checks the browser engine against this file; it must match today's backend.
+    If this fails after a finkit or valuation change, run `uv run python tests/engine_cases.py` and commit."""
+    from engine_cases import OUT, build_cases
+
+    def close(a, b):
+        if isinstance(b, float) and isinstance(a, float):
+            return a == pytest.approx(b, rel=1e-8, abs=1e-12)
+        if isinstance(b, dict):
+            return isinstance(a, dict) and a.keys() == b.keys() and all(close(a[k], b[k]) for k in b)
+        if isinstance(b, list):
+            return isinstance(a, list) and len(a) == len(b) and all(close(x, y) for x, y in zip(a, b, strict=True))
+        return a == b
+
+    committed = json.loads(OUT.read_text(encoding="utf-8"))
+    fresh = build_cases()
+    assert close(fresh["base"], committed["base"])
+    for f, c in zip(fresh["cases"], committed["cases"], strict=True):
+        for case in (f, c):  # histogram bin counts can move by one run at a bin edge
+            if case["expected"]["monte_carlo"]:
+                case["expected"]["monte_carlo"].pop("histogram")
+        assert close(f, c), f["request"]

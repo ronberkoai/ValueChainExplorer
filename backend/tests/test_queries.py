@@ -198,7 +198,7 @@ def test_split_snapshot_shards_by_id(mini):
                     seen[id_] = v
         assert seen == s[key]
     # empty dicts (no valuations here) are left out of the index
-    assert "valuations" not in core["split"]
+    assert "valuation_bases" not in core["split"]
 
 
 def test_shard_hash_matches_static_ts():

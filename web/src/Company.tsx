@@ -7,7 +7,7 @@ import { fiscalYear, fmt, pct, usd } from "./format";
 import { chainUrl, usePageLabel, useShell } from "./shell";
 import { useData } from "./useData";
 import Valuation from "./Valuation";
-import { money } from "./valuation";
+import { money, perShare } from "./valuation";
 
 export const TABS = [
   ["overview", "Overview"],
@@ -21,6 +21,16 @@ export type Tab = (typeof TABS)[number][0];
 export const companyUrl = (ticker: string, tab?: Tab) => `/company/${encodeURIComponent(ticker)}${tab && tab !== "overview" ? `?tab=${tab}` : ""}`;
 
 const HEAD_METRICS = ["revenue_growth", "gross_margin", "operating_margin", "roic", "fcf_margin"];
+/** Market values (backend market.py): from end-of-day closes and the 10-K figures, shown in their own panel. */
+export const MARKET_KEYS = ["market_cap", "enterprise_value", "net_debt", "ev_revenue", "ev_ebitda", "ev_ebit", "pe", "pb"];
+
+/** The latest stored close, if prices were loaded; US-dollar filers only (an ADR's price is per ADR, not per share). */
+export function latestClose(c: CompanyView): { price: number; day: string } | null {
+  if (!c.history.market_cap?.length) return null; // market values exist for US-dollar filers only
+  const h = c.history.price;
+  const last = h?.[h.length - 1];
+  return last?.value != null ? { price: last.value, day: last.period } : null;
+}
 
 export default function Company() {
   const { ticker = "" } = useParams();
@@ -107,7 +117,7 @@ export default function Company() {
         {tab === "overview" && <Overview c={c} defs={defs.data} onTab={setTab} />}
         {tab === "chain" && <ChainTab c={c} />}
         {tab === "financials" && <Financials c={c} byKey={byKey} />}
-        {tab === "valuation" && <Valuation ticker={c.ticker} />}
+        {tab === "valuation" && <Valuation ticker={c.ticker} close={latestClose(c)} />}
         {tab === "peers" && <Peers c={c} defs={defs.data} />}
       </section>
     </>
@@ -115,9 +125,10 @@ export default function Company() {
 }
 
 function Overview({ c, defs, onTab }: { c: CompanyView; defs: MetricDef[]; onTab: (t: Tab) => void }) {
-  const shown = defs.filter((d) => d.visible && c.history[d.key]?.length);
+  const shown = defs.filter((d) => d.visible && c.history[d.key]?.length && !MARKET_KEYS.includes(d.key));
   return (
     <div className="ogrid">
+      <MarketValues c={c} defs={defs} />
       <div className="mtiles">
         {shown.map((d) => {
           const h = c.history[d.key];
@@ -153,6 +164,58 @@ function Overview({ c, defs, onTab }: { c: CompanyView; defs: MetricDef[]; onTab
         </button>
       </aside>
     </div>
+  );
+}
+
+/** Market cap, net debt, EV and multiples: the latest close, then each fiscal year-end. */
+function MarketValues({ c, defs }: { c: CompanyView; defs: MetricDef[] }) {
+  const rows = MARKET_KEYS.map((k) => defs.find((d) => d.key === k)).filter((d): d is MetricDef => !!d && !!c.history[d.key]?.length);
+  if (!rows.length) return null;
+  const close = latestClose(c);
+  const periods = [...new Set(rows.flatMap((d) => c.history[d.key].map((x) => x.period)))].sort().reverse().slice(0, 4);
+  const fiscal = new Set(c.history.fin_revenue?.map((x) => x.period) ?? []);
+  const label = (p: string) => (fiscal.has(p) ? fiscalYear(p) : `Close ${p}`);
+  const show = (d: MetricDef, v: number | null | undefined) => (d.unit === "amount" ? usd(v) : fmt(d, v));
+  return (
+    <section className="panel mvals" aria-label="Market values">
+      <h2>Market values</h2>
+      <p className="sub">
+        {close
+          ? `From the ${close.day} close of ${perShare(close.price, "USD")} and the latest 10-K; earlier columns use the close nearest each fiscal year-end.`
+          : "Net debt from the 10-K. Load share prices (vce prices) for market cap, EV and multiples."}
+      </p>
+      <div className="scroll">
+        <table className="fin">
+          <thead>
+            <tr>
+              <th scope="col" />
+              {periods.map((p) => (
+                <th scope="col" key={p}>
+                  {label(p)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((d) => {
+              const by = Object.fromEntries(c.history[d.key].map((x) => [x.period, x]));
+              return (
+                <tr key={d.key}>
+                  <th scope="row" title={d.description}>
+                    {d.label}
+                  </th>
+                  {periods.map((p) => (
+                    <td key={p} className="num" title={by[p]?.detail ?? undefined}>
+                      {show(d, by[p]?.value)}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 
@@ -273,7 +336,8 @@ function Peers({ c, defs }: { c: CompanyView; defs: MetricDef[] }) {
   const link = useData(leaf ? `link:${leaf}:${rulesQuery(rules)}` : null, () => api.link(leaf!, rules));
   if (!leaf) return <div className="panel z">Not placed in a value chain segment.</div>;
   if (!link.data) return <div className="panel z skeleton tall" />;
-  const cols = defs.filter((d) => ["revenue_growth", "gross_margin", "operating_margin", "roic"].includes(d.key));
+  const want = ["revenue_growth", "gross_margin", "operating_margin", "roic", "ev_revenue", "ev_ebitda", "pe"];
+  const cols = want.map((k) => defs.find((d) => d.key === k)).filter((d): d is MetricDef => !!d && link.data!.companies.some((x) => x.metrics[d.key]));
   const cos = link.data.companies.slice().sort((a, b) => (b.revenue_usd ?? 0) - (a.revenue_usd ?? 0));
   return (
     <div className="panel">

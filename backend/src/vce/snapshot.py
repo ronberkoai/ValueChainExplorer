@@ -33,8 +33,9 @@ def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> di
     companies = {}
     for t in tickers:
         c = queries.company_view(con, t, rules, ctx)
-        # valuation inputs (fin_*) travel separately, so they are left out of the company pages
-        c["history"] = {k: [{**h, "detail": None} for h in hs] for k, hs in c["history"].items() if not _internal(k)}
+        # the 10-K figures (fin_*) stay in the company's history: its Financials tab shows them. Its shard is the
+        # only one a company page loads, so they don't slow the first load.
+        c["history"] = {k: [{**h, "detail": None} for h in hs] for k, hs in c["history"].items()}
         c["metrics"] = {k: {**v, "detail": None} for k, v in c["metrics"].items() if not _internal(k)}
         companies[t] = c
     index = [
@@ -48,11 +49,11 @@ def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> di
         for c in companies.values()
         if c["placements"]
     ]
-    valuations = {}
+    valuation_bases = {}  # the browser values companies from these (web/src/engine.ts)
     if market is not None:
         for t in tickers:
             try:
-                valuations[t] = valuation.run(con, t, market, valuation.Request(monte_carlo=True, runs=5_000))
+                valuation_bases[t] = valuation.base(con, t, market)
             except valuation.Unavailable:
                 continue
     return {
@@ -65,7 +66,7 @@ def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> di
         "histories": histories,
         "companies": companies,
         "company_index": index,
-        "valuations": valuations,
+        "valuation_bases": valuation_bases,
     }
 
 
@@ -74,7 +75,7 @@ def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> di
 # Top-level dicts keyed by an id that the app needs one entry of at a time, by shard group:
 # group -> (keys, number of shards). A key not listed stays in core.json.
 SPLIT: dict[str, tuple[tuple[str, ...], int]] = {
-    "c": (("companies", "valuations", "valuation_bases"), 64),
+    "c": (("companies", "valuation_bases"), 64),
     "l": (("links", "histories"), 64),
     "m": (("macro", "macro_sectors"), 1),
 }

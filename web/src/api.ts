@@ -1,4 +1,5 @@
 // Types and fetchers for the backend JSON API (/api), or the snapshot file in static mode.
+import { revalue, type ValuationBase } from "./engine";
 import * as stat from "./static";
 
 export type MetricDef = {
@@ -284,11 +285,15 @@ const fromSnapshot: typeof live = {
   company: (t) => stat.part<CompanyView>("companies", t.toUpperCase()).then(found),
   search: (q) => stat.snapshot().then((s) => stat.search(s, q)),
   status: () => stat.snapshot().then((s) => s.status),
-  // a snapshot holds each company's default valuation only
-  valuation: (t) =>
-    stat.part<Valuation>("valuations", t.toUpperCase()).then((v) => {
-      if (!v) throw new ApiError(409, "This snapshot has no valuation for this company (no filed financials or no Damodaran data when it was made).");
-      return v;
+  // a snapshot holds each company's valuation inputs; the model runs in the browser (engine.ts)
+  valuation: (t, body) =>
+    stat.part<ValuationBase>("valuation_bases", t.toUpperCase()).then((b) => {
+      if (!b) throw new ApiError(409, "This snapshot has no valuation inputs for this company: no filed financials, or no Damodaran data when it was made.");
+      try {
+        return revalue(b, body);
+      } catch (e) {
+        throw new ApiError(422, (e as Error).message);
+      }
     }),
 };
 

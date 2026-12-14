@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { api, ApiError, type McSpec, type ValInput, type Valuation as V, type ValuationRequest } from "./api";
 import { pct } from "./format";
+import { STATIC_INDUSTRY } from "./engine";
 import { STATIC } from "./static";
 import {
   addSaved,
@@ -38,9 +39,12 @@ export const encodeSpecs = (o: Record<string, McSpec>) =>
     .map(([k, s]) => `${k}:${s.kind}:${s.params.map((p) => Number(p.toPrecision(6))).join("/")}`)
     .join(";");
 
-export default function Valuation({ ticker }: { ticker: string }) {
+export default function Valuation({ ticker, close }: { ticker: string; close?: { price: number; day: string } | null }) {
   const [params, setParams] = useSearchParams();
-  const price = Number(params.get("price")) || null;
+  const typed = Number(params.get("price")) || null;
+  // without a typed price, compare with the latest close
+  const fromClose = !typed && close ? close : null;
+  const price = typed ?? fromClose?.price ?? null;
   const overrides = useMemo(() => decodeOverrides(params.get("o")), [params]);
   const specs = useMemo(() => decodeSpecs(params.get("mc")), [params]);
   const industry = params.get("ind");
@@ -97,7 +101,7 @@ export default function Valuation({ ticker }: { ticker: string }) {
         onLeases={(on) => set({ leases: on ? "1" : null })} onReset={() => set({ o: null, ind: null, leases: null, mc: null })} />
       <div className="vres">
         {err && <p className="note warn">{err.message}</p>}
-        <Headline v={v} price={price} onPrice={(p) => set({ price: p ? String(p) : null })} />
+        <Headline v={v} price={price} close={fromClose} onPrice={(p) => set({ price: p ? String(p) : null })} />
         <div className="vactions">
           <button className="chip jump" onClick={() => document.getElementById("story")?.scrollIntoView({ behavior: "smooth" })}>
             Change the inputs
@@ -123,7 +127,7 @@ export default function Valuation({ ticker }: { ticker: string }) {
           Damodaran-style FCFF DCF from QuickVal, through finkit: 10 explicit years, margin converging to its target, reinvestment
           from sales-to-capital, terminal return on capital equal to the terminal cost of capital. Base year {v.base_year} from the
           10-K; industry data {v.damodaran.dataset} ({v.damodaran.as_of} market data). Figures in millions of {v.currency} unless
-          stated.{STATIC && " This snapshot shows the default case; run the app with its server to change inputs."}
+          stated.{STATIC && " This snapshot runs the model in your browser; changing the industry needs the app's server."}
         </p>
       </div>
     </div>
@@ -161,16 +165,14 @@ function Story(p: {
     <aside className="panel story" id="story" aria-label="Valuation inputs">
       <div className="shead">
         <h2>The story</h2>
-        {!STATIC && (
-          <button className="chip" onClick={p.onReset}>
-            Reset to defaults
-          </button>
-        )}
+        <button className="chip" onClick={p.onReset}>
+          Reset to defaults
+        </button>
       </div>
       <p className="sub">Every input starts from the 10-K or Damodaran's industry data and says where from. Type to override.</p>
       <label className="sfield">
         <span>Damodaran industry</span>
-        <select value={v.industry} disabled={STATIC} onChange={(e) => p.onIndustry(e.target.value)}>
+        <select value={v.industry} disabled={STATIC} title={STATIC ? STATIC_INDUSTRY : undefined} onChange={(e) => p.onIndustry(e.target.value)}>
           {v.industries.map((i) => (
             <option key={i} value={i}>
               {i}
@@ -180,7 +182,7 @@ function Story(p: {
         </select>
       </label>
       <label className="scheck">
-        <input type="checkbox" checked={v.include_operating_leases} disabled={STATIC} onChange={(e) => p.onLeases(e.target.checked)} />
+        <input type="checkbox" checked={v.include_operating_leases} onChange={(e) => p.onLeases(e.target.checked)} />
         <span>Count operating leases as debt</span>
       </label>
       {GROUPS.map((g) => {
@@ -214,7 +216,7 @@ function InputRow({ i, currency, spec, onChange }: { i: ValInput; currency: stri
     <div className={`irow${i.overridden ? " over" : ""}`}>
       <label htmlFor={id}>{i.label}</label>
       <span className="ibox">
-        <input id={id} inputMode="decimal" value={text} placeholder={toField(i.unit, i.overridden ? i.default : i.value)} disabled={STATIC}
+        <input id={id} inputMode="decimal" value={text} placeholder={toField(i.unit, i.overridden ? i.default : i.value)}
           onChange={(e) => setText(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && commit()} />
         {suffix && <i>{suffix}</i>}
       </span>
@@ -241,11 +243,13 @@ function InputRow({ i, currency, spec, onChange }: { i: ValInput; currency: stri
 
 // ---- headline: value, price, range
 
-function Headline({ v, price, onPrice }: { v: V; price: number | null; onPrice: (p: number | null) => void }) {
+function Headline(p: { v: V; price: number | null; close: { price: number; day: string } | null; onPrice: (p: number | null) => void }) {
+  const { v, price, close, onPrice } = p;
   const r = v.result;
   const mc = v.monte_carlo;
-  const [text, setText] = useState(price ? String(price) : "");
-  useEffect(() => setText(price ? String(price) : ""), [price]);
+  const typed = close ? null : price;
+  const [text, setText] = useState(typed ? String(typed) : "");
+  useEffect(() => setText(typed ? String(typed) : ""), [typed]);
   const p10 = mc?.percentiles["10"] ?? null;
   const p50 = mc?.percentiles["50"] ?? null;
   const p90 = mc?.percentiles["90"] ?? null;
@@ -267,10 +271,11 @@ function Headline({ v, price, onPrice }: { v: V; price: number | null; onPrice: 
       </div>
       <div className="vcard">
         <label htmlFor="vprice">Market price{v.currency !== "USD" ? ` (${v.currency} per share)` : ""}</label>
-        <input id="vprice" className="pricein" inputMode="decimal" placeholder="Type a price" value={text} onChange={(e) => setText(e.target.value)}
+        <input id="vprice" className="pricein" inputMode="decimal" placeholder={close ? `${close.price.toFixed(2)} (close ${close.day})` : "Type a price"} value={text} onChange={(e) => setText(e.target.value)}
           onBlur={commit} onKeyDown={(e) => e.key === "Enter" && commit()} />
         <div className={`gap${r.upside != null && r.upside < 0 ? " bad" : ""}`}>
           {r.upside == null ? "Type a price to compare" : r.upside >= 0 ? `${pct(r.upside)} above the price` : `${pct(-r.upside)} below the price`}
+          {close && r.upside != null && <span className="muted"> · close on {close.day}; type to change</span>}
         </div>
       </div>
       <div className="vcard">
@@ -425,20 +430,18 @@ function Scenarios({ v, price, specs, onSpecs }: { v: V; price: number | null; s
         <span>{perShare(h.edges[0], v.currency)}</span>
         <span>{perShare(h.edges[h.edges.length - 1], v.currency)}</span>
       </div>
-      {!STATIC && (
-        <details className="specs">
-          <summary>Change what is uncertain</summary>
-          {Object.entries(mc.specs).map(([k, s]) => (
-            <SpecRow key={k} label={label(k)} unit={unit(k)} spec={specs[k] ?? s} kinds={mc.kinds}
-              onChange={(ns) => onSpecs({ ...specs, [k]: ns })} />
-          ))}
-          {Object.keys(specs).length > 0 && (
-            <button className="chip" onClick={() => onSpecs({})}>
-              Back to the default spreads
-            </button>
-          )}
-        </details>
-      )}
+      <details className="specs">
+        <summary>Change what is uncertain</summary>
+        {Object.entries(mc.specs).map(([k, s]) => (
+          <SpecRow key={k} label={label(k)} unit={unit(k)} spec={specs[k] ?? s} kinds={mc.kinds}
+            onChange={(ns) => onSpecs({ ...specs, [k]: ns })} />
+        ))}
+        {Object.keys(specs).length > 0 && (
+          <button className="chip" onClick={() => onSpecs({})}>
+            Back to the default spreads
+          </button>
+        )}
+      </details>
     </section>
   );
 }

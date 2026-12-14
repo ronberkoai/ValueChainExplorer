@@ -6,7 +6,8 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 ## Commands
 - Backend (from `backend/`): `uv sync` · tests `uv run pytest -q` · lint `uv run ruff check . && uv run ruff format .`
 - Data: `uv run vce load` (chain YAML + sample values) · `SEC_USER_AGENT="Name you@domain" uv run vce ingest` (then
-  `vce segments`) · `uv run vce damodaran` (Damodaran datasets for valuations)
+  `vce segments`) · `uv run vce damodaran` (Damodaran datasets for valuations) ·
+  `MASSIVE_API_KEY=... uv run vce prices` (closes, market cap, EV, multiples)
 - Serve: `uv run vce serve` (API on :8000, plus `web/dist` when built)
 - Web (from `web/`): `npm install` · dev `npm run dev` (proxies /api to :8000) · `npm test` · `npm run typecheck`
 
@@ -20,7 +21,9 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 - `backend/src/vce/queries.py` - read side: revenue pools, core companies (`Rules`), medians, search.
 - `backend/src/vce/ingest.py` - SEC ingest through finkit, and the sample-data loader.
 - `backend/src/vce/valuation.py` - company valuation: stores base-year `fin_*` financials at ingest, runs QuickVal's
-  DCF and Monte Carlo through `finkit.valuation` / `finkit.montecarlo`. Valuation logic changes go in finkit.
+  DCF and Monte Carlo through `finkit.valuation` / `finkit.montecarlo`. Valuation logic changes go in finkit, then
+  in `web/src/engine.ts` (the browser copy static snapshots use) with `tests/engine_cases.py` regenerated.
+- `backend/src/vce/market.py` - share prices (`vce prices`) and market cap, net debt, EV and multiples.
 - `web/src/shell.tsx` - top bar, trail, settings; `MarketMap.tsx`, `Explorer.tsx` (chain view), `Tree.tsx`.
   `Company.tsx` (company page tabs), `Valuation.tsx` + `valuation.ts` (Valuation tab), `Saved.tsx`.
   Page state lives in the URL. `trail.ts` - breadcrumb history.
@@ -32,4 +35,4 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
   to more than 1 (`chains.parse` enforces it). Quote tickers YAML reads as booleans (ON).
 - Sample values are marked `source = 'sample'` and the UI says so; never present them as filed figures.
 - Every logic change gets an offline test; tests never call EDGAR (mark live ones `live`).
-- Never read, print or commit `.env` or `SEC_USER_AGENT` values.
+- Never read, print or commit `.env`, `SEC_USER_AGENT` or `MASSIVE_API_KEY` values.

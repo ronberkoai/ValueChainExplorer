@@ -87,6 +87,24 @@ def cmd_damodaran(args) -> None:
     print(f"Damodaran datasets in {folder}: " + (f"downloaded {', '.join(fetched)}" if fetched else "already there"))
 
 
+def cmd_prices(args) -> None:
+    from datetime import date
+
+    import httpx
+
+    from . import market
+
+    key = config.massive_api_key()  # None: the key is stored as a network secret and added on the way out
+    con = db.connect(config.db_path())
+    if not args.recompute:
+        try:
+            n = market.load_prices(con, key, httpx.get, date.today(), months=args.months)
+        except PermissionError as e:
+            raise SystemExit(f"{e} Get a free key at massive.com.") from e
+        print(f"Stored {n} closes")
+    print(f"Wrote {market.compute_all(con)} market values (market cap, net debt, EV, multiples)")
+
+
 def cmd_serve(args) -> None:
     import uvicorn
 
@@ -117,8 +135,10 @@ def cmd_snapshot(args) -> None:
         size += len(text)
     print(
         f"Wrote {len(files)} file(s) to {folder} ({size / 1e6:.1f} MB): {len(data['links'])} segments, "
-        f"{len(data['companies'])} companies, {len(data['valuations'])} valuations"
+        f"{len(data['companies'])} companies, {len(data['valuation_bases'])} companies valued"
     )
+    if market is not None and not data["valuation_bases"]:
+        print("No company could be valued: run `vce ingest` again so it stores the base-year financials.")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -145,6 +165,10 @@ def main(argv: list[str] | None = None) -> None:
     s = sub.add_parser("damodaran", help="download Damodaran's industry datasets the valuation uses")
     s.add_argument("--refresh", action="store_true", help="download again (he updates them each January)")
     s.set_defaults(fn=cmd_damodaran)
+    s = sub.add_parser("prices", help="load end-of-day share prices (Massive) and compute market cap, EV and multiples")
+    s.add_argument("--months", type=int, default=24, help="month-end closes to load for history (default 24)")
+    s.add_argument("--recompute", action="store_true", help="only recompute market values from stored prices")
+    s.set_defaults(fn=cmd_prices)
     s = sub.add_parser("serve", help="run the API and the built web app")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)

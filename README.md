@@ -48,14 +48,29 @@ top of `finkit.dcf`), so a company gets the same defaults and value in both apps
   sales-to-capital, bottom-up cost of capital (relevered beta, synthetic rating), terminal growth = risk-free rate.
   Every input shows its source and can be overridden; the overrides, price, industry and distributions live in the URL
   (`/company/MSFT?tab=valuation&price=420&o=target_margin:0.4`).
-- **Results**: value per share against a typed price, the bridge from cash flows to equity value, the 10-year path,
+- **Results**: value per share against the latest close (or a typed price), the bridge from cash flows to equity value, the 10-year path,
   a 10,000-run Monte Carlo (percentiles, histogram, tornado) and a WACC by terminal growth grid.
 - **API**: `POST /api/companies/{ticker}/valuation` with an optional JSON body (`price`, `industry`,
   `include_operating_leases`, `overrides`, `monte_carlo`, `runs`, `specs`). 409 means no filed financials (sample
   values are never valued) or no Damodaran data yet.
-- **Limits**: there is no price feed, so the price is typed. Foreign filers are valued in their reporting currency per
-  ordinary share; convert before comparing with an ADR price. Banks and insurers get a warning (FCFF does not fit).
-  A static snapshot carries each company's default valuation only.
+- **Limits**: foreign filers are valued in their reporting currency per ordinary share; convert before comparing with
+  an ADR price. Banks and insurers get a warning (FCFF does not fit).
+- **Static snapshots**: a snapshot carries each company's valuation inputs (`valuation.base`), and the browser runs the
+  same DCF, sensitivity and Monte Carlo (`web/src/engine.ts`, checked against the backend by `engine.test.ts` with
+  `engine.cases.json`; regenerate it with `uv run python tests/engine_cases.py` after a finkit change). Changing the
+  industry needs the server.
+
+## Market values
+
+`vce prices` loads end-of-day closes from Massive (formerly Polygon.io; a free Basic key in `MASSIVE_API_KEY`): the
+latest trading day and each month-end of the last two years, one request each for every US stock. The key can also
+be stored as a network secret for api.massive.com (Authorization: Bearer <key>), with MASSIVE_API_KEY left unset. `market.py` then
+writes market cap, net debt, enterprise value (market cap + net debt + minority interests) and EV/revenue, EV/EBITDA,
+EV/EBIT, P/E and P/B: at the latest close on the latest 10-K, and at each fiscal year-end with a close within 35 days
+before it. Closes are not split-adjusted and shares come from the same balance sheet, so each market cap is that day's.
+Multiples need a positive denominator and are segment medians like the other ratios. Net debt needs no price. Only
+US-dollar filers get price-based values (an ADR's price is per ADR). `vce ingest` recomputes them;
+`vce prices --recompute` does without fetching.
 - **Live check**: the offline tests use made-up filings and Damodaran rows. `tests/test_live_valuation.py` values
   Microsoft from its real filings and Damodaran's real files; run it with `uv run pytest -m live` and SEC_USER_AGENT
   set, or from GitHub's Actions tab (workflow `live`, which needs the repository secret `SEC_USER_AGENT`).
@@ -90,6 +105,7 @@ SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce segments # revenue by r
 # to re-place the whole-market companies (rewrites market.yaml's companies; review the diff):
 SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce place market --per-segment 10
 uv run vce damodaran                 # Damodaran's datasets for valuations
+MASSIVE_API_KEY=... uv run vce prices  # closes, market cap, EV and multiples (free key from massive.com)
 cd ../web && npm install && npm run build && cd ../backend
 uv run vce serve                     # http://127.0.0.1:8000
 ```

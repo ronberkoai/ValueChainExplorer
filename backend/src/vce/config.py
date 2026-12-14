@@ -39,3 +39,8 @@ def web_dist() -> Path:
 
 def sec_user_agent() -> str | None:
     return os.environ.get("SEC_USER_AGENT")
+
+
+def massive_api_key() -> str | None:
+    """Key for Massive's (formerly Polygon.io) market data API, used by `vce prices`."""
+    return os.environ.get("MASSIVE_API_KEY") or None
