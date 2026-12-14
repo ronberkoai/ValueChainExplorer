@@ -27,14 +27,21 @@ const COMMON = [...CORE_METRICS, "revenue_growth"];
 export function modelIndex(m: Model) {
   const byId = new Map(m.links.map((l) => [l.id, l]));
   const pillars = m.links.filter((l) => l.level === 1);
-  const pillarOf = (id: string): ModelLink => {
-    let l = byId.get(id)!;
-    while (l.parent_id) l = byId.get(l.parent_id)!;
+  /** The top-level segment above `id`, or undefined when `id` isn't in this chain (a link from another chain's URL). */
+  const pillarOf = (id: string): ModelLink | undefined => {
+    let l = byId.get(id);
+    while (l?.parent_id) l = byId.get(l.parent_id);
     return l;
   };
   const kids = (id: string) => m.links.filter((l) => l.parent_id === id);
-  const color = (id: string) => PILLAR_COLORS[pillars.indexOf(pillarOf(id)) % PILLAR_COLORS.length];
+  const color = (id: string) => PILLAR_COLORS[Math.max(0, pillars.indexOf(pillarOf(id)!)) % PILLAR_COLORS.length];
   return { byId, pillars, pillarOf, kids, color };
+}
+
+/** The model to draw for `chainId`: the loaded one, or while it loads the previous one only if it is the same chain.
+ *  Another chain's model would let the view fill the URL with that chain's segments and then crash on them. */
+export function modelFor<T extends { id: string }>(chainId: string, data: T | undefined, stale: T | undefined) {
+  return data ?? (stale?.id === chainId ? stale : undefined);
 }
 
 export default function Explorer() {
@@ -51,9 +58,10 @@ export default function Explorer() {
   const model = useData(`model:${chainId}:${rq}`, () => api.model(chainId, rules));
   const link = useData(linkId ? `link:${linkId}:${rq}` : null, () => api.link(linkId!, rules));
   const company = useData(co ? `co:${co}:${rq}` : null, () => api.company(co!, rules));
-  const m = model.data ?? (model.stale as Model | undefined);
-  const lv = link.data ?? (link.stale as LinkView | undefined);
+  const m = modelFor(chainId, model.data, model.stale as Model | undefined);
   const ix = useMemo(() => (m ? modelIndex(m) : null), [m]);
+  const lvAny = link.data ?? (link.stale as LinkView | undefined);
+  const lv = lvAny && ix?.byId.has(lvAny.id) ? lvAny : undefined;
   const level = (linkId && ix?.byId.get(linkId)?.level) || levelParam || 2;
 
   const go = (p: { link?: string | null; co?: string | null }, replace = false) =>
@@ -89,6 +97,10 @@ export default function Explorer() {
   // company at this level, or the focus company of a segment (its top core company by operating margin).
   useEffect(() => {
     if (!ix) return;
+    if (linkId && model.data && !ix.byId.has(linkId)) {
+      go({ link: null }, true); // a segment from another chain (old link or bookmark): start at this chain's first
+      return;
+    }
     if (!linkId) {
       if (co && !company.data && !company.error) return;
       const place = company.data?.placements.find((p) => p.chain_id === chainId);
@@ -145,7 +157,7 @@ export default function Explorer() {
     <>
       <section className="band">
         <div className="head">
-          <h1>{lv ? ix?.pillarOf(lv.id).name : m?.name ?? " "}</h1>
+          <h1>{(lv && ix?.pillarOf(lv.id)?.name) ?? m?.name ?? " "}</h1>
           {m && (
             <p>
               {m.name} {"·"} {m.links.filter((l) => l.level === level).length} segments at this resolution
@@ -226,7 +238,7 @@ function Rail(p: {
   return (
     <div className="rail" ref={ref} key={p.level}>
       {p.ix.pillars.map((pp) => {
-        const nodes = p.m.links.filter((l) => l.level === p.level && p.ix.pillarOf(l.id).id === pp.id);
+        const nodes = p.m.links.filter((l) => l.level === p.level && p.ix.pillarOf(l.id)?.id === pp.id);
         return (
           <div className="grp" key={pp.id}>
             {p.level > 1 && (
