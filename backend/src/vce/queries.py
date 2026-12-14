@@ -472,6 +472,13 @@ def link_view(
     }
 
 
+def ltm_label(end: date) -> str:
+    """'LTM Q3'26': the calendar quarter most of the last three months fall in (a 52/53-week period can end a few
+    weeks into the next quarter)."""
+    d = date.fromordinal(end.toordinal() - 45)
+    return f"LTM Q{(d.month - 1) // 3 + 1}'{d.year % 100:02d}"
+
+
 def fiscal_year(period: str) -> int:
     """Calendar year a fiscal year mostly falls in: years ending January to May count as the previous year."""
     d = date.fromisoformat(period)
@@ -566,8 +573,20 @@ def link_history(
     }
     latest_rev = {t: data.revenue_usd[t] * shares[t] for t in with_rev if t in data.revenue_usd}
     if out_years and latest_rev:
+        # a fiscal year still being filed next to the LTM column only confuses: the LTM already holds those filings
+        while len(out_years) > 1 and coverage[-1] < 0.8:
+            for lst in (out_years, labels, growth, pool, coverage):
+                lst.pop()
+            for m in metrics.values():
+                for lst in m.values():
+                    lst.pop()
+        ltm_ends = [
+            date.fromisoformat(v["period"])
+            for t in tickers
+            if (v := data.values.get(t, {}).get("revenue")) and v["source"] == "sec-ltm"
+        ]
         out_years.append(out_years[-1] + 1)
-        labels.append("LTM")
+        labels.append(ltm_label(max(set(ltm_ends), key=ltm_ends.count)) if ltm_ends else "Latest")
         growth.append(None)
         add_point(latest, latest_rev)
     return {

@@ -9,11 +9,13 @@ const W = 560;
 const H = 150;
 const PAD = { l: 44, r: 12, t: 16, b: 34 };
 
-/** Tick label of the i-th column: its fiscal year, or "LTM" for the latest column. */
+/** Tick label of the i-th column: its fiscal year, or "LTM Q3'26" for the latest column. */
 const tick = (d: LinkHistory, i: number) => d.labels?.[i] ?? String(d.years[i]);
+/** The latest column: each company's last twelve months, or its latest fiscal year where no 10-Q is newer. */
+const isLatest = (d: LinkHistory, i: number) => !!d.labels?.[i] && !/^\d+$/.test(d.labels[i]);
 /** Long label for tooltips. */
 const long = (d: LinkHistory, i: number) =>
-  d.labels?.[i] === "LTM" ? "Latest (last twelve months where a 10-Q is newer, else the latest fiscal year)" : `FY${d.years[i]}`;
+  isLatest(d, i) ? `${tick(d, i)} (each company's last twelve months, or latest fiscal year)` : `FY${d.years[i]}`;
 
 /** x position of the i-th of n years, in the middle of its slot. */
 const xAt = (i: number, n: number) => PAD.l + ((i + 0.5) * (W - PAD.l - PAD.r)) / n;
@@ -82,7 +84,7 @@ function PoolChart({ d }: { d: LinkHistory }) {
           const x = xAt(i, n);
           const g = d.growth_like_for_like[i];
           return (
-            <g key={yr} className={d.complete[i] ? "" : "partial"}>
+            <g key={yr} className={`${d.complete[i] ? "" : "partial"}${isLatest(d, i) ? " latest" : ""}`}>
               <rect x={x - bw / 2} y={y(v)} width={bw} height={Math.max(1, y(0) - y(v))} rx={4} className="bar">
                 <title>
                   {`${long(d, i)}: ${usd(v)} from ${Math.round(d.coverage[i] * d.companies)} of ${d.companies} companies` +
@@ -149,7 +151,7 @@ function MedianChart({ d, def, avg }: { d: LinkHistory; def: MetricDef; avg: Avg
   const segs = have.slice(1).map((q, j) => {
     const a = have[j];
     return (
-      <line key={q.yr} x1={xAt(a.i, n)} y1={y(a.v!)} x2={xAt(q.i, n)} y2={y(q.v!)} className={`line${q.ok && a.ok ? "" : " dashed"}`} />
+      <line key={q.yr} x1={xAt(a.i, n)} y1={y(a.v!)} x2={xAt(q.i, n)} y2={y(q.v!)} className={`line${q.ok && a.ok && !isLatest(d, q.i) ? "" : " dashed"}`} />
     );
   });
   return (
@@ -164,7 +166,7 @@ function MedianChart({ d, def, avg }: { d: LinkHistory; def: MetricDef; avg: Avg
         <path d={band} className="band" />
         {segs}
         {pts.map((q) => (
-          <g key={q.yr} className={q.ok ? "" : "partial"}>
+          <g key={q.yr} className={`${q.ok ? "" : "partial"}${isLatest(d, q.i) ? " latest" : ""}`}>
             <text x={xAt(q.i, n)} y={H - PAD.b + 14} className="tick" textAnchor="middle">{tick(d, q.i)}</text>
             {q.v != null && (
               <circle cx={xAt(q.i, n)} cy={y(q.v)} r={4.5} className="dot">

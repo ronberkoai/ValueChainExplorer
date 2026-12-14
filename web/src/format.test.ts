@@ -133,8 +133,10 @@ describe("periodLabel", () => {
   it("labels fiscal years and the last twelve months", async () => {
     const { periodLabel } = await import("./format");
     expect(periodLabel("2025-12-31")).toBe("FY2025");
-    expect(periodLabel("2026-10-25", "sec-ltm")).toBe("LTM Oct 2026");
-    expect(periodLabel("2026-10-25", true)).toBe("LTM Oct 2026");
+    expect(periodLabel("2026-10-25", "sec-ltm")).toBe("LTM Q3'26"); // NVDA: 13 weeks to late October
+    expect(periodLabel("2026-10-02", true)).toBe("LTM Q3'26"); // KO: 52/53-week quarter just past September
+    expect(periodLabel("2026-01-25", true)).toBe("LTM Q4'25");
+    expect(periodLabel("2026-03-31", true)).toBe("LTM Q1'26");
     expect(periodLabel("2026-10-25", "sec")).toBe("FY2026");
     expect(periodLabel(null)).toBe("");
   });
