@@ -158,3 +158,10 @@ def test_without_a_key_no_header_is_sent_and_refusals_are_clear():
     with pytest.raises(PermissionError, match="MASSIVE_API_KEY"):
         market.fetch_day(date(2026, 12, 11), None, get)
     assert seen == [{}]
+
+
+def test_rate_limits_are_waited_out():
+    answers = [FakeResponse({}, status=429), FakeResponse({"results": [{"T": "KO", "c": 70.0}]})]
+    waits = []
+    closes = market.fetch_day(date(2026, 12, 11), "k", lambda *a, **k: answers.pop(0), sleep=waits.append)
+    assert closes == {"KO": 70.0} and waits == [15]
