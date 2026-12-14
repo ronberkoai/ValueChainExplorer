@@ -173,5 +173,28 @@ def test_snapshot_keeps_10k_figures_and_closes_on_company_pages(nvda):
     market.store_prices(nvda, date(2024, 12, 31), {"NVDA": 50.0})
     market.compute(nvda, "NVDA")
     c = snapshot.build(nvda)["companies"]["NVDA"]
-    assert c["history"]["fin_revenue"] and c["history"]["price"] and c["history"]["market_cap"]
+    assert c["history"]["fin_revenue"] and c["history"]["market_cap"]
+    assert len(c["history"]["price"]) == 1  # the latest close only
     assert "fin_revenue" not in c["metrics"]
+
+
+def test_snapshot_rounds_and_drops_provenance():
+    from vce import snapshot
+
+    assert snapshot.rounded({"a": [0.09600000000000002, 3266857245370.32, float("nan")], "b": 2}) == {
+        "a": [0.096, 3266857000000.0, None],
+        "b": 2,
+    }
+    assert snapshot._slim({"value": 1.0, "unit": None, "detail": "x", "source": "sec"}) == {
+        "value": 1.0,
+        "source": "sec",
+    }
+
+
+def test_cover_page_shares_stand_in_when_no_balance_sheet_count(con):
+    f = facts()
+    del f["facts"]["us-gaap"]["CommonStockSharesOutstanding"]
+    ingest.ingest_sec(con, FakeClient({"NVDA": f}), ["NVDA"], progress=lambda s: None)
+    market.store_prices(con, date(2023, 12, 29), {"NVDA": 40.0})
+    market.compute(con, "NVDA")
+    assert values(con, "NVDA")[("market_cap", "2023-12-31")] == pytest.approx(40.0 * 105e6)

@@ -427,3 +427,7 @@ table.sens td.base{background:var(--co);color:#fff;font-weight:600;border-radius
   .ctx{gap:8px}
   .ctx .seg button{padding:4px 8px;font-size:13.5px}
 }
+
+/* Market values on the company overview: full width above the tiles */
+.ogrid .mvals{grid-column:1/-1}
+.mvals .fin th[scope=row]{font-weight:500}

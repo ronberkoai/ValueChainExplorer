@@ -186,15 +186,13 @@ def compute(con: sqlite3.Connection, ticker: str) -> int:
         if not usd:
             continue
         near = [p for p in prices if end - timedelta(days=PRICE_WINDOW) <= p[0] <= end]
-        sh = fin.get("shares_outstanding") or (shares_latest if end == last else None)
+        # balance-sheet shares of that year; else the latest cover page's (many filers tag only the cover page)
+        sh = fin.get("shares_outstanding") or shares_latest
+        which = "shares" if fin.get("shares_outstanding") else "shares (latest cover page)"
         if near and sh:
             day, close, src = near[-1]
-            add(
-                end,
-                _row_values(fin, close, sh),
-                src,
-                f"close {close:,.2f} on {day} x {sh / 1e6:,.1f}M shares; 10-K FY ending {end}",
-            )
+            detail = f"close {close:,.2f} on {day} x {sh / 1e6:,.1f}M {which}; 10-K FY ending {end}"
+            add(end, _row_values(fin, close, sh), src, detail)
     if usd and prices and prices[-1][0] > last:
         day, close, src = prices[-1]
         fin = years[last]
