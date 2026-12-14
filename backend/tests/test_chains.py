@@ -118,3 +118,14 @@ def test_rejects_ticker_yaml_reads_as_boolean():
     doc = {"id": "x", "name": "X", "links": [{"id": "a", "name": "A", "companies": [*cos(4), {"ticker": True}]}]}
     with pytest.raises(chains.ChainError, match="quote it"):
         chains.parse(doc)
+
+
+def test_every_chain_file_parses_with_unique_link_ids():
+    loaded = chains.load_dir(DATA / "chains")
+    ids = [link["id"] for ch in loaded for link in ch.links]
+    assert len(ids) == len(set(ids))
+    names = {ch.id for ch in loaded}
+    assert {"ai", "market", "ev", "semis", "pharma", "payments", "software", "oilgas", "food"} <= names
+    for ch in (c for c in loaded if c.id != "ai"):  # the AI chain keeps a few qualitative leaves
+        leaves = [link for link in ch.links if not any(o["parent_id"] == link["id"] for o in ch.links)]
+        assert all(leaf["companies"] for leaf in leaves), ch.id

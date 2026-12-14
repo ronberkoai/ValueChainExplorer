@@ -26,8 +26,7 @@ export const MARKET_KEYS = ["market_cap", "enterprise_value", "net_debt", "ev_re
 
 /** The latest stored close, if prices were loaded; US-dollar filers only (an ADR's price is per ADR, not per share). */
 export function latestClose(c: CompanyView): { price: number; day: string } | null {
-  const fin = c.history.fin_revenue;
-  if (!fin?.length || fin[fin.length - 1].unit !== "USD") return null;
+  if (!c.history.market_cap?.length) return null; // market values exist for US-dollar filers only
   const h = c.history.price;
   const last = h?.[h.length - 1];
   return last?.value != null ? { price: last.value, day: last.period } : null;

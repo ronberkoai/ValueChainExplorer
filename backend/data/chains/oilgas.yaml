@@ -1,0 +1,164 @@
+# Oil & gas value chain, in business-logic order (upstream to downstream). Stage > segment.
+# `share` is the estimated fraction of a company's revenue in that segment (omitted = the whole company).
+# Estimates are first passes from segment disclosures and are marked as estimates in the app.
+id: oilgas
+name: Oil & gas
+description: From exploration and oilfield services to pipelines, LNG, refining, chemicals and fuel retail.
+min_companies: 0
+links:
+- id: oilgas-upstream
+  name: Upstream
+  description: Finding and producing oil and gas.
+  children:
+  - id: oilgas-s-oilfield-services-and-equipment
+    name: Oilfield Services & Equipment
+    description: Drilling, completions, equipment and subsea.
+    companies:
+    - ticker: SLB
+      name: SLB LIMITED/NV
+    - ticker: HAL
+      name: HALLIBURTON CO
+    - ticker: BKR
+      name: Baker Hughes Co
+      share: 0.6
+    - ticker: FTI
+      name: TechnipFMC plc
+    - ticker: NOV
+      name: NOV Inc.
+    - ticker: WFRD
+      name: Weatherford International Corp
+    - ticker: PTEN
+      name: PATTERSON UTI ENERGY INC
+    - ticker: RIG
+      name: Transocean Ltd.
+  - id: oilgas-s-exploration-and-production
+    name: Exploration & Production
+    description: Oil and gas producers, with the upstream part of the majors.
+    companies:
+    - ticker: XOM
+      name: ExxonMobil Holdings Corp
+      share: 0.25
+    - ticker: CVX
+      name: CHEVRON CORP
+      share: 0.3
+    - ticker: COP
+      name: CONOCOPHILLIPS
+    - ticker: EOG
+      name: EOG RESOURCES INC
+    - ticker: OXY
+      name: OCCIDENTAL PETROLEUM CORP /DE/
+      share: 0.7
+    - ticker: DVN
+      name: DEVON ENERGY CORP/DE
+    - ticker: FANG
+      name: Diamondback Energy, Inc.
+    - ticker: EQT
+      name: EQT
+    - ticker: SHEL
+      name: Shell plc
+      share: 0.2
+- id: oilgas-midstream
+  name: Midstream
+  description: Moving and storing oil and gas.
+  children:
+  - id: oilgas-s-pipelines-and-storage
+    name: Pipelines & Storage
+    description: Gathering, processing, pipelines and terminals.
+    companies:
+    - ticker: KMI
+      name: KINDER MORGAN, INC.
+    - ticker: WMB
+      name: WILLIAMS COMPANIES, INC.
+    - ticker: OKE
+      name: ONEOK INC /NEW/
+    - ticker: ET
+      name: Energy Transfer LP
+    - ticker: EPD
+      name: ENTERPRISE PRODUCTS PARTNERS L.P.
+    - ticker: MPLX
+      name: MPLX LP
+    - ticker: PAA
+      name: PLAINS ALL AMERICAN PIPELINE LP
+    - ticker: ENB
+      name: ENBRIDGE INC
+    - ticker: TRP
+      name: TC ENERGY CORP
+  - id: oilgas-s-lng
+    name: LNG
+    description: Liquefaction and export of natural gas.
+    companies:
+    - ticker: LNG
+      name: Cheniere Energy, Inc.
+    - ticker: CQP
+      name: Cheniere Energy Partners, L.P.
+    - ticker: NFE
+      name: New Fortress Energy Inc.
+    - ticker: NEXT
+      name: NextDecade Corp
+    - ticker: VG
+      name: Venture Global, Inc.
+- id: oilgas-downstream
+  name: Downstream
+  description: Refining, chemicals and fuel sales.
+  children:
+  - id: oilgas-s-refining
+    name: Refining
+    description: Crude oil refiners, with the downstream part of the majors.
+    companies:
+    - ticker: MPC
+      name: Marathon Petroleum Corp
+    - ticker: PSX
+      name: Phillips 66
+      share: 0.75
+    - ticker: VLO
+      name: VALERO ENERGY CORP/TX
+    - ticker: PBF
+      name: PBF Energy Inc.
+    - ticker: DK
+      name: Delek US Holdings, Inc.
+    - ticker: CVI
+      name: CVR ENERGY INC
+    - ticker: XOM
+      name: ExxonMobil Holdings Corp
+      share: 0.6
+    - ticker: CVX
+      name: CHEVRON CORP
+      share: 0.6
+    - ticker: SHEL
+      name: Shell plc
+      share: 0.55
+  - id: oilgas-s-petrochemicals
+    name: Petrochemicals
+    description: Ethylene, polyethylene and other oil- and gas-based chemicals.
+    companies:
+    - ticker: DOW
+      name: DOW INC.
+    - ticker: LYB
+      name: LyondellBasell Industries N.V.
+    - ticker: WLK
+      name: WESTLAKE CORP
+    - ticker: OLN
+      name: OLIN Corp
+    - ticker: XOM
+      name: ExxonMobil Holdings Corp
+      share: 0.15
+    - ticker: PSX
+      name: Phillips 66
+      share: 0.25
+    - ticker: OXY
+      name: OCCIDENTAL PETROLEUM CORP /DE/
+      share: 0.3
+  - id: oilgas-s-fuel-retail-and-distribution
+    name: Fuel Retail & Distribution
+    description: Convenience stores and fuel distributors.
+    companies:
+    - ticker: CASY
+      name: CASEYS GENERAL STORES INC
+    - ticker: MUSA
+      name: Murphy USA Inc.
+    - ticker: ARKO
+      name: ARKO Corp.
+    - ticker: SUN
+      name: Sunoco LP
+    - ticker: GLP
+      name: GLOBAL PARTNERS LP

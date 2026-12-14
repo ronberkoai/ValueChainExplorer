@@ -70,21 +70,26 @@ export function aggValue(a: Aggregate | undefined): number | null {
   return a && (a.mode === "median" || a.mode === "direct") ? a.value : null;
 }
 
-/** Fill colour for an operating-margin style value: coral for losses, pale to deep cobalt up to 45%. */
+/** Fill colour for an operating-margin style value: red for losses, then a teal ramp from pale (0) through the brand
+ *  teal to deep teal at `top`; grey when there is no value. */
 export function heat(v: number | null | undefined, top = 0.45): string {
-  if (v == null) return "#8a93ad";
-  if (v < 0) return "#e5484d";
+  if (v == null) return "var(--na)";
+  if (v < 0) return "var(--neg)";
   const t = Math.min(1, v / top);
-  return `color-mix(in srgb, #1240e0 ${Math.round(25 + t * 75)}%, #c9d4ff)`;
+  return t < 0.5
+    ? `color-mix(in srgb, #00918e ${Math.round(18 + t * 164)}%, #d7efee)`
+    : `color-mix(in srgb, #00918e ${Math.round(100 - (t - 0.5) * 110)}%, #003d3b)`;
 }
 
 /** Text colour that reads on heat(v). */
 export const heatInk = (v: number | null | undefined, top = 0.45) =>
-  v != null && v >= 0 && v / top < 0.25 ? "#0b1020" : "#fff";
+  v == null || (v >= 0 && v / top < 0.3) ? "#0d1111" : "#fff";
 
+/** Category hues for pillars and sectors: labels only, never data. Red and teal are left out (they mean loss and
+ *  the brand). */
 export const PILLAR_COLORS = [
-  "#b7791f", "#2f855a", "#1240e0", "#0e7490", "#6b46c1", "#be185d",
-  "#c2410c", "#4d7c0f", "#0369a1", "#a21caf", "#475569",
+  "#d9822b", "#4f9a3e", "#3f6fd1", "#2a9fc4", "#7b5cc4", "#c2549a",
+  "#a8962a", "#8a6e5a", "#5c7f9e", "#9c6fb3", "#647070",
 ];
 
 export const LEVEL_NAMES: Record<number, string> = { 1: "Coarse", 2: "Standard", 3: "Fine" };
@@ -121,7 +126,8 @@ export function reportedSplit<T extends { axis: string; value: number }>(items: 
   return prod.length > 1 ? { axis: "product", items: prod } : null;
 }
 
-/** A chain's name inside a sentence: "Whole market" -> "whole market", "AI value chain" stays. */
+/** A chain's name inside a sentence: "Whole market" -> "whole market", "EV & batteries" -> "EV & batteries chain". */
 export function chainNoun(name: string): string {
-  return /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
+  const n = /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
+  return /chain|market/i.test(n) ? n : `${n} chain`;
 }

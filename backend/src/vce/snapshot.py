@@ -14,17 +14,29 @@ from typing import Any
 from . import queries, valuation
 
 
+def _internal(key: str) -> bool:
+    """Base-year valuation inputs, stored as hidden metrics; not shown on the explorer's pages."""
+    return key.startswith("fin_")
+
+
 def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> dict[str, Any]:
     rules = queries.Rules()
     chains = queries.chains(con)
-    models = {c["id"]: queries.chain_model(con, c["id"], rules) for c in chains}
-    links = {lk["id"]: queries.link_view(con, lk["id"], rules) for m in models.values() for lk in m["links"]}
+    ctx: dict[str, Any] = {}  # load the data and each chain's index once for the whole snapshot
+    models = {c["id"]: queries.chain_model(con, c["id"], rules, ctx) for c in chains}
+    links = {lk["id"]: queries.link_view(con, lk["id"], rules, ctx) for m in models.values() for lk in m["links"]}
+    histories = {lid: queries.link_history(con, lid, rules, ctx) for lid in links}
+    for lk in links.values():
+        for row in lk["companies"]:
+            row["metrics"] = {k: v for k, v in row["metrics"].items() if not _internal(k)}
     tickers = [r[0] for r in con.execute("SELECT DISTINCT ticker FROM membership ORDER BY ticker")]
     companies = {}
     for t in tickers:
-        c = queries.company_view(con, t, rules)
+        c = queries.company_view(con, t, rules, ctx)
+        # the 10-K figures (fin_*) stay in the company's history: its Financials tab shows them. Its shard is the
+        # only one a company page loads, so they don't slow the first load.
         c["history"] = {k: [{**h, "detail": None} for h in hs] for k, hs in c["history"].items()}
-        c["metrics"] = {k: {**v, "detail": None} for k, v in c["metrics"].items()}
+        c["metrics"] = {k: {**v, "detail": None} for k, v in c["metrics"].items() if not _internal(k)}
         companies[t] = c
     index = [
         {
@@ -51,6 +63,7 @@ def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> di
         "status": queries.status(con),
         "models": models,
         "links": links,
+        "histories": histories,
         "companies": companies,
         "company_index": index,
         "valuation_bases": valuation_bases,
@@ -63,7 +76,7 @@ def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> di
 # group -> (keys, number of shards). A key not listed stays in core.json.
 SPLIT: dict[str, tuple[tuple[str, ...], int]] = {
     "c": (("companies", "valuation_bases"), 64),
-    "l": (("links",), 64),
+    "l": (("links", "histories"), 64),
     "m": (("macro", "macro_sectors"), 1),
 }
 PER_COMPANY = SPLIT["c"][0]

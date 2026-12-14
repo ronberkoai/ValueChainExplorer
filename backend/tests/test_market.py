@@ -165,3 +165,13 @@ def test_rate_limits_are_waited_out():
     waits = []
     closes = market.fetch_day(date(2026, 12, 11), "k", lambda *a, **k: answers.pop(0), sleep=waits.append)
     assert closes == {"KO": 70.0} and waits == [15]
+
+
+def test_snapshot_keeps_10k_figures_and_closes_on_company_pages(nvda):
+    from vce import snapshot
+
+    market.store_prices(nvda, date(2024, 12, 31), {"NVDA": 50.0})
+    market.compute(nvda, "NVDA")
+    c = snapshot.build(nvda)["companies"]["NVDA"]
+    assert c["history"]["fin_revenue"] and c["history"]["price"] and c["history"]["market_cap"]
+    assert "fin_revenue" not in c["metrics"]

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MetricDef } from "./api";
-import { aggValue, compact, delta, exposure, fmt, heat, isOutlier, pct, chainNoun, reportedSplit, shareSource } from "./format";
+import { aggValue, compact, delta, exposure, fmt, heat, heatInk, isOutlier, pct, chainNoun, reportedSplit, shareSource } from "./format";
 
 const def = (unit: string, axis: [number, number] = [0, 1]): MetricDef => ({
   key: "k",
@@ -54,9 +54,13 @@ describe("format", () => {
     expect(exposure({ pure: false, core: true, share: 0.2 }).tag).toBe("major");
     expect(exposure({ pure: false, core: false, share: 0.05 }).tag).toBe("partial");
   });
-  it("colours losses coral and missing values grey", () => {
-    expect(heat(-0.1)).toBe("#e5484d");
-    expect(heat(null)).toBe("#8a93ad");
+  it("colours losses red, missing values grey, and margins on a teal ramp through the brand colour", () => {
+    expect(heat(-0.1)).toBe("var(--neg)");
+    expect(heat(null)).toBe("var(--na)");
+    expect(heat(0.225)).toBe("color-mix(in srgb, #00918e 100%, #003d3b)");
+    expect(heat(0)).toContain("18%, #d7efee");
+    expect(heatInk(0.01)).toBe("#0d1111");
+    expect(heatInk(0.4)).toBe("#fff");
   });
 });
 
@@ -87,5 +91,17 @@ describe("chainNoun", () => {
   it("lowercases a plain first word and keeps acronyms", () => {
     expect(chainNoun("Whole market")).toBe("whole market");
     expect(chainNoun("AI value chain")).toBe("AI value chain");
+    expect(chainNoun("Food & agriculture")).toBe("food & agriculture chain");
+  });
+});
+
+import { niceRange } from "./History";
+describe("niceRange", () => {
+  it("starts bars at zero and pads lines", () => {
+    expect(niceRange([10, 20], true)[0]).toBe(0);
+    const [lo, hi] = niceRange([0.1, 0.3], false);
+    expect(lo).toBeLessThan(0.1);
+    expect(hi).toBeGreaterThan(0.3);
+    expect(niceRange([5, 5], false)[0]).toBeLessThan(5);
   });
 });

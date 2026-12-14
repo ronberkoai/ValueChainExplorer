@@ -76,6 +76,10 @@ def create_app(
     def link(link_id: str, pure: float = Pure, sig: float = Sig):
         return guard(queries.link_view, link_id, rules(pure, sig))
 
+    @app.get("/api/links/{link_id}/history")
+    def link_history(link_id: str, pure: float = Pure, sig: float = Sig):
+        return guard(queries.link_history, link_id, rules(pure, sig))
+
     @app.get("/api/companies/{ticker}")
     def company(ticker: str, pure: float = Pure, sig: float = Sig):
         return guard(queries.company_view, ticker, rules(pure, sig))

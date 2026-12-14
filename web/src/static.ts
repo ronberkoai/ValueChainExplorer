@@ -2,7 +2,7 @@
 // server. Exposure settings are fixed at the snapshot's defaults. A split snapshot (`vce snapshot <folder>`) is a
 // small data/core.json read at start plus shards of per-company and per-segment answers, each fetched the first time
 // one of its entries is needed; a single data.json (older snapshots) still works.
-import type { ChainSummary, CompanyView, LinkView, MetricDef, Model, SearchHit, Status, SubName } from "./api";
+import type { ChainSummary, CompanyView, LinkHistory, LinkView, MetricDef, Model, SearchHit, Status, SubName } from "./api";
 import type { ValuationBase } from "./engine";
 
 export type Snapshot = {
@@ -12,6 +12,7 @@ export type Snapshot = {
   status: Status;
   models: Record<string, Model>;
   links?: Record<string, LinkView>;
+  histories?: Record<string, LinkHistory>;
   companies?: Record<string, CompanyView>;
   company_index: Extract<SearchHit, { type: "company" }>[];
   /** per company, what the browser engine values it from (engine.ts); older snapshots have none */

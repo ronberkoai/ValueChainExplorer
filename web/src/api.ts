@@ -102,6 +102,17 @@ export type Placement = Exposure & {
   path: LinkRef[];
   share_detail?: { source: ShareSource; segments?: string[]; form?: string; period?: string; url?: string };
 };
+/** A segment, industry or sector by fiscal year (today's companies and shares applied to every year). */
+export type LinkHistory = {
+  link_id: string;
+  years: number[];
+  pool_usd: number[];
+  coverage: number[];
+  complete: boolean[];
+  growth_like_for_like: (number | null)[];
+  companies: number;
+  metrics: Record<string, { median: (number | null)[]; p25: (number | null)[]; p75: (number | null)[]; n: number[] }>;
+};
 export type ReportedItem = { axis: string; member: string; label: string; value: number };
 export type ReportedRevenue = {
   form: string;
@@ -254,6 +265,7 @@ const live = {
   chains: () => get<ChainSummary[]>("/api/chains"),
   model: (id: string, r: Rules) => get<Model>(`/api/chains/${enc(id)}?${rulesQuery(r)}`),
   link: (id: string, r: Rules) => get<LinkView>(`/api/links/${enc(id)}?${rulesQuery(r)}`),
+  linkHistory: (id: string, r: Rules) => get<LinkHistory>(`/api/links/${enc(id)}/history?${rulesQuery(r)}`),
   company: (t: string, r: Rules) => get<CompanyView>(`/api/companies/${enc(t)}?${rulesQuery(r)}`),
   search: (q: string) => get<SearchHit[]>(`/api/search?q=${enc(q)}&limit=10`),
   status: () => get<Status>("/api/status"),
@@ -269,6 +281,7 @@ const fromSnapshot: typeof live = {
   chains: () => stat.snapshot().then((s) => s.chains),
   model: (id) => stat.snapshot().then((s) => found(s.models[id])),
   link: (id) => stat.part<LinkView>("links", id).then(found),
+  linkHistory: (id) => stat.part<LinkHistory>("histories", id).then(found),
   company: (t) => stat.part<CompanyView>("companies", t.toUpperCase()).then(found),
   search: (q) => stat.snapshot().then((s) => stat.search(s, q)),
   status: () => stat.snapshot().then((s) => s.status),

@@ -10,6 +10,13 @@ are computed from SEC filings through [finkit](https://github.com/ronberkoai/fin
   segments, ordered upstream to downstream within each sector. Each segment lists SEC industry codes (SIC) and
   hand-picked tickers; `vce place market` fills it with the largest listed filers by revenue (10 per segment by
   default, about 1,350 companies). A company placed this way counts wholly in one segment.
+- **Business value chains**: `ev`, `semis`, `pharma`, `payments`, `software`, `oilgas` and `food` YAMLs in
+  `backend/data/chains/`, each in business-logic order (stage > segment, upstream to downstream) with key companies
+  and estimated revenue shares (marked "est." in the app; omitted = the whole company).
+- **History**: every segment, industry and sector shows its revenue pool and a chosen metric's median (with the
+  middle half) by fiscal year, using today's companies and shares (`GET /api/links/{id}/history`). Fiscal years
+  ending January to May count as the previous calendar year; a year counts as complete once 80% of the companies
+  have filed it, and pool growth is like-for-like (only companies with revenue in both years).
 - **AI value chain**: `backend/data/chains/ai.yaml`, built from the AI Value Chain Atlas. 6 pillars (raw materials to
   applications), 23 segments and 49 fine segments, about 209 listed companies. The atlas's deeper floors are kept
   as descriptive sub-segments with no figures. Leaders with no SEC filings (SK hynix, OpenAI...) are named only.
