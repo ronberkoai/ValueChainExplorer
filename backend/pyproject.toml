@@ -21,9 +21,9 @@ dev = [
 ]
 
 [tool.uv.sources]
-# finkit 0.5.0 (predecessor CIKs, bank/utility/IFRS revenue, units, LTM fix; finkit PR 10): pinned to its branch head.
-# Move the pin to the merge commit (or tag = "v0.5.0") once finkit PR 10 is merged.
-finkit = { git = "https://github.com/ronberkoai/finkit", rev = "0ca38eef4c28b5b48994612bf7e8ba5b6fecb7a7" }
+# finkit 0.5.0 (predecessor CIKs, bank/utility/IFRS revenue, units, LTM fix; finkit PR 10): its merge commit on
+# main, tagged v0.5.0.
+finkit = { git = "https://github.com/ronberkoai/finkit", rev = "c65a585f79b229e23e1a1cdd54600a55bef21efb" }
 
 [build-system]
 requires = ["hatchling>=1.25"]
