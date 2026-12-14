@@ -22,7 +22,21 @@ export type Rules = { pure: number; sig: number };
 
 export type Value = { value: number | null; period: string; unit?: string | null; source: string; detail?: string | null };
 export type Aggregate =
-  | { mode: "median"; basis: "core" | "all"; value: number; p25: number; p75: number; n: number; sample: boolean }
+  | {
+      mode: "median";
+      basis: "core" | "all";
+      value: number;
+      p25: number;
+      p75: number;
+      n: number;
+      sample: boolean;
+      /** simple average, and averages weighted by segment revenue and by EV (null with too few weights) */
+      mean?: number | null;
+      rev_wmean?: number | null;
+      rev_n?: number;
+      ev_wmean?: number | null;
+      ev_n?: number;
+    }
   | { mode: "figures"; basis: "all"; n: number }
   | { mode: "none"; n: 0 }
   | { mode: "direct"; value: number; period: string; source: string; n?: number; p25?: number; p75?: number };
@@ -111,7 +125,18 @@ export type LinkHistory = {
   complete: boolean[];
   growth_like_for_like: (number | null)[];
   companies: number;
-  metrics: Record<string, { median: (number | null)[]; p25: (number | null)[]; p75: (number | null)[]; n: number[] }>;
+  metrics: Record<
+    string,
+    {
+      median: (number | null)[];
+      p25: (number | null)[];
+      p75: (number | null)[];
+      n: number[];
+      mean?: (number | null)[];
+      rev_wmean?: (number | null)[];
+      ev_wmean?: (number | null)[];
+    }
+  >;
 };
 export type ReportedItem = { axis: string; member: string; label: string; value: number };
 export type ReportedRevenue = {

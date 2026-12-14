@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { api, type Aggregate, type ChainSummary, type MetricDef, type Rules, type SearchHit, type Value } from "./api";
-import { barWidth, exposure, fiscalYear, fmt, isOutlier, LEVEL_NAMES, pct, shareSource } from "./format";
+import { aggValue, AVGS, barWidth, exposure, fiscalYear, fmt, isOutlier, LEVEL_NAMES, pct, shareSource, type Avg } from "./format";
 import { STATIC } from "./static";
 
 const Icon = {
@@ -337,11 +337,29 @@ export function MetricCell({ def, v }: { def: MetricDef; v?: Value }) {
   );
 }
 
-/** One line under a KPI saying what the figure is: median of whom, how many, or why there is none. */
-export function aggNote(a: Aggregate | undefined, def: MetricDef, total: number): string {
+/** One line under a KPI saying what the figure is: which average of whom, how many, or why there is none. */
+export function aggNote(a: Aggregate | undefined, def: MetricDef, total: number, avg: Avg = "median"): string {
   if (!a || a.mode === "none") return total ? "No company in it reports this" : "No listed company";
   if (a.mode === "figures") return `${a.n} ${a.n === 1 ? "company" : "companies"} with figures, too few for a median`;
   if (a.mode === "direct") return `Reported (${a.source.replace(/^manual: /, "")})`;
   const who = a.basis === "core" ? "core companies" : "all companies";
-  return `Median of ${a.n} ${who} · middle half ${fmt(def, a.p25)} to ${fmt(def, a.p75)}`;
+  const range = `middle half ${fmt(def, a.p25)} to ${fmt(def, a.p75)}`;
+  if (avg === "median") return `Median of ${a.n} ${who} · ${range}`;
+  if (avg === "mean") return `Simple average of ${a.n} ${who} · ${range}`;
+  const [w, k] = avg === "revenue" ? ["segment revenue", a.rev_n] : ["enterprise value", a.ev_n];
+  if (aggValue(a, avg) == null) return `Too few of the ${a.n} ${who} have ${w === "segment revenue" ? "revenue" : "an EV"} to weight by`;
+  return `Weighted by ${w}, ${k} of ${a.n} ${who} · ${range}`;
+}
+
+/** Median, simple average, revenue- or EV-weighted average: one setting for every segment figure. */
+export function AvgPicker({ avg, onAvg, compact }: { avg: Avg; onAvg: (a: Avg) => void; compact?: boolean }) {
+  return (
+    <div className={`seg avg${compact ? " sm" : ""}`} role="group" aria-label="Average across companies">
+      {AVGS.map((o) => (
+        <button key={o.id} aria-pressed={avg === o.id} title={o.long} onClick={() => onAvg(o.id)}>
+          {compact && o.id === "revenue" ? "Rev-wtd" : compact && o.id === "ev" ? "EV-wtd" : o.label}
+        </button>
+      ))}
+    </div>
+  );
 }

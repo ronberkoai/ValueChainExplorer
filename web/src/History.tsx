@@ -1,7 +1,7 @@
-// History of a segment, industry or sector: revenue pool and a metric's median by fiscal year.
+// History of a segment, industry or sector: revenue pool and a metric's median (or chosen average) by fiscal year.
 import { useState } from "react";
 import { api, rulesQuery, type LinkHistory, type MetricDef } from "./api";
-import { fmt, pct, usd } from "./format";
+import { AVG_FIELD, AVGS, fmt, pct, usd, type Avg } from "./format";
 import { useShell } from "./shell";
 import { useData } from "./useData";
 
@@ -21,7 +21,7 @@ export function niceRange(vals: number[], zero: boolean): [number, number] {
 }
 
 export default function History(p: { linkId: string; defs: MetricDef[]; defaultMetric?: string }) {
-  const { rules } = useShell();
+  const { rules, avg } = useShell();
   const h = useData(`history:${p.linkId}:${rulesQuery(rules)}`, () => api.linkHistory(p.linkId, rules));
   const [key, setKey] = useState(p.defaultMetric ?? "operating_margin");
   if (h.error) return null;
@@ -39,7 +39,7 @@ export default function History(p: { linkId: string; defs: MetricDef[]; defaultM
       </div>
       <div className="hist-grid">
         <PoolChart d={d} />
-        <MedianChart d={d} def={def} />
+        <MedianChart d={d} def={def} avg={avg} />
       </div>
       <div className="hist-pick" role="group" aria-label="Metric shown over time">
         {p.defs
@@ -52,7 +52,7 @@ export default function History(p: { linkId: string; defs: MetricDef[]; defaultM
       </div>
       <details className="hist-table">
         <summary>Table</summary>
-        <HistoryTable d={d} def={def} />
+        <HistoryTable d={d} def={def} avg={avg} />
       </details>
     </section>
   );
@@ -102,16 +102,29 @@ function PoolChart({ d }: { d: LinkHistory }) {
   );
 }
 
-function MedianChart({ d, def }: { d: LinkHistory; def: MetricDef }) {
+/** The chosen average's series for a metric (all nulls when the data predates averages). */
+export function avgSeries(m: LinkHistory["metrics"][string], avg: Avg): (number | null)[] {
+  return m[AVG_FIELD[avg]] ?? m.median.map(() => null);
+}
+
+const avgWord = (avg: Avg) => (avg === "median" ? "median" : AVGS.find((o) => o.id === avg)!.long.toLowerCase());
+
+function MedianChart({ d, def, avg }: { d: LinkHistory; def: MetricDef; avg: Avg }) {
   const m = d.metrics[def.key];
   const n = d.years.length;
-  const pts = d.years.map((yr, i) => ({ yr, i, v: m.median[i], lo: m.p25[i], hi: m.p75[i], ok: d.complete[i] }));
+  const line = avgSeries(m, avg);
+  const word = avgWord(avg);
+  const pts = d.years.map((yr, i) => ({ yr, i, v: line[i], lo: m.p25[i], hi: m.p75[i], ok: d.complete[i] }));
   const have = pts.filter((q) => q.v != null);
   if (have.length < 2)
     return (
       <figure className="hist-fig">
         <figcaption>{def.label}</figcaption>
-        <p className="note">Fewer than five companies report this in most years, so there is no median to chart.</p>
+        <p className="note">
+          {avg === "ev"
+            ? "Too few companies have an enterprise value in most years (share prices go back two years), so there is no EV-weighted series to chart."
+            : `Fewer than five companies report this in most years, so there is no ${word} to chart.`}
+        </p>
       </figure>
     );
   const all = have.flatMap((q) => [q.v!, q.lo ?? q.v!, q.hi ?? q.v!]);
@@ -136,9 +149,9 @@ function MedianChart({ d, def }: { d: LinkHistory; def: MetricDef }) {
   return (
     <figure className="hist-fig">
       <figcaption>
-        {def.label} <span className="muted">· median and middle half</span>
+        {def.label} <span className="muted">· {word} and middle half</span>
       </figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${def.label} median by fiscal year`}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${def.label} ${word} by fiscal year`}>
         {lo < 0 && hi > 0 && <line x1={PAD.l} x2={W - PAD.r} y1={y(0)} y2={y(0)} className="axis" />}
         <text x={PAD.l - 6} y={y(hi) + 4} className="tick" textAnchor="end">{fmt(def, hi)}</text>
         <text x={PAD.l - 6} y={y(lo)} className="tick" textAnchor="end">{fmt(def, lo)}</text>
@@ -150,7 +163,7 @@ function MedianChart({ d, def }: { d: LinkHistory; def: MetricDef }) {
             {q.v != null && (
               <circle cx={xAt(q.i, n)} cy={y(q.v)} r={4.5} className="dot">
                 <title>
-                  {`FY${q.yr}: median ${fmt(def, q.v)}` +
+                  {`FY${q.yr}: ${word} ${fmt(def, q.v)}` +
                     (q.lo != null && q.hi != null ? `, middle half ${fmt(def, q.lo)} to ${fmt(def, q.hi)}` : "") +
                     ` · ${m.n[q.i]} companies` +
                     (q.ok ? "" : " · still being filed")}
@@ -170,8 +183,9 @@ function MedianChart({ d, def }: { d: LinkHistory; def: MetricDef }) {
   );
 }
 
-function HistoryTable({ d, def }: { d: LinkHistory; def: MetricDef }) {
+function HistoryTable({ d, def, avg }: { d: LinkHistory; def: MetricDef; avg: Avg }) {
   const m = d.metrics[def.key];
+  const line = avgSeries(m, avg);
   return (
     <table className="tbl">
       <thead>
@@ -181,6 +195,7 @@ function HistoryTable({ d, def }: { d: LinkHistory; def: MetricDef }) {
           <th>Like-for-like growth</th>
           <th>Coverage</th>
           <th>{def.label} median</th>
+          {avg !== "median" && <th>{AVGS.find((o) => o.id === avg)!.long}</th>}
           <th>Companies</th>
         </tr>
       </thead>
@@ -192,6 +207,7 @@ function HistoryTable({ d, def }: { d: LinkHistory; def: MetricDef }) {
             <td>{d.growth_like_for_like[i] == null ? "–" : pct(d.growth_like_for_like[i], 1)}</td>
             <td>{pct(d.coverage[i])}</td>
             <td>{fmt(def, m.median[i])}</td>
+            {avg !== "median" && <td>{fmt(def, line[i])}</td>}
             <td>{m.n[i]}</td>
           </tr>
         ))}

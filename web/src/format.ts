@@ -65,9 +65,25 @@ export function fiscalYear(period: string | null | undefined): string {
   return period ? "FY" + period.slice(0, 4) : "";
 }
 
-/** The number to show for an aggregate, or null when it has none (too few companies). */
-export function aggValue(a: Aggregate | undefined): number | null {
-  return a && (a.mode === "median" || a.mode === "direct") ? a.value : null;
+/** How a segment's figure is summarised across its companies. */
+export type Avg = "median" | "mean" | "revenue" | "ev";
+export const AVGS: { id: Avg; label: string; long: string }[] = [
+  { id: "median", label: "Median", long: "Median" },
+  { id: "mean", label: "Average", long: "Simple average" },
+  { id: "revenue", label: "Revenue-weighted", long: "Revenue-weighted average" },
+  { id: "ev", label: "EV-weighted", long: "EV-weighted average" },
+];
+/** Field holding the chosen average, in an aggregate and in a history series. */
+export const AVG_FIELD = { median: "median", mean: "mean", revenue: "rev_wmean", ev: "ev_wmean" } as const;
+
+/** The number to show for an aggregate under the chosen average, or null when it has none (too few companies,
+ *  or too few with a weight). A value reported for the segment itself is shown whatever the choice. */
+export function aggValue(a: Aggregate | undefined, avg: Avg = "median"): number | null {
+  if (!a) return null;
+  if (a.mode === "direct") return a.value;
+  if (a.mode !== "median") return null;
+  if (avg === "median") return a.value;
+  return a[AVG_FIELD[avg]] ?? null;
 }
 
 /** Fill colour for an operating-margin style value: red for losses, then a teal ramp from pale (0) through the brand

@@ -88,6 +88,13 @@ US-dollar filers get price-based values (an ADR's price is per ADR). `vce ingest
 - **Medians.** A segment shows a median and middle half only when at least 5 companies have the metric: core
   companies when there are 5 or more of them, else all. With 1 to 4 it lists their figures without a median; with
   none it is qualitative. Figures are always company-wide, and partial players are greyed in the table.
+- **Averages.** The same companies also give a simple average, a revenue-weighted average (weight = the company's
+  segment revenue, revenue x share) and an EV-weighted average (weight = enterprise value x share, positive EV only;
+  EV comes from daily closes, so history has it for the last two years). A weighted average also needs 5 companies
+  with a weight. A picker on the market map and segment panel (Median, Average, Rev-wtd, EV-wtd) switches every
+  figure, the map colours and the history line; the band stays the middle half. The choice is kept in the browser.
+  The simple average is pulled by outliers (a pre-revenue company's -500% margin), which is why the median stays the
+  default; a revenue-weighted margin equals the segment's total operating income over its total revenue.
 - **Freshness and outliers.** Every figure carries its fiscal year; a latest filing more than 18 months old is
   flagged. Values far outside a metric's usual range (capex at 3x revenue) are underlined.
 - **Currency.** Revenue in EUR, CAD, TWD and others is converted at annual average rates from `data/fx.yaml`.

@@ -8,6 +8,9 @@ Accuracy rules (see README):
 - A median (with the middle half) is shown only when at least `Rules.min_median` companies have the metric.
   Core companies are used when there are enough of them, else every company. With fewer, the companies'
   own figures are listed without a median; with none the segment is qualitative.
+- Alongside the median, the same companies give a simple average and averages weighted by segment revenue
+  (revenue x share) and by enterprise value (EV x share, positive EV only). A weighted average also needs
+  `Rules.min_median` companies with a weight. The UI picks which one to show.
 """
 
 from __future__ import annotations
@@ -43,6 +46,26 @@ def quantile(values: list[float], p: float) -> float:
     lo = int(i)
     hi = min(lo + 1, len(s) - 1)
     return s[lo] + (s[hi] - s[lo]) * (i - lo)
+
+
+def averages(vals: list[float], rev_w: list[float | None], ev_w: list[float | None], min_n: int) -> dict[str, Any]:
+    """Simple, revenue-weighted and EV-weighted means of `vals`; a weighted mean needs `min_n` positive weights."""
+
+    def wmean(ws: list[float | None]) -> tuple[float | None, int]:
+        pairs = [(v, w) for v, w in zip(vals, ws, strict=True) if w is not None and w > 0]
+        total = sum(w for _, w in pairs)
+        ok = len(pairs) >= min_n and total > 0
+        return (sum(v * w for v, w in pairs) / total if ok else None), len(pairs)
+
+    rev, rev_n = wmean(rev_w)
+    ev, ev_n = wmean(ev_w)
+    return {
+        "mean": sum(vals) / len(vals) if vals else None,
+        "rev_wmean": rev,
+        "rev_n": rev_n,
+        "ev_wmean": ev,
+        "ev_n": ev_n,
+    }
 
 
 def metric_defs(con: sqlite3.Connection) -> list[dict[str, Any]]:
@@ -121,6 +144,10 @@ class Data:
                     self.revenue_usd[t] = usd
                 if note:
                     self.fx_note[t] = note
+        # enterprise value is computed in USD from US closes only (market.py)
+        self.ev_usd: dict[str, float] = {
+            t: ev["value"] for t, ms in self.values.items() if (ev := ms.get("enterprise_value")) and ev["value"]
+        }
 
     def stale(self, ticker: str) -> bool:
         rev = self.values.get(ticker, {}).get("revenue")
@@ -281,6 +308,7 @@ def segment(
         basis, use = ("core", core) if len(core) >= rules.min_median else ("all", have)
         if len(use) >= rules.min_median:
             vals = [data.values[t][key]["value"] for t in use]
+            ev_w = [data.ev_usd[t] * shares[t] if t in data.ev_usd else None for t in use]
             agg: dict[str, Any] = {
                 "mode": "median",
                 "basis": basis,
@@ -289,6 +317,7 @@ def segment(
                 "p75": quantile(vals, 0.75),
                 "n": len(vals),
                 "sample": any(data.values[t][key]["source"] == "sample" for t in use),
+                **averages(vals, [seg_rev.get(t) for t in use], ev_w, rules.min_median),
             }
         elif use:
             agg = {"mode": "figures", "basis": "all", "n": len(use)}
@@ -462,7 +491,7 @@ def link_history(
     data = _data(con, ctx)
     core = {t for t, c in segment(data, shares, rules)["companies"].items() if c["core"]}
     defs = [d for d in data.defs if d["aggregation"] == "median" and d["visible"]]
-    keys = ["revenue"] + [d["key"] for d in defs if d["key"] != "revenue"]
+    keys = ["revenue", "enterprise_value"] + [d["key"] for d in defs if d["key"] not in ("revenue", "enterprise_value")]
     fx = Fx(con)
     series: dict[str, dict[int, dict[str, float]]] = {}  # ticker -> year -> metric -> value
     tickers = list(shares)
@@ -485,7 +514,10 @@ def link_history(
     with_rev = [t for t in tickers if any("revenue" in m for m in series.get(t, {}).values())]
     rev = {t: {y: m["revenue"] * shares[t] for y, m in series.get(t, {}).items() if "revenue" in m} for t in tickers}
     out_years, pool, coverage, growth = [], [], [], []
-    metrics: dict[str, dict[str, list]] = {d["key"]: {"median": [], "p25": [], "p75": [], "n": []} for d in defs}
+    avg_keys = ("mean", "rev_wmean", "ev_wmean")
+    metrics: dict[str, dict[str, list]] = {
+        d["key"]: {k: [] for k in ("median", "p25", "p75", "n", *avg_keys)} for d in defs
+    }
     for y in years:
         have = [t for t in with_rev if y in rev[t]]
         if not have:
@@ -498,15 +530,20 @@ def link_history(
         growth.append(sum(rev[t][y] for t in both) / prev - 1 if both and prev > 0 else None)
         for d in defs:
             vals_all = {t: series[t][y][d["key"]] for t in tickers if d["key"] in series.get(t, {}).get(y, {})}
-            use = [v for t, v in vals_all.items() if t in core]
-            if len(use) < rules.min_median:
-                use = list(vals_all.values())
+            who = [t for t in vals_all if t in core]
+            if len(who) < rules.min_median:
+                who = list(vals_all)
+            use = [vals_all[t] for t in who]
             m = metrics[d["key"]]
             ok = len(use) >= rules.min_median
             m["median"].append(quantile(use, 0.5) if ok else None)
             m["p25"].append(quantile(use, 0.25) if ok else None)
             m["p75"].append(quantile(use, 0.75) if ok else None)
             m["n"].append(len(use))
+            ev_w = [(series[t][y].get("enterprise_value") or 0) * shares[t] or None for t in who]
+            av = averages(use, [rev[t].get(y) for t in who], ev_w, rules.min_median)
+            for k in avg_keys:
+                m[k].append(av[k] if ok else None)
     return {
         "link_id": link_id,
         "years": out_years,

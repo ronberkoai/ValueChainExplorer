@@ -10,11 +10,13 @@ import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from "re
 import { api, type Rules } from "./api";
 import { ContextBar, TopBar, type View } from "./components";
 import * as trail from "./trail";
+import { AVGS, type Avg } from "./format";
 import { useData } from "./useData";
 
 export const DEFAULT_RULES: Rules = { pure: 0.5, sig: 0.15 };
 const TRAIL_KEY = "vce.trail";
 const RULES_KEY = "vce.rules";
+const AVG_KEY = "vce.avg";
 
 function load<T>(store: Storage, key: string, fallback: T): T {
   try {
@@ -28,6 +30,9 @@ type Shell = {
   chainId: string;
   rules: Rules;
   setRules: (r: Rules) => void;
+  /** how segment figures are summarised: median, simple average, revenue- or EV-weighted */
+  avg: Avg;
+  setAvg: (a: Avg) => void;
   setLabel: (label: string) => void;
   /** resolution shown in the top bar and changed from it; pages register a handler */
   level: number | null;
@@ -74,6 +79,19 @@ export default function ShellLayout() {
     }
   }, []);
 
+  const [avg, setAvgState] = useState<Avg>(() => {
+    const v = localStorage.getItem(AVG_KEY);
+    return AVGS.some((o) => o.id === v) ? (v as Avg) : "median";
+  });
+  const setAvg = useCallback((a: Avg) => {
+    setAvgState(a);
+    try {
+      localStorage.setItem(AVG_KEY, a);
+    } catch {
+      /* private mode */
+    }
+  }, []);
+
   // Breadcrumb trail, mirrored onto the browser history stack.
   const [t, setT] = useState<trail.Trail>(() => load(sessionStorage, TRAIL_KEY, trail.empty));
   const idx = (window.history.state?.idx as number | undefined) ?? 0;
@@ -96,8 +114,8 @@ export default function ShellLayout() {
 
   const [levelControl, setLevelControl] = useState<{ level: number; onLevel: (lv: number) => void } | null>(null);
   const shell = useMemo<Shell>(
-    () => ({ chainId, rules, setRules, setLabel, level: levelControl?.level ?? null, setLevelControl }),
-    [chainId, rules, setRules, setLabel, levelControl],
+    () => ({ chainId, rules, setRules, avg, setAvg, setLabel, level: levelControl?.level ?? null, setLevelControl }),
+    [chainId, rules, setRules, avg, setAvg, setLabel, levelControl],
   );
 
   // "/" focuses search from anywhere

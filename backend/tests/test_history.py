@@ -51,3 +51,33 @@ def test_link_history_pool_coverage_growth_and_medians():
     assert round(h["growth_like_for_like"][1], 9) == 0.1  # A-E only; BIG had no 2023 figure
     assert round(h["metrics"]["operating_margin"]["median"][1], 4) == 0.22
     assert h["metrics"]["operating_margin"]["median"][2] is None  # fewer than five companies
+
+
+def test_averages_simple_and_weighted():
+    av = queries.averages([0.1, 0.2, 0.3, 0.4, 0.5], [1, 1, 1, 1, 6], [None, 2, 2, 2, 2], 4)
+    assert round(av["mean"], 9) == 0.3
+    assert round(av["rev_wmean"], 9) == round((0.1 + 0.2 + 0.3 + 0.4 + 3.0) / 10, 9)
+    assert round(av["ev_wmean"], 9) == round((0.2 + 0.3 + 0.4 + 0.5) / 4, 9) and av["ev_n"] == 4
+    # too few weights (negative EV does not count): no weighted mean
+    av = queries.averages([0.1, 0.2, 0.3, 0.4, 0.5], [1] * 5, [-1, 2, None, 2, 2], 4)
+    assert av["ev_wmean"] is None and av["ev_n"] == 3
+
+
+def test_segment_and_history_weighted_averages():
+    con = db.connect(":memory:")
+    chains.store(con, chains.parse(DOC))
+    margins = {"A": 0.1, "B": 0.1, "C": 0.1, "D": 0.1, "E": 0.1, "BIG": 0.4}
+    for t, m in margins.items():
+        rev = 1000 if t == "BIG" else 100  # BIG's segment revenue is 500 (share 0.5)
+        put(con, t, "2024-12-31", "revenue", rev, "USD")
+        put(con, t, "2024-12-31", "operating_margin", m)
+        put(con, t, "2024-12-31", "enterprise_value", 2000 if t == "BIG" else 100, "USD")
+    a = queries.link_view(con, "s")["metrics"]["operating_margin"]
+    assert a["mode"] == "median" and a["n"] == 6
+    assert round(a["mean"], 9) == 0.15
+    assert round(a["rev_wmean"], 9) == round((5 * 100 * 0.1 + 500 * 0.4) / 1000, 9)  # 0.25
+    assert round(a["ev_wmean"], 9) == round((5 * 100 * 0.1 + 1000 * 0.4) / 1500, 9)  # EV x share
+    m = queries.link_history(con, "s")["metrics"]["operating_margin"]
+    assert round(m["mean"][0], 9) == 0.15
+    assert round(m["rev_wmean"][0], 9) == 0.25
+    assert round(m["ev_wmean"][0], 9) == round(0.45 / 1.5, 9)
