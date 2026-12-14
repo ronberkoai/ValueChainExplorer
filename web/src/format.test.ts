@@ -95,7 +95,7 @@ describe("chainNoun", () => {
   });
 });
 
-import { avgSeries, niceRange } from "./History";
+import { avgSeries, colLabel, colName, niceRange } from "./History";
 describe("niceRange", () => {
   it("starts bars at zero and pads lines", () => {
     expect(niceRange([10, 20], true)[0]).toBe(0);
@@ -137,5 +137,19 @@ describe("periodLabel", () => {
     expect(periodLabel("2026-10-25", true)).toBe("LTM Oct 2026");
     expect(periodLabel("2026-10-25", "sec")).toBe("FY2026");
     expect(periodLabel(null)).toBe("");
+  });
+});
+
+describe("history column labels", () => {
+  const d = { link_id: "x", years: [2024, 2025, 2026], pool_usd: [], coverage: [], complete: [], growth_like_for_like: [], companies: 0, metrics: {} };
+  it("names fiscal years and the last twelve months", () => {
+    const h = { ...d, labels: ["2024", "2025", "LTM Q3'26"], ltm: [false, false, true] };
+    expect(colLabel(h, 2)).toBe("LTM Q3'26");
+    expect(colName(h, 1)).toBe("FY2025");
+    expect(colName(h, 2)).toMatch(/^LTM Q3'26 \(last twelve months/);
+  });
+  it("falls back to the year for snapshots without labels", () => {
+    expect(colLabel(d, 0)).toBe("2024");
+    expect(colName(d, 2)).toBe("FY2026");
   });
 });

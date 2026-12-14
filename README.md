@@ -17,6 +17,9 @@ are computed from SEC filings through [finkit](https://github.com/ronberkoai/fin
   middle half) by fiscal year, using today's companies and shares (`GET /api/links/{id}/history`). Fiscal years
   ending January to May count as the previous calendar year; a year counts as complete once 80% of the companies
   have filed it, and pool growth is like-for-like (only companies with revenue in both years).
+  Early years that fewer than half the companies reach are left out. When 10-Qs are newer than the 10-Ks, the last
+  column is "LTM Q3'26": each company's last twelve months (else its latest fiscal year), outlined to mark the
+  different basis, and the trailing fiscal year still being filed is dropped.
 - **AI value chain**: `backend/data/chains/ai.yaml`, built from the AI Value Chain Atlas. 6 pillars (raw materials to
   applications), 23 segments and 49 fine segments, about 209 listed companies. The atlas's deeper floors are kept
   as descriptive sub-segments with no figures. Leaders with no SEC filings (SK hynix, OpenAI...) are named only.

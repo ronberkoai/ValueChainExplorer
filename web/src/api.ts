@@ -121,6 +121,9 @@ export type Placement = Exposure & {
 export type LinkHistory = {
   link_id: string;
   years: number[];
+  /** what to print under each column: "2025", or "LTM Q3'26" for the last twelve months (older snapshots: absent) */
+  labels?: string[];
+  ltm?: boolean[];
   pool_usd: number[];
   coverage: number[];
   complete: boolean[];

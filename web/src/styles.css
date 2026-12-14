@@ -437,3 +437,7 @@ table.sens td.base{background:var(--co);color:#fff;font-weight:600;border-radius
 .seg.avg.sm button{padding:3px 9px;min-height:28px;font-size:13px}
 .avg-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
 .avg-row .muted{font-size:13px}
+/* last twelve months: same colour, outlined, so it reads as a different basis than a fiscal year */
+.hist-fig .ltm .bar{fill:var(--card);stroke:var(--co);stroke-width:2}
+.hist-fig .ltm .dot{fill:var(--card);stroke:var(--co);stroke-width:2}
+.hist-fig .ltm .tick{font-weight:600}

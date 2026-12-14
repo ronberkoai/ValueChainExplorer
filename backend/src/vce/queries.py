@@ -478,15 +478,30 @@ def fiscal_year(period: str) -> int:
     return d.year - 1 if d.month < 6 else d.year
 
 
+def ltm_quarter(periods: list[str]) -> str:
+    """ "Q3'26": the calendar quarter most of these 10-Q period ends close (52/53-week ends a few days late count back)."""
+    qs = []
+    for p in periods:
+        d = date.fromordinal(date.fromisoformat(p).toordinal() - 20)
+        qs.append((d.year, (d.month - 1) // 3 + 1))
+    y, q = max(sorted(set(qs)), key=qs.count)
+    return f"Q{q}'{y % 100:02d}"
+
+
 def link_history(
     con: sqlite3.Connection, link_id: str, rules: Rules = Rules(), ctx: dict[str, Any] | None = None
 ) -> dict[str, Any]:
-    """A segment, industry or sector over time: revenue pool and metric medians by fiscal year.
+    """A segment, industry or sector over time: revenue pool and metric medians by fiscal year, then the latest
+    twelve months.
 
     Uses today's placements and shares for every year, so the series shows how today's companies evolved (no
-    survivorship adjustment). Each year's coverage is the share of those companies with a revenue figure for it;
-    a recent year with low coverage is still being filed. Pool growth is like-for-like: only companies with
-    revenue in both years."""
+    survivorship adjustment). Each year's coverage is the share of those companies with a revenue figure for it.
+    Leading years that fewer than half the companies reach (a few long filing histories) are left out. Pool growth is
+    like-for-like: only companies with revenue in both years.
+
+    When companies have filed 10-Qs since their last 10-K, a final "LTM" column shows each company's last twelve
+    months (its latest fiscal year when it has no newer 10-Q), and the trailing fiscal years still being filed are
+    dropped, since the LTM column already holds them. Its label names the calendar quarter most LTMs end in."""
     idx = _index(con, _chain_of_link(con, link_id), ctx)
     shares = idx.shares(link_id)
     data = _data(con, ctx)
@@ -495,12 +510,14 @@ def link_history(
     keys = ["revenue", "enterprise_value"] + [d["key"] for d in defs if d["key"] not in ("revenue", "enterprise_value")]
     fx = Fx(con)
     series: dict[str, dict[int, dict[str, float]]] = {}  # ticker -> year -> metric -> value
+    ltm: dict[str, dict[str, float]] = {}  # ticker -> metric -> last-twelve-months value
+    ltm_ends: dict[str, str] = {}
     tickers = list(shares)
     if tickers:
         rows = con.execute(
             f"SELECT entity_id, metric_key, period_end, value, unit, source FROM observation "
             f"WHERE entity_type = 'company' AND entity_id IN ({','.join('?' * len(tickers))}) "
-            f"AND metric_key IN ({','.join('?' * len(keys))}) AND value IS NOT NULL AND source NOT IN ('sample', 'sec-ltm') "
+            f"AND metric_key IN ({','.join('?' * len(keys))}) AND value IS NOT NULL AND source != 'sample' "
             f"ORDER BY period_end",
             tickers + keys,
         ).fetchall()
@@ -510,27 +527,38 @@ def link_history(
                 v, _ = fx.to_usd(v, r["unit"], r["period_end"])
                 if v is None:
                     continue
-            series.setdefault(r["entity_id"], {}).setdefault(fiscal_year(r["period_end"]), {})[r["metric_key"]] = v
-    years = sorted({y for ys in series.values() for y in ys})
+            if r["source"] == "sec-ltm":
+                ltm.setdefault(r["entity_id"], {})[r["metric_key"]] = v
+                if r["metric_key"] == "revenue":
+                    ltm_ends[r["entity_id"]] = r["period_end"]
+            else:
+                series.setdefault(r["entity_id"], {}).setdefault(fiscal_year(r["period_end"]), {})[r["metric_key"]] = v
     with_rev = [t for t in tickers if any("revenue" in m for m in series.get(t, {}).values())]
     rev = {t: {y: m["revenue"] * shares[t] for y, m in series.get(t, {}).items() if "revenue" in m} for t in tickers}
-    out_years, pool, coverage, growth = [], [], [], []
+    cov = {y: sum(y in rev[t] for t in with_rev) / len(with_rev) for t in with_rev for y in rev[t]}
+    years = sorted(cov)
+    while years and cov[years[0]] < 0.5:  # a handful of long filing histories, not the segment
+        years.pop(0)
+    has_ltm = bool(ltm_ends)
+    if has_ltm:
+        while years and cov[years[-1]] < 0.8:  # still being filed: the LTM column holds those companies
+            years.pop()
+
+    labels: list[str] = []
+    out_years, pool, coverage, growth, is_ltm = [], [], [], [], []
     avg_keys = ("mean", "rev_wmean", "ev_wmean")
     metrics: dict[str, dict[str, list]] = {
         d["key"]: {k: [] for k in ("median", "p25", "p75", "n", *avg_keys)} for d in defs
     }
-    for y in years:
-        have = [t for t in with_rev if y in rev[t]]
-        if not have:
-            continue
-        out_years.append(y)
-        pool.append(sum(rev[t][y] for t in have))
+
+    def column(vals: dict[str, dict[str, float]], g: float | None) -> None:
+        """One column from each company's figures ({ticker: {metric: value}}, revenue in USD before share)."""
+        have = [t for t in with_rev if "revenue" in vals.get(t, {})]
+        pool.append(sum(vals[t]["revenue"] * shares[t] for t in have))
         coverage.append(len(have) / len(with_rev))
-        both = [t for t in have if y - 1 in rev[t]]
-        prev = sum(rev[t][y - 1] for t in both)
-        growth.append(sum(rev[t][y] for t in both) / prev - 1 if both and prev > 0 else None)
+        growth.append(g)
         for d in defs:
-            vals_all = {t: series[t][y][d["key"]] for t in tickers if d["key"] in series.get(t, {}).get(y, {})}
+            vals_all = {t: vals[t][d["key"]] for t in tickers if d["key"] in vals.get(t, {})}
             who = [t for t in vals_all if t in core]
             if len(who) < rules.min_median:
                 who = list(vals_all)
@@ -541,17 +569,52 @@ def link_history(
             m["p25"].append(quantile(use, 0.25) if ok else None)
             m["p75"].append(quantile(use, 0.75) if ok else None)
             m["n"].append(len(use))
-            ev_w = [(series[t][y].get("enterprise_value") or 0) * shares[t] or None for t in who]
-            av = averages(use, [rev[t].get(y) for t in who], ev_w, rules.min_median)
+            rev_w = [vals[t]["revenue"] * shares[t] if "revenue" in vals[t] else None for t in who]
+            ev_w = [(vals[t].get("enterprise_value") or 0) * shares[t] or None for t in who]
+            av = averages(use, rev_w, ev_w, rules.min_median)
             for k in avg_keys:
                 m[k].append(av[k] if ok else None)
+
+    for y in years:
+        both = [t for t in with_rev if y in rev[t] and y - 1 in rev[t]]
+        prev = sum(rev[t][y - 1] for t in both)
+        out_years.append(y)
+        labels.append(str(y))
+        is_ltm.append(False)
+        column(
+            {t: series[t][y] for t in tickers if y in series.get(t, {})},
+            (sum(rev[t][y] for t in both) / prev - 1 if both and prev > 0 else None),
+        )
+    if has_ltm and years:
+        # each company's latest figures: its LTM, else each metric's latest fiscal-year value from the last year shown
+        # on (a company that stopped filing drops out); EV at the latest close
+        latest: dict[str, dict[str, float]] = {}
+        for t in tickers:
+            ys = series.get(t, {})
+            if t not in ltm and max(ys, default=0) < years[-1]:
+                continue
+            latest[t] = {}
+            for y in sorted(y for y in ys if y >= years[-1]):  # each metric's latest fiscal-year figure
+                latest[t].update(ys[y])
+            latest[t].update(ltm.get(t, {}))
+            if t in latest:
+                latest[t].pop("enterprise_value", None)
+                if t in data.ev_usd:
+                    latest[t]["enterprise_value"] = data.ev_usd[t]
+        out_years.append(years[-1] + 1)
+        labels.append("LTM " + ltm_quarter(list(ltm_ends.values())))
+        is_ltm.append(True)
+        column(latest, None)
     return {
         "link_id": link_id,
         "years": out_years,
+        # what to print under each column: the fiscal year, or "LTM Q3'26" for the last twelve months
+        "labels": labels,
+        "ltm": is_ltm,
         "pool_usd": pool,
         "coverage": coverage,
-        # a year counts as complete when at least 80% of the companies have filed it
-        "complete": [c >= 0.8 for c in coverage],
+        # a year counts as complete when at least 80% of the companies have filed it (the LTM column always is)
+        "complete": [c >= 0.8 or lt for c, lt in zip(coverage, is_ltm, strict=True)],
         "growth_like_for_like": growth,
         "companies": len(with_rev),
         "metrics": metrics,

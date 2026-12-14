@@ -12,6 +12,12 @@ const PAD = { l: 44, r: 12, t: 16, b: 34 };
 /** x position of the i-th of n years, in the middle of its slot. */
 const xAt = (i: number, n: number) => PAD.l + ((i + 0.5) * (W - PAD.l - PAD.r)) / n;
 
+/** Column label: "2025", or "LTM Q3'26". */
+export const colLabel = (d: LinkHistory, i: number) => d.labels?.[i] ?? String(d.years[i]);
+/** Tooltip name of a column: "FY2025", or "LTM Q3'26 (last twelve months to the latest 10-Q)". */
+export const colName = (d: LinkHistory, i: number) =>
+  d.ltm?.[i] ? `${colLabel(d, i)} (last twelve months to the latest 10-Q)` : `FY${d.years[i]}`;
+
 export function niceRange(vals: number[], zero: boolean): [number, number] {
   let lo = Math.min(...vals, zero ? 0 : Infinity);
   let hi = Math.max(...vals, zero ? 0 : -Infinity);
@@ -34,7 +40,7 @@ export default function History(p: { linkId: string; defs: MetricDef[]; defaultM
       <div className="hist-head">
         <h3>History</h3>
         <span className="muted">
-          Today's {d.companies} companies by fiscal year. Faded years are still being filed.
+          Today's {d.companies} companies by fiscal year{d.ltm?.some(Boolean) ? ", then the last twelve months" : ""}. Faded years are still being filed.
         </span>
       </div>
       <div className="hist-grid">
@@ -76,10 +82,10 @@ function PoolChart({ d }: { d: LinkHistory }) {
           const x = xAt(i, n);
           const g = d.growth_like_for_like[i];
           return (
-            <g key={yr} className={d.complete[i] ? "" : "partial"}>
+            <g key={yr} className={[d.complete[i] ? "" : "partial", d.ltm?.[i] ? "ltm" : ""].join(" ").trim()}>
               <rect x={x - bw / 2} y={y(v)} width={bw} height={Math.max(1, y(0) - y(v))} rx={4} className="bar">
                 <title>
-                  {`FY${yr}: ${usd(v)} from ${Math.round(d.coverage[i] * d.companies)} of ${d.companies} companies` +
+                  {`${colName(d, i)}: ${usd(v)} from ${Math.round(d.coverage[i] * d.companies)} of ${d.companies} companies` +
                     (g != null ? ` · like-for-like growth ${pct(g, 1)}` : "") +
                     (d.complete[i] ? "" : " · still being filed")}
                 </title>
@@ -87,7 +93,7 @@ function PoolChart({ d }: { d: LinkHistory }) {
               {i === n - 1 || i === 0 ? (
                 <text x={x} y={y(v) - 4} className="val" textAnchor="middle">{usd(v)}</text>
               ) : null}
-              <text x={x} y={H - PAD.b + 14} className="tick" textAnchor="middle">{yr}</text>
+              <text x={x} y={H - PAD.b + 14} className="tick" textAnchor="middle">{colLabel(d, i)}</text>
               {g != null && (
                 <text x={x} y={H - PAD.b + 27} className={`tick ${g < 0 ? "neg" : "pos"}`} textAnchor="middle">
                   {g >= 0 ? "+" : ""}
@@ -114,7 +120,7 @@ function MedianChart({ d, def, avg }: { d: LinkHistory; def: MetricDef; avg: Avg
   const n = d.years.length;
   const line = avgSeries(m, avg);
   const word = avgWord(avg);
-  const pts = d.years.map((yr, i) => ({ yr, i, v: line[i], lo: m.p25[i], hi: m.p75[i], ok: d.complete[i] }));
+  const pts = d.years.map((yr, i) => ({ yr, i, v: line[i], lo: m.p25[i], hi: m.p75[i], ok: d.complete[i], ltm: !!d.ltm?.[i] }));
   const have = pts.filter((q) => q.v != null);
   if (have.length < 2)
     return (
@@ -143,7 +149,7 @@ function MedianChart({ d, def, avg }: { d: LinkHistory; def: MetricDef; avg: Avg
   const segs = have.slice(1).map((q, j) => {
     const a = have[j];
     return (
-      <line key={q.yr} x1={xAt(a.i, n)} y1={y(a.v!)} x2={xAt(q.i, n)} y2={y(q.v!)} className={`line${q.ok && a.ok ? "" : " dashed"}`} />
+      <line key={q.yr} x1={xAt(a.i, n)} y1={y(a.v!)} x2={xAt(q.i, n)} y2={y(q.v!)} className={`line${q.ok && a.ok && !q.ltm ? "" : " dashed"}`} />
     );
   });
   return (
@@ -158,12 +164,12 @@ function MedianChart({ d, def, avg }: { d: LinkHistory; def: MetricDef; avg: Avg
         <path d={band} className="band" />
         {segs}
         {pts.map((q) => (
-          <g key={q.yr} className={q.ok ? "" : "partial"}>
-            <text x={xAt(q.i, n)} y={H - PAD.b + 14} className="tick" textAnchor="middle">{q.yr}</text>
+          <g key={q.yr} className={[q.ok ? "" : "partial", q.ltm ? "ltm" : ""].join(" ").trim()}>
+            <text x={xAt(q.i, n)} y={H - PAD.b + 14} className="tick" textAnchor="middle">{colLabel(d, q.i)}</text>
             {q.v != null && (
               <circle cx={xAt(q.i, n)} cy={y(q.v)} r={4.5} className="dot">
                 <title>
-                  {`FY${q.yr}: ${word} ${fmt(def, q.v)}` +
+                  {`${colName(d, q.i)}: ${word} ${fmt(def, q.v)}` +
                     (q.lo != null && q.hi != null ? `, middle half ${fmt(def, q.lo)} to ${fmt(def, q.hi)}` : "") +
                     ` · ${m.n[q.i]} companies` +
                     (q.ok ? "" : " · still being filed")}
@@ -190,7 +196,7 @@ function HistoryTable({ d, def, avg }: { d: LinkHistory; def: MetricDef; avg: Av
     <table className="tbl">
       <thead>
         <tr>
-          <th>Fiscal year</th>
+          <th>Period</th>
           <th>Revenue pool</th>
           <th>Like-for-like growth</th>
           <th>Coverage</th>
@@ -202,7 +208,7 @@ function HistoryTable({ d, def, avg }: { d: LinkHistory; def: MetricDef; avg: Av
       <tbody>
         {d.years.map((yr, i) => (
           <tr key={yr}>
-            <td>{yr}</td>
+            <td>{colLabel(d, i)}</td>
             <td>{usd(d.pool_usd[i])}</td>
             <td>{d.growth_like_for_like[i] == null ? "–" : pct(d.growth_like_for_like[i], 1)}</td>
             <td>{pct(d.coverage[i])}</td>

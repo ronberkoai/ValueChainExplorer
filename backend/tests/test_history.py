@@ -81,3 +81,52 @@ def test_segment_and_history_weighted_averages():
     assert round(m["mean"][0], 9) == 0.15
     assert round(m["rev_wmean"][0], 9) == 0.25
     assert round(m["ev_wmean"][0], 9) == round(0.45 / 1.5, 9)
+
+
+def put_src(con, t, period, key, value, source, unit=None):
+    con.execute(
+        "INSERT INTO observation (entity_type, entity_id, metric_key, period_end, value, unit, source) "
+        "VALUES ('company',?,?,?,?,?,?)",
+        (t, key, period, value, unit, source),
+    )
+
+
+def test_ltm_quarter_counts_52_week_ends_back():
+    assert queries.ltm_quarter(["2026-09-30", "2026-10-02", "2026-10-25"]) == "Q3'26"
+    assert queries.ltm_quarter(["2026-03-31"]) == "Q1'26"
+
+
+def test_history_drops_sparse_early_years_and_ends_with_ltm():
+    con = db.connect(":memory:")
+    chains.store(con, chains.parse(DOC))
+    for i, t in enumerate(["A", "B", "C", "D", "E", "BIG"]):
+        put(con, t, "2024-12-31", "revenue", 100, "USD")
+        put(con, t, "2025-12-31", "revenue", 110, "USD")
+        put(con, t, "2025-12-31", "operating_margin", 0.1 + i / 100)
+    put(con, "A", "2020-12-31", "revenue", 50, "USD")  # one long history: not a year of the segment
+    put(con, "A", "2021-12-31", "revenue", 60, "USD")
+    put(con, "E", "2026-09-30", "revenue", 120, "USD")  # E's FY2026 (September year-end), the only one filed yet
+    for t in ("A", "B", "C", "D"):
+        put_src(con, t, "2026-09-30", "revenue", 130, "sec-ltm", "USD")
+        put_src(con, t, "2026-09-30", "operating_margin", 0.3, "sec-ltm")
+    h = queries.link_history(con, "s")
+    assert h["labels"] == ["2024", "2025", "LTM Q3'26"]
+    assert h["ltm"] == [False, False, True]
+    assert h["complete"] == [True, True, True]
+    # LTM pool: A-D LTM 130, E's FY2026 120, BIG's FY2025 110 at half share
+    assert h["pool_usd"][2] == 4 * 130 + 120 + 55
+    assert h["growth_like_for_like"][2] is None
+    # margins: A-D 0.3 (LTM), E 0.14 (FY2025, no newer figure), BIG 0.15
+    assert round(h["metrics"]["operating_margin"]["median"][2], 4) == 0.3
+    assert h["metrics"]["operating_margin"]["n"][2] == 6
+
+
+def test_history_without_ltm_keeps_years_still_being_filed():
+    con = db.connect(":memory:")
+    chains.store(con, chains.parse(DOC))
+    for t in ["A", "B", "C", "D", "E", "BIG"]:
+        put(con, t, "2024-12-31", "revenue", 100, "USD")
+    put(con, "A", "2025-12-31", "revenue", 100, "USD")
+    h = queries.link_history(con, "s")
+    assert h["labels"] == ["2024", "2025"] and h["ltm"] == [False, False]
+    assert h["complete"] == [True, False]
