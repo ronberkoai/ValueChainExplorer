@@ -21,9 +21,9 @@ dev = [
 ]
 
 [tool.uv.sources]
-# finkit 0.4.0 (last twelve months from 10-Qs; finkit PR 9): pinned to its merge commit on main.
-# Switch to tag = "v0.4.0" once that tag is pushed.
-finkit = { git = "https://github.com/ronberkoai/finkit", rev = "08f49b3a20a4a540687520bfa5041842b9e64f49" }
+# finkit 0.5.0 (predecessor CIKs, bank/utility/IFRS revenue, units, LTM fix; finkit PR 10): its merge commit on
+# main, tagged v0.5.0.
+finkit = { git = "https://github.com/ronberkoai/finkit", rev = "c65a585f79b229e23e1a1cdd54600a55bef21efb" }
 
 [build-system]
 requires = ["hatchling>=1.25"]

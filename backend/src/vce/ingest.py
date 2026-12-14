@@ -12,7 +12,7 @@ from pathlib import Path
 from finkit import xbrl
 from finkit.edgar import EdgarClient, EdgarError
 
-from . import market, metrics, valuation
+from . import config, market, metrics, valuation
 
 log = logging.getLogger(__name__)
 SAMPLE_SOURCE = "sample"
@@ -85,6 +85,25 @@ def store_company(con: sqlite3.Connection, ticker: str, profile: dict, results: 
     return n
 
 
+def load_predecessors(path: str | Path | None = None) -> dict[str, list[int]]:
+    """{ticker: [predecessor CIK, ...]} for companies that moved to a new CIK (data/predecessors.yaml)."""
+    import yaml
+
+    p = Path(path) if path is not None else config.predecessors_file()
+    if not p.exists():
+        return {}
+    data = yaml.safe_load(p.read_text()) or {}
+    return {str(t): [int(c) for c in ciks] for t, ciks in data.items()}
+
+
+def company_facts(client: EdgarClient, cik: int, predecessors: list[int] = ()) -> dict:
+    """A company's XBRL facts, pooled with its predecessor registrants' (see data/predecessors.yaml)."""
+    facts = client.company_facts(cik)
+    if predecessors:
+        facts = xbrl.merge_facts(facts, *(client.company_facts(p) for p in predecessors))
+    return facts
+
+
 def ingest_sec(
     con: sqlite3.Connection,
     client: EdgarClient,
@@ -92,11 +111,15 @@ def ingest_sec(
     *,
     years: int = 5,
     progress: Callable[[str], None] = print,
+    predecessors: dict[str, list[int]] | None = None,
 ) -> dict[str, str]:
     """Fetch company facts for each ticker (all companies by default) and store the registry metrics.
 
-    Returns {ticker: error} for the companies that failed; the rest are stored.
+    `predecessors` ({ticker: [CIK, ...]}, default data/predecessors.yaml) adds the facts of a company's earlier
+    registrants. Returns {ticker: error} for the companies that failed; the rest are stored.
     """
+    if predecessors is None:
+        predecessors = load_predecessors()
     if tickers is None:
         tickers = [r[0] for r in con.execute("SELECT ticker FROM company ORDER BY ticker")]
     flows = xbrl.FLOW_CONCEPTS | metrics.EXTRA_FLOWS
@@ -106,9 +129,11 @@ def ingest_sec(
         try:
             cik, _ = client.lookup_cik(t)
             profile = client.company_profile(cik)
-            # one extra year so the first year in the window still gets a growth rate
-            facts = client.company_facts(cik)
-            items = xbrl.annual_items(facts, years=years + 1, flows=flows, instants=instants)
+            facts = company_facts(client, cik, predecessors.get(t, []))
+            # every year: metrics.compute picks the last `years` after normalize() has added total revenues (a
+            # window cut on finkit's revenue alone dropped later years tagged only as total revenue), and earlier
+            # years give the first one its growth rate
+            items = xbrl.annual_items(facts, flows=flows, instants=instants)
             results = metrics.compute(items, years)
             if not results:
                 raise EdgarError("no annual figures found")
@@ -136,19 +161,27 @@ def ingest_segments(
     tickers: list[str],
     *,
     progress: Callable[[str], None] = print,
+    predecessors: dict[str, list[int]] | None = None,
 ) -> dict[str, str]:
     """Store revenue by reported segment and product from each company's latest annual XBRL filing.
 
+    A company with no annual report under its own CIK yet uses its newest predecessor's (data/predecessors.yaml).
     Kept as the company attribute 'reported_revenue'. Returns {ticker: error} for those that failed."""
     import json
 
     from . import segments
 
+    if predecessors is None:
+        predecessors = load_predecessors()
     failed: dict[str, str] = {}
     for t in tickers:
         try:
             cik, _ = client.lookup_cik(t)
-            filing = segments.latest_annual(client.submissions(cik))
+            filing = None
+            for c in [cik, *predecessors.get(t, [])]:
+                if filing := segments.latest_annual(client.submissions(c)):
+                    cik = c
+                    break
             if not filing:
                 raise EdgarError("no annual report listed")
             folder = f"https://www.sec.gov/Archives/edgar/data/{cik}/{filing['accession'].replace('-', '')}/"
