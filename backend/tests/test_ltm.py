@@ -68,8 +68,8 @@ def test_ltm_is_the_latest_period(ltm):
 
 def test_valuation_starts_from_the_ltm(ltm):
     v = valuation.run(ltm, "NVDA", MARKET, valuation.Request(monte_carlo=False))
-    assert v["base_year"] == "LTM Sep 2025"
-    assert v["history"]["labels"][-1] == "LTM Sep 2025" and v["history"]["labels"][-2] == "FY2024"
+    assert v["base_year"] == "LTM Q3'25"
+    assert v["history"]["labels"][-1] == "LTM Q3'25" and v["history"]["labels"][-2] == "FY2024"
     rev = next(i for i in v["inputs"] if i["key"] == "revenue")
     assert rev["default"] == pytest.approx((1440e6 + 300e6) / 1e6)
     assert rev["source"] == "NVDA LTM to 2025-09-30 (10-K + 10-Qs)"
