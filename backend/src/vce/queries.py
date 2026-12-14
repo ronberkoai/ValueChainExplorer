@@ -514,23 +514,18 @@ def link_history(
     years = sorted({y for ys in series.values() for y in ys})
     with_rev = [t for t in tickers if any("revenue" in m for m in series.get(t, {}).values())]
     rev = {t: {y: m["revenue"] * shares[t] for y, m in series.get(t, {}).items() if "revenue" in m} for t in tickers}
-    out_years, pool, coverage, growth = [], [], [], []
+    out_years, pool, coverage, growth, labels = [], [], [], [], []
     avg_keys = ("mean", "rev_wmean", "ev_wmean")
     metrics: dict[str, dict[str, list]] = {
         d["key"]: {k: [] for k in ("median", "p25", "p75", "n", *avg_keys)} for d in defs
     }
-    for y in years:
-        have = [t for t in with_rev if y in rev[t]]
-        if not have:
-            continue
-        out_years.append(y)
-        pool.append(sum(rev[t][y] for t in have))
-        coverage.append(len(have) / len(with_rev))
-        both = [t for t in have if y - 1 in rev[t]]
-        prev = sum(rev[t][y - 1] for t in both)
-        growth.append(sum(rev[t][y] for t in both) / prev - 1 if both and prev > 0 else None)
+
+    def add_point(vals: dict[str, dict[str, float]], revs: dict[str, float]) -> None:
+        """One column: `vals` {ticker: {metric: value}}, `revs` {ticker: segment revenue in USD}."""
+        pool.append(sum(revs.values()))
+        coverage.append(len(revs) / len(with_rev))
         for d in defs:
-            vals_all = {t: series[t][y][d["key"]] for t in tickers if d["key"] in series.get(t, {}).get(y, {})}
+            vals_all = {t: vals[t][d["key"]] for t in tickers if d["key"] in vals.get(t, {})}
             who = [t for t in vals_all if t in core]
             if len(who) < rules.min_median:
                 who = list(vals_all)
@@ -541,13 +536,45 @@ def link_history(
             m["p25"].append(quantile(use, 0.25) if ok else None)
             m["p75"].append(quantile(use, 0.75) if ok else None)
             m["n"].append(len(use))
-            ev_w = [(series[t][y].get("enterprise_value") or 0) * shares[t] or None for t in who]
-            av = averages(use, [rev[t].get(y) for t in who], ev_w, rules.min_median)
+            ev_w = [(vals[t].get("enterprise_value") or 0) * shares[t] or None for t in who]
+            av = averages(use, [revs.get(t) for t in who], ev_w, rules.min_median)
             for k in avg_keys:
                 m[k].append(av[k] if ok else None)
+
+    # fiscal years, from the first with at least half of today's companies (earlier ones are a few early filers)
+    started = False
+    for y in years:
+        have = [t for t in with_rev if y in rev[t]]
+        if not have or (not started and len(have) < 0.5 * len(with_rev)):
+            continue
+        started = True
+        out_years.append(y)
+        labels.append(str(y))
+        both = [t for t in have if y - 1 in rev[t]]
+        prev = sum(rev[t][y - 1] for t in both)
+        growth.append(sum(rev[t][y] for t in both) / prev - 1 if both and prev > 0 else None)
+        add_point({t: series[t][y] for t in tickers if y in series.get(t, {})}, {t: rev[t][y] for t in have})
+    # then the latest column: each company's last twelve months where a 10-Q is newer than its 10-K, else its
+    # latest fiscal year (the figures the segment panel shows)
+    latest = {
+        t: {
+            k: v["value"]
+            for k, v in data.values.get(t, {}).items()
+            if v["source"] != "sample" and v["value"] is not None
+        }
+        for t in tickers
+    }
+    latest_rev = {t: data.revenue_usd[t] * shares[t] for t in with_rev if t in data.revenue_usd}
+    if out_years and latest_rev:
+        out_years.append(out_years[-1] + 1)
+        labels.append("LTM")
+        growth.append(None)
+        add_point(latest, latest_rev)
     return {
         "link_id": link_id,
         "years": out_years,
+        # tick labels: fiscal years, then "LTM" for the latest column (its `years` entry is only a position)
+        "labels": labels,
         "pool_usd": pool,
         "coverage": coverage,
         # a year counts as complete when at least 80% of the companies have filed it
