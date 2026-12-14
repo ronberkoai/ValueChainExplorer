@@ -48,6 +48,7 @@ button:focus-visible,input:focus-visible,tr:focus-visible,.tile:focus-visible{ou
 .ctx .ib{border-color:var(--line);color:var(--mute)}
 .ctx .ib:hover:not(:disabled){background:var(--zone);color:var(--ink)}
 .pills{display:flex;gap:6px;flex:none}
+.pills .pill{flex:none;white-space:nowrap}
 .pill{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:5px 13px;min-height:34px;font-size:14px;color:var(--ink);white-space:nowrap}
 .pill:hover{border-color:var(--co)}
 .pill[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
@@ -427,3 +428,7 @@ table.sens td.base{background:var(--co);color:#fff;font-weight:600;border-radius
   .ctx{gap:8px}
   .ctx .seg button{padding:4px 8px;font-size:13.5px}
 }
+
+/* Market values on the company overview: full width above the tiles */
+.ogrid .mvals{grid-column:1/-1}
+.mvals .fin th[scope=row]{font-weight:500}

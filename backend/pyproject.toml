@@ -21,9 +21,9 @@ dev = [
 ]
 
 [tool.uv.sources]
-# finkit 0.3.1 (SIC 2080 maps to Beverage (Soft), finkit PR 5): pinned to its merge commit on main.
-# Switch to tag = "v0.3.1" once that tag is pushed.
-finkit = { git = "https://github.com/ronberkoai/finkit", rev = "8bb93b59f9b1ef361a2f7ff9859f925a8460056e" }
+# finkit 0.3.2 (debt read from more XBRL concepts, finkit PR 7): pinned to its merge commit on main.
+# Switch to tag = "v0.3.2" once that tag is pushed.
+finkit = { git = "https://github.com/ronberkoai/finkit", rev = "b09bbe1e5321bc7db7cdc09baf5c883dcb40cc17" }
 
 [build-system]
 requires = ["hatchling>=1.25"]

@@ -8,15 +8,36 @@ financials, when Damodaran's datasets are available; a snapshot can't re-run the
 
 from __future__ import annotations
 
+import math
 import sqlite3
 from typing import Any
 
-from . import queries, valuation
+from . import metrics, queries, valuation
 
 
 def _internal(key: str) -> bool:
     """Base-year valuation inputs, stored as hidden metrics; not shown on the explorer's pages."""
     return key.startswith("fin_")
+
+
+def _slim(v: dict[str, Any]) -> dict[str, Any]:
+    """A value without its provenance text and empty fields (the snapshot repeats these hundreds of thousands of
+    times; the UI treats a missing field as empty)."""
+    return {k: x for k, x in v.items() if x is not None and k != "detail"}
+
+
+DIGITS = 7  # significant digits kept in a snapshot: far beyond what the pages show, and a third smaller
+
+
+def rounded(x: Any) -> Any:
+    """Every float in a nested structure rounded to DIGITS significant digits (non-finite ones to None)."""
+    if isinstance(x, float):
+        return float(f"{x:.{DIGITS}g}") if math.isfinite(x) else None
+    if isinstance(x, dict):
+        return {k: rounded(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [rounded(v) for v in x]
+    return x
 
 
 def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> dict[str, Any]:
@@ -28,15 +49,18 @@ def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> di
     histories = {lid: queries.link_history(con, lid, rules, ctx) for lid in links}
     for lk in links.values():
         for row in lk["companies"]:
-            row["metrics"] = {k: v for k, v in row["metrics"].items() if not _internal(k)}
+            row["metrics"] = {k: _slim(v) for k, v in row["metrics"].items() if not _internal(k)}
     tickers = [r[0] for r in con.execute("SELECT DISTINCT ticker FROM membership ORDER BY ticker")]
     companies = {}
     for t in tickers:
         c = queries.company_view(con, t, rules, ctx)
         # the 10-K figures (fin_*) stay in the company's history: its Financials tab shows them. Its shard is the
         # only one a company page loads, so they don't slow the first load.
-        c["history"] = {k: [{**h, "detail": None} for h in hs] for k, hs in c["history"].items()}
-        c["metrics"] = {k: {**v, "detail": None} for k, v in c["metrics"].items() if not _internal(k)}
+        # Of the closes, pages use the latest only.
+        c["history"] = {
+            k: [_slim(h) for h in (hs[-1:] if k == metrics.PRICE else hs)] for k, hs in c["history"].items()
+        }
+        c["metrics"] = {k: _slim(v) for k, v in c["metrics"].items() if not _internal(k)}
         companies[t] = c
     index = [
         {
@@ -56,18 +80,20 @@ def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> di
                 valuation_bases[t] = valuation.base(con, t, market)
             except valuation.Unavailable:
                 continue
-    return {
-        "rules": rules.as_dict(),
-        "metrics": queries.metric_defs(con),
-        "chains": chains,
-        "status": queries.status(con),
-        "models": models,
-        "links": links,
-        "histories": histories,
-        "companies": companies,
-        "company_index": index,
-        "valuation_bases": valuation_bases,
-    }
+    return rounded(
+        {
+            "rules": rules.as_dict(),
+            "metrics": queries.metric_defs(con),
+            "chains": chains,
+            "status": queries.status(con),
+            "models": models,
+            "links": links,
+            "histories": histories,
+            "companies": companies,
+            "company_index": index,
+            "valuation_bases": valuation_bases,
+        }
+    )
 
 
 # ---- split snapshot: a small core file plus shards loaded on demand
