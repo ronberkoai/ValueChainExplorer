@@ -186,3 +186,40 @@ def test_total_revenue_wins_for_lessors():
     out = metrics.compute(items_for(cf))
     assert out["revenue"][date(2024, 12, 31)].value == 1000
     assert out["operating_margin"][date(2024, 12, 31)].value == Decimal("0.4")
+
+
+def test_operating_margin_derived_when_not_reported():
+    # Chevron, Johnson & Johnson: no operating subtotal, so EBIT = pre-tax income + interest expense
+    cf = company_facts(
+        {
+            2024: {
+                "Revenues": 1000,
+                "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest": 180,
+                "InterestExpense": 20,
+                "CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization": 550,
+                "CostOfGoodsAndServicesSoldDepreciationAndAmortization": 50,
+            }
+        }
+    )
+    end = date(2024, 12, 31)
+    out = metrics.compute(items_for(cf))
+    om = out["operating_margin"][end]
+    assert om.value == Decimal("0.2")
+    detail = "\n".join(f.quote() for f in om.facts)
+    assert "derived as pre-tax income + interest expense" in detail and "us-gaap:InterestExpense" in detail
+    assert out["gross_margin"][end].value == Decimal("0.4")  # 1000 - 550 - 50
+    # banks, insurers and REITs get no derived EBIT
+    assert "operating_margin" not in metrics.compute(items_for(cf), financial=True)
+
+
+def test_ifrs_operating_margin_from_profit_before_tax():
+    # Shell: no operating profit tag; profit before tax + interest expense
+    cf = company_facts(
+        {2024: {"Revenue": 2000, "ProfitLossBeforeTax": 250, "InterestExpense": 50}}, taxonomy="ifrs-full"
+    )
+    assert metrics.compute(items_for(cf))["operating_margin"][date(2024, 12, 31)].value == Decimal("0.15")
+
+
+def test_is_financial():
+    assert metrics.is_financial(6022) and metrics.is_financial("6798") and metrics.is_financial(6311)
+    assert not metrics.is_financial(2911) and not metrics.is_financial(None) and not metrics.is_financial("")

@@ -44,30 +44,47 @@ class Unavailable(Exception):
 # --------------------------------------------------------------------------- ingest
 
 
+# Source notes for values finkit derives because the filer reports none (shown as the Financials tab's tooltips)
+DERIVED_NOTES = {
+    xbrl.DERIVED_EBIT: "Not reported: derived as pre-tax income + interest expense (see the operating margin's sources)",
+    xbrl.DERIVED_GROSS_PROFIT: "Not reported: derived as revenue - cost of revenue",
+}
+
+
 def base_rows(
-    facts: dict, years: int = 5
+    facts: dict, years: int = 5, *, financial: bool = False
 ) -> tuple[dict[str, dict[str, tuple[float, str | None]]], float | None, str | None]:
     """({column: {period_end: (value, concept)}} for BASE_FIELDS, latest share count, LTM period end or None).
 
     The rows are the last `years` fiscal years plus, when a 10-Q is newer than the latest 10-K, the last twelve months.
+    Operating income a filer doesn't report is derived (`xbrl.derive_items`), except for financials.
     """
-    table, sources = xbrl.annual_table(facts, years=years, ltm=True)
+    table, sources = xbrl.annual_table(facts, years=years, ltm=True, derive=not financial)
     out: dict[str, dict[str, tuple[float, str | None]]] = {}
     ltm_end = next((e.isoformat() for e, src in sources.items() if src.get("period") == xbrl.LTM), None)
     for end, row in table.items():
         for col in BASE_FIELDS:
             v = row.get(col)
             if v is not None:
-                out.setdefault(col, {})[end.isoformat()] = (float(v), sources.get(end, {}).get(col))
+                concept = sources.get(end, {}).get(col)
+                out.setdefault(col, {})[end.isoformat()] = (float(v), DERIVED_NOTES.get(concept, concept))
     shares = xbrl.latest_shares(facts)
     return out, float(shares) if shares is not None else None, ltm_end
 
 
-def store_base(con: sqlite3.Connection, ticker: str, facts: dict, years: int = 5, unit: str | None = None) -> int:
+def store_base(
+    con: sqlite3.Connection,
+    ticker: str,
+    facts: dict,
+    years: int = 5,
+    unit: str | None = None,
+    *,
+    financial: bool = False,
+) -> int:
     """Write the valuation's base-year financials for one company (after `ingest.store_company`).
 
     The last-twelve-months row, if any, is stored with source 'sec-ltm'."""
-    rows, shares, ltm_end = base_rows(facts, years)
+    rows, shares, ltm_end = base_rows(facts, years, financial=financial)
     con.execute(
         "DELETE FROM observation WHERE entity_type='company' AND entity_id=? AND metric_key LIKE 'fin\\_%' ESCAPE '\\'",
         (ticker,),

@@ -177,8 +177,8 @@ A value entered for a link wins over the median of its companies.
 
 | Metric | Formula | Link figure |
 | --- | --- | --- |
-| Gross margin | (Revenue - cost of revenue) / revenue | Median of key companies, middle half as the band |
-| Operating margin | Operating income / revenue | Same |
+| Gross margin | Gross profit / revenue; when not reported, revenue - cost of revenue (or cost excluding D&A, plus the D&A in it when reported) | Median of key companies, middle half as the band |
+| Operating margin | Operating income / revenue; when not reported (Chevron, J&J, IFRS filers such as Shell), EBIT = pre-tax income + interest expense, not for financials | Same |
 | Capex % of revenue | Purchases of PP&E / revenue | Same |
 | Operating working capital % of revenue | (Receivables + inventory - payables) at year end / revenue | Same |
 | Revenue growth | Revenue / prior fiscal year revenue - 1 | Same |

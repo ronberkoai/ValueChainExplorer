@@ -18,13 +18,6 @@ Items = dict[str, dict[date, xbrl.Fact]]
 # Concepts finkit 0.1.0 does not list yet. Passed to xbrl.annual_items() next to finkit's own lists;
 # candidates to move into finkit 0.2.0.
 EXTRA_FLOWS: dict[str, list[str]] = {
-    "gross_profit": ["us-gaap:GrossProfit", "ifrs-full:GrossProfit"],
-    "cost_of_revenue": [
-        "us-gaap:CostOfRevenue",
-        "us-gaap:CostOfGoodsAndServicesSold",
-        "us-gaap:CostOfGoodsSold",
-        "ifrs-full:CostOfSales",
-    ],
     "capex_alt": ["us-gaap:PaymentsToAcquireProductiveAssets"],
     # Total revenue including lease income; finkit prefers contract revenue (ASC 606), which leaves out the
     # rental income of lessors such as tower and data center REITs. See normalize().
@@ -109,14 +102,11 @@ def revenue(items: Items, end: date) -> Result | None:
 
 
 def gross_margin(items: Items, end: date) -> Result | None:
-    rev = _get(items, "revenue", end)
-    if not rev:
+    """Gross profit / revenue; gross profit is reported or derived from cost of revenue (see normalize)."""
+    rev, gp = _get(items, "revenue", end), _get(items, "gross_profit", end)
+    if not (rev and gp):
         return None
-    if gp := _get(items, "gross_profit", end):
-        return _ratio(gp.val, [gp], rev)
-    if cost := _get(items, "cost_of_revenue", end):
-        return _ratio(rev.val - cost.val, [cost], rev)
-    return None
+    return _ratio(gp.val, [gp], rev)
 
 
 def operating_margin(items: Items, end: date) -> Result | None:
@@ -538,22 +528,32 @@ def sync_registry(con, extra: list[dict] | None = None) -> None:
     con.commit()
 
 
-def normalize(items: Items) -> Items:
-    """Use total revenue where a filer reports one larger than its contract revenue (lessors, e.g. REITs)."""
+def is_financial(sic: int | str | None) -> bool:
+    """Banks, insurers, brokers and REITs (SIC 6000-6799): pre-tax income + interest expense is no EBIT for them."""
+    try:
+        return 6000 <= int(sic or 0) <= 6799
+    except ValueError:
+        return False
+
+
+def normalize(items: Items, *, financial: bool = False) -> Items:
+    """Use total revenue where a filer reports one larger than its contract revenue (lessors, e.g. REITs), then
+    derive the operating income (EBIT) and gross profit a filer doesn't report (`finkit.xbrl.derive_items`; no derived
+    EBIT for financials)."""
     rev = dict(items.get("revenue", {}))
     for end, total in items.get("revenues_total", {}).items():
         cur = rev.get(end)
         if total.unit and (cur is None or (total.unit == cur.unit and total.val > cur.val)):
             rev[end] = total
-    return {**items, "revenue": rev}
+    return xbrl.derive_items({**items, "revenue": rev}, operating_income=not financial)
 
 
 SEC, SEC_LTM = "sec", "sec-ltm"  # observation sources: 10-K fiscal years, and the last twelve months from 10-Qs
 
 
-def compute_at(items: Items, end: date) -> dict[str, dict[date, Result]]:
+def compute_at(items: Items, end: date, *, financial: bool = False) -> dict[str, dict[date, Result]]:
     """Every registry metric with a calculator at one period end (the LTM end; `items` hold its year-earlier LTM)."""
-    items = normalize(items)
+    items = normalize(items, financial=financial)
     out: dict[str, dict[date, Result]] = {}
     for m in REGISTRY:
         if m.calc is not None and (r := m.calc(items, end)) is not None:
@@ -561,9 +561,9 @@ def compute_at(items: Items, end: date) -> dict[str, dict[date, Result]]:
     return out
 
 
-def compute(items: Items, years: int = 5) -> dict[str, dict[date, Result]]:
+def compute(items: Items, years: int = 5, *, financial: bool = False) -> dict[str, dict[date, Result]]:
     """Every registry metric with a calculator, for the last `years` revenue year-ends."""
-    items = normalize(items)
+    items = normalize(items, financial=financial)
     ends = sorted(items.get("revenue", {}))[-years:]
     out: dict[str, dict[date, Result]] = {}
     for m in REGISTRY:
