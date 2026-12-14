@@ -1,5 +1,7 @@
-// Static mode (VITE_STATIC=1): answers come from one snapshot file written by `vce snapshot`, so the app runs
-// without a server. Exposure settings are fixed at the snapshot's defaults.
+// Static mode (VITE_STATIC=1): answers come from the snapshot written by `vce snapshot`, so the app runs without a
+// server. Exposure settings are fixed at the snapshot's defaults. A split snapshot (`vce snapshot <folder>`) is a
+// small data/core.json read at start plus shards of per-company and per-segment answers, each fetched the first time
+// one of its entries is needed; a single data.json (older snapshots) still works.
 import type { ChainSummary, CompanyView, LinkHistory, LinkView, MetricDef, Model, SearchHit, Status, SubName, Valuation } from "./api";
 
 export type Snapshot = {
@@ -8,23 +10,52 @@ export type Snapshot = {
   chains: ChainSummary[];
   status: Status;
   models: Record<string, Model>;
-  links: Record<string, LinkView>;
+  links?: Record<string, LinkView>;
   histories?: Record<string, LinkHistory>;
-  companies: Record<string, CompanyView>;
+  companies?: Record<string, CompanyView>;
   company_index: Extract<SearchHit, { type: "company" }>[];
   /** default valuations (snapshots made before valuations existed have none) */
   valuations?: Record<string, Valuation>;
+  /** in a split snapshot: the keys left out of the core, and the shard group and count holding each */
+  split?: Record<string, { group: string; shards: number }>;
 };
 
 export const STATIC = import.meta.env.VITE_STATIC === "1";
 
-let snap: Promise<Snapshot> | null = null;
-export function snapshot(): Promise<Snapshot> {
-  snap ??= fetch("data.json").then((r) => {
-    if (!r.ok) throw new Error(`Snapshot missing (${r.status})`);
-    return r.json() as Promise<Snapshot>;
+const json = (path: string) =>
+  fetch(path).then((r) => {
+    if (!r.ok) throw new Error(`Snapshot file ${path} missing (${r.status})`);
+    return r.json();
   });
+
+let snap: Promise<Snapshot> | null = null;
+/** The core of the snapshot (the whole of a single-file one). */
+export function snapshot(): Promise<Snapshot> {
+  snap ??= fetch("data/core.json").then((r) => (r.ok ? (r.json() as Promise<Snapshot>) : (json("data.json") as Promise<Snapshot>)));
   return snap;
+}
+
+/** 32-bit FNV-1a of the id's UTF-8 bytes, mod n: the same as the backend's snapshot.shard. */
+export function shard(id: string, n: number): number {
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(id)) h = Math.imul(h ^ b, 0x01000193) >>> 0;
+  return h % n;
+}
+
+const shards = new Map<string, Promise<Record<string, Record<string, unknown>>>>();
+/** One entry of a keyed part of the snapshot, e.g. part("companies", "NVDA"), loading its shard if needed. */
+export async function part<T>(key: string, id: string): Promise<T | undefined> {
+  const s = await snapshot();
+  const ix = s.split?.[key];
+  if (!ix) return (s as unknown as Record<string, Record<string, T> | undefined>)[key]?.[id];
+  const file = `data/${ix.group}${String(shard(id, ix.shards)).padStart(2, "0")}.json`;
+  let p = shards.get(file);
+  if (!p) {
+    p = json(file);
+    shards.set(file, p);
+    p.catch(() => shards.delete(file)); // a failed fetch is tried again next time
+  }
+  return (await p)[key]?.[id] as T | undefined;
 }
 
 /** True when a word of `text` starts with `q`, like the server's search. */

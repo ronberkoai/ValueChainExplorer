@@ -67,3 +67,43 @@ def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> di
         "company_index": index,
         "valuations": valuations,
     }
+
+
+# ---- split snapshot: a small core file plus shards loaded on demand
+
+# Top-level dicts keyed by an id that the app needs one entry of at a time, by shard group:
+# group -> (keys, number of shards). A key not listed stays in core.json.
+SPLIT: dict[str, tuple[tuple[str, ...], int]] = {
+    "c": (("companies", "valuations", "valuation_bases"), 64),
+    "l": (("links", "histories"), 64),
+    "m": (("macro", "macro_sectors"), 1),
+}
+PER_COMPANY = SPLIT["c"][0]
+
+
+def shard(key: str, n: int) -> int:
+    """32-bit FNV-1a of the id's UTF-8 bytes, mod n; static.ts computes the same."""
+    h = 0x811C9DC5
+    for b in key.encode("utf-8"):
+        h = ((h ^ b) * 0x01000193) & 0xFFFFFFFF
+    return h % n
+
+
+def split(data: dict[str, Any]) -> dict[str, Any]:
+    """{file name: content}: core.json without the split keys (plus an index of them), and one file per shard."""
+    files: dict[str, Any] = {}
+    index: dict[str, dict[str, Any]] = {}
+    for group, (keys, n) in SPLIT.items():
+        shards: list[dict[str, dict[str, Any]]] = [{} for _ in range(n)]
+        for key in keys:
+            if not data.get(key):
+                continue
+            index[key] = {"group": group, "shards": n}
+            for id_, value in data[key].items():
+                shards[shard(id_, n)].setdefault(key, {})[id_] = value
+        for i, part in enumerate(shards):
+            if part:
+                files[f"{group}{i:02d}.json"] = part
+    core = {k: v for k, v in data.items() if k not in index}
+    core["split"] = index
+    return {"core.json": core, **files}

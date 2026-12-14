@@ -96,9 +96,11 @@ uv run vce serve                     # http://127.0.0.1:8000
 
 PowerShell: `$env:SEC_USER_AGENT="Your Name you@yourdomain.com"; uv run vce ingest`.
 
-**Static build** (no server, e.g. to share a snapshot): `uv run vce snapshot ../web/public-snapshot.json`, then in
-`web/` run `npm run build:static` and copy the JSON to `web/dist-static/data.json`. The folder opens anywhere;
-exposure settings are fixed at the defaults there.
+**Static build** (no server, e.g. to share a snapshot): in `web/` run `npm run build:static`, then from `backend/`
+`uv run vce snapshot ../web/dist-static/data`. That writes a small `core.json` (chains, map, search index) and shards
+of company and segment pages that the app fetches as they are opened, so the first screen loads about 1 MB instead
+of the whole snapshot (~18 MB). The folder opens anywhere; exposure settings are fixed at the defaults there. An out
+path ending in `.json` writes the old single file, which the app also reads (as `data.json` beside `index.html`).
 
 For front-end work run `uv run vce serve` and, in `web/`, `npm run dev` (Vite on :5173, proxying `/api`).
 

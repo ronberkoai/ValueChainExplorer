@@ -8,7 +8,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { api, type Rules } from "./api";
-import { Breadcrumbs, TopBar } from "./components";
+import { ContextBar, TopBar, type View } from "./components";
 import * as trail from "./trail";
 import { useData } from "./useData";
 
@@ -114,28 +114,42 @@ export default function ShellLayout() {
   }, []);
 
   const levels = chains.data?.find((c) => c.id === chainId)?.levels ?? [1, 2, 3];
-  const onTree = location.pathname.endsWith("/tree");
+  const path = location.pathname;
+  const view: View | null = path === "/" || path.startsWith("/map/") ? "map" : path.endsWith("/tree") ? "tree" : path.startsWith("/chain/") ? "chain" : null;
+  const viewUrl = (v: View, id: string) => (v === "map" ? `/map/${id}` : v === "tree" ? `/chain/${id}/tree` : `/chain/${id}`);
+  // recent pages, newest first, shown in the search box before typing; the current page is left out
+  const recent = trail
+    .visible(t, 9)
+    .filter((e) => e.pos !== idx && e.entry.label)
+    .reverse()
+    .map((e) => ({ label: e.entry.label, pos: e.pos }));
   return (
     <Ctx.Provider value={shell}>
       <TopBar
-        levels={levels}
-        level={levelControl?.level ?? null}
-        onLevel={levelControl?.onLevel}
         canBack={idx > 0}
         canForward={idx < t.entries.length - 1}
         onBack={() => navigate(-1)}
         onForward={() => navigate(1)}
         onHome={() => navigate(`/map/${chainId}`)}
-        chains={chains.data ?? []}
         chainId={chainId}
-        onChain={(id) => navigate(`/map/${id}`)}
-        tree={onTree}
-        onTree={() => (onTree ? navigate(-1) : navigate(`/chain/${chainId}/tree`))}
-        rules={rules}
-        onRules={setRules}
         onPick={(hit) => navigate(hit.type === "company" ? `/company/${hit.ticker}` : chainUrl(hit.chain_id, { link: hit.link_id }))}
+        recent={recent}
+        onJump={(pos) => navigate(pos - idx)}
       />
-      <Breadcrumbs trail={t} current={idx} onJump={(pos) => navigate(pos - idx)} />
+      {view && (
+        <ContextBar
+          chains={chains.data ?? []}
+          chainId={chainId}
+          onChain={(id) => navigate(viewUrl(view, id))}
+          view={view}
+          onView={(v) => navigate(viewUrl(v, chainId))}
+          levels={levels}
+          level={view === "chain" ? (levelControl?.level ?? null) : null}
+          onLevel={levelControl?.onLevel}
+          rules={rules}
+          onRules={setRules}
+        />
+      )}
       <main>
         <Outlet />
       </main>
@@ -146,7 +160,7 @@ export default function ShellLayout() {
             <rect x="15" y="3" width="6" height="10" />
             <rect x="3" y="15" width="18" height="6" />
           </svg>
-          Markets
+          Map
         </NavLink>
         <NavLink to={`/chain/${chainId}`}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
