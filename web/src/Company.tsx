@@ -3,7 +3,7 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, rulesQuery, type CompanyView, type MetricDef, type Value } from "./api";
 import { ExposureTag, MetricCell, Spark } from "./components";
-import { fiscalYear, fmt, pct, usd } from "./format";
+import { fiscalYear, fmt, LTM_SOURCE, pct, periodLabel, usd } from "./format";
 import { chainUrl, usePageLabel, useShell } from "./shell";
 import { useData } from "./useData";
 import Valuation from "./Valuation";
@@ -85,13 +85,13 @@ export default function Company() {
               {c.name} <span className="tk">{c.ticker}</span>
             </h1>
             <p className="sub">
-              {[c.sic_description, c.country, c.period && `latest 10-K ${fiscalYear(c.period)}`].filter(Boolean).join(" · ")}
+              {[c.sic_description, c.country, c.period && (c.ltm ? `latest 10-K + 10-Qs, ${periodLabel(c.period, true)}` : `latest 10-K ${fiscalYear(c.period)}`)].filter(Boolean).join(" · ")}
               {c.stale && <span className="stale"> latest filing over 18 months old</span>}
             </p>
           </div>
           <dl className="kpis">
             <div>
-              <dt>Revenue{c.period ? ` ${fiscalYear(c.period)}` : ""}</dt>
+              <dt>Revenue{c.period ? ` ${periodLabel(c.period, c.ltm)}` : ""}</dt>
               <dd>{usd(c.revenue_usd)}</dd>
             </div>
             {HEAD_METRICS.filter((k) => byKey[k] && c.metrics[k]).map((k) => (
@@ -139,7 +139,7 @@ function Overview({ c, defs, onTab }: { c: CompanyView; defs: MetricDef[]; onTab
               <span className={`mv${last.value != null && last.value < 0 ? " bad" : ""}`}>{fmt(d, last.value)}</span>
               <Spark points={h.map((x) => x.value ?? 0)} />
               <span className="mp">
-                {fiscalYear(last.period)}
+                {periodLabel(last.period, last.source)}
                 {last.source === "sample" ? " · sample" : ""}
               </span>
             </div>
@@ -173,8 +173,8 @@ function MarketValues({ c, defs }: { c: CompanyView; defs: MetricDef[] }) {
   if (!rows.length) return null;
   const close = latestClose(c);
   const periods = [...new Set(rows.flatMap((d) => c.history[d.key].map((x) => x.period)))].sort().reverse().slice(0, 4);
-  const fiscal = new Set(c.history.fin_revenue?.map((x) => x.period) ?? []);
-  const label = (p: string) => (fiscal.has(p) ? fiscalYear(p) : `Close ${p}`);
+  const fiscal = new Map((c.history.fin_revenue ?? []).map((x) => [x.period, x.source]));
+  const label = (p: string) => (fiscal.has(p) ? periodLabel(p, fiscal.get(p)) : `Close ${p}`);
   const show = (d: MetricDef, v: number | null | undefined) => (d.unit === "amount" ? usd(v) : fmt(d, v));
   return (
     <section className="panel mvals" aria-label="Market values">
@@ -286,6 +286,7 @@ function Financials({ c, byKey }: { c: CompanyView; byKey: Record<string, Metric
     );
   }
   const periods = [...new Set(rows.flatMap(([, h]) => h.map((x) => x.period)))].sort();
+  const ltm = new Set(rows.flatMap(([, h]) => h.filter((x) => x.source === LTM_SOURCE).map((x) => x.period)));
   const cell = (k: string, v: Value | undefined) => {
     if (!v || v.value == null) return "–";
     const d = byKey[k];
@@ -295,8 +296,8 @@ function Financials({ c, byKey }: { c: CompanyView; byKey: Record<string, Metric
   };
   return (
     <div className="panel">
-      <h2>Five years from 10-K filings</h2>
-      <p className="sub">The figures the valuation starts from. Hover a value for the XBRL tag it comes from.</p>
+      <h2>Five years from 10-K filings, and the last twelve months</h2>
+      <p className="sub">The figures the valuation starts from. An LTM column, when a 10-Q is newer than the last 10-K, adds its year to date and takes off the same months a year earlier. Hover a value for the XBRL tag it comes from.</p>
       <div className="scroll">
         <table className="fin">
           <thead>
@@ -304,7 +305,7 @@ function Financials({ c, byKey }: { c: CompanyView; byKey: Record<string, Metric
               <th scope="col" />
               {periods.map((p) => (
                 <th scope="col" key={p}>
-                  {fiscalYear(p)}
+                  {periodLabel(p, ltm.has(p))}
                 </th>
               ))}
             </tr>

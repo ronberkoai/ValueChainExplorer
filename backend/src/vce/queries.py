@@ -436,6 +436,7 @@ def _company_row(data: Data, t: str, exp: dict[str, Any]) -> dict[str, Any]:
         "revenue_usd": data.revenue_usd.get(t),
         "fx_note": data.fx_note.get(t),
         "period": rev["period"] if rev else None,
+        "ltm": bool(rev) and rev["source"] == "sec-ltm",  # the period is the last twelve months, not a fiscal year
         "stale": data.stale(t),
         "metrics": data.values.get(t, {}),
     }
@@ -499,7 +500,7 @@ def link_history(
         rows = con.execute(
             f"SELECT entity_id, metric_key, period_end, value, unit, source FROM observation "
             f"WHERE entity_type = 'company' AND entity_id IN ({','.join('?' * len(tickers))}) "
-            f"AND metric_key IN ({','.join('?' * len(keys))}) AND value IS NOT NULL AND source != 'sample' "
+            f"AND metric_key IN ({','.join('?' * len(keys))}) AND value IS NOT NULL AND source NOT IN ('sample', 'sec-ltm') "
             f"ORDER BY period_end",
             tickers + keys,
         ).fetchall()
@@ -612,6 +613,7 @@ def company_view(
         "revenue_usd": data.revenue_usd.get(t),
         "fx_note": data.fx_note.get(t),
         "period": rev["period"] if rev else None,
+        "ltm": bool(rev) and rev["source"] == "sec-ltm",  # the period is the last twelve months, not a fiscal year
         "stale": data.stale(t),
         "reported_revenue": reported_revenue(con, [t]).get(t),
     }

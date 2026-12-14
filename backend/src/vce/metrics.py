@@ -548,6 +548,19 @@ def normalize(items: Items) -> Items:
     return {**items, "revenue": rev}
 
 
+SEC, SEC_LTM = "sec", "sec-ltm"  # observation sources: 10-K fiscal years, and the last twelve months from 10-Qs
+
+
+def compute_at(items: Items, end: date) -> dict[str, dict[date, Result]]:
+    """Every registry metric with a calculator at one period end (the LTM end; `items` hold its year-earlier LTM)."""
+    items = normalize(items)
+    out: dict[str, dict[date, Result]] = {}
+    for m in REGISTRY:
+        if m.calc is not None and (r := m.calc(items, end)) is not None:
+            out[m.key] = {end: r}
+    return out
+
+
 def compute(items: Items, years: int = 5) -> dict[str, dict[date, Result]]:
     """Every registry metric with a calculator, for the last `years` revenue year-ends."""
     items = normalize(items)

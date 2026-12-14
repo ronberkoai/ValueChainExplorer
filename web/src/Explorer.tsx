@@ -13,7 +13,7 @@ import {
 } from "./api";
 import { companyUrl } from "./Company";
 import { aggNote, AvgPicker, Bar, MetricCell, ShareValue, Spark } from "./components";
-import { aggValue, AVGS, axisPos, delta, fiscalYear, fmt, isOutlier, PILLAR_COLORS, pct, reportedSplit, usd } from "./format";
+import { aggValue, AVGS, axisPos, delta, fmt, isOutlier, periodLabel, PILLAR_COLORS, pct, reportedSplit, usd } from "./format";
 import { chainUrl, useShell, usePageLabel } from "./shell";
 import History from "./History";
 import Scatter from "./Scatter";
@@ -405,8 +405,8 @@ function SegmentPanel(p: {
                       <span className="t">{c.ticker}</span>
                       <span className="nm">{c.name}</span>
                       {c.stale && (
-                        <span className="stale" title={`Latest filing is for ${fiscalYear(c.period)}, more than 18 months ago`}>
-                          {fiscalYear(c.period)}
+                        <span className="stale" title={`Latest filing is for ${periodLabel(c.period, c.ltm)}, more than 18 months ago`}>
+                          {periodLabel(c.period, c.ltm)}
                         </span>
                       )}
                     </td>
@@ -555,7 +555,7 @@ function CompanyPanel(p: {
       </h2>
       <p className="sub">
         {[
-          c.revenue_usd != null ? `Revenue ${usd(c.revenue_usd)} (${fiscalYear(c.period)})` : "No revenue figure",
+          c.revenue_usd != null ? `Revenue ${usd(c.revenue_usd)} (${periodLabel(c.period, c.ltm)})` : "No revenue figure",
           c.country,
           c.sic_description,
         ]
@@ -601,7 +601,7 @@ function CompanyPanel(p: {
                 <span title={d.description}>{d.label}</span>
                 <span>
                   <Spark points={hist} />
-                  <b className={isOutlier(d, v?.value) ? "out" : ""} title={v?.detail ?? (v ? `${fiscalYear(v.period)} · ${v.source}` : "Not reported")}>
+                  <b className={isOutlier(d, v?.value) ? "out" : ""} title={v?.detail ?? (v ? `${periodLabel(v.period, v.source)} · ${v.source}` : "Not reported")}>
                     {fmt(d, v?.value)}
                   </b>{" "}
                   {v?.value != null && md != null && here ? (

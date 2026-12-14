@@ -44,7 +44,8 @@ top of `finkit.dcf`), so a company gets the same defaults and value in both apps
   `vce damodaran` downloads Damodaran's industry datasets, T-bond rate, implied ERP and ratings table into
   `backend/data/cache/damodaran` (`--refresh` each January). The Damodaran industry comes from the company's market segment
   (its `damodaran` attribute in `market.yaml`) or else the SIC code, and can be changed on the tab.
-- **Defaults**: growth from the last 10-K (years 2-5 capped at 15%), margin converging to the industry's, industry
+- **Defaults**: base year = the last twelve months when a 10-Q is newer than the 10-K (else the last 10-K), growth from
+  it (years 2-5 capped at 15%), margin converging to the higher of the company's own 3-year margin and the industry's, industry
   sales-to-capital, bottom-up cost of capital (relevered beta, synthetic rating), terminal growth = risk-free rate.
   Every input shows its source and can be overridden; the overrides, price, industry and distributions live in the URL
   (`/company/MSFT?tab=valuation&price=420&o=target_margin:0.4`).
@@ -66,7 +67,7 @@ top of `finkit.dcf`), so a company gets the same defaults and value in both apps
 latest trading day and each month-end of the last two years, one request each for every US stock. The key can also
 be stored as a network secret for api.massive.com (Authorization: Bearer <key>), with MASSIVE_API_KEY left unset. `market.py` then
 writes market cap, net debt, enterprise value (market cap + net debt + minority interests) and EV/revenue, EV/EBITDA,
-EV/EBIT, P/E and P/B: at the latest close on the latest 10-K, and at each fiscal year-end with a close within 35 days
+EV/EBIT, P/E and P/B: at the latest close on the latest figures (LTM when there is one), and at each fiscal year-end with a close within 35 days
 before it. Closes are not split-adjusted and shares come from the same balance sheet, so each market cap is that day's.
 Multiples need a positive denominator and are segment medians like the other ratios. Net debt needs no price. Only
 US-dollar filers get price-based values (an ADR's price is per ADR). `vce ingest` recomputes them;
@@ -95,7 +96,11 @@ US-dollar filers get price-based values (an ADR's price is per ADR). `vce ingest
   figure, the map colours and the history line; the band stays the middle half. The choice is kept in the browser.
   The simple average is pulled by outliers (a pre-revenue company's -500% margin), which is why the median stays the
   default; a revenue-weighted margin equals the segment's total operating income over its total revenue.
-- **Freshness and outliers.** Every figure carries its fiscal year; a latest filing more than 18 months old is
+- **Last twelve months.** When a company's latest 10-Q is newer than its 10-K, ingest adds an LTM period at the 10-Q's
+  end (fiscal year + year to date - prior year to date, from finkit `xbrl.ltm_items`; balance sheet from the 10-Q),
+  stored with source `sec-ltm`. It is the company's latest figure everywhere (medians, multiples, valuation base year)
+  and is labelled "LTM Oct 2026"; histories stay on fiscal years. Its growth compares with the LTM a year earlier.
+- **Freshness and outliers.** Every figure carries its fiscal year (or LTM); a latest filing more than 18 months old is
   flagged. Values far outside a metric's usual range (capex at 3x revenue) are underlined.
 - **Currency.** Revenue in EUR, CAD, TWD and others is converted at annual average rates from `data/fx.yaml`.
 
@@ -146,7 +151,7 @@ Structure and values are separate, so new data points never need a schema change
 | `company`, `membership` | Companies and the leaf links they belong to, with their revenue `share` there |
 | `fx_rate` | Annual average exchange rates to US dollars |
 | `metric_def` | The metric registry: label, unit, aggregation rule, display range |
-| `observation` | Every value: entity (company or link), metric, fiscal year end, value, source, provenance |
+| `observation` | Every value: entity (company or link), metric, period end (fiscal year, or LTM with source `sec-ltm`), value, source, provenance |
 | `attribute` | Free-form facts (JSON) for links and companies |
 
 ### Adding a data point

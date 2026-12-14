@@ -65,6 +65,16 @@ export function fiscalYear(period: string | null | undefined): string {
   return period ? "FY" + period.slice(0, 4) : "";
 }
 
+export const LTM_SOURCE = "sec-ltm";
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "FY2025", or "LTM Oct 2026" for the last twelve months to a 10-Q period end. */
+export function periodLabel(period: string | null | undefined, ltm?: boolean | string | null): string {
+  if (!period) return "";
+  const isLtm = ltm === true || ltm === LTM_SOURCE;
+  return isLtm ? `LTM ${MONTHS[Number(period.slice(5, 7)) - 1]} ${period.slice(0, 4)}` : fiscalYear(period);
+}
+
 /** How a segment's figure is summarised across its companies. */
 export type Avg = "median" | "mean" | "revenue" | "ev";
 export const AVGS: { id: Avg; label: string; long: string }[] = [
