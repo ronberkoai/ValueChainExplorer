@@ -56,7 +56,8 @@ top of `finkit.dcf`), so a company gets the same defaults and value in both apps
 ## Market values
 
 `vce prices` loads end-of-day closes from Massive (formerly Polygon.io; a free Basic key in `MASSIVE_API_KEY`): the
-latest trading day and each month-end of the last two years, one request each for every US stock. `market.py` then
+latest trading day and each month-end of the last two years, one request each for every US stock. The key can also
+be stored as a network secret for api.massive.com (Authorization: Bearer <key>), with MASSIVE_API_KEY left unset. `market.py` then
 writes market cap, net debt, enterprise value (market cap + net debt + minority interests) and EV/revenue, EV/EBITDA,
 EV/EBIT, P/E and P/B: at the latest close on the latest 10-K, and at each fiscal year-end with a close within 35 days
 before it. Closes are not split-adjusted and shares come from the same balance sheet, so each market cap is that day's.

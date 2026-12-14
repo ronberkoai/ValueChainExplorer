@@ -94,12 +94,13 @@ def cmd_prices(args) -> None:
 
     from . import market
 
-    key = config.massive_api_key()
-    if not key:
-        raise SystemExit("Set MASSIVE_API_KEY (a free key from massive.com) to load share prices.")
+    key = config.massive_api_key()  # None: the key is stored as a network secret and added on the way out
     con = db.connect(config.db_path())
     if not args.recompute:
-        n = market.load_prices(con, key, httpx.get, date.today(), months=args.months)
+        try:
+            n = market.load_prices(con, key, httpx.get, date.today(), months=args.months)
+        except PermissionError as e:
+            raise SystemExit(f"{e} Get a free key at massive.com.") from e
         print(f"Stored {n} closes")
     print(f"Wrote {market.compute_all(con)} market values (market cap, net debt, EV, multiples)")
 

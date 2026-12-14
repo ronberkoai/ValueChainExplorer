@@ -110,8 +110,11 @@ def test_dotted_tickers_match(con):
 
 
 class FakeResponse:
-    def __init__(self, data):
+    status_code = 200
+
+    def __init__(self, data, status=200):
         self.data = data
+        self.status_code = status
 
     def raise_for_status(self):
         pass
@@ -143,3 +146,15 @@ def test_month_ends():
 def test_multiples_are_median_metrics(con):
     defs = {r[0]: (r[1], r[2]) for r in con.execute("SELECT key, aggregation, visible FROM metric_def")}
     assert defs["ev_ebitda"] == ("median", 1) and defs["market_cap"] == ("none", 1) and defs["price"] == ("none", 0)
+
+
+def test_without_a_key_no_header_is_sent_and_refusals_are_clear():
+    seen = []
+
+    def get(url, params, headers, timeout):
+        seen.append(headers)
+        return FakeResponse({}, status=401)
+
+    with pytest.raises(PermissionError, match="MASSIVE_API_KEY"):
+        market.fetch_day(date(2026, 12, 11), None, get)
+    assert seen == [{}]

@@ -41,14 +41,19 @@ def month_ends(today: date, months: int = 24) -> list[date]:
     return out
 
 
-def fetch_day(day: date, api_key: str, get: Callable[..., Any]) -> dict[str, float]:
-    """{ticker: close} for every US stock that traded on `day` (empty on a market holiday or weekend)."""
+def fetch_day(day: date, api_key: str | None, get: Callable[..., Any]) -> dict[str, float]:
+    """{ticker: close} for every US stock that traded on `day` (empty on a market holiday or weekend).
+
+    Without `api_key` no Authorization header is sent: the network proxy adds it when the key is stored as a
+    network secret for api.massive.com."""
     r = get(
         f"{API_BASE}/v2/aggs/grouped/locale/us/market/stocks/{day.isoformat()}",
         params={"adjusted": "false"},
-        headers={"Authorization": f"Bearer {api_key}"},
+        headers={"Authorization": f"Bearer {api_key}"} if api_key else {},
         timeout=60,
     )
+    if r.status_code in (401, 403):
+        raise PermissionError("Massive refused the request: set MASSIVE_API_KEY or store the key for api.massive.com.")
     r.raise_for_status()
     return {x["T"]: float(x["c"]) for x in r.json().get("results") or [] if x.get("T") and x.get("c")}
 
@@ -85,7 +90,7 @@ def store_prices(con: sqlite3.Connection, day: date, closes: dict[str, float], s
 
 def load_prices(
     con: sqlite3.Connection,
-    api_key: str,
+    api_key: str | None,
     get: Callable[..., Any],
     today: date,
     months: int = 24,
