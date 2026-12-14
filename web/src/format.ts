@@ -125,7 +125,8 @@ export function reportedSplit<T extends { axis: string; value: number }>(items: 
   return prod.length > 1 ? { axis: "product", items: prod } : null;
 }
 
-/** A chain's name inside a sentence: "Whole market" -> "whole market", "AI value chain" stays. */
+/** A chain's name inside a sentence: "Whole market" -> "whole market", "EV & batteries" -> "EV & batteries chain". */
 export function chainNoun(name: string): string {
-  return /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
+  const n = /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
+  return /chain|market/i.test(n) ? n : `${n} chain`;
 }

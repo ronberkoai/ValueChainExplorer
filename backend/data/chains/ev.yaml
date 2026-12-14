@@ -1,0 +1,157 @@
+# EV & batteries value chain, in business-logic order (upstream to downstream). Stage > segment.
+# `share` is the estimated fraction of a company's revenue in that segment (omitted = the whole company).
+# Estimates are first passes from segment disclosures and are marked as estimates in the app.
+id: ev
+name: EV & batteries
+description: From battery metals to cells, power electronics, vehicles and charging.
+min_companies: 0
+links:
+- id: ev-battery-and-magnet-materials
+  name: Battery & Magnet Materials
+  description: Mining and refining the metals that go into cells, motors and wiring.
+  children:
+  - id: ev-s-lithium-and-battery-metals
+    name: Lithium & Battery Metals
+    description: Lithium brine and hard rock, nickel and battery-grade chemicals.
+    companies:
+    - ticker: ALB
+      name: ALBEMARLE CORP
+      share: 0.9
+    - ticker: SQM
+      name: CHEMICAL & MINING CO OF CHILE INC
+      share: 0.8
+    - ticker: LAC
+      name: LITHIUM AMERICAS CORP.
+    - ticker: ATLX
+      name: Atlas Lithium Corp
+  - id: ev-s-copper-and-rare-earths
+    name: Copper & Rare Earths
+    description: Copper for motors, wiring and charging; rare earths for permanent magnets.
+    companies:
+    - ticker: FCX
+      name: Freeport-McMoRan
+      share: 0.7
+    - ticker: SCCO
+      name: Southern Copper
+      share: 0.8
+    - ticker: MP
+      name: MP Materials
+    - ticker: USAR
+      name: USA Rare Earth, Inc.
+    - ticker: TECK
+      name: Teck Resources
+      share: 0.5
+- id: ev-cells-and-power-electronics
+  name: Cells & Power Electronics
+  description: Battery cells and packs, and the chips that switch and convert power.
+  children:
+  - id: ev-s-battery-cells-and-storage
+    name: Battery Cells & Storage
+    description: Cell makers, solid-state developers and battery systems.
+    companies:
+    - ticker: MVST
+      name: Microvast Holdings, Inc.
+    - ticker: EOSE
+      name: Eos Energy Enterprises
+    - ticker: FLNC
+      name: Fluence Energy
+    - ticker: ENVX
+      name: Enovix Corp
+    - ticker: SLDP
+      name: Solid Power, Inc.
+    - ticker: QS
+      name: QuantumScape Corp
+    - ticker: ULBI
+      name: ULTRALIFE CORP
+  - id: ev-s-power-semiconductors
+    name: Power Semiconductors
+    description: Silicon carbide, IGBTs, gate drivers and battery-management chips.
+    companies:
+    - ticker: 'ON'
+      name: onsemi
+      share: 0.5
+    - ticker: WOLF
+      name: Wolfspeed
+    - ticker: NXPI
+      name: NXP Semiconductors
+      share: 0.55
+    - ticker: ALGM
+      name: Allegro MicroSystems
+      share: 0.7
+    - ticker: STM
+      name: STMicroelectronics N.V.
+      share: 0.4
+    - ticker: MCHP
+      name: Microchip Technology
+      share: 0.2
+- id: ev-vehicle-systems
+  name: Vehicle Systems
+  description: Electric drivetrains, thermal systems, wiring and driver assistance.
+  children:
+  - id: ev-s-drivetrain-electronics-and-adas
+    name: Drivetrain, Electronics & ADAS
+    description: E-motors, inverters, high-voltage wiring, thermal management and driver-assist systems.
+    companies:
+    - ticker: APTV
+      name: Aptiv PLC
+      share: 0.4
+    - ticker: BWA
+      name: BORGWARNER INC
+      share: 0.3
+    - ticker: LEA
+      name: LEAR CORP
+      share: 0.25
+    - ticker: VC
+      name: VISTEON CORP
+      share: 0.4
+    - ticker: MBLY
+      name: Mobileye Global
+    - ticker: GNTX
+      name: GENTEX CORP
+      share: 0.1
+- id: ev-vehicle-makers
+  name: Vehicle Makers
+  description: Makers of battery-electric and plug-in vehicles.
+  children:
+  - id: ev-s-ev-makers
+    name: EV Makers
+    description: Pure-play EV makers, plus the EV share of incumbents.
+    companies:
+    - ticker: TSLA
+      name: Tesla
+      share: 0.75
+    - ticker: RIVN
+      name: Rivian Automotive, Inc. / DE
+    - ticker: LCID
+      name: Lucid Group, Inc.
+    - ticker: NIO
+      name: NIO Inc.
+    - ticker: LI
+      name: Li Auto Inc.
+    - ticker: XPEV
+      name: XPENG INC.
+    - ticker: GM
+      name: General Motors Co
+      share: 0.08
+    - ticker: F
+      name: FORD MOTOR CO
+      share: 0.04
+- id: ev-charging-and-energy
+  name: Charging & Energy
+  description: Public and home charging networks and vehicle-to-grid energy.
+  children:
+  - id: ev-s-charging-networks
+    name: Charging Networks
+    description: Charging hardware, networks and software.
+    companies:
+    - ticker: CHPT
+      name: ChargePoint Holdings, Inc.
+    - ticker: BLNK
+      name: Blink Charging Co.
+    - ticker: EVGO
+      name: EVgo Inc.
+    - ticker: NAAS
+      name: NaaS Technology Inc.
+    - ticker: TSLA
+      name: Tesla
+      share: 0.1

@@ -1,0 +1,146 @@
+# Payments value chain, in business-logic order (upstream to downstream). Stage > segment.
+# `share` is the estimated fraction of a company's revenue in that segment (omitted = the whole company).
+# Estimates are first passes from segment disclosures and are marked as estimates in the app.
+id: payments
+name: Payments
+description: From card networks and issuers to merchant acquiring, wallets and cross-border transfers.
+min_companies: 0
+links:
+- id: payments-networks
+  name: Networks
+  description: Card and payment networks that route and settle transactions.
+  children:
+  - id: payments-s-card-networks
+    name: Card Networks
+    description: Four-party and three-party card networks.
+    companies:
+    - ticker: V
+      name: VISA INC.
+    - ticker: MA
+      name: Mastercard Inc
+    - ticker: AXP
+      name: AMERICAN EXPRESS CO
+      share: 0.25
+- id: payments-issuers-and-lenders
+  name: Issuers & Lenders
+  description: Banks and lenders that issue cards and point-of-sale credit.
+  children:
+  - id: payments-s-card-issuers
+    name: Card Issuers
+    description: Credit card and consumer lending franchises.
+    companies:
+    - ticker: COF
+      name: CAPITAL ONE FINANCIAL CORP
+      share: 0.6
+    - ticker: SYF
+      name: Synchrony Financial
+    - ticker: AXP
+      name: AMERICAN EXPRESS CO
+      share: 0.75
+    - ticker: BFH
+      name: BREAD FINANCIAL HOLDINGS, INC.
+    - ticker: JPM
+      name: JPMORGAN CHASE & CO
+      share: 0.15
+    - ticker: C
+      name: CITIGROUP INC
+      share: 0.2
+  - id: payments-s-buy-now-pay-later
+    name: Buy Now, Pay Later
+    description: Point-of-sale installment lending.
+    companies:
+    - ticker: AFRM
+      name: Affirm
+    - ticker: SEZL
+      name: Sezzle Inc.
+    - ticker: KLAR
+      name: Klarna Group plc
+- id: payments-merchant-services
+  name: Merchant Services
+  description: Acquiring, processing and commerce software for merchants.
+  children:
+  - id: payments-s-acquirers-and-processors
+    name: Acquirers & Processors
+    description: Merchant acquiring, gateways and issuer processing.
+    companies:
+    - ticker: FISV
+      name: FISERV INC
+    - ticker: FIS
+      name: Fidelity National Information Services, Inc.
+    - ticker: GPN
+      name: GLOBAL PAYMENTS INC
+    - ticker: SHOP
+      name: SHOPIFY INC.
+      share: 0.2
+    - ticker: FOUR
+      name: Shift4 Payments, Inc.
+    - ticker: RPAY
+      name: Repay Holdings Corp
+    - ticker: PAYO
+      name: Payoneer Global Inc.
+  - id: payments-s-commerce-and-point-of-sale
+    name: Commerce & Point of Sale
+    description: POS systems and commerce platforms with embedded payments.
+    companies:
+    - ticker: XYZ
+      name: Block, Inc.
+      share: 0.6
+    - ticker: TOST
+      name: Toast, Inc.
+    - ticker: SHOP
+      name: SHOPIFY INC.
+      share: 0.8
+    - ticker: LSPD
+      name: Lightspeed Commerce Inc.
+- id: payments-consumer-and-cross-border
+  name: Consumer & Cross-Border
+  description: Wallets, P2P and international transfers.
+  children:
+  - id: payments-s-wallets-and-p2p
+    name: Wallets & P2P
+    description: Digital wallets and peer-to-peer payments.
+    companies:
+    - ticker: PYPL
+      name: PayPal Holdings, Inc.
+    - ticker: XYZ
+      name: Block, Inc.
+      share: 0.4
+    - ticker: SOFI
+      name: SoFi Technologies, Inc.
+      share: 0.2
+    - ticker: HOOD
+      name: Robinhood Markets, Inc.
+      share: 0.1
+  - id: payments-s-cross-border-and-remittance
+    name: Cross-Border & Remittance
+    description: Remittances, FX and cross-border B2B payments.
+    companies:
+    - ticker: WU
+      name: Western Union CO
+    - ticker: RELY
+      name: Remitly Global, Inc.
+    - ticker: EEFT
+      name: EURONET WORLDWIDE, INC.
+    - ticker: IMXI
+      name: International Money Express, Inc.
+    - ticker: FLYW
+      name: Flywire Corp
+- id: payments-infrastructure
+  name: Infrastructure
+  description: Core banking, card issuing platforms and payment software.
+  children:
+  - id: payments-s-payments-infrastructure
+    name: Payments Infrastructure
+    description: Core processing, issuing platforms and payment software.
+    companies:
+    - ticker: JKHY
+      name: JACK HENRY & ASSOCIATES INC
+    - ticker: ACIW
+      name: ACI WORLDWIDE, INC.
+    - ticker: MQ
+      name: Marqeta, Inc.
+    - ticker: FICO
+      name: Fair Isaac
+      share: 0.4
+    - ticker: BILL
+      name: BILL Holdings, Inc.
