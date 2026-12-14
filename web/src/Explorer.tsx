@@ -12,8 +12,8 @@ import {
   type SubSegment,
 } from "./api";
 import { companyUrl } from "./Company";
-import { aggNote, Bar, MetricCell, ShareValue, Spark } from "./components";
-import { aggValue, axisPos, delta, fiscalYear, fmt, isOutlier, PILLAR_COLORS, pct, reportedSplit, usd } from "./format";
+import { aggNote, AvgPicker, Bar, MetricCell, ShareValue, Spark } from "./components";
+import { aggValue, AVGS, axisPos, delta, fiscalYear, fmt, isOutlier, PILLAR_COLORS, pct, reportedSplit, usd } from "./format";
 import { chainUrl, useShell, usePageLabel } from "./shell";
 import History from "./History";
 import Scatter from "./Scatter";
@@ -221,6 +221,7 @@ function Rail(p: {
   useEffect(() => {
     ref.current?.querySelector(".lc.sel")?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
   }, [p.selected, p.level]);
+  const { avg } = useShell();
   const held = new Set(p.company?.placements.flatMap((pl) => pl.path.map((x) => x.id)) ?? []);
   return (
     <div className="rail" ref={ref} key={p.level}>
@@ -247,7 +248,7 @@ function Rail(p: {
                     </span>
                   </div>
                   <h3>{l.name}</h3>
-                  {p.defs.every((d) => aggValue(l.metrics[d.key]) == null) ? (
+                  {p.defs.every((d) => aggValue(l.metrics[d.key], avg) == null) ? (
                     <div className="qualnote">
                       {l.company_count
                         ? `${l.company_count} listed ${l.company_count > 1 ? "companies" : "company"}, too few for a median`
@@ -255,7 +256,7 @@ function Rail(p: {
                     </div>
                   ) : (
                     p.defs.map((d) => {
-                      const v = aggValue(l.metrics[d.key]);
+                      const v = aggValue(l.metrics[d.key], avg);
                       return (
                         <div className="mrow" key={d.key}>
                           <span>{d.short}</span>
@@ -284,6 +285,7 @@ function SegmentPanel(p: {
   onLink: (id: string) => void;
 }) {
   const l = p.link;
+  const { avg, setAvg } = useShell();
   const [sortKey, setSortKey] = useState("segment_revenue_usd");
   const [coreOnly, setCoreOnly] = useState(false);
   const def = p.defs.find((d) => d.key === sortKey);
@@ -322,6 +324,10 @@ function SegmentPanel(p: {
           ))}
         </div>
       )}
+      <div className="avg-row">
+        <span className="muted">Segment figures as</span>
+        <AvgPicker avg={avg} onAvg={setAvg} compact />
+      </div>
       <div className="kpis">
         <div className="kpi" title="Sum of each company's revenue in this segment (revenue × share), in US dollars">
           <div className="l">Revenue pool</div>
@@ -340,10 +346,10 @@ function SegmentPanel(p: {
         {p.defs.map((d) => {
           const a = l.metrics[d.key];
           return (
-            <div className={`kpi${aggValue(a) == null ? " q" : ""}`} key={d.key} title={d.description}>
+            <div className={`kpi${aggValue(a, avg) == null ? " q" : ""}`} key={d.key} title={d.description}>
               <div className="l">{d.label}</div>
-              <div className="fig-n">{fmt(d, aggValue(a))}</div>
-              <div className="r">{aggNote(a, d, l.company_count)}</div>
+              <div className="fig-n">{fmt(d, aggValue(a, avg))}</div>
+              <div className="r">{aggNote(a, d, l.company_count, avg)}</div>
             </div>
           );
         })}
@@ -525,6 +531,8 @@ function CompanyPanel(p: {
   onPlacement: (leafId: string) => void;
 }) {
   const c = p.company;
+  const { avg } = useShell();
+  const avgName = avg === "median" ? "median" : AVGS.find((o) => o.id === avg)!.label.toLowerCase();
   const here = p.link.companies.find((x) => x.ticker === c.ticker);
   const places = c.placements.filter((x) => x.chain_id === p.chainId);
   return (
@@ -565,14 +573,14 @@ function CompanyPanel(p: {
       {c.reported_revenue && <ReportedRevenueList r={c.reported_revenue} />}
       <div className="legend">
         <span>{c.ticker}</span>
-        <span className="m">Segment median</span>
+        <span className="m">Segment {avgName}</span>
         <span className="q">Middle half</span>
       </div>
       <div className="cmp">
         {p.defs.map((d) => {
           const v = c.metrics[d.key];
           const a = p.link.metrics[d.key];
-          const md = aggValue(a);
+          const md = aggValue(a, avg);
           const hist = (c.history[d.key] ?? []).map((h) => h.value).filter((x): x is number => x != null);
           const worse = v?.value != null && md != null && d.higher_is_better != null && v.value < md === d.higher_is_better;
           return (
@@ -585,7 +593,7 @@ function CompanyPanel(p: {
                     {fmt(d, v?.value)}
                   </b>{" "}
                   {v?.value != null && md != null && here ? (
-                    <span className={worse ? "bad" : "muted"}>{delta(d, v.value, md)} vs median</span>
+                    <span className={worse ? "bad" : "muted"}>{delta(d, v.value, md)} vs {avgName}</span>
                   ) : null}
                 </span>
               </div>

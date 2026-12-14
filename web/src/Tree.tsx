@@ -10,7 +10,7 @@ import { useData } from "./useData";
 
 export default function Tree() {
   const { chainId = "ai" } = useParams();
-  const { rules } = useShell();
+  const { rules, avg } = useShell();
   const navigate = useNavigate();
   const model = useData(`model:${chainId}:${rulesQuery(rules)}`, () => api.model(chainId, rules));
   const m = model.data ?? (model.stale as Model | undefined);
@@ -22,7 +22,7 @@ export default function Tree() {
   const open = (id: string) => navigate(chainUrl(chainId, { link: id }));
   const count = m.links.reduce((s, l) => s + l.subsegment_count, 0);
   const Row = ({ l, cls }: { l: ModelLink; cls: string }) => {
-    const om = aggValue(l.metrics.operating_margin);
+    const om = aggValue(l.metrics.operating_margin, avg);
     return (
       <button className={cls} onClick={() => open(l.id)} title={l.description}>
         <span className="tn">{l.name}</span>

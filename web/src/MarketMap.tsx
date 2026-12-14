@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, rulesQuery, type MetricDef, type Model, type ModelLink } from "./api";
 import { modelIndex } from "./Explorer";
-import { aggValue, chainNoun, axisPos, fmt, heat, heatInk, pct, usd } from "./format";
+import { aggValue, AVGS, chainNoun, axisPos, fmt, heat, heatInk, pct, usd, type Avg } from "./format";
+import { AvgPicker } from "./components";
 import { chainUrl, useShell, usePageLabel } from "./shell";
 import { useData } from "./useData";
 
@@ -14,7 +15,8 @@ const COLOR_BY = ["operating_margin", "gross_margin", "revenue_growth", "fcf_mar
 const topOf = (d: MetricDef) => Math.max(0.05, (d.axis_max ?? 1) * 0.65);
 
 export default function MarketMap() {
-  const { chainId, rules } = useShell();
+  const { chainId, rules, avg, setAvg } = useShell();
+  const avgName = AVGS.find((o) => o.id === avg)!.long.toLowerCase();
   const navigate = useNavigate();
   const defs = useData("metrics", api.metrics);
   const model = useData(`model:${chainId}:${rulesQuery(rules)}`, () => api.model(chainId, rules));
@@ -43,7 +45,7 @@ export default function MarketMap() {
   const ix = modelIndex(m);
   const segs = m.links.filter((l) => l.level === 2);
   const ranked = segs
-    .map((s) => ({ s, a: s.metrics[key], v: aggValue(s.metrics[key]) }))
+    .map((s) => ({ s, a: s.metrics[key], v: aggValue(s.metrics[key], avg) }))
     .sort((x, y) => (y.v ?? -Infinity) - (x.v ?? -Infinity));
   const better = def.higher_is_better !== false;
   const lead = better ? ranked[0] : ranked.filter((r) => r.v != null).slice(-1)[0];
@@ -60,12 +62,12 @@ export default function MarketMap() {
           <h1>{title}</h1>
           <p>
             {usd(total)} of revenue across {m.company_count} listed companies {"·"} area is each segment's revenue pool, colour its
-            median {def.label.toLowerCase()}
+            {" "}{avgName} {def.label.toLowerCase()}
           </p>
         </div>
         <div className="mapwrap">
           <div>
-            <Treemap m={m} ix={ix} def={def} onOpen={open} />
+            <Treemap m={m} ix={ix} def={def} avg={avg} onOpen={open} />
             <div className="mlegend">
               <label className="pickm">
                 Colour and rank by{" "}
@@ -77,6 +79,7 @@ export default function MarketMap() {
                   ))}
                 </select>
               </label>
+              <AvgPicker avg={avg} onAvg={setAvg} compact />
               <span>
                 {fmt(def, 0)}
                 <span className="ramp" style={{ background: `linear-gradient(90deg, ${heat(0, 1)}, ${heat(0.5, 1)}, ${heat(1, 1)})` }} />
@@ -93,7 +96,7 @@ export default function MarketMap() {
           </div>
           <div className="rank">
             <h2>Segments by {def.label.toLowerCase()}</h2>
-            <p className="sub">Median with the middle half of companies. Grey rows have fewer than 5 companies with figures.</p>
+            <p className="sub">{AVGS.find((o) => o.id === avg)!.long} with the middle half of companies. Grey rows have fewer than 5 companies with figures.</p>
             {ranked.map(({ s, a, v }) => (
               <button key={s.id} className={`rrow${v == null ? " qual" : ""}`} onClick={() => open(s.id)} title={s.name}>
                 <span className="nm">
@@ -116,7 +119,7 @@ export default function MarketMap() {
       <section className="band tight">
         <div className="kpis six">
           {ix.pillars.map((p) => {
-            const om = aggValue(p.metrics.operating_margin);
+            const om = aggValue(p.metrics.operating_margin, avg);
             return (
               <button key={p.id} className="kpi pk" onClick={() => open(p.id)}>
                 <div className="l">
@@ -143,7 +146,7 @@ export default function MarketMap() {
 
 type Tile = { id: string; x0: number; y0: number; x1: number; y1: number; depth: number; link: ModelLink };
 
-function Treemap(p: { m: Model; ix: ReturnType<typeof modelIndex>; def: MetricDef; onOpen: (id: string) => void }) {
+function Treemap(p: { m: Model; ix: ReturnType<typeof modelIndex>; def: MetricDef; avg: Avg; onOpen: (id: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   useEffect(() => {
@@ -189,14 +192,14 @@ function Treemap(p: { m: Model; ix: ReturnType<typeof modelIndex>; def: MetricDe
               {t.link.name} {"·"} {usd(t.link.pool_usd)}
             </span>
           );
-        const v = aggValue(t.link.metrics[p.def.key]);
+        const v = aggValue(t.link.metrics[p.def.key], p.avg);
         const scaled = v == null ? null : v / top;
         const big = w > 100 && h > 54,
           mid = !big && w > 64 && h > 26;
         return (
           <div key={t.id} className="tile" tabIndex={0} role="button"
             style={{ ...style, background: heat(scaled, 1), color: heatInk(scaled, 1), ["--lc" as string]: Math.max(1, Math.floor((h - (big ? 30 : 12)) / 16)) }}
-            title={`${t.link.name}: ${usd(t.link.pool_usd)} revenue pool, ${t.link.company_count} companies, median ${p.def.label.toLowerCase()} ${v == null ? "n/a" : fmt(p.def, v)}`}
+            title={`${t.link.name}: ${usd(t.link.pool_usd)} revenue pool, ${t.link.company_count} companies, ${AVGS.find((o) => o.id === p.avg)!.long.toLowerCase()} ${p.def.label.toLowerCase()} ${v == null ? "n/a" : fmt(p.def, v)}`}
             onClick={() => p.onOpen(t.id)} onKeyDown={(e) => e.key === "Enter" && p.onOpen(t.id)}>
             {(big || mid) && <b>{t.link.name}</b>}
             {big && (

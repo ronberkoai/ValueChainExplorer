@@ -432,3 +432,8 @@ table.sens td.base{background:var(--co);color:#fff;font-weight:600;border-radius
 /* Market values on the company overview: full width above the tiles */
 .ogrid .mvals{grid-column:1/-1}
 .mvals .fin th[scope=row]{font-weight:500}
+
+/* Average picker (median, simple, revenue- or EV-weighted) */
+.seg.avg.sm button{padding:3px 9px;min-height:28px;font-size:13px}
+.avg-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.avg-row .muted{font-size:13px}

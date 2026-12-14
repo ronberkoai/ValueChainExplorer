@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { MetricDef } from "./api";
+import type { Aggregate, MetricDef } from "./api";
 import { aggValue, compact, delta, exposure, fmt, heat, heatInk, isOutlier, pct, chainNoun, reportedSplit, shareSource } from "./format";
 
 const def = (unit: string, axis: [number, number] = [0, 1]): MetricDef => ({
@@ -95,7 +95,7 @@ describe("chainNoun", () => {
   });
 });
 
-import { niceRange } from "./History";
+import { avgSeries, niceRange } from "./History";
 describe("niceRange", () => {
   it("starts bars at zero and pads lines", () => {
     expect(niceRange([10, 20], true)[0]).toBe(0);
@@ -103,5 +103,28 @@ describe("niceRange", () => {
     expect(lo).toBeLessThan(0.1);
     expect(hi).toBeGreaterThan(0.3);
     expect(niceRange([5, 5], false)[0]).toBeLessThan(5);
+  });
+});
+
+describe("aggValue under each average", () => {
+  const a: Aggregate = {
+    mode: "median", basis: "core", value: 0.2, p25: 0.1, p75: 0.3, n: 6, sample: false,
+    mean: 0.15, rev_wmean: 0.25, rev_n: 6, ev_wmean: null, ev_n: 3,
+  };
+  it("picks the chosen average, or null when it has too few weights", () => {
+    expect(aggValue(a)).toBe(0.2);
+    expect(aggValue(a, "mean")).toBe(0.15);
+    expect(aggValue(a, "revenue")).toBe(0.25);
+    expect(aggValue(a, "ev")).toBeNull();
+  });
+  it("shows a value reported for the segment whatever the choice, and nothing without a median", () => {
+    expect(aggValue({ mode: "direct", value: 0.4, period: "2025-12-31", source: "manual: x" }, "ev")).toBe(0.4);
+    expect(aggValue({ mode: "figures", basis: "all", n: 2 }, "mean")).toBeNull();
+  });
+  it("history falls back to empty for data without averages", () => {
+    const m = { median: [0.1, 0.2], p25: [0, 0], p75: [0, 0], n: [5, 5] };
+    expect(avgSeries(m, "revenue")).toEqual([null, null]);
+    expect(avgSeries({ ...m, rev_wmean: [0.3, 0.4] }, "revenue")).toEqual([0.3, 0.4]);
+    expect(avgSeries(m, "median")).toEqual([0.1, 0.2]);
   });
 });
