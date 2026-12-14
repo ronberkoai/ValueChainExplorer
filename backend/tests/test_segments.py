@@ -122,3 +122,17 @@ def test_members_must_be_prefixed_names():
     }
     with pytest.raises(chains.ChainError, match="members"):
         chains.parse(doc)
+
+
+def test_parse_ifrs_net_sales_and_bank_net_revenue():
+    # Novartis and Sanofi tag net sales only; banks tag net revenue
+    for concept in ("ifrs-full:RevenueFromSaleOfGoods", "us-gaap:RevenuesNetOfInterestExpense"):
+        xml = XML.replace(b"us-gaap:Revenues ", concept.encode() + b" ").replace(
+            b"</us-gaap:Revenues>", b"</" + concept.encode() + b">"
+        )
+        xml = xml.replace(
+            b'xmlns:us-gaap="http://fasb.org/us-gaap/2024"',
+            b'xmlns:us-gaap="http://fasb.org/us-gaap/2024" xmlns:ifrs-full="http://xbrl.ifrs.org/taxonomy/2024"',
+        )
+        out = segments.parse(xml, "2025-12-31")
+        assert out["total"] == 1000 and len(out["items"]) == 2, concept

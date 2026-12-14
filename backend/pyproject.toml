@@ -21,9 +21,9 @@ dev = [
 ]
 
 [tool.uv.sources]
-# finkit 0.6.0 (derived EBIT and gross profit; finkit PR 11, stacked on PR 10's 0.5.0): pinned to the PR's head commit.
-# Repin to the merge commit on main (or tag = "v0.6.0") once finkit PRs 10 and 11 merge.
-finkit = { git = "https://github.com/ronberkoai/finkit", rev = "ade5895655927b833ed9af42f7a9c759cb6fff7c" }
+# finkit 0.6.0 (derived EBIT and gross profit; finkit PR 11, on top of PR 10's 0.5.0): its merge commit on main.
+# Switch to tag = "v0.6.0" once that tag is pushed.
+finkit = { git = "https://github.com/ronberkoai/finkit", rev = "ec53b2ce0607c71f7619762144a5a701c46ac700" }
 
 [build-system]
 requires = ["hatchling>=1.25"]

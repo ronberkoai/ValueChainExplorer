@@ -25,6 +25,11 @@ REVENUE = [
     "SalesRevenueNet",
     "Revenue",
     "RevenueFromContractsWithCustomers",
+    # the same fallbacks as finkit's revenue item: banks, utilities, IFRS net sales (Novartis, Sanofi)
+    "RevenuesNetOfInterestExpense",
+    "RegulatedAndUnregulatedOperatingRevenue",
+    "RegulatedOperatingRevenue",
+    "RevenueFromSaleOfGoods",
 ]
 AXIS = re.compile(r"(SegmentsAxis|ProductOrServiceAxis|ProductsAndServicesAxis)$")
 # A second dimension that only says "operating segments" (common since ASU 2023-07) is allowed

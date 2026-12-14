@@ -100,6 +100,14 @@ US-dollar filers get price-based values (an ADR's price is per ADR). `vce ingest
   end (fiscal year + year to date - prior year to date, from finkit `xbrl.ltm_items`; balance sheet from the 10-Q),
   stored with source `sec-ltm`. It is the company's latest figure everywhere (medians, multiples, valuation base year)
   and is labelled "LTM Oct 2026"; histories stay on fiscal years. Its growth compares with the LTM a year earlier.
+- **Companies that change CIK.** A holding-company reorganization gives a listed company a new SEC registrant whose
+  filings start at the reorganization (ExxonMobil Holdings Corp took the XOM ticker in July 2026 with no 10-K yet).
+  `backend/data/predecessors.yaml` names the earlier CIK; `vce ingest` pools both (finkit `xbrl.merge_facts`) and
+  `vce segments` reads the predecessor's latest annual report until the new one files its own.
+- **Revenue for banks, utilities and IFRS filers.** Revenue is the first concept a filer reports in finkit's list;
+  for banks that tag no total it is net interest income + noninterest income, for utilities regulated operating
+  revenue, and for IFRS filers with no total (Novartis, Sanofi) net sales. Pre-revenue companies (Lithium Americas)
+  are stored with the figures they do have, dated by their net income years.
 - **Freshness and outliers.** Every figure carries its fiscal year (or LTM); a latest filing more than 18 months old is
   flagged. Values far outside a metric's usual range (capex at 3x revenue) are underlined.
 - **Currency.** Revenue in EUR, CAD, TWD and others is converted at annual average rates from `data/fx.yaml`.

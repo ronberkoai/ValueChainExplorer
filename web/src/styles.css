@@ -407,6 +407,8 @@ table.sens td.base{background:var(--co);color:#fff;font-weight:600;border-radius
 .hist-fig .tick{fill:var(--mute);font-size:11px;font-variant-numeric:tabular-nums}
 .hist-fig .tick.pos{fill:var(--pos,var(--mute))}
 .hist-fig .tick.neg{fill:var(--neg)}
+.hist-fig .latest .bar{fill-opacity:.3;stroke:var(--co);stroke-width:1.5}
+.hist-fig .latest .dot{fill:var(--card);stroke:var(--co);stroke-width:2}
 .hist-fig .val{fill:var(--ink);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}
 .hist-fig .bar{fill:var(--co)}
 .hist-fig .band{fill:var(--co);opacity:.14}

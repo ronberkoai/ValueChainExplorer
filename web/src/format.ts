@@ -66,13 +66,15 @@ export function fiscalYear(period: string | null | undefined): string {
 }
 
 export const LTM_SOURCE = "sec-ltm";
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** "FY2025", or "LTM Oct 2026" for the last twelve months to a 10-Q period end. */
+/** "FY2025", or "LTM Q3'26" for the last twelve months to a 10-Q period end: the calendar quarter most of its last
+ *  three months fall in (a 52/53-week period can end a few weeks into the next quarter). */
 export function periodLabel(period: string | null | undefined, ltm?: boolean | string | null): string {
   if (!period) return "";
   const isLtm = ltm === true || ltm === LTM_SOURCE;
-  return isLtm ? `LTM ${MONTHS[Number(period.slice(5, 7)) - 1]} ${period.slice(0, 4)}` : fiscalYear(period);
+  if (!isLtm) return fiscalYear(period);
+  const d = new Date(Date.parse(period.slice(0, 10) + "T00:00:00Z") - 45 * 864e5);
+  return `LTM Q${Math.floor(d.getUTCMonth() / 3) + 1}'${String(d.getUTCFullYear() % 100).padStart(2, "0")}`;
 }
 
 /** How a segment's figure is summarised across its companies. */
