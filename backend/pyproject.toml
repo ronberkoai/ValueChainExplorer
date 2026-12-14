@@ -21,9 +21,9 @@ dev = [
 ]
 
 [tool.uv.sources]
-# finkit 0.4.0 (last twelve months from 10-Qs; finkit PR 9): pinned to its PR head until it merges.
+# finkit 0.4.0 (last twelve months from 10-Qs; finkit PR 9): pinned to its merge commit on main.
 # Switch to tag = "v0.4.0" once that tag is pushed.
-finkit = { git = "https://github.com/ronberkoai/finkit", rev = "f9623ff8c13676702f8e15bb3915d9bfdde3bee4" }
+finkit = { git = "https://github.com/ronberkoai/finkit", rev = "08f49b3a20a4a540687520bfa5041842b9e64f49" }
 
 [build-system]
 requires = ["hatchling>=1.25"]
