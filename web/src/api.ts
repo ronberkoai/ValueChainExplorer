@@ -92,6 +92,7 @@ export type LinkCompany = Exposure & {
   revenue_usd: number | null;
   fx_note: string | null;
   period: string | null;
+  ltm?: boolean; // the period is the last twelve months (10-K + 10-Qs), not a fiscal year
   stale: boolean;
   metrics: Record<string, Value>;
   leaf_ids: string[];
@@ -160,6 +161,7 @@ export type CompanyView = {
   revenue_usd: number | null;
   fx_note: string | null;
   period: string | null;
+  ltm?: boolean; // the period is the last twelve months (10-K + 10-Qs), not a fiscal year
   stale: boolean;
   reported_revenue?: ReportedRevenue | null;
 };
@@ -236,7 +238,7 @@ export type Valuation = {
     upside: number | null;
   };
   projection: Record<"years" | "growth" | "revenue" | "margin" | "ebit" | "tax_rate" | "nopat" | "reinvestment" | "fcff" | "wacc" | "pv_fcff", (number | null)[]>;
-  history: { years: number[]; revenue: (number | null)[]; operating_margin: (number | null)[]; fcff: (number | null)[] };
+  history: { years: number[]; labels?: string[]; revenue: (number | null)[]; operating_margin: (number | null)[]; fcff: (number | null)[] };
   sensitivity: { wacc: number[]; growth: number[]; values: (number | null)[][] } | null;
   monte_carlo: MonteCarlo | null;
   notes: string[];

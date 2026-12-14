@@ -43,8 +43,11 @@ def load_sample(con: sqlite3.Connection, path: str | Path, *, overwrite: bool = 
     return n
 
 
-def store_company(con: sqlite3.Connection, ticker: str, profile: dict, results: dict) -> int:
-    """Write one company's SEC profile and computed metrics, replacing any sample values."""
+def store_company(con: sqlite3.Connection, ticker: str, profile: dict, results: dict, ltm: dict | None = None) -> int:
+    """Write one company's SEC profile and computed metrics, replacing any sample values.
+
+    `ltm` holds the metrics for the last twelve months (from 10-Qs), stored with source 'sec-ltm' at that period end.
+    """
     con.execute(
         """UPDATE company SET cik=?, sic=?, sic_description=?, country=?, fiscal_year_end=? WHERE ticker=?""",
         (
@@ -57,17 +60,27 @@ def store_company(con: sqlite3.Connection, ticker: str, profile: dict, results: 
         ),
     )
     con.execute(
-        "DELETE FROM observation WHERE entity_type='company' AND entity_id=? AND source IN ('sample','sec')", (ticker,)
+        "DELETE FROM observation WHERE entity_type='company' AND entity_id=? AND source IN ('sample','sec','sec-ltm')",
+        (ticker,),
     )
     n = 0
-    for key, by_end in results.items():
-        for end, r in by_end.items():
-            con.execute(
-                """INSERT OR REPLACE INTO observation (entity_type, entity_id, metric_key, period_end, value, unit,
-                   source, detail) VALUES ('company',?,?,?,?,?,'sec',?)""",
-                (ticker, key, end.isoformat(), float(r.value), r.unit, "\n".join(f.quote() for f in r.facts)),
-            )
-            n += 1
+    for source, res in ((metrics.SEC, results), (metrics.SEC_LTM, ltm or {})):
+        for key, by_end in res.items():
+            for end, r in by_end.items():
+                con.execute(
+                    """INSERT OR REPLACE INTO observation (entity_type, entity_id, metric_key, period_end, value, unit,
+                       source, detail) VALUES ('company',?,?,?,?,?,?,?)""",
+                    (
+                        ticker,
+                        key,
+                        end.isoformat(),
+                        float(r.value),
+                        r.unit,
+                        source,
+                        "\n".join(f.quote() for f in r.facts),
+                    ),
+                )
+                n += 1
     con.commit()
     return n
 
@@ -99,7 +112,13 @@ def ingest_sec(
             results = metrics.compute(items, years)
             if not results:
                 raise EdgarError("no annual figures found")
-            n = store_company(con, t, profile, results)
+            # the last twelve months, when a 10-Q is newer than the latest 10-K: each company's latest period
+            lt = xbrl.ltm_items(facts, flows=flows, instants=instants)
+            ltm = None
+            if lt:
+                merged = {k: {**items.get(k, {}), **lt.get(k, {})} for k in items.keys() | lt.keys()}
+                ltm = metrics.compute_at(merged, max(lt["revenue"]))
+            n = store_company(con, t, profile, results, ltm)
             # base-year financials for the valuation (quickval's annual table)
             unit = next(iter(results.get("revenue", {}).values()), None)
             n += valuation.store_base(con, t, facts, years, unit.unit if unit else None)

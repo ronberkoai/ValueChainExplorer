@@ -179,11 +179,16 @@ def compute(con: sqlite3.Connection, ticker: str) -> int:
             rows.append((k, end.isoformat(), v, "USD" if MARKET_METRICS[k][1] == "amount" else None, source, detail))
 
     last = max(years)
+    ltm = val.ltm_end(con, ticker)
+    basis = f"the last twelve months to {last} (10-K + 10-Qs)" if ltm == last else f"10-K FY ending {last}"
     for end, fin in years.items():
         nd = net_debt(fin)
         if nd is not None:
-            add(end, {"net_debt": nd}, "sec", "total debt - cash and marketable securities, 10-K")
-        if not usd:
+            if end == ltm:
+                add(end, {"net_debt": nd}, val.SEC_LTM, "total debt - cash and marketable securities, latest 10-Q")
+            else:
+                add(end, {"net_debt": nd}, val.SEC, "total debt - cash and marketable securities, 10-K")
+        if not usd or end == ltm:  # past market values sit at fiscal year-ends; the latest close uses the LTM
             continue
         near = [p for p in prices if end - timedelta(days=PRICE_WINDOW) <= p[0] <= end]
         # balance-sheet shares of that year; else the latest cover page's (many filers tag only the cover page)
@@ -205,7 +210,7 @@ def compute(con: sqlite3.Connection, ticker: str) -> int:
                 day,
                 vals,
                 src,
-                f"close {close:,.2f} on {day} x {sh / 1e6:,.1f}M shares; figures from 10-K FY ending {last}",
+                f"close {close:,.2f} on {day} x {sh / 1e6:,.1f}M shares; figures from {basis}",
             )
     con.executemany(
         """INSERT OR REPLACE INTO observation (entity_type, entity_id, metric_key, period_end, value, unit, source, detail)

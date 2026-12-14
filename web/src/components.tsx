@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { api, type Aggregate, type ChainSummary, type MetricDef, type Rules, type SearchHit, type Value } from "./api";
-import { aggValue, AVGS, barWidth, exposure, fiscalYear, fmt, isOutlier, LEVEL_NAMES, pct, shareSource, type Avg } from "./format";
+import { aggValue, AVGS, barWidth, exposure, fmt, isOutlier, LEVEL_NAMES, pct, periodLabel, shareSource, type Avg } from "./format";
 import { STATIC } from "./static";
 
 const Icon = {
@@ -329,7 +329,7 @@ export function MetricCell({ def, v }: { def: MetricDef; v?: Value }) {
   const val = v?.value;
   const out = isOutlier(def, val);
   const cls = [val != null && val < 0 && def.higher_is_better !== false ? "neg" : "", out ? "out" : ""].join(" ").trim();
-  const title = v ? `${fiscalYear(v.period)} · ${v.source === "sec" ? "SEC filing" : v.source}${out ? " · outlier: far outside the usual range" : ""}` : "Not reported";
+  const title = v ? `${periodLabel(v.period, v.source)} · ${v.source === "sec" ? "SEC filing" : v.source === "sec-ltm" ? "SEC filings, last twelve months" : v.source}${out ? " · outlier: far outside the usual range" : ""}` : "Not reported";
   return (
     <td className={cls} title={title}>
       {fmt(def, val)}

@@ -17,6 +17,7 @@ import json
 import math
 import sqlite3
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +32,7 @@ from . import metrics
 BASE_FIELDS = metrics.FINANCIALS
 PREFIX = metrics.FIN_PREFIX
 SHARES_LATEST = metrics.SHARES_LATEST
+SEC, SEC_LTM = metrics.SEC, metrics.SEC_LTM
 MILLION = 1e6
 MAX_RUNS = 50_000
 
@@ -42,22 +44,30 @@ class Unavailable(Exception):
 # --------------------------------------------------------------------------- ingest
 
 
-def base_rows(facts: dict, years: int = 5) -> tuple[dict[str, dict[str, tuple[float, str | None]]], float | None]:
-    """({column: {period_end: (value, unit, concept)}} for BASE_FIELDS, latest share count) from company facts."""
-    table, sources = xbrl.annual_table(facts, years=years)
+def base_rows(
+    facts: dict, years: int = 5
+) -> tuple[dict[str, dict[str, tuple[float, str | None]]], float | None, str | None]:
+    """({column: {period_end: (value, concept)}} for BASE_FIELDS, latest share count, LTM period end or None).
+
+    The rows are the last `years` fiscal years plus, when a 10-Q is newer than the latest 10-K, the last twelve months.
+    """
+    table, sources = xbrl.annual_table(facts, years=years, ltm=True)
     out: dict[str, dict[str, tuple[float, str | None]]] = {}
+    ltm_end = next((e.isoformat() for e, src in sources.items() if src.get("period") == xbrl.LTM), None)
     for end, row in table.items():
         for col in BASE_FIELDS:
             v = row.get(col)
             if v is not None:
                 out.setdefault(col, {})[end.isoformat()] = (float(v), sources.get(end, {}).get(col))
     shares = xbrl.latest_shares(facts)
-    return out, float(shares) if shares is not None else None
+    return out, float(shares) if shares is not None else None, ltm_end
 
 
 def store_base(con: sqlite3.Connection, ticker: str, facts: dict, years: int = 5, unit: str | None = None) -> int:
-    """Write the valuation's base-year financials for one company (after `ingest.store_company`)."""
-    rows, shares = base_rows(facts, years)
+    """Write the valuation's base-year financials for one company (after `ingest.store_company`).
+
+    The last-twelve-months row, if any, is stored with source 'sec-ltm'."""
+    rows, shares, ltm_end = base_rows(facts, years)
     con.execute(
         "DELETE FROM observation WHERE entity_type='company' AND entity_id=? AND metric_key LIKE 'fin\\_%' ESCAPE '\\'",
         (ticker,),
@@ -68,8 +78,8 @@ def store_base(con: sqlite3.Connection, ticker: str, facts: dict, years: int = 5
         for end, (val, concept) in by_end.items():
             con.execute(
                 """INSERT OR REPLACE INTO observation (entity_type, entity_id, metric_key, period_end, value, unit,
-                   source, detail) VALUES ('company',?,?,?,?,?,'sec',?)""",
-                (ticker, PREFIX + col, end, val, u, concept),
+                   source, detail) VALUES ('company',?,?,?,?,?,?,?)""",
+                (ticker, PREFIX + col, end, val, u, SEC_LTM if end == ltm_end else SEC, concept),
             )
             n += 1
     if shares is not None and rows.get("revenue"):
@@ -84,11 +94,25 @@ def store_base(con: sqlite3.Connection, ticker: str, facts: dict, years: int = 5
     return n
 
 
+def ltm_label(end) -> str:
+    """'LTM Oct 2026': the twelve months to a 10-Q period end."""
+    return "LTM " + pd.Timestamp(end).strftime("%b %Y")
+
+
+def ltm_end(con: sqlite3.Connection, ticker: str) -> date | None:
+    """The period end of a company's last-twelve-months base row, if it has one."""
+    r = con.execute(
+        "SELECT period_end FROM observation WHERE entity_type='company' AND entity_id=? AND metric_key=? AND source=?",
+        (ticker, PREFIX + "revenue", SEC_LTM),
+    ).fetchone()
+    return date.fromisoformat(r[0]) if r else None
+
+
 def load_table(con: sqlite3.Connection, ticker: str) -> tuple[pd.DataFrame, float | None, str | None]:
     """(annual table in reporting currency units, latest share count, currency) from stored observations."""
     rows = con.execute(
         """SELECT metric_key, period_end, value, unit FROM observation
-           WHERE entity_type='company' AND entity_id=? AND source='sec' AND metric_key LIKE 'fin\\_%' ESCAPE '\\'""",
+           WHERE entity_type='company' AND entity_id=? AND source IN ('sec','sec-ltm') AND metric_key LIKE 'fin\\_%' ESCAPE '\\'""",
         (ticker,),
     ).fetchall()
     data: dict[str, dict[str, float]] = {}
@@ -265,6 +289,7 @@ def run(con: sqlite3.Connection, ticker: str, market: Market, req: Request) -> d
         if req.industry:
             raise ValueError(f"Unknown Damodaran industry '{req.industry}'")
         industry = damodaran.MARKET_ROW
+    is_ltm = ltm_end(con, t) == table.index[-1].date()
     defaults = fv.company_defaults(
         table,
         shares,
@@ -274,6 +299,7 @@ def run(con: sqlite3.Connection, ticker: str, market: Market, req: Request) -> d
         market.market,
         market.ratings,
         include_operating_leases=req.include_operating_leases,
+        ltm=is_ltm,
     )
     unknown = set(req.overrides) - set(defaults)
     if unknown:
@@ -300,11 +326,12 @@ def run(con: sqlite3.Connection, ticker: str, market: Market, req: Request) -> d
         notes.append(INVALID_NOTE)
 
     years = [d.year for d in table.index]
+    labels = [ltm_label(d) if is_ltm and i == len(table) - 1 else fv.fiscal_label(d) for i, d in enumerate(table.index)]
     out: dict[str, Any] = {
         "ticker": t,
         "name": row["name"],
         "currency": currency or "USD",
-        "base_year": fv.fiscal_label(table.index[-1]),
+        "base_year": labels[-1],
         "industry": industry,
         "suggested_industry": suggested,
         "suggested_from": suggested_from,
@@ -359,6 +386,7 @@ def run(con: sqlite3.Connection, ticker: str, market: Market, req: Request) -> d
         },
         "history": {
             "years": years,
+            "labels": labels,
             "revenue": [_num(v / MILLION) for v in table["revenue"]],
             "operating_margin": [_num(v) for v in table["operating_margin"]],
             "fcff": [_num(v) for v in fv.historical_fcff(table)],

@@ -128,3 +128,14 @@ describe("aggValue under each average", () => {
     expect(avgSeries(m, "median")).toEqual([0.1, 0.2]);
   });
 });
+
+describe("periodLabel", () => {
+  it("labels fiscal years and the last twelve months", async () => {
+    const { periodLabel } = await import("./format");
+    expect(periodLabel("2025-12-31")).toBe("FY2025");
+    expect(periodLabel("2026-10-25", "sec-ltm")).toBe("LTM Oct 2026");
+    expect(periodLabel("2026-10-25", true)).toBe("LTM Oct 2026");
+    expect(periodLabel("2026-10-25", "sec")).toBe("FY2026");
+    expect(periodLabel(null)).toBe("");
+  });
+});

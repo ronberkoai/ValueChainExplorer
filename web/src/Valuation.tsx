@@ -125,8 +125,8 @@ export default function Valuation({ ticker, close }: { ticker: string; close?: {
         <CostOfCapital v={v} />
         <p className="note">
           Damodaran-style FCFF DCF from QuickVal, through finkit: 10 explicit years, margin converging to its target, reinvestment
-          from sales-to-capital, terminal return on capital equal to the terminal cost of capital. Base year {v.base_year} from the
-          10-K; industry data {v.damodaran.dataset} ({v.damodaran.as_of} market data). Figures in millions of {v.currency} unless
+          from sales-to-capital, terminal return on capital equal to the terminal cost of capital. Base year {v.base_year} from SEC
+          filings; industry data {v.damodaran.dataset} ({v.damodaran.as_of} market data). Figures in millions of {v.currency} unless
           stated.{STATIC && " This snapshot runs the model in your browser; changing the industry needs the app's server."}
         </p>
       </div>
@@ -342,15 +342,15 @@ function Projection({ v }: { v: V }) {
       <h2>
         Revenue grows {growth >= 1 ? `${growth.toFixed(1)}x` : `to ${pct(growth)}`} in 10 years as margin moves to {pct(p.margin[9], 1)}
       </h2>
-      <p className="sub">Revenue (pale bars) and free cash flow to the firm (dark), millions of {v.currency}; past years from 10-Ks</p>
+      <p className="sub">Revenue (pale bars) and free cash flow to the firm (dark), millions of {v.currency}; past years from 10-Ks (LTM adds the latest 10-Q)</p>
       <div className="pchart">
         {v.history.years.map((y, i) => (
-          <div className="pcol past" key={`h${y}`} title={`FY${y}`}>
+          <div className="pcol past" key={`h${i}`} title={v.history.labels?.[i] ?? `FY${y}`}>
             <span className="pv">{money(v.history.revenue[i], "")}</span>
             <span className="pbar" style={{ height: `${((v.history.revenue[i] ?? 0) / top) * 100}%` }}>
               <span className="pf" style={{ height: `${Math.max(0, ((v.history.fcff[i] ?? 0) / (v.history.revenue[i] || 1)) * 100)}%` }} />
             </span>
-            <span className="py">FY{String(y).slice(2)}</span>
+            <span className="py">{v.history.labels?.[i]?.startsWith("LTM") ? "LTM" : `FY${String(y).slice(2)}`}</span>
           </div>
         ))}
         {rev.map((r, i) => (
