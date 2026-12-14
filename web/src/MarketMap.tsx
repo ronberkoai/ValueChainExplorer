@@ -50,8 +50,8 @@ export default function MarketMap() {
   const total = ix.pillars.reduce((s, p) => s + p.pool_usd, 0);
   const title =
     key === "operating_margin"
-      ? `${lead.s.name} earns the richest margins in the ${chainNoun(m.name)}`
-      : `${lead.s.name} leads on ${def.label.toLowerCase()}`;
+      ? `Richest margins in the ${chainNoun(m.name)}: ${lead.s.name}`
+      : `Leads on ${def.label.toLowerCase()}: ${lead.s.name}`;
 
   return (
     <>
