@@ -88,8 +88,8 @@ wheels = [
 
 [[package]]
 name = "finkit"
-version = "0.4.0"
-source = { git = "https://github.com/ronberkoai/finkit?rev=08f49b3a20a4a540687520bfa5041842b9e64f49#08f49b3a20a4a540687520bfa5041842b9e64f49" }
+version = "0.5.0"
+source = { git = "https://github.com/ronberkoai/finkit?rev=3f6769a24f308c30983610a235c4d21c6b8955a3#3f6769a24f308c30983610a235c4d21c6b8955a3" }
 dependencies = [
     { name = "httpx" },
     { name = "numpy" },
@@ -861,7 +861,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
-    { name = "finkit", extras = ["valuation"], git = "https://github.com/ronberkoai/finkit?rev=08f49b3a20a4a540687520bfa5041842b9e64f49" },
+    { name = "finkit", extras = ["valuation"], git = "https://github.com/ronberkoai/finkit?rev=3f6769a24f308c30983610a235c4d21c6b8955a3" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "uvicorn", specifier = ">=0.32" },
 ]

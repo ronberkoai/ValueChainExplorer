@@ -562,9 +562,11 @@ def compute_at(items: Items, end: date) -> dict[str, dict[date, Result]]:
 
 
 def compute(items: Items, years: int = 5) -> dict[str, dict[date, Result]]:
-    """Every registry metric with a calculator, for the last `years` revenue year-ends."""
+    """Every registry metric with a calculator, for the last `years` revenue year-ends.
+
+    A pre-revenue company (no revenue in any year) is dated by its net income year-ends instead."""
     items = normalize(items)
-    ends = sorted(items.get("revenue", {}))[-years:]
+    ends = sorted(items.get("revenue") or items.get("net_income") or {})[-years:]
     out: dict[str, dict[date, Result]] = {}
     for m in REGISTRY:
         if m.calc is None:

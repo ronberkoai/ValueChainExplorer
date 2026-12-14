@@ -21,6 +21,10 @@ def sample_file() -> Path:
     return BACKEND / "data" / "sample" / "observations.csv"
 
 
+def predecessors_file() -> Path:
+    return BACKEND / "data" / "predecessors.yaml"
+
+
 def fx_file() -> Path:
     return BACKEND / "data" / "fx.yaml"
 

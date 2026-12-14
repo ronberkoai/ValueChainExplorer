@@ -1,0 +1,7 @@
+# Companies that moved to a new SEC registrant (CIK), usually in a holding-company reorganization (form 8-K12B).
+# The ticker maps to the new CIK, whose filings start at the reorganization; its earlier annual reports stay under
+# the predecessor. `vce ingest` pools the predecessors' facts with the new CIK's (finkit xbrl.merge_facts), and
+# `vce segments` falls back to a predecessor's latest annual report.
+#
+# ticker: [predecessor CIK, ...]  (newest first)
+XOM: [34088]  # ExxonMobil Holdings Corp (CIK 2115436) succeeded Exxon Mobil Corp on 2026-07-01
