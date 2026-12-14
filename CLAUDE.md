@@ -36,3 +36,11 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 - Sample values are marked `source = 'sample'` and the UI says so; never present them as filed figures.
 - Every logic change gets an offline test; tests never call EDGAR (mark live ones `live`).
 - Never read, print or commit `.env`, `SEC_USER_AGENT` or `MASSIVE_API_KEY` values.
+
+## Working rules (cost)
+- One thread per feature: take new feature requests in a fresh thread (ask the coordinator for one) rather than in
+  a long-running thread. A new thread gets its context from this file, README.md, the code, git history and the
+  coordinator's brief.
+- Data refreshes are their own task: don't run `vce ingest`, `vce prices` or a database copy as part of a feature
+  unless the feature needs new data. The shared database is `/mnt/project-files/data/vce.sqlite3`.
+- Don't rebuild or republish the preview unless asked; open the PR and offer the preview in one line.
