@@ -21,9 +21,9 @@ dev = [
 ]
 
 [tool.uv.sources]
-# finkit 0.3.3 (target margin default, SIC 6324; finkit PR 8): pinned to its PR head until it merges.
+# finkit 0.3.3 (target margin default, SIC 6324; finkit PR 8): pinned to its merge commit on main.
 # Switch to tag = "v0.3.3" once that tag is pushed.
-finkit = { git = "https://github.com/ronberkoai/finkit", rev = "972eac43a4db1f788d10b613ac1eeea2f6011978" }
+finkit = { git = "https://github.com/ronberkoai/finkit", rev = "f279a2cd6b566f48ef3efe42b29441ea848956f1" }
 
 [build-system]
 requires = ["hatchling>=1.25"]
