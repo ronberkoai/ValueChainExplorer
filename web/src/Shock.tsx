@@ -557,7 +557,7 @@ function Tables({ list, companies, link, ix, onLink, name }: { list: Effect[]; c
               </table>
             </div>
           ))}
-          <p className="note">Each company takes its segments' changes at its own margin. Hedges, contracts and its own product mix are not in here.</p>
+          <p className="note">Each company takes its segments' changes at its margin there: from the segment profit it reports, else company-wide. Hedges, contracts and its own product mix are not in here.</p>
         </div>
       </div>
     </>

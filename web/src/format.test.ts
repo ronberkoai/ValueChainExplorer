@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Aggregate, MetricDef } from "./api";
-import { aggValue, compact, delta, exposure, fmt, heat, heatInk, isOutlier, pct, chainNoun, reportedSplit, shareSource } from "./format";
+import { aggValue, compact, delta, exposure, fmt, heat, heatInk, isOutlier, marginSource, pct, chainNoun, reportedSplit, shareSource } from "./format";
 
 const def = (unit: string, axis: [number, number] = [0, 1]): MetricDef => ({
   key: "k",
@@ -62,6 +62,14 @@ describe("format", () => {
     expect(heatInk(0.01)).toBe("#0d1111");
     expect(heatInk(0.4)).toBe("#fff");
   });
+});
+
+it("says what a margin in a segment rests on", () => {
+  const filed = { segments: ["Cloud"], measure: "operating profit", filed_margin: 0.3, kind: "fy" as const, form: "10-K", period: "2025-12-31" };
+  expect(marginSource({ source: "reported", ...filed }, 0.3)).toEqual({ mark: "", title: "Cloud reported 30.0% (operating profit, fiscal year to 2025-12-31)" });
+  expect(marginSource({ source: "wider", ...filed }, 0.25)).toMatchObject({ mark: "wider segment", title: expect.stringContaining("25.0% after its part of the costs") });
+  expect(marginSource({ source: "company" }).mark).toBe("company-wide");
+  expect(marginSource({ source: "whole" }).mark).toBe("");
 });
 
 describe("shareSource and reportedSplit", () => {

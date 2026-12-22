@@ -1,9 +1,10 @@
 """Profit pools: who earns the profit along a chain, how that moved over the years, and how concentrated each stage is.
 
 Rules (see README):
-- A company's profit in a segment is its operating margin x its revenue in the segment (revenue in USD x share). The
-  margin is company-wide, as everywhere in the app: a filing's segment profits are not loaded, so for a company split
-  over several segments this spreads its profit by revenue. `split_usd` says how much of a pool rests on that.
+- A company's profit in a segment is its revenue in the segment (revenue in USD x share) x its operating margin there. That
+  margin comes from the segment profit the company reports (segprofit.py), less its part of the costs it leaves out of them.
+  Where a company split over segments reports none that fits, its company-wide margin is used, which spreads its profit by
+  revenue. `reported_usd`, `wider_usd` and `split_usd` say how much of a pool rests on each.
 - Banks, insurers and others that report no operating income count with pre-tax profit instead (basis "pretax"). The
   basis is chosen once per company, from its latest period, so its series never mixes the two.
 - Every year uses today's companies and shares, like `queries.link_history`. All stages share the chain's periods: the
@@ -18,7 +19,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from . import queries
+from . import queries, segprofit
 
 PRETAX = "fin_pretax_income"
 FIRST_YEAR = 0.9  # see _periods
@@ -34,7 +35,8 @@ def _recent(margins: dict[str, float], last: str | None) -> float | None:
 
 
 def _series(con: sqlite3.Connection, data: queries.Data, tickers: list[str]) -> dict[str, dict[str, Any]]:
-    """{ticker: {basis, years: {fiscal year: (revenue USD, margin)}, latest: (revenue USD, margin) | None}}."""
+    """{ticker: {basis, years: {fiscal year: (revenue USD, margin)}, latest: (revenue USD, margin) | None, ends}}, with
+    company-wide margins; `ends` gives the period end of every year and of "latest"."""
     raw: dict[str, dict[str, dict[str, sqlite3.Row]]] = {}  # ticker -> metric -> period -> row
     marks = ",".join("?" * len(tickers))
     for r in con.execute(
@@ -58,7 +60,7 @@ def _series(con: sqlite3.Connection, data: queries.Data, tickers: list[str]) -> 
         basis, margins, now = "operating", operating, _recent(operating, last)
         if now is None and (alt := _recent(pretax, last)) is not None:
             basis, margins, now = "pretax", pretax, alt
-        years = {}
+        years, ends = {}, {"latest": last}
         for p in sorted(revenue):
             r = revenue[p]
             if r["source"] in ("sample", "sec-ltm"):
@@ -66,8 +68,9 @@ def _series(con: sqlite3.Connection, data: queries.Data, tickers: list[str]) -> 
             usd, _ = fx.to_usd(r["value"], r["unit"], p)
             if usd is not None:
                 years[queries.fiscal_year(p)] = (usd, margins.get(p))
+                ends[queries.fiscal_year(p)] = p
         latest = (data.revenue_usd[t], now) if t in data.revenue_usd else None
-        out[t] = {"basis": basis, "years": years, "latest": latest}
+        out[t] = {"basis": basis, "years": years, "latest": latest, "ends": ends}
     return out
 
 
@@ -93,13 +96,37 @@ def _periods(data: queries.Data, series: dict[str, dict[str, Any]]) -> tuple[lis
     return years, queries.ltm_label(max(sorted(set(ends)), key=ends.count)) if ends else "Latest"
 
 
-def _stage(shares: dict[str, float], series: dict[str, dict[str, Any]], years: list[int]) -> dict[str, Any]:
-    """One segment's pool in every period, and its companies' part of it."""
+def _stage(
+    shares: dict[str, float],
+    series: dict[str, dict[str, Any]],
+    years: list[int],
+    margins: segprofit.Margins,
+    split: dict[str, list[tuple[str, float]]],
+) -> dict[str, Any]:
+    """One segment's pool in every period, and its companies' part of it. `split`: each company's leaves in it."""
 
     def at(t: str, i: int) -> tuple[float, float | None] | None:
         s = series.get(t)
         got = s and (s["years"].get(years[i]) if i < len(years) else s["latest"])
-        return (got[0] * shares[t], got[1]) if got and got[0] > 0 else None
+        if not got or got[0] <= 0:
+            return None
+        end = s["ends"].get(years[i] if i < len(years) else "latest")
+        placed = sum(share for _, share in split[t])
+        parts = [(share, margins.margin(leaf, t, got[1], end)) for leaf, share in split[t]]
+        margin = None if got[1] is None else sum(share * m for share, m in parts) / placed
+        return got[0] * shares[t], margin
+
+    def by_source(t: str) -> dict[str, float]:
+        """The company's latest profit here in USD, by what its margin rests on."""
+        rev, own = series[t]["latest"]
+        out: dict[str, float] = {}
+        for leaf, share in split[t]:
+            src = margins.info[leaf, t]["source"]
+            m = margins.margin(leaf, t, own, series[t]["ends"]["latest"])
+            out[src] = out.get(src, 0.0) + abs(rev * share * m)
+        if set(out) == {"company"} and shares[t] >= 0.995:
+            return {"whole": out["company"]}  # all of it is here, so its own margin is the right one
+        return out
 
     n = len(years) + 1
     cols = [{t: v for t in shares if (v := at(t, i))} for i in range(n)]
@@ -119,6 +146,7 @@ def _stage(shares: dict[str, float], series: dict[str, dict[str, Any]], years: l
         out["hhi"].append(sum((rev / total) ** 2 for rev, _ in col.values()) if col else None)
         out["top_share"].append(max(rev for rev, _ in col.values()) / total if col else None)
     latest = {t: rev * m for t, (rev, m) in cols[-1].items() if m is not None}
+    rests = {t: by_source(t) for t in latest}
     top = sorted(now, key=lambda t: (-abs(latest.get(t, 0)), -now[t]))[:TOP]
     return {
         **out,
@@ -126,7 +154,10 @@ def _stage(shares: dict[str, float], series: dict[str, dict[str, Any]], years: l
         "with_revenue": len(now),
         "with_profit": len(latest),
         "pretax_usd": sum(p for t, p in latest.items() if series[t]["basis"] == "pretax"),
-        "split_usd": sum(abs(p) for t, p in latest.items() if shares[t] < 0.995),
+        # profit by the margin it rests on: the reported segments themselves, a larger one, the company's (split by revenue)
+        "reported_usd": sum(r.get("reported", 0.0) for r in rests.values()),
+        "wider_usd": sum(r.get("wider", 0.0) for r in rests.values()),
+        "split_usd": sum(r.get("company", 0.0) for r in rests.values()),
         "top": [
             {
                 "ticker": t,
@@ -134,6 +165,9 @@ def _stage(shares: dict[str, float], series: dict[str, dict[str, Any]], years: l
                 "basis": series[t]["basis"],
                 "revenue": now[t],
                 "margin": cols[-1][t][1],
+                "company_margin": series[t]["latest"][1],
+                "source": _source(rests.get(t, {})),
+                "filed": [margins.info[leaf, t] for leaf, _ in split[t] if (leaf, t) in margins.gaps],
                 "profit": [c[t][0] * c[t][1] if t in c and c[t][1] is not None else None for c in cols],
             }
             for t in top
@@ -141,20 +175,32 @@ def _stage(shares: dict[str, float], series: dict[str, dict[str, Any]], years: l
     }
 
 
-def _elsewhere(con: sqlite3.Connection, chain_id: str, ctx: dict[str, Any]) -> dict[str, dict[str, Any]]:
+def _source(rests: dict[str, float]) -> str | None:
+    return None if not rests else next(iter(rests)) if len(rests) == 1 else "mixed"
+
+
+def _elsewhere(
+    con: sqlite3.Connection, chain_id: str, ctx: dict[str, Any], series: dict[str, dict[str, Any]]
+) -> dict[str, dict[str, Any]]:
     """{ticker: {chain, parts}} for companies another chain splits over segments: its most detailed split, largest first.
 
     The whole-market map counts each company in one segment. Where another chain knows better (18% of Amazon is cloud),
-    the page says so next to the profit it affects."""
+    the page says so next to the profit it affects. Each part is [segment, share of revenue, share of operating profit], the
+    last one None unless the company reports a profit for that segment."""
     out: dict[str, dict[str, Any]] = {}
     for (cid,) in con.execute("SELECT id FROM chain WHERE id != ? ORDER BY id", (chain_id,)).fetchall():
         idx = queries._index(con, cid, ctx)
+        margins = queries._margins(con, idx, ctx)
         placed: dict[str, list[list[Any]]] = {}
         for leaf, members in idx.members.items():
             for t, share in members:
-                placed.setdefault(t, []).append([idx.links[leaf]["name"], round(share, 4)])
+                own = (series.get(t) or {}).get("latest")
+                earned = None
+                if (leaf, t) in margins.gaps and own and own[1] and own[1] >= segprofit.THIN:
+                    earned = round(share * margins.margin(leaf, t, own[1], series[t]["ends"]["latest"]) / own[1], 4)
+                placed.setdefault(t, []).append([idx.links[leaf]["name"], round(share, 4), earned])
         for t, parts in placed.items():
-            if all(share >= 0.995 for _, share in parts):
+            if all(p[1] >= 0.995 for p in parts):
                 continue
             if t not in out or len(parts) > len(out[t]["parts"]):
                 out[t] = {"chain": idx.chain["name"], "parts": sorted(parts, key=lambda p: -p[1])}
@@ -169,8 +215,9 @@ def pools(con: sqlite3.Connection, chain_id: str, ctx: dict[str, Any] | None = N
     tickers = sorted({t for ms in idx.members.values() for t, _ in ms})
     series = _series(con, data, tickers) if tickers else {}
     years, label = _periods(data, series)
-    stages = {lid: _stage(idx.shares(lid), series, years) for lid in idx.links}
-    elsewhere = _elsewhere(con, chain_id, ctx)
+    margins = queries._margins(con, idx, ctx)
+    stages = {lid: _stage(idx.shares(lid), series, years, margins, margins.split(lid)) for lid in idx.links}
+    elsewhere = _elsewhere(con, chain_id, ctx, series)
     for st in stages.values():
         for c in st["top"]:
             c["name"] = data.names.get(c["ticker"], c["ticker"])

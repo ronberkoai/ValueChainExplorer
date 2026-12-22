@@ -39,7 +39,10 @@ export type ShockNode = {
 };
 /** known: a well-known share; filed: customers named in annual reports; size: estimated from the segments' sizes */
 export type Trade = { from: string; to: string; what: string; kind: "supply" | "enable"; usd: number; basis: "known" | "filed" | "size" };
-export type ShockCompany = { ticker: string; name: string; revenue: number; margin: number | null; parts: Record<string, number> };
+export type ShockCompany = { ticker: string; name: string; revenue: number; margin: number | null; parts: Record<string, number>;
+  /** its margin in the segments it reports a profit for; elsewhere it has the company's */
+  margins?: Record<string, number>;
+};
 export type ShockBase = { id: string; nodes: Record<string, ShockNode>; trade: Trade[]; companies: ShockCompany[]; events: ShockEvent[]; sample: boolean };
 
 /** pass: part of a cost change passed on in prices; fixed: part of costs that stays when sales change; bridge: part of a
@@ -291,7 +294,7 @@ export type CompanyEffect = {
   named: { buyer: string; share: number; change: number }[];
   parts: string[];
 };
-/** Every company's result: its segments' effects on its revenue there, at its own margin. A customer named in its annual report
+/** Every company's result: its segments' effects on its revenue there, at its margin there. A customer named in its annual report
  *  replaces the segment's average customer for that part of its sales. Only the revenue placed in this chain is counted. */
 export function companyEffects(b: ShockBase, r: Run, set: Settings, filed: FiledLink[] = []): CompanyEffect[] {
   const by = new Map<string, FiledLink[]>();
@@ -299,6 +302,8 @@ export function companyEffects(b: ShockBase, r: Run, set: Settings, filed: Filed
   return b.companies.map((c) => {
     let sales = 0;
     let after = 0;
+    let earned = 0; // operating profit now, over the company's revenue
+    const own = (leaf: string) => c.margins?.[leaf] ?? c.margin!;
     const named: CompanyEffect["named"] = [];
     const placed = Object.values(c.parts).reduce((s, x) => s + x, 0);
     const parts = Object.entries(c.parts).sort((x, y) => y[1] - x[1]);
@@ -317,12 +322,15 @@ export function companyEffects(b: ShockBase, r: Run, set: Settings, filed: Filed
         s = { ...s, volume: Math.max(FLOOR, volume) };
       }
       sales += share * salesOf(s);
-      if (c.margin != null) after += share * profitAfter(c.margin, s, set.fixed);
+      if (c.margin != null) {
+        earned += share * own(leaf);
+        after += share * profitAfter(own(leaf), s, set.fixed);
+      }
     }
-    const before = c.margin == null ? null : c.revenue * placed * c.margin;
+    const before = c.margin == null ? null : c.revenue * earned;
     return {
       ticker: c.ticker, name: c.name, revenue: c.revenue * placed, sales: placed ? sales / placed : 0,
-      before, after: before == null ? null : c.revenue * after, weight: before == null || !placed ? null : (after - placed * c.margin!) / placed,
+      before, after: before == null ? null : c.revenue * after, weight: before == null || !placed ? null : (after - earned) / placed,
       named: named.sort((x, y) => y.share - x.share), parts: parts.map(([leaf]) => leaf),
     };
   });

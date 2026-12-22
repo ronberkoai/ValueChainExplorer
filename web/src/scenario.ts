@@ -159,22 +159,26 @@ const equity = (i: DcfInputs): number | null => {
   return r.valid ? r.equity_value : null;
 };
 
-// ---- a segment: companies by the share of their revenue in it
+// ---- a segment: companies by the part of them that is in it
 
-export type Part = { c: Company; share: number; inputs: DcfInputs; value: number };
-type Member = { c: Company; share: number };
-export type Left = { ticker: string; name: string; reason: SkipReason; cap: number | null; share: number };
+/** How a company's value is split over its segments: by the profit it reports for them, else by revenue; or all by revenue. */
+export type Split = "profit" | "revenue";
+/** `share`: of the company's revenue in the segment; `weight`: of its value */
+export type Part = { c: Company; share: number; weight: number; inputs: DcfInputs; value: number };
+type Member = { c: Company; share: number; weight: number };
+export type Left = { ticker: string; name: string; reason: SkipReason; cap: number | null; weight: number };
 export type Members = { parts: Member[]; left: Left[] };
 export type Rules = { pure: number; sig: number };
 
 /** A segment's companies that can be valued, and the others with the reason. `rules` keeps core companies only:
  *  at least `pure` of their revenue here, or at least `sig` of the segment's revenue (as everywhere in the app). */
-export function membersOf(book: Book, screen: Screen, id: string, from: Start, rules: Rules | null = null): Members {
+export function membersOf(book: Book, screen: Screen, id: string, from: Start, rules: Rules | null = null, split: Split = "profit"): Members {
   const list = screen.membersOf(id);
   const rev = (m: { c: ScreenCompany; share: number }) => (screen.value(m.c, "revenue") ?? 0) * m.share;
   const pool = list.reduce((t, m) => t + rev(m), 0);
   const out: Members = { parts: [], left: [] };
   for (const m of list) {
+    const weight = split === "profit" ? m.worth : m.share;
     if (rules && m.share < rules.pure && !(pool > 0 && rev(m) / pool >= rules.sig)) continue;
     const c = book.companies.get(m.c.ticker);
     const reason: SkipReason | null = m.c.issue
@@ -186,8 +190,8 @@ export function membersOf(book: Book, screen: Screen, id: string, from: Start, r
           : from === "price" && !priced(c)
             ? "unexplained"
             : null;
-    if (reason) out.left.push({ ticker: m.c.ticker, name: m.c.name, reason, cap: screen.value(m.c, "market_cap"), share: m.share });
-    else out.parts.push({ c: c!, share: m.share });
+    if (reason) out.left.push({ ticker: m.c.ticker, name: m.c.name, reason, cap: screen.value(m.c, "market_cap"), weight });
+    else out.parts.push({ c: c!, share: m.share, weight });
   }
   return out;
 }
@@ -206,10 +210,10 @@ const median = (xs: number[]) => {
   const m = s.length >> 1;
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
-/** The segment's share of its companies' market caps and values, and the gap between them. */
+/** The segment's part of its companies' market caps and values, and the gap between them. */
 export function total(parts: Part[]): Total {
-  const cap = parts.reduce((t, p) => t + p.share * p.c.cap, 0);
-  const value = parts.reduce((t, p) => t + p.share * p.value, 0);
+  const cap = parts.reduce((t, p) => t + p.weight * p.c.cap, 0);
+  const value = parts.reduce((t, p) => t + p.weight * p.value, 0);
   return { cap, value, gap: cap > 0 ? value / cap - 1 : null, median: parts.length >= MIN_PEERS ? median(parts.map((p) => p.value / p.c.cap - 1)) : null };
 }
 
@@ -219,7 +223,7 @@ export function total(parts: Part[]): Total {
  *  price asks for more than the highest (`above`) or less than the lowest (`below`). `level` is the group's resulting
  *  growth or margin (the limit when not found), `model` the one at the inputs given. */
 export type Implied = { kind: "found" | "above" | "below"; shift: number; level: number; model: number };
-type Weighted = { inputs: DcfInputs; weight: number }; // weight: share x fx, so that values add up in US$
+type Weighted = { inputs: DcfInputs; weight: number }; // weight: part of the company x fx, so that values add up in US$
 
 const STEP = 0.02;
 /** The group's growth a year: outside this, margins are the likelier reason. And points of margin added. */
@@ -281,7 +285,7 @@ export function implied(what: "growth" | "margin", ps: Weighted[], target: numbe
 /** What one company's price implies, from the inputs of its Valuation tab; `cap` in millions of the inputs' currency. */
 export const impliedOne = (what: "growth" | "margin", inputs: DcfInputs, cap: number) => implied(what, [{ inputs, weight: 1 }], cap);
 export const impliedBy = (what: "growth" | "margin", parts: Part[]): Implied | null =>
-  implied(what, parts.map((p) => ({ inputs: p.inputs, weight: p.share * p.c.fx })), total(parts).cap);
+  implied(what, parts.map((p) => ({ inputs: p.inputs, weight: p.weight * p.c.fx })), total(parts).cap);
 
 // ---- the page's words and tables
 
@@ -306,13 +310,14 @@ export const describe = (s: Scenario): string =>
   PRESETS.find((p) => encodeScenario(p.s) === encodeScenario(s))?.label ??
   (SHIFTS.filter((d) => s[d.key]).map((d) => `${d.label} ${showShift(d, s[d.key]!)}`).join(", ") || "No change");
 
-export type Row = { ticker: string; name: string; share: number; cap: number; base: number; value: number; change: number | null; gap: number; implied: Implied | null };
+export type Row = { ticker: string; name: string; share: number; weight: number; cap: number; base: number; value: number; change: number | null; gap: number; implied: Implied | null };
 /** One row per company: market cap and value of the whole company in US$m. */
 export function rowsOf(screen: Screen, base: Part[], now: Part[]): Row[] {
   return now.map((p, i) => ({
     ticker: p.c.ticker,
     name: screen.byTicker.get(p.c.ticker)?.name ?? p.c.ticker,
     share: p.share,
+    weight: p.weight,
     cap: p.c.cap,
     base: base[i].value,
     value: p.value,
@@ -332,9 +337,9 @@ export function impliedOf(c: Company): Implied | null {
 export function scenarioCsv(rows: Row[], s: Scenario, from: Start): string {
   const q = (v: unknown) => (v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
   const n = (v: number | null | undefined, d = 4) => (v == null ? null : Number(v.toFixed(d)));
-  const head = ["ticker", "name", "share_in_segment", "market_cap_usd_m", "value_before_usd_m", "value_in_scenario_usd_m", "change", "value_vs_price", "implied_growth_5y", "model_growth_5y", "scenario", "start"];
+  const head = ["ticker", "name", "share_in_segment", "share_of_value", "market_cap_usd_m", "value_before_usd_m", "value_in_scenario_usd_m", "change", "value_vs_price", "implied_growth_5y", "model_growth_5y", "scenario", "start"];
   const body = rows.map((r) => [
-    r.ticker, r.name, n(r.share), n(r.cap, 1), n(r.base, 1), n(r.value, 1), n(r.change), n(r.gap),
+    r.ticker, r.name, n(r.share), n(r.weight), n(r.cap, 1), n(r.base, 1), n(r.value, 1), n(r.change), n(r.gap),
     r.implied?.kind === "found" ? n(r.implied.level) : null, n(r.implied?.model), encodeScenario(s) || "base", from,
   ]);
   return [head, ...body].map((r) => r.map(q).join(",")).join("\n") + "\n";

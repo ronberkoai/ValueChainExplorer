@@ -279,6 +279,7 @@ links:
       - ticker: Q
         name: Qnity Electronics
         share: 0.35
+        profit: [q:SemiconductorTechnologiesMember]
     - id: f-process-gases-wet-chemicals
       name: Process Gases, Wet Chemicals & CMP Slurries
       description: Ultra-high-purity etching gases, ALD precursors, cleaning acids, and abrasive slurries required for deposition,
@@ -353,6 +354,7 @@ links:
       - ticker: Q
         name: Qnity Electronics
         share: 0.25
+        profit: [q:SemiconductorTechnologiesMember]
       - ticker: SOLS
         name: Solstice Advanced Materials
         share: 0.282
@@ -361,11 +363,13 @@ links:
       - ticker: CC
         name: Chemours
         share: 0.1
+        profit: [cc:AdvancedPerformanceMaterialsMember]
       - ticker: MKSI
         name: MKS
         share: 0.283
         members:
         - mksi:ElectronicsAndPackagingMember
+        profit: [mksi:MaterialsSolutionsDivisionMember]
   - id: s-advanced-substrates-and-optical
     name: Advanced Substrates & Optical Glass
     description: High-density IC package substrates, glass cores, ultra-low-loss PCB laminates, and specialty optical glass
@@ -708,6 +712,7 @@ links:
       - ticker: GEV
         name: GE Vernova
         share: 0.7
+        profit: [gev:PowerSegmentMember, gev:WindSegmentMember]
       - ticker: EQT
         name: EQT
         share: 1.0
@@ -879,6 +884,7 @@ links:
       - ticker: ETN
         name: Eaton
         share: 0.35
+        profit: [etn:ElectricalAmericasSegmentMember, etn:ElectricalGlobalSegmentMember]
       - ticker: HUBB
         name: Hubbell
         share: 0.628
@@ -895,6 +901,7 @@ links:
       - ticker: GEV
         name: GE Vernova
         share: 0.25
+        profit: [gev:ElectrificationSegmentMember]
   - id: s-behind-the-meter-and-backup-power
     name: Behind-the-Meter & Backup Power
     description: On-site generation, energy storage, fuel cells, and backup generators that bypass grid queues and guarantee
@@ -1063,9 +1070,11 @@ links:
       - ticker: CMI
         name: Cummins
         share: 0.15
+        profit: [cmi:PowerSystemsMember]
       - ticker: CAT
         name: Caterpillar
         share: 0.1
+        profit: [cat:PowerEnergyMember]
       - ticker: PLUG
         name: Plug Power
         share: 1.0
@@ -1278,6 +1287,7 @@ links:
         members:
         - intc:ClientComputingGroupMember
         - intc:DatacenterAndAIMember
+        profit: []  # its foundry's losses sit in a segment that sells to these ones, so their margin misleads
       - ticker: ALAB
         name: Astera Labs
         share: 0.5
@@ -1497,6 +1507,7 @@ links:
       - ticker: AMAT
         name: Applied Materials
         share: 0.75
+        profit: [amat:SemiconductorSystemsSegmentMember]
       - ticker: LRCX
         name: Lam Research
         share: 1.0
@@ -1506,6 +1517,7 @@ links:
       - ticker: TER
         name: Teradyne
         share: 0.75
+        profit: [ter:SemiconductorTestMember]
       - ticker: ONTO
         name: Onto Innovation
         share: 1.0
@@ -1564,6 +1576,7 @@ links:
         share: 0.431
         members:
         - mksi:SemiconductorMember
+        profit: [mksi:VacuumSolutionsDivisionMember, mksi:PhotonicsSolutionsDivisionMember]
   - id: s-wafer-fabrication-and-advanced
     name: Wafer Fabrication & Advanced Packaging
     description: Leading-edge contract foundries that manufacture AI silicon wafers and advanced 2.5D/3D packaging lines
@@ -2000,11 +2013,13 @@ links:
       - ticker: DELL
         name: Dell
         share: 0.5
+        profit: [dell:InfrastructureSolutionsGroupMember]
       - ticker: HPE
         name: Hewlett Packard Enterprise
         share: 0.514
         members:
         - hpe:ServerSegmentMember
+        profit: [hpe:CloudAISegmentMember]
       - ticker: CLS
         name: Celestica
         share: 0.742
@@ -2096,6 +2111,7 @@ links:
       - ticker: HPQ
         name: HP
         share: 0.7
+        profit: [hpq:PersonalSystemsMember]
       - ticker: LOGI
         name: Logitech International
         share: 1.0
@@ -2108,6 +2124,7 @@ links:
       - ticker: DELL
         name: Dell
         share: 0.45
+        profit: [dell:ClientSolutionsMember]
 - id: c-data-centers-networking-and-cloud
   name: Data Centers, Networking & Cloud Infrastructure
   description: Physical AI factory campuses, rack-level power and liquid cooling systems, ultra-high-speed optical/copper
@@ -2289,6 +2306,7 @@ links:
       - ticker: AMT
         name: American Tower
         share: 0.07
+        profit: [amt:PropertyDataCentersMember]
       - ticker: CCI
         name: Crown Castle
         share: 0.05
@@ -2376,15 +2394,18 @@ links:
       - ticker: ETN
         name: Eaton
         share: 0.25
+        profit: [etn:ElectricalAmericasSegmentMember, etn:ElectricalGlobalSegmentMember]
       - ticker: HUBB
         name: Hubbell
         share: 0.2
+        profit: [hubb:ElectricalSegmentMember]
       - ticker: POWL
         name: Powell Industries
         share: 0.3
       - ticker: NVT
         name: nVent Electric
         share: 0.4
+        profit: [nvt:EnclosuresSegmentMember, nvt:ElectricalandFasteningSolutionsSegmentMember]
       - ticker: AEIS
         name: Advanced Energy
         share: 0.326
@@ -2464,6 +2485,7 @@ links:
         share: 0.35
         members:
         - mod:DataCentersMember
+        profit: [mod:ClimateSolutionsMember]
       - ticker: JCI
         name: Johnson Controls International
         share: 0.4
@@ -2476,6 +2498,7 @@ links:
       - ticker: NVT
         name: nVent Electric
         share: 0.25
+        profit: [nvt:EnclosuresSegmentMember]
   - id: s-high-speed-networking
     name: High-Speed Networking & Interconnects
     description: Scale-up intra-rack fabrics, scale-out cluster switches, high-speed copper cables, and 800G/1.6T optical
@@ -2563,6 +2586,7 @@ links:
       - ticker: TEL
         name: TE Connectivity
         share: 0.2
+        profit: [tel:IndustrialSolutionsMember]
       - ticker: MRVL
         name: Marvell
         share: 0.25
@@ -2766,6 +2790,7 @@ links:
         share: 0.269
         members:
         - orcl:CloudInfrastructureMember
+        profit: [orcl:CloudAndSoftwareBusinessMember]
       - ticker: CRWV
         name: CoreWeave
         share: 1.0
@@ -2778,6 +2803,7 @@ links:
       - ticker: IBM
         name: IBM
         share: 0.15
+        profit: [ibm:InfrastructureMember]
     - id: f-cluster-orchestration-and-compute
       name: Cluster Orchestration & Compute Scheduling
       description: Systems software managing job scheduling, GPU partitioning, hardware failure recovery, and multi-cloud
@@ -3029,6 +3055,7 @@ links:
       - ticker: IBM
         name: IBM
         share: 0.3
+        profit: [ibm:SoftwareMember]
   - id: s-foundation-and-frontier-models
     name: Foundation & Frontier Models
     description: Large-scale neural networks pre-trained and post-trained on massive compute—spanning proprietary frontier
@@ -3110,9 +3137,11 @@ links:
       - ticker: GOOGL
         name: Alphabet
         share: 0.003
+        profit: [goog:GoogleCloudMember]
       - ticker: MSFT
         name: Microsoft
         share: 0.05
+        profit: [msft:IntelligentCloudMember]
     - id: f-open-weight-and-domain-specific
       name: Open-Weight & Domain-Specific Models
       description: Downloadable open-weight LLMs (Llama, DeepSeek, Qwen, Mistral) and specialized scientific/biological/physical
@@ -3182,6 +3211,7 @@ links:
       - ticker: META
         name: Meta Platforms
         share: 0.011
+        profit: [meta:FamilyOfAppsMember]
   - id: s-model-training-and-inference
     name: Model Training & Inference Optimization
     description: Low-level compilers, distributed training frameworks, quantization toolkits, and high-throughput inference
@@ -3417,6 +3447,7 @@ links:
       - ticker: MSFT
         name: Microsoft
         share: 0.02
+        profit: [msft:ProductivityAndBusinessProcessesMember]
       - ticker: CRM
         name: Salesforce
         share: 0.03
@@ -3609,6 +3640,7 @@ links:
       - ticker: MSFT
         name: Microsoft
         share: 0.03
+        profit: [msft:IntelligentCloudMember]
       - ticker: DDOG
         name: Datadog
         share: 0.1
@@ -3952,6 +3984,7 @@ links:
         share: 0.096
         members:
         - us-gaap:AdvertisingMember
+        profit: [amzn:NorthAmericaSegmentMember, amzn:InternationalSegmentMember]
       - ticker: AAPL
         name: Apple
         share: 0.258
@@ -4216,6 +4249,7 @@ links:
       - ticker: TER
         name: Teradyne
         share: 0.15
+        profit: [ter:RoboticsMember]
       - ticker: ZBRA
         name: Zebra
         share: 1.0

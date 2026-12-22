@@ -47,6 +47,9 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
   left out. `web/src/scenario.ts` has the logic (shifts, presets, calibration to today's price, implied growth and margin), `Scenarios.tsx` the page.
 - `backend/src/vce/profit.py` - profit pool of every segment by period, with concentration (`/api/chains/{id}/profit`). `web/src/profit.ts` has the
   shares and the bottleneck rule, `Profit.tsx` the page; `Network.tsx` marks bottlenecks with `bn=1`.
+- `backend/src/vce/segprofit.py` - profit by reported business segment (`vce segments` stores it as the company attribute `segment_profit`) and the
+  operating margin of every placement from it (`Margins`, used by profit, shock, screen and the company page). `profit:` on a chain YAML company names the
+  reported segments when they are not its `members`; when a company changes its segments, update both.
 - `backend/data/shocks.yaml` - the shock simulator's events (which leaf segments each hits, how, by how much, why), known purchase shares and
   pass-through; a renamed leaf must be renamed here too (a test checks). `backend/src/vce/shock.py` estimates how much every segment buys from
   every other (`/api/chains/{id}/shock`); `web/src/shock.ts` spreads a shock over it, `Shock.tsx` is the page.

@@ -1,5 +1,5 @@
 // Profit pools and bottlenecks: what the Profit page works out from /api/chains/:id/profit (backend profit.py).
-import type { ModelLink } from "./api";
+import type { MarginDetail, MarginSource, ModelLink } from "./api";
 import { reach, type Graph } from "./flows";
 
 export type StageCompany = {
@@ -10,10 +10,16 @@ export type StageCompany = {
   basis: "operating" | "pretax";
   revenue: number;
   margin: number | null;
+  /** of the whole company */
+  company_margin?: number | null;
+  /** what the margin here rests on; mixed: its parts differ */
+  source?: MarginSource | "mixed" | null;
+  /** the reported segments behind it */
+  filed?: MarginDetail[];
   /** by period, null where the company has no figure */
   profit: (number | null)[];
-  /** counted wholly here, while another chain splits it: [segment, share of revenue], largest first */
-  elsewhere?: { chain: string; parts: [string, number][] };
+  /** counted wholly here, while another chain splits it: [segment, share of revenue, share of profit where reported], largest first */
+  elsewhere?: { chain: string; parts: [string, number, (number | null)?][] };
 };
 /** One segment; the arrays run over `Pools.periods`, the last being each company's latest figures. */
 export type Stage = {
@@ -29,7 +35,10 @@ export type Stage = {
   with_revenue: number;
   with_profit: number;
   pretax_usd: number;
-  /** profit of companies only partly in this segment, spread by revenue */
+  /** profit at the margin of the reported segments themselves, of a larger reported segment, and of the whole company for
+   *  companies only partly here */
+  reported_usd?: number;
+  wider_usd?: number;
   split_usd: number;
   top: StageCompany[];
 };

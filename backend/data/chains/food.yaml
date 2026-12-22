@@ -33,6 +33,7 @@ links:
     - ticker: DE
       name: DEERE & CO
       share: 0.75
+      profit: [de:ProductionAndPrecisionAgricultureSegmentMember, de:SmallAgricultureAndTurfSegmentMember]
     - ticker: AGCO
       name: AGCO CORP /DE
     - ticker: CNH
@@ -111,6 +112,7 @@ links:
     - ticker: PEP
       name: PEPSICO INC
       share: 0.4
+      profit: [pep:PepsiCoBeveragesNorthAmericaMember, pep:InternationalBeverageFranchiseMember]
     - ticker: KDP
       name: Keurig Dr Pepper Inc.
     - ticker: MNST
@@ -152,6 +154,7 @@ links:
     - ticker: WMT
       name: Walmart Inc.
       share: 0.6
+      profit: [wmt:WalmartUSMember, wmt:SamsClubUSMember]
     - ticker: COST
       name: COSTCO WHOLESALE CORP /NEW
       share: 0.4

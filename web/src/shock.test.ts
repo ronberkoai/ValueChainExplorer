@@ -111,6 +111,15 @@ it("uses a company's named customer in place of the segment's average one", () =
   expect(companyEffects(b, r, SETTINGS, [{ ...filed[0], scope: "Cloud" }])[0].sales).toBeCloseTo(r.at.ore.volume); // a share of one division
 });
 
+it("takes a company's reported margin in a segment", () => {
+  const co = (margins?: Record<string, number>) => ({ ticker: "A", name: "A", revenue: 50, margin: 0.1, parts: { ore: 0.5 }, ...(margins && { margins }) });
+  const b = base({ companies: [co(), co({ ore: 0.4 })] });
+  const [plain, own] = companyEffects(b, run(b, [hit("cars", "demand", -0.2)]), SETTINGS);
+  expect(plain.before).toBeCloseTo(50 * 0.5 * 0.1);
+  expect(own.before).toBeCloseTo(50 * 0.5 * 0.4);
+  expect(own.weight!).toBeCloseTo((own.after! - own.before!) / own.revenue);
+});
+
 describe("the page's URL", () => {
   const b = base({ events: [{ id: "oil", name: "Oil", group: "g", unit: "pct", default: 0.3, min: -0.5, max: 1, step: 0.05, text: "", series: null, hits: [{ at: "ore", kind: "price", per: 0.5, product: 1, what: null, why: "w" }] }] });
   const read = (s: string) => readPicked(new URLSearchParams(s), b, (id) => links.some((l) => l.id === id));

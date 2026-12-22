@@ -9,7 +9,7 @@ import { LEVEL_NAMES, pct } from "./format";
 import { showDate } from "./macro";
 import {
   Book, companyOverrides, decodeScenario, describe, encodeScenario, implied, impliedBy, isBase, membersOf, PRESETS, REASONS, rowsOf, scenarioCsv, SHIFTS,
-  showShift, total, valueParts, type Implied, type Left, type Members, type Row, type Rules, type Scenario, type ScenarioTable, type SkipReason, type Start,
+  showShift, total, valueParts, type Implied, type Left, type Members, type Row, type Rules, type Scenario, type ScenarioTable, type SkipReason, type Split, type Start,
 } from "./scenario";
 import type { Screen, ScreenLink } from "./screen";
 import { useScreen } from "./Screener";
@@ -62,6 +62,7 @@ function Page({ screen, book, chains }: { screen: Screen; book: Book; chains: { 
   const scenario = useMemo(() => (sParam == null ? DEFAULT : decodeScenario(sParam)), [sParam]);
   const from: Start = params.get("from") === "model" ? "model" : "price";
   const core = params.get("core") === "1";
+  const split: Split = params.get("split") === "revenue" ? "revenue" : "profit";
   const set = (patch: Record<string, string | null>) =>
     setParams(
       (prev) => {
@@ -118,11 +119,22 @@ function Page({ screen, book, chains }: { screen: Screen; book: Book; chains: { 
         <div>
           <span className="sn-l">Companies</span>
           <div className="seg" role="group" aria-label="Companies">
-            <button aria-pressed={!core} title="Every company, by the share of its revenue in the segment" onClick={() => set({ core: null })}>
+            <button aria-pressed={!core} title="Every company, by the part of it that is in the segment" onClick={() => set({ core: null })}>
               All
             </button>
             <button aria-pressed={core} title={`At least ${pct(rules.pure)} of its revenue is in the segment, or it has at least ${pct(rules.sig)} of the segment's revenue`} onClick={() => set({ core: "1" })}>
               Core only
+            </button>
+          </div>
+        </div>
+        <div>
+          <span className="sn-l">Split companies by</span>
+          <div className="seg" role="group" aria-label="Split companies by">
+            <button aria-pressed={split === "profit"} title="A company in several segments is split by the profit it reports for them. Where it reports none that fits, or makes a loss there, by revenue" onClick={() => set({ split: null })}>
+              Profit
+            </button>
+            <button aria-pressed={split === "revenue"} title="A company in several segments is split by its revenue in them" onClick={() => set({ split: "revenue" })}>
+              Revenue
             </button>
           </div>
         </div>
@@ -138,9 +150,9 @@ function Page({ screen, book, chains }: { screen: Screen; book: Book; chains: { 
         <Controls s={scenario} t={t} onChange={setScenario} />
         <div className="vres">
           {segment ? (
-            <Segment key={segment.id} link={segment} screen={screen} book={book} s={shown} from={from} rules={coreRules} onScenario={setScenario} />
+            <Segment key={segment.id} link={segment} screen={screen} book={book} s={shown} from={from} rules={coreRules} split={split} onScenario={setScenario} />
           ) : (
-            <Ranking screen={screen} book={book} chain={chain} level={level} levels={levels} s={shown} from={from} rules={coreRules}
+            <Ranking screen={screen} book={book} chain={chain} level={level} levels={levels} s={shown} from={from} rules={coreRules} split={split}
               onLevel={(lv) => set({ level: String(lv) })} href={(id) => { const q = new URLSearchParams(params); q.set("in", id); return `/scenarios?${q}`; }} />
           )}
           <Method t={t} from={from} />
@@ -209,9 +221,9 @@ function level(i: Implied | null, d = 0): string {
   return i.kind === "found" ? pct(i.level, d) : i.kind === "above" ? `over ${pct(i.level)}` : `under ${pct(i.level)}`;
 }
 
-function Segment(p: { link: ScreenLink; screen: Screen; book: Book; s: Scenario; from: Start; rules: Rules | null; onScenario: (s: Scenario) => void }) {
-  const { link, screen, book, s, from, rules } = p;
-  const m = useMemo(() => membersOf(book, screen, link.id, from, rules), [book, screen, link.id, from, rules]);
+function Segment(p: { link: ScreenLink; screen: Screen; book: Book; s: Scenario; from: Start; rules: Rules | null; split: Split; onScenario: (s: Scenario) => void }) {
+  const { link, screen, book, s, from, rules, split } = p;
+  const m = useMemo(() => membersOf(book, screen, link.id, from, rules, split), [book, screen, link.id, from, rules, split]);
   const base = useMemo(() => valueParts(m.parts, {}, from), [m, from]);
   const now = useMemo(() => valueParts(m.parts, s, from), [m, s, from]);
   // what the price implies is always measured from the model's defaults
@@ -300,14 +312,14 @@ function Segment(p: { link: ScreenLink; screen: Screen; book: Book; s: Scenario;
 function LeftOut({ m }: { m: Members }) {
   const by = new Map<SkipReason, Left[]>();
   for (const l of m.left) by.set(l.reason, [...(by.get(l.reason) ?? []), l]);
-  const cap = m.parts.reduce((t, x) => t + x.share * x.c.cap, 0);
-  const missing = m.left.reduce((t, x) => t + (x.share * (x.cap ?? 0)) / 1e6, 0);
+  const cap = m.parts.reduce((t, x) => t + x.weight * x.c.cap, 0);
+  const missing = m.left.reduce((t, x) => t + (x.weight * (x.cap ?? 0)) / 1e6, 0);
   const n = m.parts.length + m.left.length;
   if (!n) return <>No listed company is in this segment under these rules.</>;
-  if (!m.left.length) return <>All {n} companies are included, each by the share of its revenue in this segment.</>;
+  if (!m.left.length) return <>All {n} companies are included, each by the part of it in this segment.</>;
   return (
     <>
-      {m.parts.length} of {n} companies are included ({pct(cap / (cap + missing || 1))} of the market value), each by the share of its revenue in this segment. Left out:{" "}
+      {m.parts.length} of {n} companies are included ({pct(cap / (cap + missing || 1))} of the market value), each by the part of it in this segment. Left out:{" "}
       {[...by].map(([r, ls], i) => (
         <span key={r} title={ls.map((l) => l.name).join(", ")}>
           {i > 0 && "; "}
@@ -420,7 +432,7 @@ function Grid({ m, base, s, from }: { m: Members; base: number; s: Scenario; fro
 type SortKey = "name" | "cap" | "value" | "change" | "gap" | "implied" | "model";
 const rank = (i: Implied | null) => (!i ? null : i.level);
 const pick: Record<SortKey, (r: Row) => number | string | null> = {
-  name: (r) => r.name, cap: (r) => r.cap * r.share, value: (r) => r.value * r.share, change: (r) => r.change, gap: (r) => r.gap,
+  name: (r) => r.name, cap: (r) => r.cap * r.weight, value: (r) => r.value * r.weight, change: (r) => r.change, gap: (r) => r.gap,
   implied: (r) => rank(r.implied), model: (r) => r.implied?.model ?? null,
 };
 
@@ -477,8 +489,8 @@ function Companies({ rows, m, s, from, book, segment }: { rows: Row[]; m: Member
             <tr>
               {th("name", "Company", "Sort by name")}
               {th("change", "Change", from === "price" ? "Against today's market cap" : "Against its value at the model's defaults")}
-              {th("cap", "Market value", "Market cap x the share of revenue in the segment")}
-              {th("value", "In the scenario", "Value under the scenario x the share of revenue in the segment")}
+              {th("cap", "Market value", "Market cap x the part of the company in the segment")}
+              {th("value", "In the scenario", "Value under the scenario x the part of the company in the segment")}
               {from === "model" && th("gap", "Against price", "Value under the scenario against the market cap")}
               {th("implied", "Implied growth", "Revenue growth a year for five years that makes the model's value equal today's price")}
               {th("model", "Model growth", "The same growth at the model's default inputs")}
@@ -492,13 +504,17 @@ function Companies({ rows, m, s, from, book, segment }: { rows: Row[]; m: Member
                     {r.ticker}
                   </Link>
                   <span className="nm">{r.name}</span>
-                  {r.share < 0.995 && <small className="est"> {pct(r.share)}</small>}
+                  {r.weight < 0.995 && (
+                    <small className="est" title={r.weight === r.share ? "Of the company, by revenue" : `By the profit it reports for its segments; ${pct(r.share)} of its revenue`}>
+                      {" "}{pct(r.weight)}
+                    </small>
+                  )}
                 </td>
                 <td className={tone(r.change)}>
                   <Bar v={r.change} max={max} /> <span className="sn-v">{signed(r.change)}</span>
                 </td>
-                <td>{money(r.cap * r.share)}</td>
-                <td>{money(r.value * r.share)}</td>
+                <td>{money(r.cap * r.weight)}</td>
+                <td>{money(r.value * r.weight)}</td>
                 {from === "model" && <td className={tone(r.gap)}>{r.gap > 9.99 ? "over 10x" : signed(r.gap)}</td>}
                 <td>{level(r.implied)}</td>
                 <td>{pct(r.implied?.model)}</td>
@@ -520,22 +536,22 @@ type SegRow = { l: ScreenLink; path: string; n: number; left: number; cap: numbe
 type SegKey = "name" | "cap" | "change" | "implied" | "model" | "gap";
 
 /** Every segment of the chain at one resolution: which ones the scenario hits, and what each one's prices assume. */
-function Ranking(p: { screen: Screen; book: Book; chain: string; level: number; levels: number[]; s: Scenario; from: Start; rules: Rules | null; onLevel: (lv: number) => void; href: (id: string) => string }) {
-  const { screen, book, chain, s, from, rules } = p;
+function Ranking(p: { screen: Screen; book: Book; chain: string; level: number; levels: number[]; s: Scenario; from: Start; rules: Rules | null; split: Split; onLevel: (lv: number) => void; href: (id: string) => string }) {
+  const { screen, book, chain, s, from, rules, split } = p;
   const segs = useMemo(
     () =>
       screen.table.links
         .filter((l) => l.chain === chain && l.level === p.level)
         .map((l) => {
-          const m = membersOf(book, screen, l.id, from, rules);
+          const m = membersOf(book, screen, l.id, from, rules, split);
           const plain = valueParts(m.parts, {}, "model");
           const model = total(plain);
           return {
             l, m, path: screen.path(l.id).slice(0, -1).map((x) => x.name).join(" › "), base: total(valueParts(m.parts, {}, from)).value, cap: model.cap, gap: model.median,
-            growth: implied("growth", plain.map((x) => ({ inputs: x.inputs, weight: x.share * x.c.fx })), model.cap),
+            growth: implied("growth", plain.map((x) => ({ inputs: x.inputs, weight: x.weight * x.c.fx })), model.cap),
           };
         }),
-    [screen, book, chain, p.level, from, rules],
+    [screen, book, chain, p.level, from, rules, split],
   );
   const rows: SegRow[] = useMemo(
     () => segs.map(({ m, base, ...x }) => ({ ...x, n: m.parts.length, left: m.left.length, change: base > 0 ? total(valueParts(m.parts, s, from)).value / base - 1 : null })),
@@ -568,7 +584,7 @@ function Ranking(p: { screen: Screen; book: Book; chain: string; level: number; 
             <tr>
               {th("name", "Segment", "Sort by name")}
               {th("change", "Change in value", from === "price" ? "Against today's market value" : "Against the value at the model's defaults")}
-              {th("cap", "Market value", "Each company's market cap x the share of its revenue in the segment")}
+              {th("cap", "Market value", "Each company's market cap x the part of it in the segment")}
               {th("implied", "Implied growth", "Revenue growth a year for five years that makes the model's value equal today's prices")}
               {th("model", "Model growth", "The same growth at the model's default inputs")}
               {th("gap", "Model gap", "The median company's value at the model's defaults against its market cap, with at least 5 companies")}
