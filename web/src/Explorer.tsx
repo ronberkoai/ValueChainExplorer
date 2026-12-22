@@ -19,6 +19,7 @@ import FlowStrip from "./FlowStrip";
 import History from "./History";
 import { MacroStrip } from "./Macro";
 import Scatter from "./Scatter";
+import { compareUrl } from "./screen";
 import { STATIC } from "./static";
 import { useData } from "./useData";
 
@@ -344,6 +345,12 @@ function SegmentPanel(p: {
       <div className="avg-row">
         <span className="muted">Segment figures as</span>
         <AvgPicker avg={avg} onAvg={setAvg} compact />
+        <Link className="chip" to={compareUrl([{ kind: "segment", id: l.id }])}>
+          Compare segment
+        </Link>
+        <Link className="chip" to={`/screener?in=${encodeURIComponent(l.id)}`}>
+          Screen its companies
+        </Link>
       </div>
       <MacroStrip sectorId={l.path[0]?.id ?? l.id} />
       <div className="kpis">
