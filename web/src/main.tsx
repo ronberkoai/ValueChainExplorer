@@ -10,6 +10,7 @@ import MarketMap from "./MarketMap";
 import Network from "./Network";
 import Profit from "./Profit";
 import Saved from "./Saved";
+import Scenarios from "./Scenarios";
 import Screener from "./Screener";
 import ShellLayout from "./shell";
 import { STATIC } from "./static";
@@ -33,6 +34,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/company/:ticker" element={<Company />} />
           <Route path="/screener" element={<Screener />} />
           <Route path="/compare" element={<Compare />} />
+          <Route path="/scenarios" element={<Scenarios />} />
           <Route path="/macro" element={<Macro />} />
           <Route path="/saved" element={<Saved />} />
           <Route path="/health" element={<DataHealth />} />

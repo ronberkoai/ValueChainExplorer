@@ -8,6 +8,7 @@
 //   /company/:ticker?tab=     company page; tab=valuation&price=&o=&ind=&leases=&mc= for a valuation
 //   /screener?in=&f=&sort=    every company filtered by segment and figures
 //   /compare?c=NVDA,s:<link>  2 to 5 companies or segments side by side
+//   /scenarios?in=&s=&from=   a segment, or every segment of a chain, valued under a scenario
 //   /macro?r=&focus=          macro & markets (window in months, highlighted series)
 //   /saved                    valuations saved in this browser
 //   /health?show=&new=&q=     data check: missing, out-of-date or implausible figures

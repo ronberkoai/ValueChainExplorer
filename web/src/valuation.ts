@@ -113,7 +113,8 @@ export function shareBelow(h: { edges: number[]; counts: number[] }, price: numb
 
 // ---- saved valuations (this browser only)
 
-export type Saved = { ticker: string; name: string; value: number; price: number | null; currency: string; url: string; saved: string };
+/** `segment`: a scenario; value and price are then its value and market cap in US$m. */
+export type Saved = { kind?: "segment"; ticker: string; name: string; value: number; price: number | null; currency: string; url: string; saved: string };
 const SAVED_KEY = "vce.saved";
 
 export function loadSaved(store: Pick<Storage, "getItem"> = localStorage): Saved[] {

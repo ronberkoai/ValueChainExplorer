@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import closes, config, db, health, macro, profit, quarters, queries, screen, valuation
+from . import closes, config, db, health, macro, profit, quarters, queries, scenario, screen, valuation
 
 
 class Spec(BaseModel):
@@ -120,6 +120,19 @@ def create_app(
     @app.get("/api/screener")
     def screener():
         return guard(screen.table)
+
+    # every company's valuation inputs: the browser values segments under scenarios from them
+    scenarios = scenario.Cache()
+
+    @app.get("/api/scenarios")
+    def scenario_table():
+        try:
+            m = market()
+        except valuation.Unavailable as e:
+            raise HTTPException(409, str(e)) from e
+        with lock:
+            live = macro.live_inputs(con, cat)
+        return scenarios.get(con, m, live, lock)
 
     @app.get("/api/status")
     def status():

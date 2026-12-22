@@ -42,6 +42,8 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 - `backend/src/vce/screen.py` - every company's current figures in one table (`/api/screener`); `queries.current` decides which figures are too old to use anywhere.
   `web/src/screen.ts` has the logic (filters, peer groups, percentiles, presets), `Screener.tsx` and `Compare.tsx` the pages.
   A new visible metric with a median shows up in both by itself; put it in a group in `screen.ts` (`GROUPS`).
+- `backend/src/vce/scenario.py` - every company's default valuation inputs in one table (`/api/scenarios`), from `valuation.start`, and who is
+  left out. `web/src/scenario.ts` has the logic (shifts, presets, calibration to today's price, implied growth and margin), `Scenarios.tsx` the page.
 - `backend/src/vce/profit.py` - profit pool of every segment by period, with concentration (`/api/chains/{id}/profit`). `web/src/profit.ts` has the
   shares and the bottleneck rule, `Profit.tsx` the page; `Network.tsx` marks bottlenecks with `bn=1`.
 - `backend/src/vce/macro.py` - macro series: fetch (FRED CSV, Damodaran ERP), `macro_observation` table, transformed and

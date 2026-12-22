@@ -352,6 +352,9 @@ function SegmentPanel(p: {
         <Link className="chip" to={`/screener?in=${encodeURIComponent(l.id)}`}>
           Screen its companies
         </Link>
+        <Link className="chip" to={`/scenarios?in=${encodeURIComponent(l.id)}`}>
+          Value under scenarios
+        </Link>
         <Link className="chip" to={profitUrl(l.chain.id, { link: l.id })}>
           Profit pool
         </Link>
