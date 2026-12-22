@@ -1,0 +1,258 @@
+// Network view: every segment of a chain as a hexagon, placed by how far downstream it sits, with who supplies whom.
+// /chain/:chainId/network?link=&to=&level= ; `to` traces the routes from `link` to it.
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { api, rulesQuery, type Model } from "./api";
+import { companyUrl } from "./Company";
+import { modelFor, modelIndex } from "./Explorer";
+import { graph, networkLayout, reach, routes } from "./flows";
+import { Moves } from "./FlowStrip";
+import { aggValue, fmt, heat, heatInk, usd } from "./format";
+import { curve, Hex } from "./Hex";
+import { chainUrl, usePageLabel, useShell } from "./shell";
+import { useData } from "./useData";
+
+const PAD = 40; // room above and below for flows that run back
+
+export const networkUrl = (chainId: string, q: { link?: string | null; to?: string | null; level?: number }) => {
+  const s = new URLSearchParams();
+  if (q.link) s.set("link", q.link);
+  if (q.link && q.to) s.set("to", q.to);
+  if (q.level && !q.link) s.set("level", String(q.level));
+  return `/chain/${chainId}/network${s.size ? "?" + s : ""}`;
+};
+
+export default function Network() {
+  const { chainId = "ai" } = useParams();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { rules, avg, setLevelControl } = useShell();
+  const model = useData(`model:${chainId}:${rulesQuery(rules)}`, () => api.model(chainId, rules));
+  const defs = useData("metrics", api.metrics);
+  const m = modelFor(chainId, model.data, model.stale as Model | undefined);
+  const ix = useMemo(() => (m ? modelIndex(m) : null), [m]);
+  // a segment from another chain or an old bookmark is ignored
+  const known = (id: string | null) => (id && ix?.byId.has(id) ? id : null);
+  const link = known(params.get("link"));
+  const level = (link && ix!.byId.get(link)!.level) || Number(params.get("level")) || 2;
+  const to = [known(params.get("to"))].find((x) => x && x !== link && ix!.byId.get(x)!.level === level) ?? null;
+  const [hover, setHover] = useState<string | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+
+  const g = useMemo(() => (m ? graph(m, level) : null), [m, level]);
+  const S = level === 3 ? 52 : 58;
+  const lay = useMemo(() => (g ? networkLayout(g, S, level === 3 ? 7 : 5) : null), [g, S, level]);
+  const go = (q: { link?: string | null; to?: string | null }) => navigate(networkUrl(chainId, { level, ...q }));
+
+  useEffect(() => {
+    if (!ix) return;
+    setLevelControl({
+      level,
+      onLevel: (t) => {
+        let l = link ? ix.byId.get(link) : undefined;
+        while (l && l.level > t && l.parent_id) l = ix.byId.get(l.parent_id);
+        while (l && l.level < t) l = ix.kids(l.id)[0];
+        navigate(networkUrl(chainId, { link: l?.id, level: t }));
+      },
+    });
+    return () => setLevelControl(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, link, ix, chainId]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (e.key === "Escape" && link && !(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el.closest?.("[role=dialog]"))) go({ link: to ? link : null });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [link, to, chainId, level]);
+  // bring the selected segment into view when it comes from the URL or the side panel
+  useEffect(() => {
+    const p = link && lay?.at.get(link);
+    const el = box.current;
+    if (!p || !el) return;
+    const seen = p.x - S > el.scrollLeft && p.x + S < el.scrollLeft + el.clientWidth && p.y - S > el.scrollTop && p.y + S < el.scrollTop + el.clientHeight;
+    if (!seen) el.scrollTo({ left: p.x - el.clientWidth / 2, top: p.y - el.clientHeight / 2 });
+  }, [link, lay, S, !!defs.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  usePageLabel(m ? (link ? `${ix!.byId.get(link)!.name} · network` : `${m.name} network`) : null);
+  const err = model.error || defs.error;
+  if (err)
+    return (
+      <div className="band">
+        <div className="panel error">
+          <h2>Could not load the network</h2>
+          <p className="sub">{err}</p>
+        </div>
+      </div>
+    );
+  if (!m || !ix || !g || !lay || !defs.data) return <section className="band"><div className="panel skeleton tall" /></section>;
+  if (!g.edges.length)
+    return (
+      <section className="band">
+        <div className="panel">
+          <h2>No links between these segments</h2>
+          <p className="sub">
+            {m.flows?.length ? "At this resolution every flow stays inside one segment. Choose a finer one above." : "Run vce load to load who supplies whom, or rebuild the snapshot."}
+          </p>
+        </div>
+      </section>
+    );
+
+  const margin = defs.data.find((d) => d.key === "operating_margin");
+  const value = (id: string) => (margin ? aggValue(g.nodes.get(id)?.metrics[margin.key], avg) : null);
+  const name = (id: string) => g.nodes.get(id)!.name;
+  const paths = link && to ? routes(g, link, to, 4) : [];
+  const back = link && to && !paths.length ? routes(g, to, link, 4) : [];
+  const traced = paths.length ? paths : back;
+  const onRoute = new Set(traced.flat());
+  const legs = new Set(traced.flatMap((p) => p.slice(1).map((b, i) => `${p[i]}>${b}`)));
+  const focus = link ?? hover;
+  const near = new Set(focus ? [focus, ...g.up.get(focus)!.map((e) => e.from), ...g.down.get(focus)!.map((e) => e.to)] : []);
+  // in a network with loops nearly everything is upstream of everything, so only two steps are worth showing
+  const near2 = new Set(link ? (["up", "down"] as const).flatMap((d) => [...reach(g, link, d)].filter(([, n]) => n <= 2).map(([id]) => id)) : []);
+  const count = (es: { kind: string }[], one: string) => {
+    const n = es.filter((e) => e.kind === "supply").length;
+    return `${n || "no"} ${one}${n === 1 ? "" : "s"}`;
+  };
+  const tone = (id: string) => (to ? (onRoute.has(id) ? "" : " dim") : focus ? (near.has(id) ? "" : near2.has(id) ? " far" : " dim") : "");
+  const optional = new Set([...g.nodes.keys()].filter((id) => {
+    const es = [...g.up.get(id)!, ...g.down.get(id)!];
+    return es.length > 0 && es.every((e) => e.optional);
+  }));
+  const hubs = [...g.nodes.keys()].map((id) => ({ id, n: new Set([...g.up.get(id)!.map((e) => e.from), ...g.down.get(id)!.map((e) => e.to)]).size })).sort((a, b) => b.n - a.n).slice(0, 6);
+  const sel = link ? g.nodes.get(link)! : null;
+  return (
+    <section className="band">
+      <div className="head">
+        <h1>{m.name} network</h1>
+        <p>
+          {g.nodes.size} segments, sellers on the left and buyers on the right
+        </p>
+      </div>
+      <div className="netcols">
+        <div>
+          <div className="netbox" ref={box}>
+            <div className="flow-in" style={{ width: lay.width + 24, height: lay.height + 2 * PAD }} onClick={(e) => e.target === e.currentTarget && link && go({})}>
+              <svg width={lay.width + 24} height={lay.height + 2 * PAD} aria-hidden="true">
+                <defs>
+                  <marker id="net-arrow" className="hot" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0,0L8,4L0,8z" />
+                  </marker>
+                </defs>
+                <g transform={`translate(12 ${PAD})`}>
+                  {g.edges.map((e) => {
+                    const key = `${e.from}>${e.to}`;
+                    const hot = to ? legs.has(key) : focus === e.from || focus === e.to;
+                    if ((focus || to) && !hot) return null;
+                    return (
+                      <path key={key} d={curve(lay.at.get(e.from)!, lay.at.get(e.to)!, S, lay.height, PAD)} markerEnd={hot ? "url(#net-arrow)" : undefined}
+                        className={`${e.kind === "enable" ? "en" : e.optional ? "op" : ""}${hot ? " hot" : " faint"}`} />
+                    );
+                  })}
+                </g>
+              </svg>
+              {[...lay.at].map(([id, at]) => (
+                <Hex key={id} at={{ x: at.x + 12, y: at.y + PAD }} s={S} fill={heat(value(id))} ink={heatInk(value(id))} pressed={id === link}
+                  cls={`net${level === 3 ? " sm" : ""}${optional.has(id) ? " med" : ""}${id === link || id === to ? " sel" : ""}${tone(id)}`}
+                  label={`${name(id)}${value(id) != null ? `, operating margin ${fmt(margin!, value(id))}` : ""}`}
+                  name={name(id)} dot={ix.color(id)} onHover={(on) => setHover(on ? id : null)} onClick={() => go({ link: id === link ? null : id })}>
+                  {value(id) != null ? fmt(margin!, value(id)) : ""}
+                </Hex>
+              ))}
+            </div>
+          </div>
+          <div className="mlegend">
+            <span>
+              Colour: operating margin <i className="ramp" style={{ background: `linear-gradient(90deg, ${heat(0)}, ${heat(0.22)}, ${heat(0.45)})` }} /> 0% to 45%
+              <i className="sw neg" />
+              loss <i className="sw na" />
+              no figure
+            </span>
+            <span className="lk">Supplies</span>
+            <span className="lk op">Optional route</span>
+            <span className="lk en">Supports</span>
+          </div>
+          <div className="mlegend">
+            {ix.pillars.map((x) => (
+              <span key={x.id}>
+                <i className="dot8" style={{ background: ix.color(x.id) }} /> {x.name}
+              </span>
+            ))}
+          </div>
+        </div>
+        <aside className="panel z netside">
+          {sel ? (
+            <>
+              <div className="eyebrow">{ix.pillarOf(sel.id)!.id !== sel.id && ix.pillarOf(sel.id)!.name}</div>
+              <h2>{sel.name}</h2>
+              <p className="sub">
+                {[sel.pool_usd > 0 ? `${usd(sel.pool_usd)} revenue pool` : null, count(g.up.get(sel.id)!, "supplier"), count(g.down.get(sel.id)!, "buyer")].filter(Boolean).join(" · ")}
+              </p>
+              {optional.has(sel.id) && <p className="desc">An optional step: the sellers it serves can also deal with their buyers direct.</p>}
+              {sel.end_markets && sel.end_markets.length > 0 && <p className="desc">End customers: {sel.end_markets.join(", ").toLowerCase()}.</p>}
+              <label className="sfield">
+                Trace a route to
+                <select value={to ?? ""} onChange={(e) => go({ link, to: e.target.value || null })}>
+                  <option value="">Choose a segment</option>
+                  {[...g.nodes.values()].filter((l) => l.id !== link).sort((a, b) => a.name.localeCompare(b.name)).map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {to &&
+                (traced.length ? (
+                  <>
+                    {back.length > 0 && <p className="note">Nothing flows that way. These run from {name(to)} to {sel.name}.</p>}
+                    <ol className="rts">
+                      {traced.map((r) => (
+                        <li key={r.join()}>
+                          {r.length > 2 ? `Through ${r.slice(1, -1).map(name).join(" → ")}` : "Direct"}
+                        </li>
+                      ))}
+                    </ol>
+                  </>
+                ) : (
+                  <p className="note">No route connects these two in either direction.</p>
+                ))}
+              <Moves key={sel.id} g={g} id={sel.id} onCenter={(id) => go({ link: id })} />
+              {sel.companies.length > 0 && (
+                <p className="flow-cos">
+                  <span className="muted">Key companies</span>
+                  {sel.companies.slice(0, 10).map((t) => (
+                    <Link key={t} to={companyUrl(t)}>
+                      {t}
+                    </Link>
+                  ))}
+                </p>
+              )}
+              <Link className="cta" to={chainUrl(chainId, { link: sel.id })}>
+                Open the segment
+              </Link>
+            </>
+          ) : (
+            <>
+              <h2>Pick a segment</h2>
+              <p className="sub">Its suppliers and buyers light up, and you can trace the routes from it to any other segment.</p>
+              <h3>Most connected</h3>
+              <ul className="plist">
+                {hubs.map((x) => (
+                  <li key={x.id}>
+                    <button className="lnk2" onClick={() => go({ link: x.id })}>
+                      {name(x.id)}
+                    </button>
+                    <span className="muted">{x.n} links</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="note">Links are drawn by hand from how these industries work, not from filings.</p>
+            </>
+          )}
+        </aside>
+      </div>
+    </section>
+  );
+}

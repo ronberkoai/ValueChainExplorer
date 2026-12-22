@@ -43,6 +43,15 @@ export type Aggregate =
 export type LinkRef = { id: string; name: string; level: number };
 
 export type SubName = { name: string; children: SubName[] };
+/** Something one leaf segment sells to another (backend flows.py): hand-drawn industry knowledge, not from filings. */
+export type Flow = {
+  from: string;
+  to: string;
+  kind: "supply" | "enable"; // enable: a supporting input such as tools, freight or credit
+  what: string;
+  via: string[]; // optional mediators: part of the flow goes through them, the rest direct
+  note: string | null; // when a mediator is used
+};
 export type ModelLink = {
   id: string;
   name: string;
@@ -52,6 +61,7 @@ export type ModelLink = {
   parent_id: string | null;
   drivers: string[];
   others: string[];
+  end_markets?: string[]; // customers outside the chain, e.g. households
   added: boolean;
   subsegment_count: number;
   subsegment_names: SubName[];
@@ -74,6 +84,7 @@ export type Model = {
   company_count: number;
   companies_with_figures: number;
   links: ModelLink[];
+  flows?: Flow[]; // missing in older snapshots
 };
 export type ChainSummary = { id: string; name: string; description: string; levels: number[]; company_count: number };
 

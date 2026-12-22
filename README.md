@@ -17,6 +17,17 @@ are computed from SEC filings through [finkit](https://github.com/ronberkoai/fin
   middle half) by fiscal year, using today's companies and shares (`GET /api/links/{id}/history`). Fiscal years
   ending January to May count as the previous calendar year; a year counts as complete once 80% of the companies
   have filed it, and pool growth is like-for-like (only companies with revenue in both years).
+- **Who supplies whom**: `backend/data/flows/<chain>.yaml` lists what flows between a chain's segments, so a chain is a
+  network rather than a line: it can branch, loop back, skip a step through an optional mediator (`via`, such as a
+  distributor that large buyers bypass), take supporting inputs (`kind: enable`: freight, credit, software) and end at
+  customers outside the chain (`ends`). Drawn by hand from industry knowledge, not from filings, and about segments,
+  never two named companies. About 620 flows between leaf segments; coarser resolutions are rolled up in the browser
+  (`web/src/flows.ts`). `vce load` loads them, after the chains.
+- **Before and after**: a company page opens with its segment as a hexagon, what it buys from on the left, what it
+  sells to on the right and optional steps dashed in between. Clicking a hexagon walks there; a company in several
+  segments or chains can switch between them. The chain view shows the same strip for the selected segment.
+- **Network view** (`/chain/ai/network`): every segment as a hexagon coloured by operating margin, sellers left of
+  buyers. Pick one to light up its partners, or trace the routes from it to another segment (`?link=&to=`).
 - **AI value chain**: `backend/data/chains/ai.yaml`, built from the AI Value Chain Atlas. 6 pillars (raw materials to
   applications), 23 segments and 49 fine segments, about 209 listed companies. The atlas's deeper floors are kept
   as descriptive sub-segments with no figures. Leaders with no SEC filings (SK hynix, OpenAI...) are named only.
@@ -156,6 +167,7 @@ Structure and values are separate, so new data points never need a schema change
 | --- | --- |
 | `chain` | A value chain |
 | `link` | A node of a chain at any resolution: `parent_id`, `level` (1 = coarse), `ord` along the chain |
+| `flow` | What one leaf link sells to another: `kind`, `what`, optional mediators (`via`) and when they are used |
 | `company`, `membership` | Companies and the leaf links they belong to, with their revenue `share` there |
 | `fx_rate` | Annual average exchange rates to US dollars |
 | `metric_def` | The metric registry: label, unit, aggregation rule, display range |

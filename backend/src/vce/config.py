@@ -17,6 +17,10 @@ def chains_dir() -> Path:
     return Path(os.environ.get("VCE_CHAINS", BACKEND / "data" / "chains"))
 
 
+def flows_dir() -> Path:
+    return Path(os.environ.get("VCE_FLOWS", BACKEND / "data" / "flows"))
+
+
 def sample_file() -> Path:
     return BACKEND / "data" / "sample" / "observations.csv"
 

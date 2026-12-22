@@ -1,0 +1,28 @@
+# What flows between the segments of this chain: `from` sells to `to`. Drawn by hand from how these industries work,
+# not from filings, and never a claim about two named companies. Format: see the docstring of src/vce/flows.py.
+chain: pharma
+flows:
+- {from: pharma-s-life-science-tools, to: [pharma-s-large-pharma, pharma-s-biotech, pharma-s-contract-research-cros], what: 'Lab instruments, reagents and consumables'}
+- {from: pharma-s-life-science-tools, to: pharma-s-cdmos-and-drug-delivery, what: Bioprocessing equipment and supplies}
+- from: pharma-s-biotech
+  to: pharma-s-large-pharma
+  via: pharma-s-contract-research-cros
+  what: Drug candidates and licences
+  note: Candidates are licensed or acquired; a contract research firm often runs the trials in between.
+- {from: pharma-s-contract-research-cros, to: [pharma-s-large-pharma, pharma-s-biotech, pharma-s-generics-and-specialty], kind: enable, what: Clinical trials and testing}
+- from: [pharma-s-large-pharma, pharma-s-biotech, pharma-s-generics-and-specialty]
+  to: pharma-s-drug-wholesalers
+  via: pharma-s-cdmos-and-drug-delivery
+  what: Finished medicines
+  note: Large companies make many drugs themselves; a contract manufacturer steps in for capacity, biologics or devices.
+- from: [pharma-s-large-pharma, pharma-s-biotech]
+  to: pharma-s-pbms-and-pharmacies
+  via: pharma-s-drug-wholesalers
+  what: Specialty medicines
+  note: Most drugs pass through a wholesaler; some specialty drugs ship straight to the pharmacy.
+- {from: pharma-s-drug-wholesalers, to: pharma-s-pbms-and-pharmacies, what: Medicines for dispensing}
+- {from: pharma-s-pbms-and-pharmacies, to: pharma-s-health-insurers, what: Drug benefits and claims}
+ends:
+  Patients: [pharma-s-pbms-and-pharmacies]
+  Hospitals and clinics: [pharma-s-drug-wholesalers]
+  'Employers, governments and members': [pharma-s-health-insurers]

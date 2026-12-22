@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from vce import chains, db, ingest
+from vce import chains, db, flows, ingest
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 
@@ -50,6 +50,7 @@ def con():
     c = db.connect(":memory:")
     for ch in chains.load_dir(DATA / "chains"):
         chains.store(c, ch)
+    flows.load_dir(c, DATA / "flows")
     chains.load_fx(c, DATA / "fx.yaml")
     ingest.load_sample(c, DATA / "sample" / "observations.csv")
     yield c

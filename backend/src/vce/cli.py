@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import chains, config, db, ingest
+from . import chains, config, db, flows, ingest
 
 
 def cmd_load(args) -> None:
@@ -14,6 +14,8 @@ def cmd_load(args) -> None:
     for ch in chains.load_dir(config.chains_dir()):
         chains.store(con, ch)
         print(f"Loaded chain '{ch.id}': {len(ch.links)} links over {ch.depth} levels")
+    counts = flows.load_dir(con, config.flows_dir())
+    print(f"Flows between segments: {sum(counts.values())} in {len(counts)} chains")
     print(f"FX rates: {chains.load_fx(con, config.fx_file())}")
     if not args.no_sample:
         n = ingest.load_sample(con, config.sample_file())

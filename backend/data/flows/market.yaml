@@ -1,0 +1,351 @@
+# What flows between the segments of this chain: `from` sells to `to`. Drawn by hand from how these industries work,
+# not from filings, and never a claim about two named companies. Format: see the docstring of src/vce/flows.py.
+chain: market
+flows:
+# ---- energy
+- {from: ms-drilling-contractors, to: [ms-integrated-oil-and-gas, ms-exploration-and-production], what: Drilling rigs and crews}
+- {from: ms-oilfield-services, to: [ms-integrated-oil-and-gas, ms-exploration-and-production], what: Completions and well services}
+- {from: ms-oilfield-equipment, to: [ms-drilling-contractors, ms-oilfield-services, ms-integrated-oil-and-gas, ms-exploration-and-production], what: Drilling and production equipment}
+- {from: ms-royalty-and-mineral-interests, to: [ms-integrated-oil-and-gas, ms-exploration-and-production], what: Mineral rights}
+- from: ms-exploration-and-production
+  to: ms-refining
+  via: ms-pipelines-and-storage
+  what: Crude oil
+  note: Most crude moves by pipeline; some reaches refineries by tanker, rail or truck.
+- from: ms-integrated-oil-and-gas
+  to: ms-refining
+  via: ms-pipelines-and-storage
+  what: Crude oil
+  note: Integrated companies run much of their crude through their own refineries and sell the rest.
+- from: [ms-exploration-and-production, ms-integrated-oil-and-gas]
+  to: ms-lng-and-gas-export
+  via: ms-pipelines-and-storage
+  what: Natural gas
+  note: Export plants buy from producers or at a hub, and the gas arrives by pipeline.
+- from: ms-exploration-and-production
+  to: [ms-independent-power-and-renewable, ms-regulated-electric-utilities, ms-multi-utilities, ms-gas-distribution]
+  via: ms-pipelines-and-storage
+  what: Natural gas
+  note: Utilities contract with producers or marketers and pay a pipeline to carry the gas.
+- {from: ms-exploration-and-production, to: ms-commodity-chemicals-and-plastics, what: Ethane and other gas liquids}
+- from: ms-refining
+  to: [ms-airlines, ms-trucking, ms-railroads, ms-marine-shipping-and-ports]
+  via: ms-fuel-distribution-and-marketing
+  what: 'Jet fuel, diesel and marine fuel'
+  note: Big carriers contract with refiners; smaller fleets buy from a fuel distributor.
+- {from: ms-refining, to: ms-commodity-chemicals-and-plastics, what: Naphtha and propylene}
+- {from: ms-refining, to: ms-grocery-and-convenience-stores, via: ms-fuel-distribution-and-marketing, what: Gasoline, note: Chains with many pumps buy at the refinery terminal; most stations use a distributor.}
+- {from: ms-refining, to: ms-aggregates-and-cement, what: Asphalt binder}
+- {from: ms-renewable-fuels, to: [ms-refining, ms-fuel-distribution-and-marketing], what: Ethanol and renewable diesel to blend}
+- {from: ms-agricultural-products, to: ms-renewable-fuels, what: Corn and vegetable oils}
+- {from: ms-coal, to: ms-steel-and-iron-ore, what: Coking coal}
+- {from: ms-coal, to: [ms-regulated-electric-utilities, ms-multi-utilities, ms-independent-power-and-renewable], what: Thermal coal}
+- {from: ms-uranium-and-nuclear-fuel, to: [ms-regulated-electric-utilities, ms-independent-power-and-renewable, ms-multi-utilities], what: Nuclear fuel}
+- {from: ms-solar-equipment-and-installers, to: [ms-independent-power-and-renewable, ms-regulated-electric-utilities, ms-homebuilders], what: Solar modules and inverters}
+- {from: ms-hydrogen-fuel-cells-and-wind, to: [ms-independent-power-and-renewable, ms-regulated-electric-utilities, ms-data-center-and-tower-reits], what: Turbines and fuel cells}
+# ---- materials
+- from: ms-commodity-chemicals-and-plastics
+  to: [ms-paper-and-plastic-packaging, ms-auto-parts-and-tires, ms-building-products, ms-apparel-and-textiles, ms-toys-sporting-goods-and-leisure]
+  what: 'Plastics, resins and synthetic fibers'
+- {from: ms-commodity-chemicals-and-plastics, to: ms-specialty-chemicals-and-coatings, what: Base chemicals}
+- {from: ms-specialty-chemicals-and-coatings, to: [ms-automakers, ms-building-products, ms-homebuilders, ms-aircraft-and-engines], what: Coatings and adhesives}
+- {from: ms-specialty-chemicals-and-coatings, to: [ms-personal-care-and-beauty, ms-household-products, ms-packaged-foods-and-meats, ms-soft-drinks-and-non-alcoholic], what: 'Ingredients, flavors and fragrances'}
+- {from: ms-specialty-chemicals-and-coatings, to: ms-semiconductors, what: Process chemicals}
+- {from: ms-industrial-gases, to: [ms-steel-and-iron-ore, ms-refining, ms-commodity-chemicals-and-plastics, ms-semiconductors, ms-hospitals-and-care-facilities], what: 'Oxygen, hydrogen, nitrogen and specialty gases'}
+- {from: ms-fertilizers-and-agricultural, to: ms-agricultural-products, what: Fertilizer and crop protection}
+- from: ms-steel-and-iron-ore
+  to: [ms-automakers, ms-construction-mining-and-farm, ms-trucks-rail-and-transport, ms-tools-and-fabricated-metal, ms-engineering-and-construction, ms-oilfield-equipment]
+  via: ms-industrial-and-building
+  what: Steel
+  note: High-volume buyers contract with the mill; smaller ones use a metals service center or distributor.
+- {from: ms-steel-and-iron-ore, to: ms-metal-and-glass-containers, what: Tinplate}
+- {from: ms-aluminum-and-base-metals, to: [ms-metal-and-glass-containers, ms-aerospace-components, ms-automakers, ms-auto-parts-and-tires], what: Aluminum}
+- {from: ms-aluminum-and-base-metals, to: [ms-wire-and-cable, ms-power-and-grid-equipment, ms-electronic-components], what: Copper}
+- {from: ms-gold-silver-and-precious-metals, to: [ms-jewelry-watches-and-luxury, ms-electronic-components], what: Gold and silver}
+- {from: ms-critical-minerals-and-diversified, to: [ms-batteries-and-energy-storage, ms-auto-parts-and-tires, ms-defense-systems-and-shipbuilding], what: Lithium and rare earths}
+- {from: ms-critical-minerals-and-diversified, to: ms-steel-and-iron-ore, what: Iron ore and alloying metals}
+- {from: ms-aggregates-and-cement, to: [ms-engineering-and-construction, ms-homebuilders], what: 'Cement, stone and asphalt'}
+- {from: ms-glass-clay-and-ceramic-products, to: [ms-building-products, ms-homebuilders, ms-auto-parts-and-tires, ms-computers-phones-and-storage], what: Glass and ceramics}
+- {from: ms-metal-and-glass-containers, to: [ms-soft-drinks-and-non-alcoholic, ms-brewers-distillers-and-vintners, ms-packaged-foods-and-meats], what: Cans and bottles}
+- {from: ms-paper-and-plastic-packaging, to: [ms-packaged-foods-and-meats, ms-soft-drinks-and-non-alcoholic, ms-household-products, ms-personal-care-and-beauty, ms-tobacco-and-nicotine, ms-e-commerce-and-direct-retail, ms-logistics-and-parcel-delivery], what: Boxes and flexible packaging}
+- {from: ms-wood-products, to: ms-pulp-and-paper, what: Wood fiber and chips}
+- from: ms-wood-products
+  to: ms-homebuilders
+  via: [ms-industrial-and-building, ms-home-improvement-and-specialty]
+  what: Lumber and panels
+  note: Large builders order through a building-materials distributor; small contractors often buy at a home center.
+- {from: ms-wood-products, to: ms-home-furnishings, what: Lumber and panels}
+- {from: ms-pulp-and-paper, to: [ms-paper-and-plastic-packaging, ms-household-products, ms-publishing-and-information], what: 'Pulp, paper and board'}
+# ---- industrials
+- {from: ms-aerospace-components, to: [ms-aircraft-and-engines, ms-defense-systems-and-shipbuilding, ms-space-and-satellites], what: Structures and components}
+- {from: ms-aerospace-components, to: ms-airlines, what: Replacement parts and repair}
+- from: ms-aircraft-and-engines
+  to: ms-airlines
+  via: ms-commercial-finance-and-leasing
+  what: Aircraft and engines
+  note: Airlines buy some aircraft outright and lease the others from a lessor that ordered them.
+- {from: ms-aircraft-and-engines, to: ms-logistics-and-parcel-delivery, what: Freighter aircraft}
+- {from: ms-space-and-satellites, to: [ms-satellite-and-specialty, ms-defense-systems-and-shipbuilding], what: Satellites and launches}
+- {from: ms-power-and-grid-equipment, to: [ms-regulated-electric-utilities, ms-multi-utilities, ms-independent-power-and-renewable, ms-data-center-and-tower-reits], what: Transformers and switchgear}
+- {from: ms-power-and-grid-equipment, to: ms-engineering-and-construction, what: Electrical systems for projects}
+- from: ms-wire-and-cable
+  to: [ms-engineering-and-construction, ms-regulated-electric-utilities, ms-cable-fiber-and-wireline]
+  via: ms-industrial-and-building
+  what: Power and data cable
+  note: Utilities and carriers buy direct; contractors buy from an electrical distributor.
+- {from: ms-batteries-and-energy-storage, to: [ms-automakers, ms-independent-power-and-renewable, ms-regulated-electric-utilities], what: Batteries}
+- from: ms-lighting-and-wiring-devices
+  to: [ms-homebuilders, ms-engineering-and-construction]
+  via: [ms-industrial-and-building, ms-home-improvement-and-specialty]
+  what: Lighting and wiring devices
+  note: Contractors usually buy through an electrical distributor, or a home center for small jobs.
+- from: ms-construction-mining-and-farm
+  to: [ms-engineering-and-construction, ms-aggregates-and-cement]
+  via: ms-equipment-and-vehicle-rental
+  what: Construction machinery
+  note: Contractors own the machines they use every day and rent the rest.
+- {from: ms-construction-mining-and-farm, to: [ms-aluminum-and-base-metals, ms-gold-silver-and-precious-metals, ms-coal, ms-critical-minerals-and-diversified], what: Mining machinery}
+- {from: ms-construction-mining-and-farm, to: ms-agricultural-products, what: Tractors and harvesters}
+- {from: ms-engines-and-turbines, to: [ms-trucks-rail-and-transport, ms-construction-mining-and-farm, ms-recreational-vehicles-and-boats], what: Engines}
+- {from: ms-engines-and-turbines, to: [ms-independent-power-and-renewable, ms-regulated-electric-utilities, ms-data-center-and-tower-reits], what: Turbines and generator sets}
+- from: ms-trucks-rail-and-transport
+  to: ms-trucking
+  via: ms-equipment-and-vehicle-rental
+  what: Trucks and trailers
+  note: Fleets buy new trucks or take them on a full-service lease.
+- {from: ms-trucks-rail-and-transport, to: ms-railroads, what: Locomotives and railcars}
+- {from: ms-industrial-machinery, to: [ms-automakers, ms-packaged-foods-and-meats, ms-commodity-chemicals-and-plastics, ms-paper-and-plastic-packaging, ms-water-and-wastewater, ms-oilfield-equipment], what: 'Pumps, valves and factory machinery'}
+- {from: ms-diversified-industrials, to: [ms-aircraft-and-engines, ms-engineering-and-construction, ms-automakers], what: Industrial components and controls}
+- from: ms-tools-and-fabricated-metal
+  to: [ms-industrial-machinery, ms-engineering-and-construction]
+  via: ms-industrial-and-building
+  what: Tools and metal parts
+  note: Most factories order small parts from an industrial distributor.
+- {from: ms-tools-and-fabricated-metal, to: ms-home-improvement-and-specialty, what: Hand and power tools}
+- from: ms-hvac-and-building-systems
+  to: [ms-homebuilders, ms-engineering-and-construction]
+  via: ms-industrial-and-building
+  what: Heating and cooling systems
+  note: Large projects buy from the maker; most installers buy from an HVAC distributor.
+- {from: ms-hvac-and-building-systems, to: ms-data-center-and-tower-reits, what: Cooling for data halls}
+- from: ms-building-products
+  to: ms-homebuilders
+  via: [ms-industrial-and-building, ms-home-improvement-and-specialty]
+  what: 'Roofing, insulation, doors and windows'
+  note: Builders buy from a distributor or home center, or direct on large contracts.
+- {from: ms-homebuilders, to: ms-residential-reits, what: Homes and apartments to rent}
+- {from: ms-homebuilders, to: ms-real-estate-services-and-brokers, what: New homes to sell}
+- {from: ms-homebuilders, to: ms-mortgage-finance, what: Buyers who need a loan}
+- {from: ms-engineering-and-construction, to: [ms-regulated-electric-utilities, ms-pipelines-and-storage, ms-lng-and-gas-export, ms-water-and-wastewater, ms-wireless-carriers, ms-data-center-and-tower-reits, ms-industrial-and-logistics-reits, ms-office-and-life-science-reits], what: Construction of plants and buildings}
+- from: ms-railroads
+  to: [ms-automakers, ms-agricultural-products, ms-steel-and-iron-ore, ms-commodity-chemicals-and-plastics]
+  kind: enable
+  what: Bulk freight
+- from: ms-trucking
+  to: [ms-broadline-and-department-stores, ms-warehouse-clubs-and-mass-merchants, ms-packaged-foods-and-meats, ms-home-improvement-and-specialty]
+  via: ms-logistics-and-parcel-delivery
+  kind: enable
+  what: Truck freight
+  note: Shippers contract with carriers or leave the booking to a freight broker.
+- {from: ms-logistics-and-parcel-delivery, to: [ms-e-commerce-and-direct-retail, ms-online-marketplaces-and-gig], kind: enable, what: Parcel delivery}
+- {from: ms-marine-shipping-and-ports, to: [ms-refining, ms-lng-and-gas-export, ms-broadline-and-department-stores, ms-apparel-and-footwear-retail], kind: enable, what: Ocean freight}
+- from: ms-airlines
+  to: ms-hotels-and-cruise-lines
+  kind: enable
+  what: Passengers
+- {from: ms-staffing-and-hr-services, to: [ms-hospitals-and-care-facilities, ms-industrial-machinery, ms-logistics-and-parcel-delivery, ms-it-consulting-and-outsourcing], kind: enable, what: Temporary staff}
+- {from: ms-consulting-and-government-services, to: [ms-defense-systems-and-shipbuilding, ms-large-diversified-banks], kind: enable, what: Advisory and program support}
+- {from: ms-waste-and-environmental-services, to: [ms-homebuilders, ms-restaurants, ms-commodity-chemicals-and-plastics], kind: enable, what: Waste collection and disposal}
+- {from: ms-waste-and-environmental-services, to: [ms-pulp-and-paper, ms-aluminum-and-base-metals], what: Recycled fiber and scrap metal}
+- {from: ms-security-and-business-support, to: [ms-real-estate-operating-companies, ms-broadline-and-department-stores, ms-large-diversified-banks], kind: enable, what: 'Security, cleaning and uniforms'}
+- {from: ms-equipment-and-vehicle-rental, to: [ms-travel-services, ms-airlines], what: Rental cars for travelers}
+# ---- consumer discretionary
+- {from: ms-auto-parts-and-tires, to: ms-automakers, what: 'Seats, axles, electronics and tires'}
+- {from: ms-auto-parts-and-tires, to: ms-auto-dealers-and-services, what: Replacement parts}
+- {from: ms-automakers, to: ms-auto-dealers-and-services, what: New vehicles}
+- {from: ms-automakers, to: ms-equipment-and-vehicle-rental, what: Fleet vehicles}
+- {from: ms-auto-dealers-and-services, to: ms-consumer-lending-and-cards, what: Car buyers who need a loan}
+- from: ms-appliances-and-housewares
+  to: ms-homebuilders
+  via: ms-industrial-and-building
+  what: Kitchen appliances
+  note: Large builders buy from the maker; smaller ones through a distributor.
+- {from: ms-appliances-and-housewares, to: [ms-home-improvement-and-specialty, ms-warehouse-clubs-and-mass-merchants, ms-e-commerce-and-direct-retail], what: Appliances and housewares}
+- {from: ms-home-furnishings, to: [ms-home-improvement-and-specialty, ms-broadline-and-department-stores, ms-e-commerce-and-direct-retail, ms-hotels-and-cruise-lines], what: 'Furniture, flooring and bedding'}
+- {from: ms-consumer-electronics, to: [ms-home-improvement-and-specialty, ms-warehouse-clubs-and-mass-merchants, ms-e-commerce-and-direct-retail], what: Audio and home electronics}
+- {from: ms-recreational-vehicles-and-boats, to: ms-auto-dealers-and-services, what: 'RVs, boats and motorcycles'}
+- {from: ms-toys-sporting-goods-and-leisure, to: [ms-warehouse-clubs-and-mass-merchants, ms-home-improvement-and-specialty, ms-e-commerce-and-direct-retail], what: Toys and sporting goods}
+- from: ms-apparel-and-textiles
+  to: ms-apparel-and-footwear-retail
+  what: Branded clothing
+- {from: [ms-apparel-and-textiles, ms-footwear-and-accessories], to: [ms-broadline-and-department-stores, ms-e-commerce-and-direct-retail], what: Clothing and shoes}
+- {from: ms-footwear-and-accessories, to: ms-apparel-and-footwear-retail, what: Shoes and bags}
+- {from: ms-jewelry-watches-and-luxury, to: ms-broadline-and-department-stores, what: Jewelry and watches}
+- from: ms-hotels-and-cruise-lines
+  to: ms-travel-services
+  what: Rooms and cabins to sell
+- {from: ms-airlines, to: ms-travel-services, what: Seats to sell}
+- {from: ms-leisure-and-live-entertainment, to: [ms-travel-services, ms-film-tv-and-streaming], what: Events and sports rights}
+- {from: ms-casinos-and-gaming, to: ms-travel-services, what: Resort stays}
+# ---- consumer staples
+- {from: ms-agricultural-products, to: [ms-packaged-foods-and-meats, ms-soft-drinks-and-non-alcoholic, ms-brewers-distillers-and-vintners, ms-tobacco-and-nicotine, ms-apparel-and-textiles], what: 'Grain, sugar, cotton and other crops'}
+- from: [ms-packaged-foods-and-meats, ms-soft-drinks-and-non-alcoholic]
+  to: ms-grocery-and-convenience-stores
+  via: ms-food-distribution
+  what: Branded food and drinks
+  note: Big grocers run their own warehouses; independents rely on a wholesaler.
+- from: ms-packaged-foods-and-meats
+  to: ms-restaurants
+  via: ms-food-distribution
+  what: Kitchen supplies
+  note: Global chains contract with producers; most restaurants order from a foodservice distributor.
+- {from: ms-soft-drinks-and-non-alcoholic, to: ms-restaurants, what: Fountain drinks}
+- {from: [ms-packaged-foods-and-meats, ms-soft-drinks-and-non-alcoholic, ms-household-products, ms-personal-care-and-beauty], to: ms-warehouse-clubs-and-mass-merchants, what: Packaged consumer goods}
+- from: ms-brewers-distillers-and-vintners
+  to: [ms-grocery-and-convenience-stores, ms-restaurants]
+  what: 'Beer, wine and spirits, through licensed wholesalers'
+- from: ms-tobacco-and-nicotine
+  to: ms-grocery-and-convenience-stores
+  via: ms-food-distribution
+  what: Cigarettes and nicotine products
+  note: Convenience wholesalers supply most small stores.
+- {from: [ms-household-products, ms-personal-care-and-beauty], to: [ms-grocery-and-convenience-stores, ms-drug-stores-and-pharmacies, ms-e-commerce-and-direct-retail], what: Household and beauty products}
+- {from: ms-personal-care-and-beauty, to: ms-broadline-and-department-stores, what: Prestige beauty}
+# ---- health care
+- {from: ms-lab-instruments-and-diagnostics, to: [ms-large-pharmaceuticals, ms-biotechnology, ms-cros-and-research-services, ms-labs-and-diagnostic-services, ms-hospitals-and-care-facilities], what: 'Instruments, reagents and test kits'}
+- {from: ms-cros-and-research-services, to: [ms-large-pharmaceuticals, ms-specialty-and-generic], kind: enable, what: Clinical trials and contract manufacturing}
+- from: ms-biotechnology
+  to: ms-large-pharmaceuticals
+  via: ms-cros-and-research-services
+  what: Drug candidates and licences
+  note: Candidates are licensed or acquired; a contract research firm often runs the trials in between.
+- from: [ms-large-pharmaceuticals, ms-biotechnology, ms-specialty-and-generic]
+  to: [ms-drug-stores-and-pharmacies, ms-hospitals-and-care-facilities]
+  via: ms-health-care-distributors
+  what: Medicines
+  note: Most medicines pass through a wholesaler; some specialty drugs ship direct.
+- from: ms-orthopedics-and-medical-supplies
+  to: [ms-hospitals-and-care-facilities, ms-physician-home-and-outpatient-care]
+  via: ms-health-care-distributors
+  what: Implants and medical supplies
+  note: Implants come with a sales rep from the maker; everyday supplies come from a distributor.
+- {from: [ms-surgical-and-interventional, ms-imaging-and-electromedical], to: [ms-hospitals-and-care-facilities, ms-physician-home-and-outpatient-care], what: Devices and equipment}
+- from: ms-dental-and-vision
+  to: ms-physician-home-and-outpatient-care
+  via: ms-health-care-distributors
+  what: Dental and vision products
+  note: Dentists and opticians mostly order from a dental or medical distributor.
+- {from: ms-labs-and-diagnostic-services, to: [ms-physician-home-and-outpatient-care, ms-hospitals-and-care-facilities], what: Test results}
+- {from: ms-health-care-technology, to: [ms-hospitals-and-care-facilities, ms-physician-home-and-outpatient-care, ms-managed-care-and-health-insurers], kind: enable, what: Records and billing software}
+- {from: [ms-hospitals-and-care-facilities, ms-physician-home-and-outpatient-care, ms-drug-stores-and-pharmacies], to: ms-managed-care-and-health-insurers, what: Care that insurers pay for}
+# ---- financials
+- from: ms-large-diversified-banks
+  to: [ms-homebuilders, ms-real-estate-operating-companies, ms-exploration-and-production, ms-commercial-finance-and-leasing]
+  kind: enable
+  what: Credit
+- {from: ms-regional-and-community-banks, to: [ms-real-estate-operating-companies, ms-homebuilders, ms-diversified-reits], kind: enable, what: Property and small-business loans}
+- {from: ms-custody-and-trust-banks, to: [ms-asset-and-wealth-management, ms-life-and-health-insurance], kind: enable, what: Custody and fund administration}
+- from: ms-mortgage-finance
+  to: ms-mortgage-reits
+  via: ms-investment-banks-and-brokers
+  what: Mortgages packaged as securities
+  note: Loans reach investors through agency programs or through a dealer.
+- {from: [ms-large-diversified-banks, ms-regional-and-community-banks], to: ms-mortgage-finance, what: Home loans to insure or service}
+- {from: ms-consumer-lending-and-cards, to: ms-payment-networks-and-processors, what: Card transactions}
+- {from: ms-large-diversified-banks, to: ms-payment-networks-and-processors, what: Card transactions}
+- {from: ms-consumer-lending-and-cards, to: [ms-broadline-and-department-stores, ms-home-improvement-and-specialty], kind: enable, what: Store cards and point-of-sale credit}
+- {from: ms-payment-networks-and-processors, to: [ms-e-commerce-and-direct-retail, ms-grocery-and-convenience-stores, ms-restaurants, ms-online-marketplaces-and-gig], kind: enable, what: Card acceptance}
+- {from: ms-investment-banks-and-brokers, to: [ms-asset-and-wealth-management, ms-life-and-health-insurance], what: New issues and trade execution}
+- {from: ms-exchanges-and-financial-data, to: [ms-investment-banks-and-brokers, ms-asset-and-wealth-management], what: 'Trading venues, indexes and data'}
+- from: [ms-life-and-health-insurance, ms-property-and-casualty-insurance]
+  to: ms-insurance-brokers
+  what: Policies to place with clients
+- {from: ms-reinsurance-title-and-other, to: [ms-property-and-casualty-insurance, ms-life-and-health-insurance], what: Reinsurance cover}
+- {from: ms-reinsurance-title-and-other, to: ms-mortgage-finance, what: Title insurance on home loans}
+- {from: ms-asset-and-wealth-management, to: ms-life-and-health-insurance, what: Management of insurers' portfolios}
+- {from: ms-diversified-financial-services, to: [ms-asset-and-wealth-management, ms-property-and-casualty-insurance], kind: enable, what: Capital and financial services}
+- {from: ms-insurance-brokers, to: [ms-engineering-and-construction, ms-real-estate-operating-companies, ms-marine-shipping-and-ports], kind: enable, what: Commercial insurance}
+# ---- technology
+- {from: ms-semiconductor-equipment, to: ms-semiconductors, what: Chipmaking and test tools}
+- {from: ms-instruments-and-measurement, to: [ms-semiconductor-equipment, ms-aerospace-components, ms-industrial-machinery, ms-networking-and-communications], what: Sensors and test instruments}
+- from: ms-semiconductors
+  to: [ms-computers-phones-and-storage, ms-networking-and-communications, ms-consumer-electronics, ms-auto-parts-and-tires]
+  via: [ms-electronic-components, ms-technology-distribution]
+  what: Chips
+  note: The largest device makers buy direct; others get chips already on boards from a contract manufacturer or from a distributor.
+- {from: ms-semiconductors, to: ms-data-processing-and-cloud-services, what: Data center processors}
+- {from: ms-electronic-components, to: [ms-computers-phones-and-storage, ms-networking-and-communications, ms-defense-systems-and-shipbuilding, ms-imaging-and-electromedical], what: 'Connectors, boards and assembly'}
+- from: ms-computers-phones-and-storage
+  to: ms-it-consulting-and-outsourcing
+  via: ms-technology-distribution
+  what: Servers and PCs
+  note: Large integrators buy from the maker; most resellers use a distributor.
+- {from: ms-computers-phones-and-storage, to: [ms-wireless-carriers, ms-warehouse-clubs-and-mass-merchants, ms-e-commerce-and-direct-retail], what: Phones and PCs}
+- {from: ms-computers-phones-and-storage, to: ms-data-processing-and-cloud-services, what: Servers and storage}
+- {from: ms-networking-and-communications, to: [ms-wireless-carriers, ms-cable-fiber-and-wireline, ms-data-processing-and-cloud-services], what: Network equipment}
+- {from: ms-data-processing-and-cloud-services, to: [ms-application-software, ms-infrastructure-and-security, ms-search-social-and-online-platforms, ms-film-tv-and-streaming, ms-large-diversified-banks], what: Hosting and processing}
+- from: ms-infrastructure-and-security
+  to: [ms-application-software, ms-data-processing-and-cloud-services, ms-large-diversified-banks]
+  via: ms-it-consulting-and-outsourcing
+  what: 'Databases, tools and security'
+  note: Sold direct, or installed as part of an integrator's project.
+- from: ms-application-software
+  to: [ms-large-diversified-banks, ms-hospitals-and-care-facilities, ms-industrial-machinery, ms-aircraft-and-engines]
+  via: ms-it-consulting-and-outsourcing
+  kind: enable
+  what: Business and design software
+  note: Sold as a subscription; big rollouts bring in an IT services firm.
+# ---- media and telecom
+- {from: ms-data-center-and-tower-reits, to: [ms-wireless-carriers, ms-data-processing-and-cloud-services, ms-search-social-and-online-platforms], what: Tower and data center space}
+- {from: ms-satellite-and-specialty, to: [ms-wireless-carriers, ms-film-tv-and-streaming, ms-defense-systems-and-shipbuilding], what: Satellite capacity}
+- {from: ms-cable-fiber-and-wireline, to: [ms-wireless-carriers, ms-data-processing-and-cloud-services], what: Fiber backhaul}
+- from: ms-film-tv-and-streaming
+  to: [ms-cable-fiber-and-wireline, ms-movie-theaters-and-music]
+  what: Channels and films
+- {from: [ms-wireless-carriers, ms-cable-fiber-and-wireline], to: [ms-film-tv-and-streaming, ms-search-social-and-online-platforms, ms-video-games-and-interactive], kind: enable, what: Broadband that reaches the audience}
+- from: ms-video-games-and-interactive
+  to: ms-computers-phones-and-storage
+  what: Games for consoles and app stores
+- {from: ms-movie-theaters-and-music, to: ms-search-social-and-online-platforms, what: Licensed music}
+- {from: ms-publishing-and-information, to: [ms-search-social-and-online-platforms, ms-education-and-personal-services], what: News and learning content}
+- from: [ms-search-social-and-online-platforms, ms-film-tv-and-streaming, ms-publishing-and-information]
+  to: [ms-packaged-foods-and-meats, ms-automakers, ms-e-commerce-and-direct-retail]
+  via: ms-advertising-and-marketing
+  kind: enable
+  what: Advertising
+  note: Brands buy ads themselves or through an agency.
+- from: ms-restaurants
+  to: ms-online-marketplaces-and-gig
+  what: Meals to deliver
+- {from: ms-e-commerce-and-direct-retail, to: ms-online-marketplaces-and-gig, what: Sellers who list on marketplaces}
+# ---- utilities
+- from: ms-independent-power-and-renewable
+  to: [ms-data-center-and-tower-reits, ms-data-processing-and-cloud-services]
+  via: [ms-regulated-electric-utilities, ms-multi-utilities]
+  what: Electricity
+  note: Large users sign power contracts with a generator; everyone else buys from the local utility.
+- {from: ms-independent-power-and-renewable, to: [ms-regulated-electric-utilities, ms-multi-utilities], what: Wholesale power}
+- {from: [ms-regulated-electric-utilities, ms-multi-utilities], to: [ms-aluminum-and-base-metals, ms-steel-and-iron-ore, ms-semiconductors, ms-industrial-gases], kind: enable, what: Industrial electricity}
+- {from: ms-gas-distribution, to: [ms-restaurants, ms-glass-clay-and-ceramic-products], kind: enable, what: Natural gas for heat}
+- {from: ms-water-and-wastewater, to: [ms-soft-drinks-and-non-alcoholic, ms-semiconductors], kind: enable, what: Water supply and treatment}
+# ---- real estate
+- {from: ms-industrial-and-logistics-reits, to: [ms-e-commerce-and-direct-retail, ms-logistics-and-parcel-delivery, ms-food-distribution], kind: enable, what: Warehouses}
+- {from: ms-retail-reits, to: [ms-apparel-and-footwear-retail, ms-grocery-and-convenience-stores, ms-home-improvement-and-specialty, ms-restaurants], kind: enable, what: Store space}
+- {from: ms-office-and-life-science-reits, to: [ms-biotechnology, ms-consulting-and-government-services, ms-application-software], kind: enable, what: Offices and labs}
+- {from: ms-health-care-reits, to: [ms-hospitals-and-care-facilities, ms-physician-home-and-outpatient-care], kind: enable, what: Medical buildings and senior housing}
+- {from: ms-hotel-and-lodging-reits, to: ms-hotels-and-cruise-lines, what: Hotel buildings that the brands operate}
+- {from: ms-self-storage-and-specialty-reits, to: [ms-casinos-and-gaming, ms-advertising-and-marketing], kind: enable, what: Casino buildings and billboard sites}
+- {from: ms-diversified-reits, to: [ms-broadline-and-department-stores, ms-restaurants, ms-drug-stores-and-pharmacies], kind: enable, what: Net-leased property}
+- {from: ms-mortgage-reits, to: [ms-real-estate-operating-companies, ms-diversified-reits], kind: enable, what: Property finance}
+- {from: ms-real-estate-services-and-brokers, to: [ms-office-and-life-science-reits, ms-industrial-and-logistics-reits, ms-real-estate-operating-companies], kind: enable, what: Leasing and property management}
+- {from: ms-real-estate-services-and-brokers, to: ms-mortgage-finance, what: Home buyers who need a loan}
+ends:
+  Households: [ms-auto-dealers-and-services, ms-apparel-and-footwear-retail, ms-broadline-and-department-stores, ms-e-commerce-and-direct-retail, ms-home-improvement-and-specialty, ms-grocery-and-convenience-stores, ms-warehouse-clubs-and-mass-merchants, ms-drug-stores-and-pharmacies, ms-restaurants, ms-education-and-personal-services, ms-casinos-and-gaming, ms-leisure-and-live-entertainment, ms-wireless-carriers, ms-cable-fiber-and-wireline, ms-film-tv-and-streaming, ms-video-games-and-interactive, ms-movie-theaters-and-music, ms-online-marketplaces-and-gig, ms-regulated-electric-utilities, ms-multi-utilities, ms-gas-distribution, ms-water-and-wastewater, ms-residential-reits, ms-self-storage-and-specialty-reits, ms-real-estate-services-and-brokers, ms-consumer-lending-and-cards, ms-regional-and-community-banks, ms-life-and-health-insurance, ms-property-and-casualty-insurance, ms-homebuilders, ms-computers-phones-and-storage, ms-jewelry-watches-and-luxury, ms-solar-equipment-and-installers, ms-mortgage-finance]
+  Travelers: [ms-airlines, ms-hotels-and-cruise-lines, ms-travel-services]
+  Patients: [ms-hospitals-and-care-facilities, ms-physician-home-and-outpatient-care]
+  Governments: [ms-defense-systems-and-shipbuilding, ms-consulting-and-government-services, ms-space-and-satellites, ms-engineering-and-construction]
+  Businesses of all kinds: [ms-staffing-and-hr-services, ms-security-and-business-support, ms-it-consulting-and-outsourcing, ms-application-software, ms-infrastructure-and-security, ms-insurance-brokers, ms-commercial-finance-and-leasing, ms-large-diversified-banks, ms-data-processing-and-cloud-services, ms-diversified-financial-services, ms-real-estate-operating-companies, ms-advertising-and-marketing, ms-industrial-and-building, ms-waste-and-environmental-services, ms-logistics-and-parcel-delivery]
+  Savers and pension funds: [ms-asset-and-wealth-management]
+  Employers and members: [ms-managed-care-and-health-insurers]
+  Buyers abroad: [ms-lng-and-gas-export, ms-agricultural-products, ms-coal]
+  Investors and central banks: [ms-gold-silver-and-precious-metals]
