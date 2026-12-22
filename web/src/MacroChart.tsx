@@ -28,8 +28,12 @@ export default function TimeChart(p: {
   lines: Line[];
   show: (v: number) => string;
   recessions?: [string, string][];
+  /** what the shaded spans are, when not recessions */
+  shadeLabel?: string;
   /** fixed y range, e.g. -1..1 for correlations */
   y?: [number, number];
+  /** fixed first and last day, to line charts up under each other */
+  x?: [string, string];
   /** a horizontal reference line with its label */
   mark?: { value: number; label: string };
   monthly?: boolean;
@@ -46,7 +50,7 @@ export default function TimeChart(p: {
   const BOX: Box = { l: 52, r: W - 10, t: 10, b: H - 24 };
   if (all.length < 2) return <p className="note">Not enough history in this window for a chart.</p>;
   const ts = all.map((q) => Date.parse(q[0]));
-  const x: [number, number] = [ts.reduce((a, b) => Math.min(a, b)), ts.reduce((a, b) => Math.max(a, b))];
+  const x: [number, number] = p.x ? [Date.parse(p.x[0]), Date.parse(p.x[1])] : [ts.reduce((a, b) => Math.min(a, b)), ts.reduce((a, b) => Math.max(a, b))];
   const ys = all.map((q) => q[1]).concat(p.mark ? [p.mark.value] : []);
   const lo = ys.reduce((a, b) => Math.min(a, b));
   const hi = ys.reduce((a, b) => Math.max(a, b));
@@ -91,7 +95,7 @@ export default function TimeChart(p: {
             const x1 = Math.min(BOX.r, sx(Date.parse(b) + 30 * 864e5));
             return x1 > x0 ? (
               <rect key={a} x={x0} y={BOX.t} width={x1 - x0} height={BOX.b - BOX.t} className="mx-rec">
-                <title>NBER recession</title>
+                <title>{p.shadeLabel ?? "NBER recession"}</title>
               </rect>
             ) : null;
           })}

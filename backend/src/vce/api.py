@@ -25,6 +25,7 @@ from . import (
     scenario,
     screen,
     shock,
+    signals,
     valuation,
 )
 
@@ -100,6 +101,11 @@ def create_app(
     @app.get("/api/chains/{chain_id}/shock")
     def chain_shock(chain_id: str):
         return guard(shock.base, chain_id, shocks)
+
+    # which segments (scope: a chain id) or named customers (scope: customers) tend to move before the next
+    @app.get("/api/signals/{scope}")
+    def early_signals(scope: str):
+        return guard(signals.view, scope)
 
     @app.get("/api/links/{link_id}")
     def link(link_id: str, pure: float = Pure, sig: float = Sig):
