@@ -25,6 +25,7 @@ from . import (
     scenario,
     screen,
     shock,
+    signals,
     valuation,
 )
 
@@ -112,6 +113,7 @@ def build(
             "models": models,
             "profits": {cid: profit.pools(con, cid, ctx) for cid in models},
             "shocks": {cid: shock.base(con, cid, shocks, ctx) for cid in models},
+            "signals": {k: signals.view(con, k) for k in (*models, signals.CUSTOMERS)},
             "links": links,
             "histories": histories,
             "companies": companies,
@@ -138,6 +140,7 @@ SPLIT: dict[str, tuple[tuple[str, ...], int]] = {
     "q": (("company_quarters", "company_closes"), 64),
     "t": (("link_quarters", "link_closes"), 32),
     "p": (("profits", "shocks"), 16),
+    "e": (("signals",), 16),
     "m": (("macro",), 16),
     "s": (("macro_sectors",), 1),
     "h": (("health",), 1),

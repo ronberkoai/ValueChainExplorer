@@ -157,6 +157,27 @@ slider; several can be combined, and any segment can be given a change of its ow
 - **API**: `GET /api/chains/{id}/shock` gives the segments, estimated amounts and events (`shock.py`); the browser spreads the shock
   (`web/src/shock.ts`), so a static snapshot works the same way.
 
+## Early signals
+
+`/chain/ai/signals` tests whether one side of a link tends to move before the other, and shows how much of that is luck. `vce signals`
+computes it from the stored quarters (about a minute; run it after `vce ingest` or `vce quarters`; the page says when it is out of date).
+
+- **What is tested**: every link between segments, at each resolution, and every customer named in an annual report (`&v=customers`), with four signals
+  fixed in advance: the seller's sales, and the buyer's sales, capital spending and inventory (stock growing faster than sales, which
+  should come before *slower* sales at the supplier). The follower is always the other side's revenue growth, 1 to 4 quarters later. Filings carry no
+  usable order figures; the buyer's capital spending is the nearest thing.
+- **What counts as a lead**: only what the follower's own last two quarters and the whole market's growth don't already say. Segments are medians of at
+  least 5 companies, without those on both sides, with 8 years of quarters in common. Quarters from 2020Q1 to 2022Q2 are left out.
+- **Luck**: the p-value comes from simulated histories with the same persistence and shared shocks but no lead, and allows for picking the best of four
+  lags. *Holds up* means a false discovery rate under 10% over all tests, the same direction in both halves of the history, and better
+  forecasts made with the data of the time. *Could be luck* means p < 5% and both of those.
+- **Do links matter?** Pairs with no link go through the same tests. In December 2026, 5.7% of tests on segment links passed and
+  5.9% on unlinked pairs, so supply links said nothing of their own; one of 1,715 held up (logistics before staffing). For named
+  customers it was 6.1% against 3.8%, not a clear gap.
+- **Head start**: the days between the leader's report and the follower's, from the filing dates.
+- **Limits**: today's companies only; the small chains mostly have too few companies per segment; a pattern is not a cause.
+- **API**: `GET /api/signals/{chain id or "customers"}`; the wording and the comparison are in `web/src/signals.ts`.
+
 ## Macro
 
 `/macro` has two views. The **dashboard** opens with ten plain readings (curve, inflation against target, real policy

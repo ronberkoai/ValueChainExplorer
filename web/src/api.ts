@@ -3,6 +3,7 @@ import { revalue, type ValuationBase } from "./engine";
 import type { HealthReport } from "./health";
 import type { ScenarioTable } from "./scenario";
 import type { Pools } from "./profit";
+import type { Signals } from "./signals";
 import type { ScreenTable } from "./screen";
 import type { ShockBase } from "./shock";
 import * as stat from "./static";
@@ -453,6 +454,7 @@ const live = {
   model: (id: string, r: Rules) => get<Model>(`/api/chains/${enc(id)}?${rulesQuery(r)}`),
   profit: (id: string) => get<Pools>(`/api/chains/${enc(id)}/profit`),
   shock: (id: string) => get<ShockBase>(`/api/chains/${enc(id)}/shock`),
+  signals: (scope: string) => get<Signals>(`/api/signals/${enc(scope)}`),
   link: (id: string, r: Rules) => get<LinkView>(`/api/links/${enc(id)}?${rulesQuery(r)}`),
   linkHistory: (id: string, r: Rules) => get<LinkHistory>(`/api/links/${enc(id)}/history?${rulesQuery(r)}`),
   linkQuarters: (id: string, r: Rules) => get<LinkQuarters>(`/api/links/${enc(id)}/quarters?${rulesQuery(r)}`),
@@ -488,6 +490,11 @@ const fromSnapshot: typeof live = {
     stat.part<ShockBase>("shocks", id).then((b) => {
       if (!b) throw new Error("This snapshot was made before the shock simulator existed");
       return b;
+    }),
+  signals: (scope) =>
+    stat.part<Signals>("signals", scope).then((s) => {
+      if (!s) throw new Error("This snapshot was made before early signals existed");
+      return s;
     }),
   link: (id) => stat.part<LinkView>("links", id).then(found),
   linkHistory: (id) => stat.part<LinkHistory>("histories", id).then(found),

@@ -5,6 +5,7 @@
 //   /chain/:chainId/network?link=&to=&show=&bn= who supplies whom, the routes between two segments, bottlenecks marked (bn=1)
 //   /chain/:chainId/profit?link=&v=   profit pool by segment; v=bottlenecks&n=&gap= for the bottleneck map
 //   /chain/:chainId/shock?e=&x=&link=&n= what an event does along the chain (shock.ts has the other settings)
+//   /chain/:chainId/signals?level=&pick=   which segments move first; v=customers for customers named in filings
 //   /chain/:chainId/tree      full tree
 //   /company/:ticker?tab=     company page; tab=valuation&price=&o=&ind=&leases=&mc= for a valuation
 //   /screener?in=&f=&sort=    every company filtered by segment and figures
@@ -141,7 +142,7 @@ export default function ShellLayout() {
 
   const levels = chains.data?.find((c) => c.id === chainId)?.levels ?? [1, 2, 3];
   const path = location.pathname;
-  const view: View | null = path === "/" || path.startsWith("/map/") ? "map" : path.endsWith("/tree") ? "tree" : path.endsWith("/network") ? "network" : path.endsWith("/profit") ? "profit" : path.endsWith("/shock") ? "shock" : path.startsWith("/chain/") ? "chain" : null;
+  const view: View | null = path === "/" || path.startsWith("/map/") ? "map" : path.endsWith("/tree") ? "tree" : path.endsWith("/network") ? "network" : path.endsWith("/profit") ? "profit" : path.endsWith("/shock") ? "shock" : path.endsWith("/signals") ? "signals" : path.startsWith("/chain/") ? "chain" : null;
   const viewUrl = (v: View, id: string) => (v === "map" ? `/map/${id}` : v === "chain" ? `/chain/${id}` : `/chain/${id}/${v}`);
   // recent pages, newest first, shown in the search box before typing; the current page is left out
   const recent = trail
@@ -170,7 +171,7 @@ export default function ShellLayout() {
           view={view}
           onView={(v) => navigate(viewUrl(v, chainId))}
           levels={levels}
-          level={view === "chain" || view === "network" || view === "profit" || view === "shock" ? (levelControl?.level ?? null) : null}
+          level={view === "chain" || view === "network" || view === "profit" || view === "shock" || view === "signals" ? (levelControl?.level ?? null) : null}
           onLevel={levelControl?.onLevel}
           rules={rules}
           onRules={setRules}
