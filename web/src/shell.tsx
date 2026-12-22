@@ -6,6 +6,7 @@
 //   /chain/:chainId/tree      full tree
 //   /company/:ticker?tab=     company page; tab=valuation&price=&o=&ind=&leases=&mc= for a valuation
 //   /saved                    valuations saved in this browser
+//   /health?show=&new=&q=     data check: missing, out-of-date or implausible figures
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { api, type Rules } from "./api";

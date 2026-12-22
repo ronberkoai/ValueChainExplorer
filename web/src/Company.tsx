@@ -2,6 +2,7 @@
 // inputs live in the URL, so a valuation can be bookmarked, shared or saved.
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, rulesQuery, type CompanyView, type MetricDef, type Value } from "./api";
+import { latestClose, valuationClose } from "./close";
 import { ExposureTag, MetricCell, Spark } from "./components";
 import { fiscalYear, fmt, LTM_SOURCE, pct, periodLabel, usd } from "./format";
 import { chainUrl, usePageLabel, useShell } from "./shell";
@@ -24,14 +25,6 @@ export const companyUrl = (ticker: string, tab?: Tab) => `/company/${encodeURICo
 const HEAD_METRICS = ["revenue_growth", "gross_margin", "operating_margin", "roic", "fcf_margin"];
 /** Market values (backend market.py): from end-of-day closes and the 10-K figures, shown in their own panel. */
 export const MARKET_KEYS = ["market_cap", "enterprise_value", "net_debt", "ev_revenue", "ev_ebitda", "ev_ebit", "pe", "pb"];
-
-/** The latest stored close, if prices were loaded; US-dollar filers only (an ADR's price is per ADR, not per share). */
-export function latestClose(c: CompanyView): { price: number; day: string } | null {
-  if (!c.history.market_cap?.length) return null; // market values exist for US-dollar filers only
-  const h = c.history.price;
-  const last = h?.[h.length - 1];
-  return last?.value != null ? { price: last.value, day: last.period } : null;
-}
 
 export default function Company() {
   const { ticker = "" } = useParams();
@@ -129,7 +122,7 @@ export default function Company() {
         {tab === "overview" && <Overview c={c} defs={defs.data} onTab={setTab} />}
         {tab === "chain" && <ChainTab c={c} />}
         {tab === "financials" && <Financials c={c} byKey={byKey} />}
-        {tab === "valuation" && <Valuation ticker={c.ticker} close={latestClose(c)} />}
+        {tab === "valuation" && <Valuation ticker={c.ticker} close={valuationClose(c)} />}
         {tab === "peers" && <Peers c={c} defs={defs.data} />}
       </section>
     </>
@@ -233,8 +226,8 @@ function MarketValues({ c, defs }: { c: CompanyView; defs: MetricDef[] }) {
       <h2>Market values</h2>
       <p className="sub">
         {close
-          ? `From the ${close.day} close of ${perShare(close.price, "USD")} and the latest 10-K; earlier columns use the close nearest each fiscal year-end.`
-          : "Net debt from the 10-K. Load share prices (vce prices) for market cap, EV and multiples."}
+          ? `From the ${close.day} close of ${perShare(close.price, "USD")} and the latest filings; earlier columns use the close nearest each fiscal year-end.`
+          : "Net debt from the annual report. Load share prices (vce prices) for market cap, EV and multiples."}
       </p>
       <div className="scroll">
         <table className="fin">

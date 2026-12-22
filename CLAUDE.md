@@ -7,7 +7,7 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 - Backend (from `backend/`): `uv sync` · tests `uv run pytest -q` · lint `uv run ruff check . && uv run ruff format .`
 - Data: `uv run vce load` (chain YAML + sample values) · `SEC_USER_AGENT="Name you@domain" uv run vce ingest` (then
   `vce segments`) · `uv run vce damodaran` (Damodaran datasets for valuations) ·
-  `MASSIVE_API_KEY=... uv run vce prices` (closes, market cap, EV, multiples)
+  `MASSIVE_API_KEY=... uv run vce prices` (closes, splits, market cap, EV, multiples) · `uv run vce check` (data check)
 - Serve: `uv run vce serve` (API on :8000, plus `web/dist` when built)
 - Web (from `web/`): `npm install` · dev `npm run dev` (proxies /api to :8000) · `npm test` · `npm run typecheck`
 
@@ -18,10 +18,15 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
   a revenue `share`, and `members` when the share comes from reported segment revenue; `others` = leaders without SEC filings). `backend/data/fx.yaml` - FX rates.
 - `backend/data/flows/<chain>.yaml` - who supplies whom between leaf segments (optional mediators, supporting inputs, end
   customers), loaded by `flows.py`. A new or renamed leaf needs flows too (a test checks every leaf is connected).
+- `backend/data/corrections.yaml` (`corrections.py`) - values no filing gives in a usable form (ADS ratios, share counts),
+  each with a reason and source, and data-check findings that were `reviewed`.
 - `backend/src/vce/metrics.py` - metric registry and XBRL calculators. New data point = new `Metric` entry.
 - `backend/src/vce/db.py` - SQLite schema; values are rows in `observation`, never new columns.
 - `backend/src/vce/queries.py` - read side: revenue pools, core companies (`Rules`), medians, search.
 - `backend/src/vce/ingest.py` - SEC ingest through finkit, and the sample-data loader.
+- `backend/src/vce/filings.py` - one company's filed facts, corrected (currency, scale, corrections.yaml) with its share
+  count; the only place that decides shares and ADS ratios.
+- `backend/src/vce/health.py` - the data check run after each load; `web/src/DataHealth.tsx` shows it.
 - `backend/src/vce/valuation.py` - company valuation: stores base-year `fin_*` financials at ingest, runs QuickVal's
   DCF and Monte Carlo through `finkit.valuation` / `finkit.montecarlo`. Valuation logic changes go in finkit, then
   in `web/src/engine.ts` (the browser copy static snapshots use) with `tests/engine_cases.py` regenerated.

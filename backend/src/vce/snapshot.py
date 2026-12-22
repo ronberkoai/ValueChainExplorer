@@ -12,7 +12,7 @@ import math
 import sqlite3
 from typing import Any
 
-from . import metrics, queries, valuation
+from . import health, metrics, queries, valuation
 
 
 def _internal(key: str) -> bool:
@@ -86,6 +86,7 @@ def build(con: sqlite3.Connection, market: valuation.Market | None = None) -> di
             "metrics": queries.metric_defs(con),
             "chains": chains,
             "status": queries.status(con),
+            "health": {"report": health.latest(con)},
             "models": models,
             "links": links,
             "histories": histories,
@@ -104,6 +105,7 @@ SPLIT: dict[str, tuple[tuple[str, ...], int]] = {
     "c": (("companies", "valuation_bases"), 64),
     "l": (("links", "histories"), 64),
     "m": (("macro", "macro_sectors"), 1),
+    "h": (("health",), 1),
 }
 PER_COMPANY = SPLIT["c"][0]
 
