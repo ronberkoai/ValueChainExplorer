@@ -6,7 +6,7 @@
 //   spending  a buyer that cuts its budget does the same to them, with its own sales unchanged (upstream)
 //   price     a dearer input raises the buyer's costs; it passes part on in its own prices (downstream)
 //   shortage  a buyer that can't get an input makes less, as far as stocks and substitutes don't cover it (downstream)
-import type { AlignedSeries, FiledLink, MacroAligned, ModelLink } from "./api";
+import type { AlignedSeries, FiledLink, MacroAligned, MacroUnit, ModelLink } from "./api";
 import { changes, fit, isClear, relative } from "./correlate";
 import { ancestorAt } from "./flows";
 
@@ -161,10 +161,12 @@ export function run(b: ShockBase, hits: Hit[], set: Settings = SETTINGS, maxStep
 }
 
 export const salesOf = (s: Pick<State, "volume" | "price">) => (1 + s.volume) * (1 + s.price) - 1;
+/** The most that costs follow sales, per dollar of sales. Without it a company with heavy losses would gain by selling less. */
+const FOLLOW = 0.9;
 /** Operating profit after the shock, as a share of revenue before it. */
 export function profitAfter(margin: number, s: Pick<State, "volume" | "price" | "cost">, fixed: number): number {
-  const costs = (1 - margin) * (fixed + (1 - fixed) * (1 + s.volume)) + s.cost * (1 + s.volume);
-  return (1 + s.volume) * (1 + s.price) - costs;
+  const saved = Math.min(FOLLOW, (1 - margin) * (1 - fixed)) * s.volume;
+  return (1 + s.volume) * (1 + s.price) - (1 - margin) - saved - s.cost * (1 + s.volume);
 }
 
 // ---- at the page's resolution
@@ -330,7 +332,7 @@ export function companyEffects(b: ShockBase, r: Run, set: Settings, filed: Filed
 
 export type Evidence = {
   label: string;
-  unit: string;
+  unit: MacroUnit;
   now: number;
   then: number;
   period: string;

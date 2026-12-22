@@ -10,8 +10,10 @@ import MarketMap from "./MarketMap";
 import Network from "./Network";
 import Profit from "./Profit";
 import Saved from "./Saved";
+import Scenarios from "./Scenarios";
 import Screener from "./Screener";
 import ShellLayout from "./shell";
+import Shock from "./Shock";
 import { STATIC } from "./static";
 import Tree from "./Tree";
 
@@ -29,10 +31,12 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/chain/:chainId" element={<Explorer />} />
           <Route path="/chain/:chainId/network" element={<Network />} />
           <Route path="/chain/:chainId/profit" element={<Profit />} />
+          <Route path="/chain/:chainId/shock" element={<Shock />} />
           <Route path="/chain/:chainId/tree" element={<Tree />} />
           <Route path="/company/:ticker" element={<Company />} />
           <Route path="/screener" element={<Screener />} />
           <Route path="/compare" element={<Compare />} />
+          <Route path="/scenarios" element={<Scenarios />} />
           <Route path="/macro" element={<Macro />} />
           <Route path="/saved" element={<Saved />} />
           <Route path="/health" element={<DataHealth />} />

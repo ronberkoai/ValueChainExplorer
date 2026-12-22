@@ -84,6 +84,31 @@ the filed names are.
 - **API**: `GET /api/screener` is one table of every company; the browser does the rest (`web/src/screen.ts`), so a static
   snapshot screens the same way.
 
+## Scenarios
+
+`/scenarios` values a whole segment, or ranks every segment of a chain, under a shift in rates, equity risk premium, credit
+spreads, growth, long-run margin, revenue per dollar invested and tax. Seven ready-made scenarios (rates up a point, recession,
+margin squeeze...) sit next to the sliders. The page is its URL (`?in=ms-semiconductors&s=rates:1,margin:-2`), so a link shares it.
+
+- **Two starting points**: *today's prices* (default) first sets each company's growth so that the model gives exactly its
+  market cap, then applies the scenario, so the result reads as an effect on today's price. Where no growth between -10%
+  and 60% a year does, it sets the margin, or both. *Model defaults* (`&from=model`) starts from the Valuation tab's inputs and
+  shows the gap to the price.
+- **What prices imply**: the even revenue growth over five years (the same points added to every company), or the long-run
+  margin, that makes value equal price. A company's Valuation tab shows both for that company.
+- **Rates**: a rise is a rise in real rates, so long-run growth stays; `follow` moves it with rates (inflation). A fall always
+  lowers it, because it can't exceed the risk-free rate.
+- **Totals** add each company's market cap and value times the share of its revenue in the segment, in US dollars; equity
+  below zero counts as zero. Left out, and listed with the reason: financials, companies without a recent price, usable
+  figures or figures from the last 18 months, those the data check doubts, and those whose price nothing explains.
+- **Limits**: default inputs are mechanical, so one company near a cyclical peak can carry a segment's total in *model
+  defaults*. The model fits utilities, property companies and thin-margin businesses poorly; the page says so where growth can't
+  explain the prices.
+- **How it runs**: `GET /api/scenarios` is one table of every company's default inputs (`scenario.py`; the first call takes
+  about ten seconds, later ones are cached until the data changes). The browser does the rest (`web/src/scenario.ts`,
+  `engine.ts`), so a static snapshot works the same way. A company's link opens its Valuation tab with the scenario's
+  inputs, and gives the same value there.
+
 ## Profit pool and bottlenecks
 
 `/chain/ai/profit` shows who earns a chain's profit, at any resolution (`&v=bottlenecks` for the second view).
@@ -104,6 +129,33 @@ the filed names are.
   lasting position from a good year, and how many segments buy from it. The network view marks them too (`/network?bn=1`).
 - **Whole market**: a company counts wholly in one segment there; where another chain splits it, the page says how.
 - **API**: `GET /api/chains/{id}/profit`; the browser does the shares and the bottleneck rule (`web/src/profit.ts`).
+
+## Shocks
+
+`/chain/market/shock` picks an event and shows which segments and companies up and down the chain feel it. Twenty events are
+ready-made (oil, gas, metals, AI investment, advanced chip supply, tariffs, interest rates, consumer spending...), each with a size
+slider; several can be combined, and any segment can be given a change of its own. The page is its URL
+(`?e=aispend:-0.3,rates:0.01&x=mi-semiconductors:demand:-0.1`), so a link shares it.
+
+- **How it spreads**: a segment that sells less buys less from its suppliers; a dearer product raises its buyers' costs, who pass
+  part of that on; a missing input holds its buyers back, except for what stocks and substitutes cover. Each effect is handed on along the
+  chain's flows until it fades out. The step buttons show it after one, two or three steps.
+- **What it shows**: the change in sales, operating margin and yearly operating profit, at any resolution. Picking a segment lists where its
+  change comes from and its companies; *Value it under this shock* opens it on the Scenarios page with the change filled in.
+- **How much a segment buys from another** is an estimate, because the flows say who supplies whom but not how much: 60% of
+  a segment's cost of revenue and capital spending goes to its drawn suppliers, split by their size. Well-known shares
+  (`inputs` in `backend/data/shocks.yaml`) and customers named in annual reports replace the estimate where there are any, and nobody sells
+  more than its revenue. A company with a named customer follows that customer's change for that share of its sales.
+- **Settings** (under *Assumptions*): how much of a cost change is passed on in prices (60%), how much of the costs stays when sales change
+  (30%), and how much of a missing input is covered (50%). Refiners, utilities, retailers and airlines have their own pass-through.
+- **What history says**: for oil, gas, copper, rates and housing, how often a move that large happened within a year, and what sector share
+  prices did with it on average over ten years. It is a check on the direction.
+- **Limits**: read it as which way and roughly how much, for one year at today's figures. Hedges, contracts, prices that rise in a
+  shortage, currencies, interest bills and policy responses are not in it. A company takes its segments' average change at its own margin.
+- **Adding an event**: an entry in `backend/data/shocks.yaml`, whose header explains the fields. Every hit names a leaf segment, and a
+  test checks them all.
+- **API**: `GET /api/chains/{id}/shock` gives the segments, estimated amounts and events (`shock.py`); the browser spreads the shock
+  (`web/src/shock.ts`), so a static snapshot works the same way.
 
 ## Macro
 

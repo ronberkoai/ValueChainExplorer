@@ -13,7 +13,7 @@ import math
 import sqlite3
 from typing import Any
 
-from . import config, health, macro, metrics, profit, queries, screen, shock, valuation
+from . import config, health, macro, metrics, profit, queries, scenario, screen, shock, valuation
 
 MACRO_WINDOWS = (6, 12, 24, 60, 120, 300)
 
@@ -95,6 +95,7 @@ def build(
             "status": queries.status(con),
             "health": {"report": health.latest(con)},
             "screener": {"table": screen.table(con, ctx)},
+            "scenarios": {"table": scenario.table(con, market, live)} if market is not None else {},
             "models": models,
             "profits": {cid: profit.pools(con, cid, ctx) for cid in models},
             "shocks": {cid: shock.base(con, cid, shocks, ctx) for cid in models},
@@ -121,6 +122,7 @@ SPLIT: dict[str, tuple[tuple[str, ...], int]] = {
     "s": (("macro_sectors",), 1),
     "h": (("health",), 1),
     "x": (("screener",), 1),
+    "v": (("scenarios",), 1),
 }
 PER_COMPANY = SPLIT["c"][0]
 

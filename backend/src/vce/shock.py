@@ -6,7 +6,8 @@ The browser spreads a shock over this (web/src/shock.ts), so any size or mix of 
 - A segment's purchases are its companies' cost of revenue plus capital spending, by their latest figures. COVERED of that
   is taken to come from the suppliers drawn in the chain; the rest is labour and everything not drawn.
 - They are split over its suppliers by the suppliers' size. A supporting input (kind enable) counts ENABLE as much, and the
-  part of a flow that goes through optional mediators HALF; one product takes at most LARGEST. Well-known shares in data/shocks.yaml (`inputs`) come first.
+  part of a flow that goes through optional mediators HALF; one product takes at most LARGEST. Well-known shares in data/shocks.yaml (`inputs`) come first, but leave the others
+  LEFT of the total.
 - A customer that a company names in its annual report sets a floor: that amount is known.
 - No seller sells more than its own revenue: at least OUTSIDE goes to buyers not drawn (END when the flow file lists end
   customers for it, everything when it has no buyers).
@@ -35,6 +36,7 @@ OUTSIDE = 0.1
 END = 0.3
 OVERHEAD = 0.6  # purchases as a part of all operating costs, for companies that report no cost of revenue
 MAX_SHARE = 0.95  # of a buyer's revenue spent on what it buys
+USED = ("revenue", "operating_margin", "gross_margin", "capex_pct_revenue")
 
 
 class ShockError(ValueError):
@@ -236,8 +238,11 @@ def amounts(
             direct = (a, b, f["what"])
             known[direct] = known.get(direct, 0.0) + usd * (1 - HALF if f["via"] else 1)
             for v in f["via"]:
-                leg = (v, b, f["what"])
-                known[leg] = known.get(leg, 0.0) + usd * HALF / len(f["via"])
+                through = usd * HALF / len(f["via"])
+                known[(v, b, f["what"])] = known.get((v, b, f["what"]), 0.0) + through
+                # the mediator bought it from this seller first
+                bought = through * min(1.0, size[v]["cost"])
+                known[(a, v, f["what"])] = known.get((a, v, f["what"]), 0.0) + bought
     out: dict[tuple[str, str, str], dict[str, Any]] = {}
     for b in size:
         mine = {k: v for k, v in legs.items() if k[1] == b}
@@ -334,5 +339,5 @@ def base(con: sqlite3.Connection, chain_id: str, shocks: Shocks, ctx: dict[str, 
         "trade": trade,
         "companies": companies,
         "events": events,
-        "sample": any(data.values.get(t, {}).get("revenue", {}).get("source") == "sample" for t in placed),
+        "sample": any(data.values.get(t, {}).get(k, {}).get("source") == "sample" for t in placed for k in USED),
     }
