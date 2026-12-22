@@ -1,7 +1,7 @@
 /* VOICE work: an analyst's product, dense and exact
    IDEA an engineering datasheet for the economy: a market map up top, then a rail of segments
    COLOUR teal #00918e is the brand and every action; black, white and greys carry structure. Each added colour has
-     one job: --pos gains/upside (teal family, with a ▲), --neg losses/downside, --warn estimates/sample/stale,
+     one job: --pos gains/upside (teal family, with a ▲), --neg losses/downside, --warn estimates/sample/stale and the ring of a bottleneck,
      --ref medians/benchmarks/reference lines. --c1..--c8 label categories (pillars, sectors) and never fill data.
    TYPE Space Grotesk for names and figures, Inter for text
    LAYOUT black header (sections, search), white context bar (chain, view, resolution), then the page */
@@ -808,3 +808,66 @@ a.chip{color:inherit;text-decoration:none}a.chip:hover{border-color:var(--co2)}
 .vimp small{color:var(--mute);font-size:13px}
 .sn td .nm{display:inline-block;max-width:15em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 @media(max-width:600px){.sn td .nm{display:none}}
+
+/* ---- profit pool and bottlenecks */
+.pftabs{margin-left:auto;order:2}
+.head .pftabs~p{order:3;flex-basis:100%}
+.mekko{margin:0 0 18px}
+.mekko figcaption{font-size:13.5px;margin-bottom:22px}
+.mk{position:relative;height:320px}
+.mkt{position:absolute;left:44px;right:0;border-top:1px solid var(--line)}
+.mkt.zero{border-color:var(--mute);z-index:1}
+.mkt span{position:absolute;right:100%;margin-right:6px;transform:translateY(-50%);font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.mkin{position:absolute;inset:0 0 0 44px}
+.mkc{position:absolute;top:0;bottom:0;border:0;background:none;padding:0}
+.mkc i{position:absolute;left:0;right:0;margin-right:min(2px,25%);background:color-mix(in srgb,var(--co2) 55%,var(--card));border-radius:3px 3px 0 0}
+.mkc i.n{background:color-mix(in srgb,var(--neg) 60%,var(--card));border-radius:0 0 3px 3px}
+.mkc:hover i{filter:brightness(1.08)}
+.mkc.on i{background:var(--co)}
+.mkc.on i.n{background:var(--neg)}
+.mkc em{position:absolute;left:0;right:0;margin-right:min(2px,25%);bottom:-8px;height:4px}
+.mkc:focus-visible{outline:none}
+.mkc:focus-visible i{outline:2px solid var(--ink)}
+.mkc span{position:absolute;left:0;right:4px;padding-bottom:4px;text-align:left;font-size:12px;color:var(--mute);line-height:1.25;overflow:hidden;pointer-events:none}
+.mkc span b{display:block;color:var(--ink);font:600 12.5px/1.2 "Space Grotesk",sans-serif}
+.mktip.l{transform:translate(0,calc(-100% - 14px))}.mktip.r{transform:translate(-100%,calc(-100% - 14px))}
+.mekko .mlegend{margin-top:18px}
+.pftable .pfname{white-space:normal;min-width:11em}
+.pftable .pfper{text-align:center}
+.minib{display:inline-block;vertical-align:middle}
+.minib rect{fill:var(--co2)}.minib rect.n{fill:var(--neg)}.minib rect.part{opacity:.35}
+.pftable th.pfsh{text-align:left}
+.shift{display:grid;grid-template-columns:minmax(70px,1fr) 3em;gap:12px;align-items:center;min-width:130px}
+.shl{position:relative;height:14px;margin:0 6px}
+.shl::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:var(--line)}
+.shl i{position:absolute}
+.shl .ln{top:5px;height:3px;background:color-mix(in srgb,var(--co2) 45%,transparent)}
+.shl .was,.shl .now{top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--co2)}
+.shl .was{background:var(--card);border:2px solid var(--co2)}
+.pfyears>div,.pfcos a{display:grid;grid-template-columns:5.6em minmax(0,1fr) 4.6em 3.6em;gap:8px;align-items:center;font-size:13px;padding:3px 0;color:inherit;text-decoration:none}
+.pfcos a{font-weight:500;border-radius:6px}
+.pfcos a:hover span:first-child{color:var(--co2);text-decoration:underline}
+.pfyears .num,.pfyears .muted,.pfcos .num,.pfcos .muted{text-align:right;white-space:nowrap}
+.pfyears .part{opacity:.5}
+.pfyears .rb,.pfcos .rb{height:8px;display:block}
+.pfyears .rb i,.pfcos .rb i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--co2)}
+.pfyears .rb i.n,.pfcos .rb i.n{background:var(--neg)}
+.pfcols .golinks{margin-top:14px}
+.pfrule{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:13.5px;color:var(--mute);margin-bottom:14px}
+.pfrule label{display:flex;gap:8px;align-items:center}
+.pfrule select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+.pfrule .chip{color:var(--co2);text-decoration:none}
+.power .scatw{min-width:900px}
+.power .zone{fill:var(--tint)}
+.power .atitle{paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.power .plab2{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+.bns{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:16px}
+.bn.on{border-color:var(--co)}
+.bn h2{font-size:18px}
+.bn p{margin:0 0 8px;font-size:14px}
+.bn p a{color:var(--co2);font-weight:600;text-decoration:none}
+.bn .golinks{margin:0}
+.hx.net.bn polygon{stroke:var(--warn);stroke-width:5}
+.mlegend a{color:var(--co2)}
+.sw.bn{background:none;border:3px solid var(--warn)}
+@media(max-width:600px){.mk{height:260px}.mkc:not(.wide) span{display:none}.pftable .pfper{display:none}.pftabs{margin-left:0}}

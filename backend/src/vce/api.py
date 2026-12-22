@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import config, db, health, macro, queries, scenario, screen, valuation
+from . import config, db, health, macro, profit, queries, scenario, screen, valuation
 
 
 class Spec(BaseModel):
@@ -76,6 +76,11 @@ def create_app(
     @app.get("/api/chains/{chain_id}")
     def chain(chain_id: str, pure: float = Pure, sig: float = Sig):
         return guard(queries.chain_model, chain_id, rules(pure, sig))
+
+    # who earns the profit along the chain, by period, and how concentrated each segment is
+    @app.get("/api/chains/{chain_id}/profit")
+    def chain_profit(chain_id: str):
+        return guard(profit.pools, chain_id)
 
     @app.get("/api/links/{link_id}")
     def link(link_id: str, pure: float = Pure, sig: float = Sig):

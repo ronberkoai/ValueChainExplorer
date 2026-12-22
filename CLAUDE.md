@@ -40,6 +40,8 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
   A new visible metric with a median shows up in both by itself; put it in a group in `screen.ts` (`GROUPS`).
 - `backend/src/vce/scenario.py` - every company's default valuation inputs in one table (`/api/scenarios`), from `valuation.start`, and who is
   left out. `web/src/scenario.ts` has the logic (shifts, presets, calibration to today's price, implied growth and margin), `Scenarios.tsx` the page.
+- `backend/src/vce/profit.py` - profit pool of every segment by period, with concentration (`/api/chains/{id}/profit`). `web/src/profit.ts` has the
+  shares and the bottleneck rule, `Profit.tsx` the page; `Network.tsx` marks bottlenecks with `bn=1`.
 - `backend/src/vce/macro.py` - macro series: fetch (FRED CSV, Damodaran ERP), `macro_observation` table, transformed and
   derived series (`Reader`), Macro page read side, the grid for correlations (`aligned`), live valuation inputs (10Y,
   monthly ERP, rating-bucket spread scaling). New series = a line in `backend/data/macro.yaml`.

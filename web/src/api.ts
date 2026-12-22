@@ -2,6 +2,7 @@
 import { revalue, type ValuationBase } from "./engine";
 import type { HealthReport } from "./health";
 import type { ScenarioTable } from "./scenario";
+import type { Pools } from "./profit";
 import type { ScreenTable } from "./screen";
 import * as stat from "./static";
 
@@ -412,6 +413,7 @@ const live = {
   metrics: () => get<MetricDef[]>("/api/metrics"),
   chains: () => get<ChainSummary[]>("/api/chains"),
   model: (id: string, r: Rules) => get<Model>(`/api/chains/${enc(id)}?${rulesQuery(r)}`),
+  profit: (id: string) => get<Pools>(`/api/chains/${enc(id)}/profit`),
   link: (id: string, r: Rules) => get<LinkView>(`/api/links/${enc(id)}?${rulesQuery(r)}`),
   linkHistory: (id: string, r: Rules) => get<LinkHistory>(`/api/links/${enc(id)}/history?${rulesQuery(r)}`),
   company: (t: string, r: Rules) => get<CompanyView>(`/api/companies/${enc(t)}?${rulesQuery(r)}`),
@@ -434,6 +436,11 @@ const fromSnapshot: typeof live = {
   metrics: () => stat.snapshot().then((s) => s.metrics),
   chains: () => stat.snapshot().then((s) => s.chains),
   model: (id) => stat.snapshot().then((s) => found(s.models[id])),
+  profit: (id) =>
+    stat.part<Pools>("profits", id).then((p) => {
+      if (!p) throw new Error("This snapshot was made before the profit pool existed");
+      return p;
+    }),
   link: (id) => stat.part<LinkView>("links", id).then(found),
   linkHistory: (id) => stat.part<LinkHistory>("histories", id).then(found),
   company: (t) => stat.part<CompanyView>("companies", t.toUpperCase()).then(found),
