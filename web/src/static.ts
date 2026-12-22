@@ -10,7 +10,8 @@ export type Snapshot = {
   metrics: MetricDef[];
   chains: ChainSummary[];
   status: Status;
-  models: Record<string, Model>;
+  /** by chain; in shards of its own in a split snapshot (allModels reads them all) */
+  models?: Record<string, Model>;
   links?: Record<string, LinkView>;
   histories?: Record<string, LinkHistory>;
   companies?: Record<string, CompanyView>;
@@ -62,6 +63,13 @@ export async function part<T>(key: string, id: string): Promise<T | undefined> {
   return (await p)[key]?.[id] as T | undefined;
 }
 
+/** Every chain's model, for search: a page itself loads only its own chain's. */
+export async function allModels(): Promise<Record<string, Model>> {
+  const s = await snapshot();
+  const got = await Promise.all(s.chains.map(async (c) => [c.id, await part<Model>("models", c.id)] as const));
+  return Object.fromEntries(got.filter((x): x is [string, Model] => !!x[1]));
+}
+
 /** True when a word of `text` starts with `q`, like the server's search. */
 export function words(text: string, q: string): boolean {
   const t = text.toLowerCase();
@@ -84,7 +92,7 @@ export function search(s: Snapshot, query: string, limit = 10): SearchHit[] {
     .slice(0, limit);
   if (q.length < 2) return cos;
   const segs: (SearchHit & { rank: number })[] = [];
-  for (const [chainId, m] of Object.entries(s.models)) {
+  for (const [chainId, m] of Object.entries(s.models ?? {})) {
     for (const l of m.links) {
       const base = { type: "segment" as const, link_id: l.id, chain_id: chainId, name: l.name };
       if (words(l.name, q)) segs.push({ ...base, match: "name", rank: 0 });

@@ -482,7 +482,7 @@ const found = <T>(v: T | undefined): T => {
 const fromSnapshot: typeof live = {
   metrics: () => stat.snapshot().then((s) => s.metrics),
   chains: () => stat.snapshot().then((s) => s.chains),
-  model: (id) => stat.snapshot().then((s) => found(s.models[id])),
+  model: (id) => stat.part<Model>("models", id).then(found),
   profit: (id) =>
     stat.part<Pools>("profits", id).then((p) => {
       if (!p) throw new Error("This snapshot was made before the profit pool existed");
@@ -505,7 +505,7 @@ const fromSnapshot: typeof live = {
   companyQuarters: (t) => stat.part<CompanyQuarters>("company_quarters", t.toUpperCase()).then(found),
   companyCloses: (t) => stat.part<CompanyCloses>("company_closes", t.toUpperCase()).then(found),
   company: (t) => stat.part<CompanyView>("companies", t.toUpperCase()).then(found),
-  search: (q) => stat.snapshot().then((s) => stat.search(s, q)),
+  search: async (q) => stat.search({ ...(await stat.snapshot()), models: await stat.allModels() }, q),
   status: () => stat.snapshot().then((s) => s.status),
   health: () => stat.part<HealthReport>("health", "report").then(found),
   screener: () =>

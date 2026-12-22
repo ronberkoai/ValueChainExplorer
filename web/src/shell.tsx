@@ -76,7 +76,7 @@ export default function ShellLayout() {
   const location = useLocation();
   const navType = useNavigationType();
   const chains = useData("chains", api.chains);
-  const chainId = location.pathname.match(/^\/(?:chain|map)\/([^/]+)/)?.[1] ?? chains.data?.[0]?.id ?? "ai";
+  const chainId = location.pathname.match(/^\/(?:chain|map)\/([^/]+)/)?.[1] ?? chains.data?.[0]?.id ?? "market";
 
   const [rules, setRulesState] = useState<Rules>(() => load(localStorage, RULES_KEY, DEFAULT_RULES));
   const setRules = useCallback((r: Rules) => {

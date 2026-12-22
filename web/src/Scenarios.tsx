@@ -326,9 +326,11 @@ function Share({ name, value, cap }: { name: string; value: number; cap: number 
   const [done, setDone] = useState<{ copied?: string; saved?: string }>({});
   return (
     <>
-      <button className="chip" onClick={() => navigator.clipboard?.writeText(window.location.href).then(() => setDone((d) => ({ ...d, copied: key })), () => undefined)}>
-        {done.copied === key ? "Link copied" : "Copy link"}
-      </button>
+      {!STATIC && ( // a shared snapshot runs in a frame, whose own address opens nothing
+        <button className="chip" onClick={() => navigator.clipboard?.writeText(window.location.href).then(() => setDone((d) => ({ ...d, copied: key })), () => undefined)}>
+          {done.copied === key ? "Link copied" : "Copy link"}
+        </button>
+      )}
       <button className="chip" onClick={() => {
         storeSaved(addSaved(loadSaved(), { kind: "segment", ticker: "", name, value, price: cap, currency: "USD", url: key, saved: new Date().toISOString() }));
         setDone((d) => ({ ...d, saved: key }));
@@ -462,9 +464,11 @@ function Companies({ rows, m, s, from, book, segment }: { rows: Row[]; m: Member
     <section className="panel">
       <div className="shead">
         <h3>Companies</h3>
-        <button className="chip" onClick={download}>
-          Download CSV
-        </button>
+        {!STATIC && (
+          <button className="chip" onClick={download}>
+            Download CSV
+          </button>
+        )}
       </div>
       <p className="sub">Amounts are each company's part in the segment. A name opens its valuation with this scenario's inputs.</p>
       <div className="scroll">

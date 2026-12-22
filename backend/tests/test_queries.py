@@ -185,10 +185,10 @@ def test_split_snapshot_shards_by_id(mini):
     s = snapshot.build(mini)
     files = snapshot.split(s)
     core = files["core.json"]
-    assert "links" not in core and "companies" not in core and core["models"] == s["models"]
+    assert "links" not in core and "companies" not in core and "models" not in core
     assert core["split"]["companies"] == {"group": "c", "shards": 64}
     # every entry sits in exactly the shard its id hashes to, and nothing is lost
-    for key in ("links", "companies"):
+    for key in ("models", "links", "companies"):
         group, n = core["split"][key]["group"], core["split"][key]["shards"]
         seen = {}
         for name, part in files.items():

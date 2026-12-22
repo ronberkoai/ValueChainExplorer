@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Model } from "./api";
-import { search, shard, words, type Snapshot } from "./static";
+import { allModels, search, shard, words, type Snapshot } from "./static";
 
 const snap = {
   company_index: [
@@ -36,5 +36,19 @@ describe("shards", () => {
     // the same values are asserted in backend/tests/test_queries.py
     expect(["NVDA", "MSFT", "a1", "mkt-semis"].map((k) => shard(k, 64))).toEqual([22, 51, 39, 49]);
     expect(shard("", 7)).toBe(0x811c9dc5 % 7);
+  });
+});
+
+describe("split snapshot", () => {
+  it("gathers every chain's model from its shards", async () => {
+    const n = (id: string) => `data/n${String(shard(id, 16)).padStart(2, "0")}.json`;
+    const files: Record<string, unknown> = {
+      "data/core.json": { chains: [{ id: "ai" }, { id: "market" }], split: { models: { group: "n", shards: 16 } } },
+      [n("ai")]: { models: { ai: { id: "ai" } } },
+      [n("market")]: { models: { market: { id: "market" } } },
+    };
+    vi.stubGlobal("fetch", async (path: string) => ({ ok: path in files, status: path in files ? 200 : 404, json: async () => files[path] }));
+    expect(await allModels()).toEqual({ ai: { id: "ai" }, market: { id: "market" } });
+    vi.unstubAllGlobals();
   });
 });
