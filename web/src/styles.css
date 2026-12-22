@@ -1,8 +1,8 @@
 /* VOICE work: an analyst's product, dense and exact
    IDEA an engineering datasheet for the economy: a market map up top, then a rail of segments
    COLOUR teal #00918e is the brand and every action; black, white and greys carry structure. Each added colour has
-     one job: --pos gains/upside (teal family, with a ▲), --neg losses/downside, --warn estimates/sample/stale,
-     --ref medians/benchmarks/reference lines and marked bottlenecks. --c1..--c8 label categories (pillars, sectors) and never fill data.
+     one job: --pos gains/upside (teal family, with a ▲), --neg losses/downside, --warn estimates/sample/stale and the ring of a bottleneck,
+     --ref medians/benchmarks/reference lines. --c1..--c8 label categories (pillars, sectors) and never fill data.
    TYPE Space Grotesk for names and figures, Inter for text
    LAYOUT black header (sections, search), white context bar (chain, view, resolution), then the page */
 :root{color-scheme:light dark;
@@ -825,7 +825,7 @@ a.chip{color:inherit;text-decoration:none}a.chip:hover{border-color:var(--co2)}
 .bn p{margin:0 0 8px;font-size:14px}
 .bn p a{color:var(--co2);font-weight:600;text-decoration:none}
 .bn .golinks{margin:0}
-.hx.net.bn polygon{stroke:var(--ref);stroke-width:5}
+.hx.net.bn polygon{stroke:var(--warn);stroke-width:5}
 .mlegend a{color:var(--co2)}
-.sw.bn{background:none;border:3px solid var(--ref)}
+.sw.bn{background:none;border:3px solid var(--warn)}
 @media(max-width:600px){.mk{height:260px}.mkc:not(.wide) span{display:none}.pftable .pfper{display:none}.pftabs{margin-left:0}}
