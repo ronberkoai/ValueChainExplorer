@@ -84,6 +84,31 @@ the filed names are.
 - **API**: `GET /api/screener` is one table of every company; the browser does the rest (`web/src/screen.ts`), so a static
   snapshot screens the same way.
 
+## Scenarios
+
+`/scenarios` values a whole segment, or ranks every segment of a chain, under a shift in rates, equity risk premium, credit
+spreads, growth, long-run margin, revenue per dollar invested and tax. Seven ready-made scenarios (rates up a point, recession,
+margin squeeze...) sit next to the sliders. The page is its URL (`?in=ms-semiconductors&s=rates:1,margin:-2`), so a link shares it.
+
+- **Two starting points**: *today's prices* (default) first sets each company's growth so that the model gives exactly its
+  market cap, then applies the scenario, so the result reads as an effect on today's price. Where no growth between -10%
+  and 60% a year does, it sets the margin, or both. *Model defaults* (`&from=model`) starts from the Valuation tab's inputs and
+  shows the gap to the price.
+- **What prices imply**: the even revenue growth over five years (the same points added to every company), or the long-run
+  margin, that makes value equal price. A company's Valuation tab shows both for that company.
+- **Rates**: a rise is a rise in real rates, so long-run growth stays; `follow` moves it with rates (inflation). A fall always
+  lowers it, because it can't exceed the risk-free rate.
+- **Totals** add each company's market cap and value times the share of its revenue in the segment, in US dollars; equity
+  below zero counts as zero. Left out, and listed with the reason: financials, companies without a recent price, usable
+  figures or figures from the last 18 months, those the data check doubts, and those whose price nothing explains.
+- **Limits**: default inputs are mechanical, so one company near a cyclical peak can carry a segment's total in *model
+  defaults*. The model fits utilities, property companies and thin-margin businesses poorly; the page says so where growth can't
+  explain the prices.
+- **How it runs**: `GET /api/scenarios` is one table of every company's default inputs (`scenario.py`; the first call takes
+  about ten seconds, later ones are cached until the data changes). The browser does the rest (`web/src/scenario.ts`,
+  `engine.ts`), so a static snapshot works the same way. A company's link opens its Valuation tab with the scenario's
+  inputs, and gives the same value there.
+
 ## Macro
 
 `/macro` has two views. The **dashboard** opens with ten plain readings (curve, inflation against target, real policy

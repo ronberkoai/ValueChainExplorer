@@ -53,6 +53,7 @@ export function TopBar(p: {
         <NavLink to={`/map/${p.chainId}`}>Map</NavLink>
         <NavLink to={`/chain/${p.chainId}`}>Chains</NavLink>
         <NavLink to="/screener">Screener</NavLink>
+        <NavLink to="/scenarios">Scenarios</NavLink>
         <NavLink to="/macro">Macro</NavLink>
         <NavLink to="/saved">Saved</NavLink>
         <NavLink to="/health">Data health</NavLink>

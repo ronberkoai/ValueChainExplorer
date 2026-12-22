@@ -1,6 +1,7 @@
 // Types and fetchers for the backend JSON API (/api), or the snapshot file in static mode.
 import { revalue, type ValuationBase } from "./engine";
 import type { HealthReport } from "./health";
+import type { ScenarioTable } from "./scenario";
 import type { ScreenTable } from "./screen";
 import * as stat from "./static";
 
@@ -399,6 +400,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 
 async function get<T>(path: string): Promise<T> {
   const r = await fetch(path);
+  if (r.status === 409) throw new ApiError(409, (await r.json().catch(() => null))?.detail ?? "Not available yet");
   if (!r.ok) throw new Error(r.status === 404 ? "Not found" : `Request failed (${r.status})`);
   return r.json() as Promise<T>;
 }
@@ -417,6 +419,7 @@ const live = {
   status: () => get<Status>("/api/status"),
   health: () => get<HealthReport>("/api/health"),
   screener: () => get<ScreenTable>("/api/screener"),
+  scenarios: () => get<ScenarioTable>("/api/scenarios"),
   valuation: (t: string, body: ValuationRequest) => post<Valuation>(`/api/companies/${enc(t)}/valuation`, body),
   macro: (months: number) => get<MacroOverview>(`/api/macro?months=${months}`),
   macroAligned: (freq: MacroFreq) => get<MacroAligned>(`/api/macro/aligned?freq=${freq}`),
@@ -440,6 +443,11 @@ const fromSnapshot: typeof live = {
   screener: () =>
     stat.part<ScreenTable>("screener", "table").then((t) => {
       if (!t) throw new Error("This snapshot was made before the screener existed");
+      return t;
+    }),
+  scenarios: () =>
+    stat.part<ScenarioTable>("scenarios", "table").then((t) => {
+      if (!t) throw new Error("This snapshot has no scenario data: it was made without Damodaran's datasets, or before scenarios existed");
       return t;
     }),
   // a snapshot holds each company's valuation inputs; the model runs in the browser (engine.ts)

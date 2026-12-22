@@ -5,7 +5,8 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { api, ApiError, type McSpec, type ValInput, type Valuation as V, type ValuationRequest } from "./api";
 import { showDate } from "./macro";
 import { pct } from "./format";
-import { STATIC_INDUSTRY } from "./engine";
+import { STATIC_INDUSTRY, toInputs } from "./engine";
+import { impliedOne, type Implied } from "./scenario";
 import { STATIC } from "./static";
 import {
   addSaved,
@@ -127,6 +128,7 @@ export default function Valuation({ ticker, close }: { ticker: string; close?: {
             ))}
           </ul>
         )}
+        <PriceImplies v={v} />
         <Bridge v={v} />
         <Projection v={v} />
         <div className="vrow">
@@ -144,6 +146,42 @@ export default function Valuation({ ticker, close }: { ticker: string; close?: {
         </p>
       </div>
     </div>
+  );
+}
+
+/** The growth, or the margin, that would make this valuation equal the price, all other inputs as they are. */
+function PriceImplies({ v }: { v: V }) {
+  const read = useMemo(() => {
+    if (!v.price || !v.result.valid) return null;
+    const inputs = toInputs(Object.fromEntries(v.inputs.map((i) => [i.key, i.value])));
+    const cap = v.price * v.result.shares;
+    return { growth: impliedOne("growth", inputs, cap), margin: impliedOne("margin", inputs, cap) };
+  }, [v]);
+  if (!read?.growth || !read.margin) return null;
+  // between fiscal years only: the last twelve months overlap the latest one
+  const years = v.history.revenue.flatMap((x, i) => (x != null && x > 0 && !v.history.labels?.[i]?.startsWith("LTM") ? [{ x, y: v.history.years[i] }] : []));
+  const [first, last] = [years[0], years[years.length - 1]];
+  const past = last && last.y > first.y ? (last.x / first.x) ** (1 / (last.y - first.y)) - 1 : null;
+  const margins = v.history.operating_margin.filter((x) => x != null) as number[];
+  const cell = (label: string, i: Implied, model: string, then: string | null) => (
+    <div>
+      <dt>{label}</dt>
+      <dd>{i.kind === "found" ? pct(i.level, 1) : i.kind === "above" ? `over ${pct(i.level)}` : `under ${pct(i.level)}`}</dd>
+      <small>
+        {model} {pct(i.model, 1)}
+        {then}
+      </small>
+    </div>
+  );
+  return (
+    <section className="panel">
+      <h3>What the price implies</h3>
+      <p className="sub">The one change to these inputs that would make the value equal {perShare(v.price, v.currency)}: either more or less growth, or another margin.</p>
+      <dl className="vimp">
+        {cell("Revenue growth a year, years 1-5", read.growth, "Here:", past != null ? ` · FY${first.y}-FY${last.y}: ${pct(past, 1)}` : null)}
+        {cell("Long-run operating margin", read.margin, "Here:", margins.length ? ` · latest: ${pct(margins[margins.length - 1], 1)}` : null)}
+      </dl>
+    </section>
   );
 }
 
