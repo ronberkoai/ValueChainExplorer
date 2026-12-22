@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
@@ -21,6 +22,7 @@ from . import segments
 from .corrections import Correction
 
 DOMESTIC = (None, "US", "United States")
+RECENT_YEARS = 4
 MIN_FACTS = 100  # a report with fewer facts in companyfacts has not been taken in
 DEPOSITARY = re.compile(r"american depositary|\bADSs?\b|\bADRs?\b", re.I)  # not US banks' preferred "depositary shares"
 # Why a company gets no market cap (`Filed.shares["problem"]`)
@@ -58,10 +60,10 @@ def read_instance(client: EdgarClient, cik: int, filing: dict[str, str]) -> byte
     return client.get_bytes(url + name, cache_name=f"instance_{filing['accession']}.xml")
 
 
-def _facts_from(cf: dict[str, Any], accn: str) -> int:
-    """How many facts companyfacts has from one filing."""
-    return sum(
-        r.get("accn") == accn
+def _facts_by_filing(cf: dict[str, Any]) -> Counter[str]:
+    """How many facts companyfacts has from each filing."""
+    return Counter(
+        r.get("accn", "")
         for concepts in cf.get("facts", {}).values()
         for body in concepts.values()
         for rows in body.get("units", {}).values()
@@ -93,9 +95,11 @@ def read(client: EdgarClient, cik: int, facts: dict[str, Any], country: str | No
 
     latest = segments.latest_annual(subs, segments.PERIODIC)
     docs: dict[str, bytes | None] = {}
-    # the latest annual report and the latest 10-Q, when the API has not taken them in
-    for f in (segments.latest_annual(subs), latest):
-        if f and f["accession"] not in docs and _facts_from(facts, f["accession"]) < MIN_FACTS:
+    # the latest annual report, and every report of the last RECENT_YEARS, that the API has not taken in
+    since = f"{date.today().year - RECENT_YEARS}-01-01"
+    have = _facts_by_filing(facts)
+    for f in (segments.latest_annual(subs), *(f for f in segments.reports(subs) if f["filed"] >= since)):
+        if f and f["accession"] not in docs and have[f["accession"]] < MIN_FACTS:
             doc = docs[f["accession"]] = xml(f)
             if doc:
                 own = instance.company_facts(doc, form=f["form"], filed=f["filed"], accn=f["accession"])

@@ -139,6 +139,41 @@ def cmd_prices(args) -> None:
     print(health.summary(health.store(con)))
 
 
+def cmd_quarters(args) -> None:
+    from finkit.edgar import EdgarClient, EdgarError
+
+    from . import quarters
+
+    agent = args.user_agent or config.sec_user_agent()
+    try:
+        client = EdgarClient(agent or "", cache_dir=config.cache_dir())
+    except EdgarError as e:
+        sys.exit(f"{e}. Set SEC_USER_AGENT='Your Name you@domain' or pass --user-agent.")
+    con = db.connect(config.db_path())
+    failed = quarters.load_sec(con, client, [t.upper() for t in args.tickers] or None)
+    print(f"Done. {len(failed)} failed" + (": " + ", ".join(failed) if failed else ""))
+    print(health.summary(health.store(con)))
+
+
+def cmd_closes(args) -> None:
+    from datetime import date
+
+    import httpx
+
+    from . import closes, market
+
+    con = db.connect(config.db_path())
+    if not args.recompute:
+        key, today = config.massive_api_key(), date.today()
+        try:
+            n = closes.load(con, key, httpx.get, today, months=args.months, full=args.full)
+            print(f"Stored {n} closes")
+            print(f"Stored {market.load_splits(con, key, httpx.get, closes.first_day(con, today), today)} stock splits")
+        except PermissionError as e:
+            raise SystemExit(f"{e} Get a free key at massive.com.") from e
+    print(f"Wrote {closes.latest(con)} share-price returns")
+
+
 def cmd_check(args) -> None:
     rep = health.store(db.connect(config.db_path()))
     print(health.summary(rep))
@@ -230,6 +265,15 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--months", type=int, default=24, help="month-end closes to load for history (default 24)")
     s.add_argument("--recompute", action="store_true", help="only recompute market values from stored prices")
     s.set_defaults(fn=cmd_prices)
+    s = sub.add_parser("quarters", help="quarterly figures from SEC filings, without reloading the annual ones")
+    s.add_argument("tickers", nargs="*", help="limit to these tickers (default: every company)")
+    s.add_argument("--user-agent", help="SEC User-Agent, 'Name you@domain' (default: $SEC_USER_AGENT)")
+    s.set_defaults(fn=cmd_quarters)
+    s = sub.add_parser("closes", help="load every daily close not loaded yet (Massive) and compute share-price returns")
+    s.add_argument("--months", type=int, default=24, help="how far back (default 24, the most the free plan has)")
+    s.add_argument("--full", action="store_true", help="fetch every day again, e.g. after adding companies")
+    s.add_argument("--recompute", action="store_true", help="only recompute the returns from stored closes")
+    s.set_defaults(fn=cmd_closes)
     s = sub.add_parser("macro", help="fetch macro and market series (FRED, Damodaran's monthly ERP)")
     s.add_argument("series", nargs="*", help="limit to these series ids (default: all in data/macro.yaml)")
     s.add_argument("--years", type=int, default=27, help="history to fetch the first time (default 27: since 2000)")

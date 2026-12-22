@@ -475,6 +475,54 @@ REGISTRY += [
     for k, (label, unit, short, desc, hib) in MARKET.items()
 ]
 
+# The newest quarter against the year and the quarter before (quarters.latest), and share-price returns (closes.latest).
+# Only the latest value is kept here; the series are in their own tables.
+QUARTERLY: dict[str, tuple[str, str, str, str, tuple[float, float]]] = {
+    # key: (label, short, unit, description, axis)
+    "quarter_growth": (
+        "Revenue growth, latest quarter",
+        "Qtr growth",
+        "ratio",
+        "Revenue of the latest quarter / the same quarter a year earlier - 1",
+        (-0.3, 1.0),
+    ),
+    "quarter_acceleration": (
+        "Change in growth on the quarter before",
+        "Growth chg.",
+        "points",
+        "Year-on-year revenue growth of the latest quarter less that of the quarter before",
+        (-0.2, 0.2),
+    ),
+    "quarter_margin_change": (
+        "Operating margin change on a year earlier",
+        "Margin chg.",
+        "points",
+        "Operating margin of the latest quarter less that of the same quarter a year earlier",
+        (-0.15, 0.15),
+    ),
+}
+RETURNS: dict[str, tuple[str, str, str, str, tuple[float, float]]] = {
+    "return_3m": (
+        "Share price, 3 months",
+        "3M",
+        "ratio",
+        "Share price change over three months, adjusted for splits and spin-offs, without dividends",
+        (-0.4, 0.6),
+    ),
+    "return_12m": (
+        "Share price, 12 months",
+        "12M",
+        "ratio",
+        "Share price change over twelve months, adjusted for splits and spin-offs, without dividends",
+        (-0.6, 1.2),
+    ),
+}
+LATEST_ONLY = QUARTERLY.keys() | RETURNS.keys()  # metrics with no history in `observation`
+REGISTRY += [
+    Metric(k, label, short, unit, desc, None, higher_is_better=True, axis=axis)
+    for k, (label, short, unit, desc, axis) in (QUARTERLY | RETURNS).items()
+]
+
 BY_KEY = {m.key: m for m in REGISTRY}
 
 
@@ -543,6 +591,7 @@ def normalize(items: Items, *, financial: bool = False) -> Items:
 
 
 SEC, SEC_LTM = "sec", "sec-ltm"  # observation sources: 10-K fiscal years, and the last twelve months from 10-Qs
+SEC_QUARTER = "sec-quarter"  # the latest fiscal quarter (quarters.py)
 
 
 def compute_at(items: Items, end: date, *, financial: bool = False) -> dict[str, dict[date, Result]]:

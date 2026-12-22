@@ -13,7 +13,20 @@ import math
 import sqlite3
 from typing import Any
 
-from . import config, health, macro, metrics, profit, queries, scenario, screen, shock, valuation
+from . import (
+    closes,
+    config,
+    health,
+    macro,
+    metrics,
+    profit,
+    quarters,
+    queries,
+    scenario,
+    screen,
+    shock,
+    valuation,
+)
 
 MACRO_WINDOWS = (6, 12, 24, 60, 120, 300)
 
@@ -102,6 +115,10 @@ def build(
             "links": links,
             "histories": histories,
             "companies": companies,
+            "link_quarters": {lid: quarters.link_view(con, lid, rules, ctx) for lid in links},
+            "link_closes": {lid: closes.link_view(con, lid, rules, ctx) for lid in links},
+            "company_quarters": {t: quarters.company_view(con, t, ctx) for t in tickers},
+            "company_closes": {t: closes.company_view(con, t, ctx) for t in tickers},
             "company_index": index,
             "valuation_bases": valuation_bases,
             "macro": macro.snapshot(con, catalogue, MACRO_WINDOWS) if catalogue else {},
@@ -117,6 +134,9 @@ def build(
 SPLIT: dict[str, tuple[tuple[str, ...], int]] = {
     "c": (("companies", "valuation_bases"), 64),
     "l": (("links", "histories"), 64),
+    # quarters and share prices, loaded when they are opened
+    "q": (("company_quarters", "company_closes"), 64),
+    "t": (("link_quarters", "link_closes"), 32),
     "p": (("profits", "shocks"), 16),
     "m": (("macro",), 16),
     "s": (("macro_sectors",), 1),

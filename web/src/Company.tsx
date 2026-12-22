@@ -1,4 +1,4 @@
-// Company page: /company/:ticker?tab=overview|chain|customers|financials|valuation|peers. The tab and the valuation's
+// Company page: /company/:ticker?tab=overview|chain|customers|financials|trends|valuation|peers. The tab and the valuation's
 // inputs live in the URL, so a valuation can be bookmarked, shared or saved.
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, rulesQuery, type CompanyView, type MetricDef, type Value } from "./api";
@@ -9,6 +9,7 @@ import { fiscalYear, fmt, LTM_SOURCE, pct, periodLabel, usd } from "./format";
 import { chainUrl, usePageLabel, useShell } from "./shell";
 import FlowStrip from "./FlowStrip";
 import { compareUrl } from "./screen";
+import Trends from "./Trends";
 import { useData } from "./useData";
 import Valuation from "./Valuation";
 import { money, perShare } from "./valuation";
@@ -18,6 +19,7 @@ export const TABS = [
   ["chain", "Value chain"],
   ["customers", "Customers"],
   ["financials", "Financials"],
+  ["trends", "Trends"],
   ["valuation", "Valuation"],
   ["peers", "Peers"],
 ] as const;
@@ -126,6 +128,7 @@ export default function Company() {
         {tab === "chain" && <ChainTab c={c} />}
         {tab === "customers" && <CustomersTab key={c.ticker} c={c} />}
         {tab === "financials" && <Financials c={c} byKey={byKey} />}
+        {tab === "trends" && <Trends key={c.ticker} c={c} defs={defs.data} home={primary} />}
         {tab === "valuation" && <Valuation ticker={c.ticker} close={valuationClose(c)} />}
         {tab === "peers" && <Peers c={c} defs={defs.data} />}
       </section>
@@ -174,7 +177,7 @@ function Position(p: { c: CompanyView; defs: MetricDef[]; seg: string | null; at
 }
 
 function Overview({ c, defs, onTab }: { c: CompanyView; defs: MetricDef[]; onTab: (t: Tab) => void }) {
-  const shown = defs.filter((d) => d.visible && c.history[d.key]?.length && !MARKET_KEYS.includes(d.key));
+  const shown = defs.filter((d) => d.visible && c.history[d.key]?.length && !MARKET_KEYS.includes(d.key) && !d.key.startsWith("return_"));
   return (
     <div className="ogrid">
       <MarketValues c={c} defs={defs} />

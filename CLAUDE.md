@@ -7,7 +7,8 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 - Backend (from `backend/`): `uv sync` · tests `uv run pytest -q` · lint `uv run ruff check . && uv run ruff format .`
 - Data: `uv run vce load` (chain YAML + sample values) · `SEC_USER_AGENT="Name you@domain" uv run vce ingest` (then
   `vce segments`, `vce customers`) · `uv run vce damodaran` (Damodaran datasets for valuations) ·
-  `MASSIVE_API_KEY=... uv run vce prices` (closes, splits, market cap, EV, multiples) · `uv run vce check` (data check) ·
+  `MASSIVE_API_KEY=... uv run vce prices` (closes, splits, market cap, EV, multiples) · `vce quarters` (quarters alone) ·
+  `vce closes` (daily closes; first run 1 h 45 min, later ones only new days) · `uv run vce check` (data check) ·
   `uv run vce macro` (FRED and Damodaran monthly ERP series; `backend/data/macro.yaml` lists them)
 - Serve: `uv run vce serve` (API on :8000, plus `web/dist` when built)
 - Web (from `web/`): `npm install` · dev `npm run dev` (proxies /api to :8000) · `npm test` · `npm run typecheck`
@@ -35,6 +36,9 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
   DCF and Monte Carlo through `finkit.valuation` / `finkit.montecarlo`. Valuation logic changes go in finkit, then
   in `web/src/engine.ts` (the browser copy static snapshots use) with `tests/engine_cases.py` regenerated.
 - `backend/src/vce/market.py` - share prices (`vce prices`) and market cap, net debt, EV and multiples.
+- `backend/src/vce/quarters.py` - fiscal quarters from the filings (as first reported, `prior` = a year earlier in the same
+  reports), segment view by calendar quarter; `closes.py` - daily closes, price returns against segment and S&P 500.
+  `web/src/Trends.tsx` + `trends.ts`: the company's Trends tab and a segment's Quarters / Share prices (`History.tsx`).
 - `backend/src/vce/screen.py` - every company's current figures in one table (`/api/screener`); `queries.current` decides which figures are too old to use anywhere.
   `web/src/screen.ts` has the logic (filters, peer groups, percentiles, presets), `Screener.tsx` and `Compare.tsx` the pages.
   A new visible metric with a median shows up in both by itself; put it in a group in `screen.ts` (`GROUPS`).

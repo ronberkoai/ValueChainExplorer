@@ -13,7 +13,20 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import config, db, health, macro, profit, queries, scenario, screen, shock, valuation
+from . import (
+    closes,
+    config,
+    db,
+    health,
+    macro,
+    profit,
+    quarters,
+    queries,
+    scenario,
+    screen,
+    shock,
+    valuation,
+)
 
 
 class Spec(BaseModel):
@@ -95,6 +108,24 @@ def create_app(
     @app.get("/api/links/{link_id}/history")
     def link_history(link_id: str, pure: float = Pure, sig: float = Sig):
         return guard(queries.link_history, link_id, rules(pure, sig))
+
+    # by calendar quarter: medians, revenue pool growth, how many companies are speeding up
+    @app.get("/api/links/{link_id}/quarters")
+    def link_quarters(link_id: str, pure: float = Pure, sig: float = Sig):
+        return guard(quarters.link_view, link_id, rules(pure, sig))
+
+    # median share-price return through 3, 6, 12 and 24 months, next to the S&P 500
+    @app.get("/api/links/{link_id}/closes")
+    def link_closes(link_id: str, pure: float = Pure, sig: float = Sig):
+        return guard(closes.link_view, link_id, rules(pure, sig))
+
+    @app.get("/api/companies/{ticker}/quarters")
+    def company_quarters(ticker: str):
+        return guard(quarters.company_view, ticker)
+
+    @app.get("/api/companies/{ticker}/closes")
+    def company_closes(ticker: str):
+        return guard(closes.company_view, ticker)
 
     @app.get("/api/companies/{ticker}")
     def company(ticker: str, pure: float = Pure, sig: float = Sig):

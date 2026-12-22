@@ -3,6 +3,7 @@ import { useState } from "react";
 import { api, rulesQuery, type LinkHistory, type MetricDef } from "./api";
 import { AVG_FIELD, AVGS, fmt, pct, usd, type Avg } from "./format";
 import { useShell } from "./shell";
+import { SegmentPrices, SegmentQuarters } from "./Trends";
 import { useData } from "./useData";
 
 const W = 560;
@@ -28,23 +29,45 @@ export function niceRange(vals: number[], zero: boolean): [number, number] {
   return [zero && lo >= 0 ? 0 : lo - pad, hi + pad];
 }
 
+type View = "years" | "quarters" | "prices";
+const VIEWS: [View, string][] = [["years", "Years"], ["quarters", "Quarters"], ["prices", "Share prices"]];
+let lastView: View = "years"; // kept while moving from segment to segment
+
 export default function History(p: { linkId: string; defs: MetricDef[]; defaultMetric?: string }) {
-  const { rules, avg } = useShell();
-  const h = useData(`history:${p.linkId}:${rulesQuery(rules)}`, () => api.linkHistory(p.linkId, rules));
-  const [key, setKey] = useState(p.defaultMetric ?? "operating_margin");
-  if (h.error) return null;
-  if (!h.data) return <section className="history"><div className="skeleton" style={{ height: 160 }} /></section>;
-  const d = h.data;
-  if (d.years.length < 2) return null;
-  const def = p.defs.find((x) => x.key === key) ?? p.defs[0];
+  const [view, setView] = useState<View>(lastView);
   return (
     <section className="history" aria-label="History">
       <div className="hist-head">
         <h3>History</h3>
-        <span className="muted">
-          Today's {d.companies} companies by fiscal year, then LTM: each company's last twelve months (or latest fiscal year). Faded years are still being filed.
-        </span>
+        <div className="seg sm" role="group" aria-label="What to show over time">
+          {VIEWS.map(([k, label]) => (
+            <button key={k} aria-pressed={k === view} onClick={() => setView((lastView = k))}>
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
+      {view === "years" && <Years {...p} />}
+      {view === "quarters" && <SegmentQuarters linkId={p.linkId} defs={p.defs} />}
+      {view === "prices" && <SegmentPrices linkId={p.linkId} />}
+    </section>
+  );
+}
+
+function Years(p: { linkId: string; defs: MetricDef[]; defaultMetric?: string }) {
+  const { rules, avg } = useShell();
+  const h = useData(`history:${p.linkId}:${rulesQuery(rules)}`, () => api.linkHistory(p.linkId, rules));
+  const [key, setKey] = useState(p.defaultMetric ?? "operating_margin");
+  if (h.error) return null;
+  if (!h.data) return <div className="skeleton" style={{ height: 160 }} />;
+  const d = h.data;
+  if (d.years.length < 2) return <p className="note">Not enough fiscal years to chart.</p>;
+  const def = p.defs.find((x) => x.key === key) ?? p.defs[0];
+  return (
+    <>
+      <p className="hist-note">
+        Today's {d.companies} companies by fiscal year, then LTM: each company's last twelve months (or latest fiscal year). Faded years are still being filed.
+      </p>
       <div className="hist-grid">
         <PoolChart d={d} />
         <MedianChart d={d} def={def} avg={avg} />
@@ -62,7 +85,7 @@ export default function History(p: { linkId: string; defs: MetricDef[]; defaultM
         <summary>Table</summary>
         <HistoryTable d={d} def={def} avg={avg} />
       </details>
-    </section>
+    </>
   );
 }
 

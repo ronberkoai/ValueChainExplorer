@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Iterator
 from datetime import date
 from typing import Any
 
@@ -51,17 +52,21 @@ def label(member: str) -> str:
 def latest_annual(submissions: dict[str, Any], forms: tuple[str, ...] = ANNUAL) -> dict[str, str] | None:
     """Form, accession number, primary document, period and filing date of the newest annual report (or of the newest
     of other `forms`)."""
+    return next(reports(submissions, forms), None)
+
+
+def reports(submissions: dict[str, Any], forms: tuple[str, ...] = PERIODIC) -> Iterator[dict[str, str]]:
+    """The annual and quarterly reports among a company's recent filings, newest first."""
     r = submissions.get("filings", {}).get("recent", {})
     for i, form in enumerate(r.get("form", [])):
         if form in forms and r["primaryDocument"][i]:
-            return {
+            yield {
                 "form": form,
                 "accession": r["accessionNumber"][i],
                 "primary": r["primaryDocument"][i],
                 "period": r["reportDate"][i],
                 "filed": r["filingDate"][i],
             }
-    return None
 
 
 def instance_name(files: list[str], primary: str) -> str | None:
