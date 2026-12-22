@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import config, db, health, macro, queries, valuation
+from . import config, db, health, macro, queries, screen, valuation
 
 
 class Spec(BaseModel):
@@ -92,6 +92,11 @@ def create_app(
     @app.get("/api/search")
     def search(q: str = "", limit: int = Query(8, ge=1, le=50)):
         return guard(queries.search, q, limit)
+
+    # every company's current figures and segments: the browser filters, ranks and compares them
+    @app.get("/api/screener")
+    def screener():
+        return guard(screen.table)
 
     @app.get("/api/status")
     def status():

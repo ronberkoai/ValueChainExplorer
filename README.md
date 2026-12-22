@@ -66,6 +66,24 @@ the filed names are.
 - **Limits**: a missing link does not mean two companies don't trade. Most large customers are unnamed, and foreign
   filers rarely tag them.
 
+## Screener and comparison
+
+- **Screener** (`/screener`): filters every company by where it sits (any chain, sector, industry or segment) and by size,
+  growth, margins, return on capital, leverage, spending and multiples, with a minimum and maximum each, or starts from a
+  ready-made screen. The table shows figures or percentiles among peers, sorts on any column and downloads as CSV. The
+  whole screen is in the URL (`?in=mk-technology&f=roic:0.15:,pe::20&sort=-roic`). Companies left out only because they
+  don't report a filtered figure (or have no meaningful one, like a P/E in a loss year) are counted.
+- **Compare** (`/compare?c=NVDA,AMD,s:ms-semiconductors`): 2 to 5 companies or segments side by side, each figure with its
+  percentile, and a chart by fiscal year (revenue indexed to the first year in common). Opened from the screener's
+  checkboxes, a company page or a segment panel.
+- **Percentile**: the share of the other peers with a lower figure, ties counting half. Peers are the company's industry by
+  default, or its segment, its sector or all companies; a group with fewer than 5 others reporting the figure gives way
+  to the next wider one. A company's place is its whole-market segment, else the segment with most of its revenue.
+  Segments are ranked among those of their chain at the same resolution. High is not always good, so nothing is scored.
+- **Doubtful figures**: the figures of companies with an error on the Data health page are marked and left out of the percentiles.
+- **API**: `GET /api/screener` is one table of every company; the browser does the rest (`web/src/screen.ts`), so a static
+  snapshot screens the same way.
+
 ## Macro
 
 `/macro` has two views. The **dashboard** opens with ten plain readings (curve, inflation against target, real policy
@@ -207,6 +225,10 @@ with an error when there are errors). When a finding turns out to be right as fi
   for banks that tag no total it is net interest income + noninterest income, for utilities regulated operating
   revenue, and for IFRS filers with no total (Novartis, Sanofi) net sales. Pre-revenue companies (Lithium Americas)
   are stored with the figures they do have, dated by their net income years.
+- **Current figures only.** When a company stops having a figure (no P/E after a loss, an input it no longer reports), its
+  last value stays in its history but no longer counts as its latest: medians, averages, tables and the screener use
+  multiples at the latest close only, and figures from filings only within 400 days of the company's latest revenue
+  (`queries.current`).
 - **Freshness and outliers.** Every figure carries its fiscal year (or LTM); a latest filing more than 18 months old is
   flagged. Values far outside a metric's usual range (capex at 3x revenue) are underlined.
 - **Currency.** Revenue in EUR, CAD, TWD and others is converted at annual average rates from `data/fx.yaml`.

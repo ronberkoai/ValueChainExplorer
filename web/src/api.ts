@@ -1,6 +1,7 @@
 // Types and fetchers for the backend JSON API (/api), or the snapshot file in static mode.
 import { revalue, type ValuationBase } from "./engine";
 import type { HealthReport } from "./health";
+import type { ScreenTable } from "./screen";
 import * as stat from "./static";
 
 export type MetricDef = {
@@ -415,6 +416,7 @@ const live = {
   search: (q: string) => get<SearchHit[]>(`/api/search?q=${enc(q)}&limit=10`),
   status: () => get<Status>("/api/status"),
   health: () => get<HealthReport>("/api/health"),
+  screener: () => get<ScreenTable>("/api/screener"),
   valuation: (t: string, body: ValuationRequest) => post<Valuation>(`/api/companies/${enc(t)}/valuation`, body),
   macro: (months: number) => get<MacroOverview>(`/api/macro?months=${months}`),
   macroAligned: (freq: MacroFreq) => get<MacroAligned>(`/api/macro/aligned?freq=${freq}`),
@@ -435,6 +437,11 @@ const fromSnapshot: typeof live = {
   search: (q) => stat.snapshot().then((s) => stat.search(s, q)),
   status: () => stat.snapshot().then((s) => s.status),
   health: () => stat.part<HealthReport>("health", "report").then(found),
+  screener: () =>
+    stat.part<ScreenTable>("screener", "table").then((t) => {
+      if (!t) throw new Error("This snapshot was made before the screener existed");
+      return t;
+    }),
   // a snapshot holds each company's valuation inputs; the model runs in the browser (engine.ts)
   valuation: (t, body) =>
     stat.part<ValuationBase>("valuation_bases", t.toUpperCase()).then((b) => {

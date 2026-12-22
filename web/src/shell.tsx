@@ -5,6 +5,8 @@
 //   /chain/:chainId/network?link=&to= who supplies whom, and the routes between two segments
 //   /chain/:chainId/tree      full tree
 //   /company/:ticker?tab=     company page; tab=valuation&price=&o=&ind=&leases=&mc= for a valuation
+//   /screener?in=&f=&sort=    every company filtered by segment and figures
+//   /compare?c=NVDA,s:<link>  2 to 5 companies or segments side by side
 //   /macro?r=&focus=          macro & markets (window in months, highlighted series)
 //   /saved                    valuations saved in this browser
 //   /health?show=&new=&q=     data check: missing, out-of-date or implausible figures
@@ -191,6 +193,12 @@ export default function ShellLayout() {
             <path d="M7.5 12h2M14.5 12h2" />
           </svg>
           Chain
+        </NavLink>
+        <NavLink to="/screener">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M3 5h18l-7 8v6l-4 2v-8z" />
+          </svg>
+          Screener
         </NavLink>
         <NavLink to="/macro">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
