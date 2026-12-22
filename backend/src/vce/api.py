@@ -13,7 +13,20 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import closes, config, db, health, macro, profit, quarters, queries, scenario, screen, valuation
+from . import (
+    closes,
+    config,
+    db,
+    health,
+    macro,
+    profit,
+    quarters,
+    queries,
+    scenario,
+    screen,
+    shock,
+    valuation,
+)
 
 
 class Spec(BaseModel):
@@ -43,6 +56,7 @@ def create_app(
 ) -> FastAPI:
     con = con or db.connect(config.db_path())
     cat = catalogue or macro.load_catalogue(config.macro_file())
+    shocks = shock.load(config.shocks_file())
     macro.ensure(con)
     market = market or valuation.MarketCache(config.damodaran_dir()).get
     app = FastAPI(title="Value Chain Explorer", version="0.2.0")
@@ -81,6 +95,11 @@ def create_app(
     @app.get("/api/chains/{chain_id}/profit")
     def chain_profit(chain_id: str):
         return guard(profit.pools, chain_id)
+
+    # who buys how much from whom, and the events that can hit the chain: the browser runs them
+    @app.get("/api/chains/{chain_id}/shock")
+    def chain_shock(chain_id: str):
+        return guard(shock.base, chain_id, shocks)
 
     @app.get("/api/links/{link_id}")
     def link(link_id: str, pure: float = Pure, sig: float = Sig):

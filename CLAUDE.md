@@ -46,6 +46,9 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
   left out. `web/src/scenario.ts` has the logic (shifts, presets, calibration to today's price, implied growth and margin), `Scenarios.tsx` the page.
 - `backend/src/vce/profit.py` - profit pool of every segment by period, with concentration (`/api/chains/{id}/profit`). `web/src/profit.ts` has the
   shares and the bottleneck rule, `Profit.tsx` the page; `Network.tsx` marks bottlenecks with `bn=1`.
+- `backend/data/shocks.yaml` - the shock simulator's events (which leaf segments each hits, how, by how much, why), known purchase shares and
+  pass-through; a renamed leaf must be renamed here too (a test checks). `backend/src/vce/shock.py` estimates how much every segment buys from
+  every other (`/api/chains/{id}/shock`); `web/src/shock.ts` spreads a shock over it, `Shock.tsx` is the page.
 - `backend/src/vce/macro.py` - macro series: fetch (FRED CSV, Damodaran ERP), `macro_observation` table, transformed and
   derived series (`Reader`), Macro page read side, the grid for correlations (`aligned`), live valuation inputs (10Y,
   monthly ERP, rating-bucket spread scaling). New series = a line in `backend/data/macro.yaml`.
