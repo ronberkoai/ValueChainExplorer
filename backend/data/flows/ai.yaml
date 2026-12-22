@@ -1,0 +1,92 @@
+# What flows between the segments of this chain: `from` sells to `to`. Drawn by hand from how these industries work,
+# not from filings, and never a claim about two named companies. Format: see the docstring of src/vce/flows.py.
+chain: ai
+flows:
+# materials
+- {from: f-silicon-and-high-purity-quartz, to: [f-leading-edge-logic-foundries, f-mature-and-specialty-foundries, f-high-bandwidth-memory-hbm, f-enterprise-ai-storage-nvme-ssds], what: Silicon wafers and quartzware}
+- {from: f-copper-rare-earths-and-specialty, to: [f-high-voltage-transmission-and-grid, f-substations-transformers, f-data-hall-power-delivery-ups, f-scale-up-fabrics-and-copper], what: Copper conductor}
+- {from: f-copper-rare-earths-and-specialty, to: [f-humanoid-industrial-robotics, f-autonomous-vehicles-and-mobility], what: Rare earth magnets for motors}
+- {from: f-copper-rare-earths-and-specialty, to: f-battery-energy-storage, what: Battery metals}
+- {from: f-lithography-photoresists, to: [f-leading-edge-logic-foundries, f-mature-and-specialty-foundries, f-high-bandwidth-memory-hbm], what: Photoresists}
+- {from: f-process-gases-wet-chemicals, to: [f-leading-edge-logic-foundries, f-mature-and-specialty-foundries, f-high-bandwidth-memory-hbm, f-enterprise-ai-storage-nvme-ssds], what: 'Process gases, chemicals and slurries'}
+- {from: f-ic-package-substrates-and-glass, to: f-advanced-2-5d-and-3d-packaging, what: Package substrates}
+- {from: f-high-speed-pcb-laminates, to: [f-rack-scale-ai-servers-and-odm, f-scale-out-fabrics-and-optical], what: Circuit boards and optical glass}
+# power
+- from: [f-nuclear-and-firm-zero-carbon, f-natural-gas-and-renewables]
+  to: [f-hyperscale-and-gigawatt-ai, f-wholesale-and-edge-colocation]
+  via: f-high-voltage-transmission-and-grid
+  what: Electricity
+  note: Most sites draw from the grid; the largest campuses also contract with a plant built beside them.
+- {from: f-high-voltage-transmission-and-grid, to: f-substations-transformers, what: Power to step down for the site}
+- {from: f-substations-transformers, to: [f-hyperscale-and-gigawatt-ai, f-wholesale-and-edge-colocation], what: Transformers and switchgear}
+- from: f-substations-transformers
+  to: f-data-hall-power-delivery-ups
+  via: f-battery-energy-storage
+  what: Site power
+  note: Batteries smooth the load at sites with volatile AI workloads; others go without.
+- {from: f-fuel-cells-and-backup-generators, to: [f-hyperscale-and-gigawatt-ai, f-wholesale-and-edge-colocation], what: Backup and on-site power}
+- {from: f-battery-energy-storage, to: f-natural-gas-and-renewables, kind: enable, what: Storage that firms up renewables}
+# chips
+- {from: f-eda-software-and-silicon-ip, to: [f-ai-compute-silicon-gpus-asics, f-analog-power-and-connectivity], what: Design software and IP cores}
+- {from: f-lithography-systems, to: [f-leading-edge-logic-foundries, f-mature-and-specialty-foundries, f-high-bandwidth-memory-hbm], what: Lithography scanners}
+- {from: f-deposition-etch-metrology, to: [f-leading-edge-logic-foundries, f-mature-and-specialty-foundries, f-high-bandwidth-memory-hbm, f-enterprise-ai-storage-nvme-ssds, f-advanced-2-5d-and-3d-packaging], what: Process and packaging tools}
+- {from: f-test-subsystems-and-components, to: [f-lithography-systems, f-deposition-etch-metrology], what: 'Vacuum, power and motion subsystems'}
+- {from: f-test-subsystems-and-components, to: [f-advanced-2-5d-and-3d-packaging, f-ai-compute-silicon-gpus-asics], what: Chip testers and probe cards}
+- from: f-leading-edge-logic-foundries
+  to: f-ai-compute-silicon-gpus-asics
+  via: f-advanced-2-5d-and-3d-packaging
+  what: Leading-edge wafers
+  note: Accelerators with stacked memory need advanced packaging; simpler processors do not.
+- {from: f-leading-edge-logic-foundries, to: f-edge-ai-hardware-and-client, what: Phone and PC processors}
+- {from: f-mature-and-specialty-foundries, to: f-analog-power-and-connectivity, what: Specialty wafers}
+- {from: f-high-bandwidth-memory-hbm, to: f-advanced-2-5d-and-3d-packaging, what: Memory stacks for co-packaging}
+- {from: f-high-bandwidth-memory-hbm, to: [f-rack-scale-ai-servers-and-odm, f-edge-ai-hardware-and-client], what: Server and device memory}
+- {from: f-enterprise-ai-storage-nvme-ssds, to: [f-rack-scale-ai-servers-and-odm, f-hyperscalers-and-gpu-neoclouds], what: Flash and disk storage}
+- {from: f-analog-power-and-connectivity, to: [f-rack-scale-ai-servers-and-odm, f-data-hall-power-delivery-ups, f-scale-out-fabrics-and-optical, f-scale-up-fabrics-and-copper, f-edge-ai-hardware-and-client], what: 'Power, signal and connectivity chips'}
+- {from: f-analog-power-and-connectivity, to: [f-humanoid-industrial-robotics, f-autonomous-vehicles-and-mobility], what: Sensors and motor control}
+- from: f-ai-compute-silicon-gpus-asics
+  to: f-hyperscalers-and-gpu-neoclouds
+  via: f-rack-scale-ai-servers-and-odm
+  what: Accelerators
+  note: Clouds that design their own racks buy chips and boards direct; others buy finished servers.
+- {from: f-ai-compute-silicon-gpus-asics, to: [f-edge-ai-hardware-and-client, f-autonomous-vehicles-and-mobility, f-humanoid-industrial-robotics], what: On-device AI processors}
+- {from: f-edge-ai-hardware-and-client, to: f-ai-assistants-search, kind: enable, what: Devices that carry the assistants}
+# data centers
+- {from: [f-data-hall-power-delivery-ups, f-liquid-cooling-and-heat-rejection], to: [f-hyperscale-and-gigawatt-ai, f-wholesale-and-edge-colocation], what: Power distribution and cooling}
+- {from: f-liquid-cooling-and-heat-rejection, to: f-rack-scale-ai-servers-and-odm, what: Cold plates and coolant units}
+- {from: f-scale-up-fabrics-and-copper, to: f-rack-scale-ai-servers-and-odm, what: In-rack links}
+- {from: f-scale-out-fabrics-and-optical, to: f-hyperscalers-and-gpu-neoclouds, what: Switches and optics between racks}
+- from: f-hyperscale-and-gigawatt-ai
+  to: f-hyperscalers-and-gpu-neoclouds
+  what: Dedicated campuses
+- {from: f-wholesale-and-edge-colocation, to: f-hyperscalers-and-gpu-neoclouds, what: Leased capacity}
+- from: f-hyperscalers-and-gpu-neoclouds
+  to: [f-proprietary-frontier-and-reasoning, f-open-weight-and-domain-specific]
+  via: f-cluster-orchestration-and-compute
+  what: Training and inference compute
+  note: Orchestration software pools capacity across clouds; many labs use the cloud's own scheduler.
+- {from: f-hyperscalers-and-gpu-neoclouds, to: [f-enterprise-data-platforms, f-inference-serving-and-compression], what: Compute and storage}
+# models and tooling
+- {from: f-training-data-sourcing, to: [f-proprietary-frontier-and-reasoning, f-open-weight-and-domain-specific], what: Licensed and labelled data}
+- {from: f-distributed-training-and-compiler, to: [f-proprietary-frontier-and-reasoning, f-open-weight-and-domain-specific], kind: enable, what: Training software}
+- from: f-proprietary-frontier-and-reasoning
+  to: [f-ai-software-engineering-and-devops, f-workplace-productivity-cx, f-ai-assistants-search]
+  via: f-agentic-frameworks-and-tool-use
+  what: Model access
+  note: Products can call a model directly or build on an agent framework.
+- from: f-proprietary-frontier-and-reasoning
+  to: [f-healthcare-and-ai-life-sciences, f-financial-services-and-legal-ai, f-generative-media-entertainment]
+  what: Model access
+- from: f-open-weight-and-domain-specific
+  to: [f-ai-software-engineering-and-devops, f-workplace-productivity-cx, f-healthcare-and-ai-life-sciences, f-financial-services-and-legal-ai, f-generative-media-entertainment, f-humanoid-industrial-robotics, f-autonomous-vehicles-and-mobility]
+  via: f-inference-serving-and-compression
+  what: Open models
+  note: Teams run open models themselves or rent them from an inference host.
+- {from: f-enterprise-data-platforms, to: [f-agentic-frameworks-and-tool-use, f-workplace-productivity-cx, f-healthcare-and-ai-life-sciences, f-financial-services-and-legal-ai], what: Company data for retrieval}
+- {from: f-ai-evals-observability, to: [f-agentic-frameworks-and-tool-use, f-ai-software-engineering-and-devops, f-workplace-productivity-cx, f-financial-services-and-legal-ai], kind: enable, what: Monitoring and guardrails}
+# loops back
+- {from: f-ai-assistants-search, to: f-training-data-sourcing, what: Usage data that trains the next models}
+- {from: f-ai-software-engineering-and-devops, to: f-eda-software-and-silicon-ip, kind: enable, what: AI-assisted chip and software design}
+ends:
+  Businesses and governments: [f-ai-software-engineering-and-devops, f-workplace-productivity-cx, f-healthcare-and-ai-life-sciences, f-financial-services-and-legal-ai, f-humanoid-industrial-robotics, f-hyperscalers-and-gpu-neoclouds]
+  Consumers: [f-ai-assistants-search, f-generative-media-entertainment, f-autonomous-vehicles-and-mobility, f-edge-ai-hardware-and-client]

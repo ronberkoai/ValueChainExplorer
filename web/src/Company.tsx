@@ -6,6 +6,7 @@ import { latestClose, valuationClose } from "./close";
 import { ExposureTag, MetricCell, Spark } from "./components";
 import { fiscalYear, fmt, LTM_SOURCE, pct, periodLabel, usd } from "./format";
 import { chainUrl, usePageLabel, useShell } from "./shell";
+import FlowStrip from "./FlowStrip";
 import { useData } from "./useData";
 import Valuation from "./Valuation";
 import { money, perShare } from "./valuation";
@@ -49,7 +50,7 @@ export default function Company() {
   }
   if (!c || !defs.data) return <section className="band"><div className="panel z skeleton tall" /></section>;
   const byKey = Object.fromEntries(defs.data.map((d) => [d.key, d]));
-  const primary = c.placements[0];
+  const primary = homePlacement(c, params.get("seg"));
   const sample = Object.values(c.metrics).some((v) => v.source === "sample");
 
   const setTab = (k: Tab) => {
@@ -95,6 +96,17 @@ export default function Company() {
             ))}
           </dl>
         </div>
+        {c.placements.length > 0 && (
+          <Position c={c} defs={defs.data} seg={params.get("seg")} at={params.get("at")}
+            onMove={(seg, at) => {
+              const next = new URLSearchParams(params);
+              next.set("seg", seg);
+              if (at && at !== seg) next.set("at", at);
+              else next.delete("at");
+              setParams(next, { replace: true, preventScrollReset: true });
+            }}
+          />
+        )}
         <div className="ctabs" role="tablist" aria-label="Company views">
           {TABS.map(([k, label]) => (
             <button key={k} role="tab" aria-selected={k === tab} onClick={() => setTab(k)}>
@@ -113,6 +125,46 @@ export default function Company() {
         {tab === "valuation" && <Valuation ticker={c.ticker} close={valuationClose(c)} />}
         {tab === "peers" && <Peers c={c} defs={defs.data} />}
       </section>
+    </>
+  );
+}
+
+/** The segment a company page starts from: the one picked in the URL, else where most of its revenue is. The whole market
+ *  wins a tie, as its segments are the sectors people know. */
+export function homePlacement(c: Pick<CompanyView, "placements">, seg: string | null) {
+  const lead = (x: CompanyView["placements"][number]) => x.share + (x.chain_id === "market" ? 0.001 : 0);
+  return c.placements.find((x) => x.link_id === seg) ?? [...c.placements].sort((a, b) => lead(b) - lead(a))[0];
+}
+
+/** Where the company sits: its segment with what comes before and after it. `seg` picks one of its segments (it can be
+ *  in several chains); `at` is the segment the user has walked to from there. */
+function Position(p: { c: CompanyView; defs: MetricDef[]; seg: string | null; at: string | null; onMove: (seg: string, at?: string) => void }) {
+  const { c } = p;
+  const { rules } = useShell();
+  const place = homePlacement(c, p.seg)!;
+  const model = useData(`model:${place.chain_id}:${rulesQuery(rules)}`, () => api.model(place.chain_id, rules));
+  const m = model.data;
+  if (model.error) return null;
+  if (!m) return <div className="skeleton" style={{ height: 330, marginTop: 14 }} />;
+  if (!m.flows?.length) return null; // a snapshot made before flows existed
+  const center = p.at && m.links.some((l) => l.id === p.at) ? p.at : place.link_id;
+  const holds = new Set(c.placements.filter((x) => x.chain_id === place.chain_id).map((x) => x.link_id));
+  return (
+    <>
+      {c.placements.length > 1 && (
+        <label className="flow-bar">
+          <span className="muted">Place in the value chain</span>
+          <select value={place.link_id} onChange={(e) => p.onMove(e.target.value)}>
+            {c.placements.map((x) => (
+              <option key={x.link_id} value={x.link_id}>
+                {x.chain_name}: {x.path[x.path.length - 1].name} ({x.share < 0.005 ? "under 1%" : pct(x.share)} of revenue)
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <FlowStrip m={m} defs={p.defs} center={center} onCenter={(id) => p.onMove(place.link_id, id)}
+        co={{ ticker: c.ticker, name: c.name, home: place.link_id, holds }} />
     </>
   );
 }

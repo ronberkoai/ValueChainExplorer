@@ -1,0 +1,20 @@
+# What flows between the segments of this chain: `from` sells to `to`. Drawn by hand from how these industries work,
+# not from filings, and never a claim about two named companies. Format: see the docstring of src/vce/flows.py.
+chain: ev
+flows:
+- {from: ev-s-lithium-and-battery-metals, to: ev-s-battery-cells-and-storage, what: 'Lithium, nickel and cathode materials'}
+- {from: ev-s-copper-and-rare-earths, to: [ev-s-drivetrain-electronics-and-adas, ev-s-ev-makers], what: Magnets and copper windings}
+- {from: ev-s-copper-and-rare-earths, to: [ev-s-battery-cells-and-storage, ev-s-charging-networks], what: Copper foil and cable}
+- {from: ev-s-battery-cells-and-storage, to: ev-s-ev-makers, what: Cells and packs}
+- {from: ev-s-battery-cells-and-storage, to: ev-s-charging-networks, what: Storage beside fast chargers}
+- from: ev-s-power-semiconductors
+  to: ev-s-ev-makers
+  via: ev-s-drivetrain-electronics-and-adas
+  what: Power chips for inverters
+  note: Makers that design their own inverters buy the chips direct; others buy a finished drive unit from a systems supplier.
+- {from: ev-s-power-semiconductors, to: ev-s-charging-networks, what: Power chips for chargers}
+- {from: ev-s-drivetrain-electronics-and-adas, to: ev-s-ev-makers, what: 'Drive units, cockpit electronics and driver assistance'}
+- {from: ev-s-charging-networks, to: ev-s-ev-makers, kind: enable, what: Public charging that makes the cars usable}
+ends:
+  Drivers and fleets: [ev-s-ev-makers, ev-s-charging-networks]
+  Utilities and grid operators: [ev-s-battery-cells-and-storage]

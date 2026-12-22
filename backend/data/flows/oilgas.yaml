@@ -1,0 +1,32 @@
+# What flows between the segments of this chain: `from` sells to `to`. Drawn by hand from how these industries work,
+# not from filings, and never a claim about two named companies. Format: see the docstring of src/vce/flows.py.
+chain: oilgas
+flows:
+- {from: oilgas-s-oilfield-services-and-equipment, to: oilgas-s-exploration-and-production, what: 'Drilling, completions and equipment'}
+- from: oilgas-s-exploration-and-production
+  to: oilgas-s-refining
+  via: oilgas-s-pipelines-and-storage
+  what: Crude oil
+  note: Most crude moves by pipeline; some goes to refineries by tanker, rail or truck.
+- from: oilgas-s-exploration-and-production
+  to: oilgas-s-lng
+  via: oilgas-s-pipelines-and-storage
+  what: Natural gas
+  note: Feed gas is bought from producers or at a hub, and arrives by pipeline.
+- from: oilgas-s-exploration-and-production
+  to: oilgas-s-petrochemicals
+  via: oilgas-s-pipelines-and-storage
+  what: Ethane and other gas liquids
+  note: Gas processors along the pipeline network separate the liquids.
+- {from: oilgas-s-refining, to: oilgas-s-petrochemicals, what: Naphtha and propylene}
+- from: oilgas-s-refining
+  to: oilgas-s-fuel-retail-and-distribution
+  via: oilgas-s-pipelines-and-storage
+  what: 'Gasoline, diesel and jet fuel'
+  note: Product pipelines and terminals serve distant markets; stations near a refinery are supplied by truck.
+ends:
+  Utilities and industry abroad: [oilgas-s-lng]
+  Utilities and industry: [oilgas-s-pipelines-and-storage]
+  Manufacturers: [oilgas-s-petrochemicals]
+  Drivers and fleets: [oilgas-s-fuel-retail-and-distribution]
+  Airlines and shippers: [oilgas-s-refining]

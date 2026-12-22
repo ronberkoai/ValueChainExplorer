@@ -42,6 +42,17 @@ CREATE TABLE IF NOT EXISTS membership (
   members TEXT,                    -- JSON list of XBRL segment members that make up the share, if reported
   PRIMARY KEY (ticker, link_id)
 );
+CREATE TABLE IF NOT EXISTS flow (
+  id INTEGER PRIMARY KEY,
+  chain_id TEXT NOT NULL REFERENCES chain(id) ON DELETE CASCADE,
+  from_id TEXT NOT NULL REFERENCES link(id) ON DELETE CASCADE,   -- the seller, a leaf link
+  to_id TEXT NOT NULL REFERENCES link(id) ON DELETE CASCADE,     -- the buyer, a leaf link
+  kind TEXT NOT NULL DEFAULT 'supply',                           -- 'supply' or 'enable' (a supporting input)
+  what TEXT NOT NULL,                                            -- what moves
+  via TEXT NOT NULL DEFAULT '[]',                                -- JSON list of optional mediators (leaf links)
+  note TEXT
+);
+CREATE INDEX IF NOT EXISTS flow_chain ON flow(chain_id);
 CREATE TABLE IF NOT EXISTS fx_rate (
   currency TEXT NOT NULL,          -- ISO code, e.g. EUR
   year INTEGER NOT NULL,

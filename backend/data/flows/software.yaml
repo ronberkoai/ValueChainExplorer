@@ -1,0 +1,11 @@
+# What flows between the segments of this chain: `from` sells to `to`. Drawn by hand from how these industries work,
+# not from filings, and never a claim about two named companies. Format: see the docstring of src/vce/flows.py.
+chain: software
+flows:
+- {from: software-s-public-cloud, to: [software-s-data-and-analytics, software-s-developer-and-observability, software-s-cybersecurity, software-s-business-applications, software-s-vertical-and-industrial-software], what: Compute and storage the products run on}
+- {from: software-s-developer-and-observability, to: [software-s-business-applications, software-s-vertical-and-industrial-software, software-s-data-and-analytics], what: Tools to build and run software}
+- {from: software-s-data-and-analytics, to: [software-s-business-applications, software-s-vertical-and-industrial-software], what: Data platforms under the applications}
+- {from: software-s-cybersecurity, to: [software-s-public-cloud, software-s-business-applications, software-s-vertical-and-industrial-software], kind: enable, what: Protection for workloads and users}
+- {from: [software-s-business-applications, software-s-public-cloud, software-s-data-and-analytics, software-s-cybersecurity], to: software-s-it-services, what: Products that integrators resell and install}
+ends:
+  Businesses and governments: [software-s-it-services, software-s-business-applications, software-s-vertical-and-industrial-software, software-s-cybersecurity, software-s-public-cloud, software-s-data-and-analytics, software-s-developer-and-observability]

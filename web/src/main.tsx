@@ -5,6 +5,7 @@ import Company from "./Company";
 import DataHealth from "./DataHealth";
 import Explorer from "./Explorer";
 import MarketMap from "./MarketMap";
+import Network from "./Network";
 import Saved from "./Saved";
 import ShellLayout from "./shell";
 import { STATIC } from "./static";
@@ -22,6 +23,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/" element={<MarketMap />} />
           <Route path="/map/:chainId" element={<MarketMap />} />
           <Route path="/chain/:chainId" element={<Explorer />} />
+          <Route path="/chain/:chainId/network" element={<Network />} />
           <Route path="/chain/:chainId/tree" element={<Tree />} />
           <Route path="/company/:ticker" element={<Company />} />
           <Route path="/saved" element={<Saved />} />

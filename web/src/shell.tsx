@@ -2,6 +2,7 @@
 // Every page is a URL, so back/forward, bookmarks and the trail work like ordinary browser pages:
 //   /                         market map
 //   /chain/:chainId?link=&co= chain view (the link sets the resolution; level= when only a company is given)
+//   /chain/:chainId/network?link=&to= who supplies whom, and the routes between two segments
 //   /chain/:chainId/tree      full tree
 //   /company/:ticker?tab=     company page; tab=valuation&price=&o=&ind=&leases=&mc= for a valuation
 //   /saved                    valuations saved in this browser
@@ -134,8 +135,8 @@ export default function ShellLayout() {
 
   const levels = chains.data?.find((c) => c.id === chainId)?.levels ?? [1, 2, 3];
   const path = location.pathname;
-  const view: View | null = path === "/" || path.startsWith("/map/") ? "map" : path.endsWith("/tree") ? "tree" : path.startsWith("/chain/") ? "chain" : null;
-  const viewUrl = (v: View, id: string) => (v === "map" ? `/map/${id}` : v === "tree" ? `/chain/${id}/tree` : `/chain/${id}`);
+  const view: View | null = path === "/" || path.startsWith("/map/") ? "map" : path.endsWith("/tree") ? "tree" : path.endsWith("/network") ? "network" : path.startsWith("/chain/") ? "chain" : null;
+  const viewUrl = (v: View, id: string) => (v === "map" ? `/map/${id}` : v === "chain" ? `/chain/${id}` : `/chain/${id}/${v}`);
   // recent pages, newest first, shown in the search box before typing; the current page is left out
   const recent = trail
     .visible(t, 9)
@@ -163,7 +164,7 @@ export default function ShellLayout() {
           view={view}
           onView={(v) => navigate(viewUrl(v, chainId))}
           levels={levels}
-          level={view === "chain" ? (levelControl?.level ?? null) : null}
+          level={view === "chain" || view === "network" ? (levelControl?.level ?? null) : null}
           onLevel={levelControl?.onLevel}
           rules={rules}
           onRules={setRules}
