@@ -6,7 +6,7 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 ## Commands
 - Backend (from `backend/`): `uv sync` · tests `uv run pytest -q` · lint `uv run ruff check . && uv run ruff format .`
 - Data: `uv run vce load` (chain YAML + sample values) · `SEC_USER_AGENT="Name you@domain" uv run vce ingest` (then
-  `vce segments`) · `uv run vce damodaran` (Damodaran datasets for valuations) ·
+  `vce segments`, `vce customers`) · `uv run vce damodaran` (Damodaran datasets for valuations) ·
   `MASSIVE_API_KEY=... uv run vce prices` (closes, splits, market cap, EV, multiples) · `uv run vce check` (data check) ·
   `uv run vce macro` (FRED and Damodaran monthly ERP series; `backend/data/macro.yaml` lists them)
 - Serve: `uv run vce serve` (API on :8000, plus `web/dist` when built)
@@ -19,6 +19,9 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
   a revenue `share`, and `members` when the share comes from reported segment revenue; `others` = leaders without SEC filings). `backend/data/fx.yaml` - FX rates.
 - `backend/data/flows/<chain>.yaml` - who supplies whom between leaf segments (optional mediators, supporting inputs, end
   customers), loaded by `flows.py`. A new or renamed leaf needs flows too (a test checks every leaf is connected).
+- `backend/src/vce/customers.py` - customers in annual reports (`vce customers`): filed figures in the company attribute `customers`, matched
+  through `backend/data/customers.yaml` into the `customer_link` table on every load. Links between two named companies,
+  kept apart from the hand-drawn flows; unnamed customers are never links. `web/src/Customers.tsx` is the company tab.
 - `backend/data/corrections.yaml` (`corrections.py`) - values no filing gives in a usable form (ADS ratios, share counts),
   each with a reason and source, and data-check findings that were `reviewed`.
 - `backend/src/vce/metrics.py` - metric registry and XBRL calculators. New data point = new `Metric` entry.

@@ -28,6 +28,8 @@ are computed from SEC filings through [finkit](https://github.com/ronberkoai/fin
   segments or chains can switch between them. The chain view shows the same strip for the selected segment.
 - **Network view** (`/chain/ai/network`): every segment as a hexagon coloured by operating margin, sellers left of
   buyers. Pick one to light up its partners, or trace the routes from it to another segment (`?link=&to=`).
+- **Customers named in filings**: links between two companies, read from annual reports and drawn in violet, apart from
+  the hand-drawn flows. See [Customer links](#customer-links).
 - **AI value chain**: `backend/data/chains/ai.yaml`, built from the AI Value Chain Atlas. 6 pillars (raw materials to
   applications), 23 segments and 49 fine segments, about 209 listed companies. The atlas's deeper floors are kept
   as descriptive sub-segments with no figures. Leaders with no SEC filings (SK hynix, OpenAI...) are named only.
@@ -44,6 +46,25 @@ are computed from SEC filings through [finkit](https://github.com/ronberkoai/fin
 - **Company pages and valuation**: clicking a company opens its page (`/company/MSFT`) with tabs for Overview, Value
   chain, Financials (five 10-K years), Valuation and Peers. The Valuation tab runs QuickVal's Damodaran-style FCFF
   DCF (see below). Valuations can be saved in the browser (Saved valuations).
+
+## Customer links
+
+US rules make a company disclose every customer above 10% of its revenue, but not name it. `vce customers` reads those
+figures from the XBRL of each company's latest annual report (`customers.py`), and `backend/data/customers.yaml` says who
+the filed names are.
+
+- **Named customers** become a link from seller to buyer with the share of the seller's revenue. When the buyer is a
+  company in the app, both company pages show it (Customers tab), the chain strip and the network draw it in violet, and
+  the network's switch shows all links, only the industry flows, or only the links from filings (`?show=`).
+- **Unnamed customers** ("Customer A") are only a concentration figure, never a link. Groups ("five largest customers")
+  and governments are kept apart too.
+- **Names are reviewed, not guessed**: a filed name matches a company by its exact name or a line in `customers.yaml`; any
+  other name stays hidden until it is added (`vce customers --review` lists them, `--recompute` matches again without
+  downloading). `sellers` holds names that a report gives in its text but not in its tags, for the fiscal year read.
+- **Share of what**: some filers give a customer's share of a segment, not of the company; that is labelled. `whole_company`
+  lists filers whose segment-tagged figures were checked to be of total revenue.
+- **Limits**: a missing link does not mean two companies don't trade. Most large customers are unnamed, and foreign
+  filers rarely tag them.
 
 ## Screener and comparison
 
@@ -245,6 +266,7 @@ SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce ingest   # real figures
 SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce segments # revenue by reported segment, for the shares
 # to re-place the whole-market companies (rewrites market.yaml's companies; review the diff):
 SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce place market --per-segment 10
+SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce customers # customers named in annual reports
 uv run vce damodaran                 # Damodaran's datasets for valuations
 MASSIVE_API_KEY=... uv run vce prices  # closes, market cap, EV and multiples (free key from massive.com)
 uv run vce macro                     # macro and market series (FRED, Damodaran's monthly ERP); re-run to update
@@ -280,6 +302,7 @@ Structure and values are separate, so new data points never need a schema change
 | `chain` | A value chain |
 | `link` | A node of a chain at any resolution: `parent_id`, `level` (1 = coarse), `ord` along the chain |
 | `flow` | What one leaf link sells to another: `kind`, `what`, optional mediators (`via`) and when they are used |
+| `customer_link` | A customer in a company's annual report: share of revenue (and the two years before), share of receivables, and the buyer when it is a company in the app. Rebuilt from the `customers` attribute |
 | `company`, `membership` | Companies and the leaf links they belong to, with their revenue `share` there |
 | `fx_rate` | Annual average exchange rates to US dollars |
 | `metric_def` | The metric registry: label, unit, aggregation rule, display range |

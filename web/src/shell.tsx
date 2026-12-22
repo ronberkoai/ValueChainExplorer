@@ -2,7 +2,7 @@
 // Every page is a URL, so back/forward, bookmarks and the trail work like ordinary browser pages:
 //   /                         market map
 //   /chain/:chainId?link=&co= chain view (the link sets the resolution; level= when only a company is given)
-//   /chain/:chainId/network?link=&to=&bn= who supplies whom, the routes between two segments, bottlenecks marked (bn=1)
+//   /chain/:chainId/network?link=&to=&show=&bn= who supplies whom, the routes between two segments, bottlenecks marked (bn=1)
 //   /chain/:chainId/profit?link=&v=   profit pool by segment; v=bottlenecks&n=&gap= for the bottleneck map
 //   /chain/:chainId/tree      full tree
 //   /company/:ticker?tab=     company page; tab=valuation&price=&o=&ind=&leases=&mc= for a valuation
