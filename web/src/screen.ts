@@ -110,6 +110,11 @@ export class Screen {
     return best;
   }
 
+  /** A segment's companies, each with the share of its revenue there. */
+  membersOf(id: string): readonly { c: ScreenCompany; share: number }[] {
+    return this.members.get(id) ?? [];
+  }
+
   /** Companies in any of the segments or whole chains named; an empty list means every company. */
   within(ids: string[]): ScreenCompany[] {
     if (!ids.length) return this.table.companies;

@@ -767,6 +767,48 @@ a.chip{color:inherit;text-decoration:none}a.chip:hover{border-color:var(--co2)}
   .cp-chart{min-width:640px}.cp-chart text{font-size:14px}.cp-chart .cp-end{font-size:15px}
 }
 
+/* ---- scenarios */
+.sn-pick{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin-bottom:14px}
+.sn-pick .sfield{margin:0;flex:0 1 300px}
+.sn-l{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.sn-pick .seg button{min-height:38px}
+.sn .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+.sn .chip:disabled{opacity:.5;cursor:default}
+.sn a{color:var(--co2)}
+.sn a.chip{color:var(--ink);text-decoration:none}
+.sn-g{font-size:15px;margin:14px 0 2px;color:var(--co2)}
+.sn-s{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
+.sn-s b{font-weight:500;color:var(--mute)}
+.sn-s.on b,.sn-s.on span{color:var(--ink);font-weight:600}
+.sn-s input{grid-column:1/-1;width:100%;height:26px;accent-color:var(--co)}
+.sn-s small{grid-column:1/-1;font-size:12px;color:var(--mute)}
+.sn-f{font-size:13px;margin-bottom:6px}
+.vcard .big2{font-size:clamp(28px,3vw,38px);line-height:1.1}
+.vcard .big2.bad{color:var(--neg)}
+.sn .note.sn-cov{margin:0}
+.sn-b{display:inline-block;position:relative;width:80px;height:12px;vertical-align:-1px}
+.sn-b::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mute);opacity:.6}
+.sn-b i{position:absolute;top:1px;height:10px;background:var(--co);border-radius:0 4px 4px 0}
+.sn-b i.n{background:var(--neg);border-radius:4px 0 0 4px}
+.sn-v{display:inline-block;min-width:3.6em}
+.sn-r{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4em;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:7px 8px;border-radius:8px;font-size:14px}
+.sn-r .sn-b{width:100%}
+.sn-r b{text-align:right}
+.sn-r:hover{background:var(--zone)}
+.sn-r[aria-pressed=true]{background:var(--tint);font-weight:600}
+.sn-more{margin-top:12px}
+.sn tbody tr{cursor:default}
+.sn .shead h3{margin:0}
+@media(max-width:600px){.sn-b{width:44px}.sn-pick .sfield{flex:1 1 100%}}
+.sn .vgrid{grid-template-columns:310px minmax(0,1fr)}
+@media(max-width:900px){.sn .vgrid{grid-template-columns:minmax(0,1fr)}}
+.vimp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0}
+.vimp dt{font-size:13px;color:var(--mute)}
+.vimp dd{margin:0;font:600 28px "Space Grotesk",sans-serif}
+.vimp small{color:var(--mute);font-size:13px}
+.sn td .nm{display:inline-block;max-width:15em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+@media(max-width:600px){.sn td .nm{display:none}}
+
 /* ---- profit pool and bottlenecks */
 .pftabs{margin-left:auto;order:2}
 .head .pftabs~p{order:3;flex-basis:100%}

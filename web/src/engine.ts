@@ -155,7 +155,7 @@ export function runDcf(a: DcfInputs, lag = 1): DcfResult {
 // ---- linked inputs (finkit.valuation.cost_of_capital / resolve)
 
 export type CostOfCapital = Valuation["cost_of_capital"];
-type Values = Record<string, number | null>;
+export type Values = Record<string, number | null>;
 const LINKED = ["initial_wacc", "terminal_growth", "terminal_wacc", "terminal_roic"];
 
 export function costOfCapital(v: Values, price: number | null, bookEquity: number): CostOfCapital {
@@ -190,7 +190,7 @@ export function resolve(values: Values, price: number | null, bookEquity: number
   return [out, coc];
 }
 
-const toInputs = (v: Values): DcfInputs => ({
+export const toInputs = (v: Values): DcfInputs => ({
   revenue: v.revenue as number,
   operating_income: v.operating_income as number,
   growth_y1: v.growth_y1 as number,

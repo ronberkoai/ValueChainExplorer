@@ -428,16 +428,29 @@ def apply_live(
     return used
 
 
-def run(
-    con: sqlite3.Connection, ticker: str, market: Market, req: Request, live: macro.Live | None = None
-) -> dict[str, Any]:
-    """Value one company: quickval's defaults, the user's overrides, the DCF, sensitivity and Monte Carlo.
+@dataclass
+class Start:
+    """What a valuation of one company starts from: its financials, share count, industry and default inputs."""
 
-    With `live` (stored macro series) and `req.market_inputs == 'live'`, the risk-free rate, ERP and default spread
-    come from today's markets instead of Damodaran's January data.
-    """
-    if req.market_inputs not in ("live", "damodaran"):
-        raise ValueError("market_inputs must be 'live' or 'damodaran'")
+    ticker: str
+    name: str
+    table: pd.DataFrame  # years with revenue, oldest first
+    currency: str | None
+    info: dict[str, Any]
+    industry: str
+    suggested: str
+    suggested_from: str
+    is_ltm: bool
+    defaults: dict[str, fv.Default]
+    live_used: dict[str, Any]
+
+    @property
+    def book_equity_m(self) -> float:
+        return float(self.table["book_equity"].iloc[-1]) / MILLION
+
+
+def start(con: sqlite3.Connection, ticker: str, market: Market, req: Request, live: macro.Live | None = None) -> Start:
+    """Load one company and build its default inputs; `Unavailable` says why a company can't be valued."""
     row = con.execute("SELECT ticker, name, sic FROM company WHERE ticker = ?", (ticker.upper(),)).fetchone()
     if not row:
         raise LookupError(ticker)
@@ -478,6 +491,24 @@ def run(
     live_used: dict[str, Any] = {}
     if live is not None and req.market_inputs == "live":
         live_used = apply_live(defaults, table, market, live)
+    return Start(
+        t, row["name"], table, currency, info, industry, suggested, suggested_from, is_ltm, defaults, live_used
+    )
+
+
+def run(
+    con: sqlite3.Connection, ticker: str, market: Market, req: Request, live: macro.Live | None = None
+) -> dict[str, Any]:
+    """Value one company: quickval's defaults, the user's overrides, the DCF, sensitivity and Monte Carlo.
+
+    With `live` (stored macro series) and `req.market_inputs == 'live'`, the risk-free rate, ERP and default spread
+    come from today's markets instead of Damodaran's January data.
+    """
+    if req.market_inputs not in ("live", "damodaran"):
+        raise ValueError("market_inputs must be 'live' or 'damodaran'")
+    s = start(con, ticker, market, req, live)
+    t, table, currency, defaults, live_used = s.ticker, s.table, s.currency, s.defaults, s.live_used
+    industry, is_ltm = s.industry, s.is_ltm
     unknown = set(req.overrides) - set(defaults)
     if unknown:
         raise ValueError("Unknown inputs: " + ", ".join(sorted(unknown)))
@@ -487,7 +518,7 @@ def run(
         if v is None and k not in fv.LINKED:
             raise ValueError(f"'{k}' needs a number")
     price = req.price if req.price and req.price > 0 else None
-    book_equity_m = float(table["book_equity"].iloc[-1]) / MILLION
+    book_equity_m = s.book_equity_m
     auto, _ = fv.resolve({**values, **dict.fromkeys(fv.LINKED)}, price, book_equity_m)
     auto["terminal_roic"] = auto["terminal_wacc"]
     resolved, coc = fv.resolve(values, price, book_equity_m)
@@ -496,7 +527,7 @@ def run(
     valid = bool(res.valid[0])
     vps = _num(res.value_per_share[0]) if valid else None
 
-    notes = fixed_notes(industry, currency, info)
+    notes = fixed_notes(industry, currency, s.info)
     if coc.equity_basis == "book":
         notes.append(BOOK_NOTE)
     if not valid:
@@ -506,12 +537,12 @@ def run(
     labels = [ltm_label(d) if is_ltm and i == len(table) - 1 else fv.fiscal_label(d) for i, d in enumerate(table.index)]
     out: dict[str, Any] = {
         "ticker": t,
-        "name": row["name"],
+        "name": s.name,
         "currency": currency or "USD",
         "base_year": labels[-1],
         "industry": industry,
-        "suggested_industry": suggested,
-        "suggested_from": suggested_from,
+        "suggested_industry": s.suggested,
+        "suggested_from": s.suggested_from,
         "industries": sorted(market.industries.index),
         "damodaran": {
             "as_of": market.market.as_of,
