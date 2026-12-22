@@ -8,7 +8,7 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 - Data: `uv run vce load` (chain YAML + sample values) · `SEC_USER_AGENT="Name you@domain" uv run vce ingest` (then
   `vce segments`, `vce customers`) · `uv run vce damodaran` (Damodaran datasets for valuations) ·
   `MASSIVE_API_KEY=... uv run vce prices` (closes, splits, market cap, EV, multiples) · `vce quarters` (quarters alone) ·
-  `vce closes` (daily closes; first run 1 h 45 min, later ones only new days) · `uv run vce check` (data check) ·
+  `vce closes` (daily closes; first run 1 h 45 min, later ones only new days) · `vce signals` (early signals, after new quarters) · `uv run vce check` (data check) ·
   `uv run vce macro` (FRED and Damodaran monthly ERP series; `backend/data/macro.yaml` lists them)
 - Serve: `uv run vce serve` (API on :8000, plus `web/dist` when built)
 - Web (from `web/`): `npm install` · dev `npm run dev` (proxies /api to :8000) · `npm test` · `npm run typecheck`
@@ -47,6 +47,12 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
   left out. `web/src/scenario.ts` has the logic (shifts, presets, calibration to today's price, implied growth and margin), `Scenarios.tsx` the page.
 - `backend/src/vce/profit.py` - profit pool of every segment by period, with concentration (`/api/chains/{id}/profit`). `web/src/profit.ts` has the
   shares and the bottleneck rule, `Profit.tsx` the page; `Network.tsx` marks bottlenecks with `bn=1`.
+- `backend/data/shocks.yaml` - the shock simulator's events (which leaf segments each hits, how, by how much, why), known purchase shares and
+  pass-through; a renamed leaf must be renamed here too (a test checks). `backend/src/vce/shock.py` estimates how much every segment buys from
+  every other (`/api/chains/{id}/shock`); `web/src/shock.ts` spreads a shock over it, `Shock.tsx` is the page.
+- `backend/src/vce/signals.py` - early signals: lead tests on every flow and named customer, simulated p-values, false discovery rate, unlinked pairs as
+  the yardstick; stored in `signal_result` by `vce signals` (`/api/signals/{chain or customers}`). The signals (`SPECS`) and rules are fixed
+  in advance: don't tune them to get more leads. `web/src/signals.ts` has the wording, `Signals.tsx` the page.
 - `backend/src/vce/macro.py` - macro series: fetch (FRED CSV, Damodaran ERP), `macro_observation` table, transformed and
   derived series (`Reader`), Macro page read side, the grid for correlations (`aligned`), live valuation inputs (10Y,
   monthly ERP, rating-bucket spread scaling). New series = a line in `backend/data/macro.yaml`.

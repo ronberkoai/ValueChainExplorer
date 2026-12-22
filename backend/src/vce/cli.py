@@ -174,6 +174,21 @@ def cmd_closes(args) -> None:
     print(f"Wrote {closes.latest(con)} share-price returns")
 
 
+def cmd_signals(args) -> None:
+    import os
+
+    from . import signals
+
+    con = db.connect(config.db_path())
+    results = signals.compute(con, workers=args.workers or os.cpu_count() or 1)
+    for scope, r in results.items():
+        n = {g: sum(t["grade"] == g for t in r["tests"]) for g in ("strong", "possible")}
+        print(
+            f"{scope}: {len(r['tests'])} tests, {n['strong']} strong and {n['possible']} possible leads; "
+            f"{len(r['untested'])} links without enough history"
+        )
+
+
 def cmd_check(args) -> None:
     rep = health.store(db.connect(config.db_path()))
     print(health.summary(rep))
@@ -274,6 +289,9 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--full", action="store_true", help="fetch every day again, e.g. after adding companies")
     s.add_argument("--recompute", action="store_true", help="only recompute the returns from stored closes")
     s.set_defaults(fn=cmd_closes)
+    s = sub.add_parser("signals", help="test which segments and customers move first (from the stored quarters)")
+    s.add_argument("--workers", type=int, help="processes to use (default: one per CPU)")
+    s.set_defaults(fn=cmd_signals)
     s = sub.add_parser("macro", help="fetch macro and market series (FRED, Damodaran's monthly ERP)")
     s.add_argument("series", nargs="*", help="limit to these series ids (default: all in data/macro.yaml)")
     s.add_argument("--years", type=int, default=27, help="history to fetch the first time (default 27: since 2000)")

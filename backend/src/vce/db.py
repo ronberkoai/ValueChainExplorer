@@ -145,6 +145,11 @@ CREATE TABLE IF NOT EXISTS close_fetched (
   day TEXT PRIMARY KEY,
   companies INTEGER NOT NULL       -- closes stored; 0 on a market holiday
 ) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS signal_result (     -- which stages move first (signals.py), worked out from the quarters
+  scope TEXT PRIMARY KEY,          -- a chain id, or 'customers'
+  stamp TEXT NOT NULL,             -- JSON: the quarters it was made from, to tell when it is out of date
+  result TEXT NOT NULL             -- JSON, as the API returns it
+);
 """
 
 

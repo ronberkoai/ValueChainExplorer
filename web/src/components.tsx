@@ -71,12 +71,14 @@ export function TopBar(p: {
   );
 }
 
-export type View = "map" | "chain" | "network" | "profit" | "tree";
+export type View = "map" | "chain" | "network" | "profit" | "shock" | "signals" | "tree";
 const VIEWS: { id: View; label: string; title: string }[] = [
   { id: "map", label: "Map", title: "Market map: segments sized by revenue pool" },
   { id: "chain", label: "Chain", title: "Value chain: segments in business order" },
   { id: "network", label: "Network", title: "Who supplies whom, with branches and optional steps" },
   { id: "profit", label: "Profit", title: "Who earns the profit, and where the bottlenecks are" },
+  { id: "shock", label: "Shocks", title: "What an event does to every segment up and down the chain" },
+  { id: "signals", label: "Signals", title: "Which segments tend to move before the next, and how much of that is luck" },
   { id: "tree", label: "Tree", title: "Full tree of every segment" },
 ];
 

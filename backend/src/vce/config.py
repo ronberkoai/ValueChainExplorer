@@ -21,6 +21,10 @@ def flows_dir() -> Path:
     return Path(os.environ.get("VCE_FLOWS", BACKEND / "data" / "flows"))
 
 
+def shocks_file() -> Path:
+    return Path(os.environ.get("VCE_SHOCKS", BACKEND / "data" / "shocks.yaml"))
+
+
 def sample_file() -> Path:
     return BACKEND / "data" / "sample" / "observations.csv"
 

@@ -13,6 +13,8 @@ import Saved from "./Saved";
 import Scenarios from "./Scenarios";
 import Screener from "./Screener";
 import ShellLayout from "./shell";
+import Shock from "./Shock";
+import Signals from "./Signals";
 import { STATIC } from "./static";
 import Tree from "./Tree";
 
@@ -30,6 +32,8 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/chain/:chainId" element={<Explorer />} />
           <Route path="/chain/:chainId/network" element={<Network />} />
           <Route path="/chain/:chainId/profit" element={<Profit />} />
+          <Route path="/chain/:chainId/shock" element={<Shock />} />
+          <Route path="/chain/:chainId/signals" element={<Signals />} />
           <Route path="/chain/:chainId/tree" element={<Tree />} />
           <Route path="/company/:ticker" element={<Company />} />
           <Route path="/screener" element={<Screener />} />

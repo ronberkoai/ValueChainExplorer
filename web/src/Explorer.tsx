@@ -19,6 +19,7 @@ import FlowStrip from "./FlowStrip";
 import History from "./History";
 import { MacroStrip } from "./Macro";
 import { profitUrl } from "./profit";
+import { shockUrl } from "./shock";
 import Scatter from "./Scatter";
 import { compareUrl } from "./screen";
 import { STATIC } from "./static";
@@ -357,6 +358,9 @@ function SegmentPanel(p: {
         </Link>
         <Link className="chip" to={profitUrl(l.chain.id, { link: l.id })}>
           Profit pool
+        </Link>
+        <Link className="chip" to={shockUrl(l.chain.id, { link: l.id })}>
+          Shocks
         </Link>
       </div>
       <MacroStrip sectorId={l.path[0]?.id ?? l.id} />

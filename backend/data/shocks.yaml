@@ -1,0 +1,457 @@
+# Events for the shock simulator (src/vce/shock.py, web/src/shock.ts). Like the flows, these are hand-made estimates from how
+# the industries work, not filed figures; the page lists every one that it uses, with its reason.
+#
+# events: what the page offers, in this order.
+#   unit      pct (size 0.3 = +30%) or pt (size 0.01 = +1 percentage point); default, min, max and step are sizes in that unit
+#   series    optional macro.yaml series the event is about: the page shows its level, how often it moved this much in a year,
+#             and what the sector indices did when it moved
+#   hits      by chain: where the event lands first. Everything after that follows from the flows. A chain without hits doesn't
+#             offer the event. `at` is a leaf segment (or a list), `per` its change for a size of 1 (100%, or 100 points):
+#     demand    its customers buy that much less or more
+#     spending  it buys that much less or more from its suppliers, with its own sales unchanged (investment budgets)
+#     price     its selling price changes; `what` limits that to these products (the `what` of its flows), and `product` is
+#               their own change for a size of 1 (per is then the average over everything the segment sells)
+#     cost      its costs change by this share of its revenue
+#     supply    it can deliver that much less (negative only)
+# inputs: a buyer's purchases from a seller as a share of the buyer's revenue, where a typical figure is well known. All other
+#   purchases are estimated from the sizes of the two segments. With an optional mediator, half of it goes through there.
+# pass_through: the part of a cost change a segment passes on in its prices, where it is far from the page's setting.
+events:
+- id: oil
+  name: Oil price
+  group: Commodities
+  series: DCOILWTICO
+  unit: pct
+  default: 0.3
+  min: -0.6
+  max: 1
+  step: 0.05
+  text: "Producers earn more and drill more; refiners, carriers and chemical makers pay more."
+  hits:
+    market:
+    - {at: ms-exploration-and-production, kind: price, per: 0.6, what: [Crude oil, Ethane and other gas liquids], product: 1, why: "Most of what producers sell is oil and gas liquids, less royalties and production taxes"}
+    - {at: ms-royalty-and-mineral-interests, kind: price, per: 0.8, why: "Royalties are a share of the oil price"}
+    - {at: ms-integrated-oil-and-gas, kind: price, per: 0.2, what: [Crude oil], product: 1, why: "Crude production is about a fifth of an integrated company's sales; most of the rest is refining and trading"}
+    - {at: ms-renewable-fuels, kind: price, per: 0.4, why: "Ethanol and renewable diesel sell against petroleum fuels"}
+    - {at: ms-exploration-and-production, kind: spending, per: 0.5, why: "Drilling budgets follow the oil price"}
+    - {at: ms-integrated-oil-and-gas, kind: spending, per: 0.15, why: "Only the upstream part of their budgets follows the price"}
+    - {at: [ms-broadline-and-department-stores, ms-restaurants, ms-hotels-and-cruise-lines, ms-apparel-and-footwear-retail], kind: demand, per: -0.03, why: "Households that pay more for fuel spend less elsewhere"}
+    oilgas:
+    - {at: oilgas-s-exploration-and-production, kind: price, per: 0.6, what: [Crude oil, Ethane and other gas liquids], product: 1, why: "Most of what producers sell is oil and gas liquids, less royalties and production taxes"}
+    - {at: oilgas-s-exploration-and-production, kind: spending, per: 0.5, why: "Drilling budgets follow the oil price"}
+    ev:
+    - {at: ev-s-ev-makers, kind: demand, per: 0.15, why: "Dearer fuel makes electric cars more attractive"}
+    food:
+    - {at: [food-s-grain-trading-and-ingredients, food-s-food-distribution], kind: cost, per: 0.02, why: "Diesel for farms and trucks"}
+    - {at: [food-s-meat-poultry-and-eggs, food-s-packaged-foods, food-s-beverages], kind: cost, per: 0.01, why: "Freight and plastic packaging"}
+- id: gas
+  name: Natural gas price
+  group: Commodities
+  series: DHHNGSP
+  unit: pct
+  default: 0.5
+  min: -0.6
+  max: 1.5
+  step: 0.1
+  text: "Producers and exporters gain; power plants, utilities and chemical makers pay more."
+  hits:
+    market:
+    - {at: ms-exploration-and-production, kind: price, per: 0.15, what: [Natural gas], product: 1, why: "Gas is a minority of producers' sales"}
+    - {at: ms-integrated-oil-and-gas, kind: price, per: 0.03, what: [Natural gas], product: 1, why: "Gas is a small part of an integrated company's sales"}
+    - {at: ms-fertilizers-and-agricultural, kind: cost, per: 0.12, why: "Gas is the raw material of nitrogen fertilizer"}
+    - {at: ms-exploration-and-production, kind: spending, per: 0.1, why: "Gas drilling follows the price"}
+    oilgas:
+    - {at: oilgas-s-exploration-and-production, kind: price, per: 0.15, what: [Natural gas], product: 1, why: "Gas is a minority of producers' sales"}
+    - {at: oilgas-s-exploration-and-production, kind: spending, per: 0.1, why: "Gas drilling follows the price"}
+    ai:
+    - {at: f-natural-gas-and-renewables, kind: cost, per: 0.15, why: "Fuel for gas plants"}
+    food:
+    - {at: food-s-seeds-crop-protection, kind: cost, per: 0.06, why: "Gas is the raw material of nitrogen fertilizer"}
+- id: power
+  name: Electricity price
+  group: Commodities
+  unit: pct
+  default: 0.25
+  min: -0.4
+  max: 1
+  step: 0.05
+  text: "Generators earn more; data centers, metals and chip plants pay more."
+  hits:
+    market:
+    - {at: ms-independent-power-and-renewable, kind: price, per: 0.8, why: "Independent generators sell at market prices, partly hedged"}
+    - {at: [ms-regulated-electric-utilities, ms-multi-utilities], kind: cost, per: 0.15, why: "They buy part of their power and fuel at market prices; regulators let most of it into rates"}
+    ai:
+    - {at: [f-nuclear-and-firm-zero-carbon, f-natural-gas-and-renewables], kind: price, per: 0.8, why: "Generators sell at market prices, partly hedged"}
+    ev:
+    - {at: ev-s-charging-networks, kind: cost, per: 0.3, why: "Electricity is a charging network's main cost"}
+- id: copper
+  name: Copper and base metals price
+  group: Commodities
+  series: PCOPPUSDM
+  unit: pct
+  default: 0.25
+  min: -0.5
+  max: 1
+  step: 0.05
+  text: "Miners gain; cable, grid equipment and electronics makers pay more."
+  hits:
+    market:
+    - {at: ms-aluminum-and-base-metals, kind: price, per: 0.9, why: "Miners and smelters sell at the metal price"}
+    - {at: ms-aluminum-and-base-metals, kind: spending, per: 0.3, why: "Mine investment follows the price"}
+    ai:
+    - {at: f-copper-rare-earths-and-specialty, kind: price, per: 0.9, why: "Miners sell at the metal price"}
+    ev:
+    - {at: ev-s-copper-and-rare-earths, kind: price, per: 0.9, why: "Miners sell at the metal price"}
+- id: lithium
+  name: Lithium and battery metals price
+  group: Commodities
+  unit: pct
+  default: -0.3
+  min: -0.7
+  max: 2
+  step: 0.1
+  text: "Miners' loss is the battery and car makers' gain, or the other way round."
+  hits:
+    market:
+    - {at: ms-critical-minerals-and-diversified, kind: price, per: 0.3, what: [Lithium and rare earths], product: 0.9, why: "Battery metals are a minority of the diversified miners' sales"}
+    ev:
+    - {at: ev-s-lithium-and-battery-metals, kind: price, per: 0.9, why: "Contract prices follow the market with a delay"}
+- id: crops
+  name: Crop prices
+  group: Commodities
+  unit: pct
+  default: 0.25
+  min: -0.5
+  max: 1
+  step: 0.05
+  text: "Farm suppliers gain; food and drink makers pay more."
+  hits:
+    market:
+    - {at: ms-agricultural-products, kind: cost, per: 0.75, why: "Traders and processors buy crops at the new price and pass nearly all of it on"}
+    - {at: ms-fertilizers-and-agricultural, kind: demand, per: 0.2, why: "Farmers use more inputs when crops pay better"}
+    - {at: ms-construction-mining-and-farm, kind: demand, per: 0.12, why: "Farmers buy machines after good years; farm machines are part of the segment"}
+    food:
+    - {at: food-s-grain-trading-and-ingredients, kind: cost, per: 0.75, why: "Traders and processors buy crops at the new price and pass nearly all of it on"}
+    - {at: food-s-seeds-crop-protection, kind: demand, per: 0.2, why: "Farmers use more inputs when crops pay better"}
+    - {at: food-s-farm-equipment, kind: demand, per: 0.3, why: "Farmers buy machines after good years"}
+- id: memory
+  name: Memory chip price
+  group: Technology
+  unit: pct
+  default: 0.4
+  min: -0.6
+  max: 1.5
+  step: 0.1
+  text: "Memory makers gain; server, phone and PC makers pay more."
+  hits:
+    ai:
+    - {at: [f-high-bandwidth-memory-hbm, f-enterprise-ai-storage-nvme-ssds], kind: price, per: 0.8, why: "Contract prices follow the market with a delay"}
+    - {at: f-high-bandwidth-memory-hbm, kind: spending, per: 0.3, why: "Memory makers expand when prices are high"}
+    semis:
+    - {at: semis-s-memory-and-storage, kind: price, per: 0.8, why: "Contract prices follow the market with a delay"}
+    - {at: semis-s-memory-and-storage, kind: spending, per: 0.3, why: "Memory makers expand when prices are high"}
+- id: aispend
+  name: AI investment
+  group: Technology
+  unit: pct
+  default: -0.3
+  min: -0.7
+  max: 1
+  step: 0.05
+  text: "The big clouds change what they spend on data centers; it travels up through servers and chips to equipment and materials."
+  hits:
+    ai:
+    - {at: f-hyperscalers-and-gpu-neoclouds, kind: spending, per: 1, why: "The clouds are the main buyers of AI servers, chips and networks"}
+    - {at: [f-hyperscale-and-gigawatt-ai, f-wholesale-and-edge-colocation], kind: spending, per: 0.7, why: "Fewer or more new campuses need power, cooling and buildings"}
+    semis:
+    - {at: semis-s-compute-and-networking-chips, kind: demand, per: 0.6, why: "AI accelerators are most of the segment's sales"}
+    - {at: semis-s-memory-and-storage, kind: demand, per: 0.35, why: "High-bandwidth and server memory"}
+    - {at: [semis-s-foundries, semis-s-memory-and-storage], kind: spending, per: 0.4, why: "Chipmakers fit their new plants to expected AI demand"}
+    market:
+    - {at: ms-semiconductors, kind: demand, per: 0.4, why: "AI chips are about half of the segment's sales"}
+    - {at: ms-semiconductors, kind: spending, per: 0.3, why: "Chipmakers fit their new plants to expected AI demand"}
+    - {at: ms-networking-and-communications, kind: demand, per: 0.25, why: "Data center switches and optics"}
+    - {at: ms-computers-phones-and-storage, kind: demand, per: 0.08, why: "AI servers and storage, next to phones and PCs"}
+    - {at: ms-power-and-grid-equipment, kind: demand, per: 0.15, why: "Transformers, switchgear and backup power for data centers"}
+    - {at: [ms-hvac-and-building-systems, ms-engines-and-turbines], kind: demand, per: 0.1, why: "Data center cooling and generators"}
+    - {at: ms-engineering-and-construction, kind: demand, per: 0.12, why: "Data center construction"}
+    - {at: ms-data-center-and-tower-reits, kind: demand, per: 0.08, why: "New leases, next to a large base of existing ones"}
+- id: itbudget
+  name: Company software and IT budgets
+  group: Technology
+  unit: pct
+  default: -0.1
+  min: -0.4
+  max: 0.4
+  step: 0.05
+  text: "Businesses change what they spend on software, cloud and IT projects."
+  hits:
+    market:
+    - {at: ms-it-consulting-and-outsourcing, kind: demand, per: 1, why: "Projects are the first thing to be cut or added"}
+    - {at: [ms-application-software, ms-infrastructure-and-security], kind: demand, per: 0.6, why: "Subscriptions renew, but new seats and upgrades follow budgets"}
+    - {at: ms-data-processing-and-cloud-services, kind: demand, per: 0.5, why: "Usage-based services follow activity"}
+    software:
+    - {at: software-s-it-services, kind: demand, per: 1, why: "Projects are the first thing to be cut or added"}
+    - {at: [software-s-business-applications, software-s-vertical-and-industrial-software, software-s-data-and-analytics, software-s-developer-and-observability], kind: demand, per: 0.6, why: "Subscriptions renew, but new seats and upgrades follow budgets"}
+    - {at: software-s-cybersecurity, kind: demand, per: 0.3, why: "Security is cut last"}
+    - {at: software-s-public-cloud, kind: demand, per: 0.5, why: "Usage-based services follow activity"}
+    ai:
+    - {at: [f-workplace-productivity-cx, f-ai-software-engineering-and-devops, f-financial-services-and-legal-ai, f-healthcare-and-ai-life-sciences, f-enterprise-data-platforms], kind: demand, per: 0.6, why: "New AI products are bought from the same budgets"}
+    - {at: f-hyperscalers-and-gpu-neoclouds, kind: demand, per: 0.5, why: "Usage-based services follow activity"}
+- id: chips
+  name: Advanced chip supply
+  group: Supply
+  unit: pct
+  default: -0.2
+  min: -0.8
+  max: 0
+  step: 0.05
+  text: "Leading foundries, most of them in Taiwan, deliver less. Everything built around their chips slows down."
+  hits:
+    ai:
+    - {at: f-leading-edge-logic-foundries, kind: supply, per: 1, why: "Nearly all advanced logic comes from a few plants"}
+    semis:
+    - {at: semis-s-foundries, kind: supply, per: 0.8, why: "The leading foundry makes most of the segment's wafers"}
+    market:
+    - {at: ms-semiconductors, kind: supply, per: 0.6, why: "Most US chip companies have their chips made in Taiwan"}
+    ev:
+    - {at: ev-s-power-semiconductors, kind: supply, per: 0.3, why: "Power chips use older processes, made in more places"}
+- id: freight
+  name: Ocean freight rates
+  group: Supply
+  unit: pct
+  default: 1
+  min: -0.6
+  max: 4
+  step: 0.2
+  text: "A closed canal or strait lengthens routes: ship owners gain, importers pay more."
+  hits:
+    market:
+    - {at: ms-marine-shipping-and-ports, kind: price, per: 0.5, why: "Half of the segment's sales are on contracts or in ports"}
+    - {at: ms-logistics-and-parcel-delivery, kind: price, per: 0.02, why: "Forwarders resell ocean freight"}
+    - {at: [ms-home-furnishings, ms-toys-sporting-goods-and-leisure, ms-footwear-and-accessories, ms-apparel-and-textiles, ms-appliances-and-housewares], kind: cost, per: 0.012, why: "Bulky or imported goods that come by container"}
+- id: tariffs
+  name: Tariffs on imported goods
+  group: Policy
+  unit: pct
+  default: 0.1
+  min: 0
+  max: 0.5
+  step: 0.05
+  text: "An extra duty on imports. Importers pay it first and pass part of it on."
+  hits:
+    market:
+    - {at: ms-footwear-and-accessories, kind: cost, per: 0.35, why: "Nearly all shoes are imported; duty is on the import price"}
+    - {at: [ms-apparel-and-textiles, ms-toys-sporting-goods-and-leisure, ms-consumer-electronics], kind: cost, per: 0.3, why: "Mostly made in Asia; duty is on the import price"}
+    - {at: [ms-solar-equipment-and-installers, ms-home-furnishings, ms-appliances-and-housewares], kind: cost, per: 0.2, why: "Imported modules, furniture and parts"}
+    - {at: ms-computers-phones-and-storage, kind: cost, per: 0.15, why: "Assembled in Asia, with under half sold in the US"}
+    - {at: [ms-automakers, ms-auto-parts-and-tires], kind: cost, per: 0.1, why: "Imported vehicles and parts"}
+    - {at: [ms-construction-mining-and-farm, ms-industrial-machinery, ms-power-and-grid-equipment, ms-tools-and-fabricated-metal], kind: cost, per: 0.05, why: "Imported parts"}
+    - {at: [ms-broadline-and-department-stores, ms-warehouse-clubs-and-mass-merchants, ms-home-improvement-and-specialty, ms-e-commerce-and-direct-retail, ms-apparel-and-footwear-retail], kind: cost, per: 0.06, why: "Goods that retailers import themselves"}
+    - {at: ms-steel-and-iron-ore, kind: price, per: 0.3, why: "Domestic mills can raise prices behind the duty"}
+    ev:
+    - {at: ev-s-battery-cells-and-storage, kind: cost, per: 0.25, why: "Most cells and their materials come from Asia"}
+    - {at: [ev-s-ev-makers, ev-s-drivetrain-electronics-and-adas], kind: cost, per: 0.1, why: "Imported vehicles and parts"}
+- id: drugs
+  name: Drug prices
+  group: Policy
+  unit: pct
+  default: -0.1
+  min: -0.4
+  max: 0.2
+  step: 0.05
+  text: "Lower list or negotiated prices: drug makers lose, insurers and pharmacies pay less."
+  hits:
+    market:
+    - {at: [ms-large-pharmaceuticals, ms-biotechnology], kind: price, per: 0.6, why: "The US is a bit over half of their sales"}
+    - {at: ms-specialty-and-generic, kind: price, per: 0.3, why: "Generic prices are already set by competition"}
+    pharma:
+    - {at: [pharma-s-large-pharma, pharma-s-biotech], kind: price, per: 0.6, why: "The US is a bit over half of their sales"}
+    - {at: pharma-s-generics-and-specialty, kind: price, per: 0.3, why: "Generic prices are already set by competition"}
+- id: defense
+  name: Defense budget
+  group: Policy
+  unit: pct
+  default: 0.1
+  min: -0.3
+  max: 0.5
+  step: 0.05
+  text: "Government orders for defense systems, ships and satellites."
+  hits:
+    market:
+    - {at: ms-defense-systems-and-shipbuilding, kind: demand, per: 0.8, why: "Governments are nearly the only customers"}
+    - {at: ms-space-and-satellites, kind: demand, per: 0.5, why: "Military launches and satellites"}
+    - {at: ms-aircraft-and-engines, kind: demand, per: 0.15, why: "Military aircraft and engines, next to commercial ones"}
+    - {at: ms-consulting-and-government-services, kind: demand, per: 0.4, why: "Program support"}
+- id: rates
+  name: Interest rates
+  group: Economy
+  series: DGS10
+  unit: pt
+  default: 0.01
+  min: -0.03
+  max: 0.05
+  step: 0.0025
+  text: "Homes, cars and property react first. Effects on interest bills and share values are not in here; the Scenarios page has those."
+  hits:
+    market:
+    - {at: ms-homebuilders, kind: demand, per: -9, why: "Fewer buyers can afford the monthly payment"}
+    - {at: ms-mortgage-finance, kind: demand, per: -15, why: "Refinancing dries up when rates rise"}
+    - {at: ms-real-estate-services-and-brokers, kind: demand, per: -8, why: "Fewer homes and buildings change hands"}
+    - {at: ms-auto-dealers-and-services, kind: demand, per: -4, why: "Most cars are bought on credit"}
+    - {at: ms-home-improvement-and-specialty, kind: demand, per: -3, why: "Renovation follows home sales"}
+    - {at: ms-solar-equipment-and-installers, kind: demand, per: -12, why: "Home solar is sold on loans and leases"}
+    - {at: [ms-independent-power-and-renewable, ms-real-estate-operating-companies, ms-residential-reits, ms-industrial-and-logistics-reits, ms-office-and-life-science-reits], kind: spending, per: -6, why: "Projects paid for with debt are put off"}
+    - {at: ms-investment-banks-and-brokers, kind: demand, per: -4, why: "Fewer deals and new issues"}
+    - {at: ms-biotechnology, kind: spending, per: -4, why: "Research paid for with new capital is cut"}
+    ev:
+    - {at: ev-s-ev-makers, kind: demand, per: -5, why: "Most cars are bought on credit"}
+    - {at: ev-s-charging-networks, kind: spending, per: -8, why: "New sites are paid for with new capital"}
+    payments:
+    - {at: payments-s-buy-now-pay-later, kind: cost, per: 0.5, why: "Lenders without deposits pay more for their funding"}
+    - {at: [payments-s-card-issuers, payments-s-buy-now-pay-later], kind: demand, per: -2, why: "Shoppers borrow less"}
+- id: consumer
+  name: Consumer spending
+  group: Economy
+  unit: pct
+  default: -0.05
+  min: -0.2
+  max: 0.1
+  step: 0.01
+  text: "Households cut back: travel, cars and durable goods first, food last."
+  hits:
+    market:
+    - {at: ms-auto-dealers-and-services, kind: demand, per: 2, why: "Cars are the easiest large purchase to put off"}
+    - {at: [ms-airlines, ms-hotels-and-cruise-lines, ms-casinos-and-gaming, ms-travel-services, ms-leisure-and-live-entertainment], kind: demand, per: 1.6, why: "Travel and leisure swing more than total spending"}
+    - {at: [ms-home-improvement-and-specialty, ms-broadline-and-department-stores, ms-apparel-and-footwear-retail], kind: demand, per: 1.3, why: "Durable goods and clothes are put off"}
+    - {at: [ms-restaurants, ms-e-commerce-and-direct-retail], kind: demand, per: 1, why: "In line with total spending"}
+    - {at: [ms-warehouse-clubs-and-mass-merchants, ms-online-marketplaces-and-gig], kind: demand, per: 0.6, why: "Partly groceries and staples"}
+    - {at: [ms-grocery-and-convenience-stores, ms-drug-stores-and-pharmacies], kind: demand, per: 0.2, why: "Food and medicine are cut last"}
+    - {at: [ms-consumer-lending-and-cards, ms-payment-networks-and-processors], kind: demand, per: 0.9, why: "Card volumes follow spending"}
+    - {at: [ms-search-social-and-online-platforms, ms-advertising-and-marketing], kind: demand, per: 1, why: "Advertising follows sales"}
+    food:
+    - {at: food-s-restaurants, kind: demand, per: 1, why: "Eating out is cut before groceries"}
+    - {at: food-s-grocery-retail, kind: demand, per: 0.2, why: "Food at home is cut last"}
+    payments:
+    - {at: [payments-s-commerce-and-point-of-sale, payments-s-card-issuers, payments-s-wallets-and-p2p], kind: demand, per: 0.9, why: "Payment volumes follow spending"}
+    - {at: payments-s-cross-border-and-remittance, kind: demand, per: 1.3, why: "Travel swings more than total spending"}
+    - {at: payments-s-buy-now-pay-later, kind: demand, per: 1.3, why: "Used mostly for goods that can be put off"}
+    ev:
+    - {at: ev-s-ev-makers, kind: demand, per: 2, why: "Cars are the easiest large purchase to put off"}
+- id: housing
+  name: New home construction
+  group: Economy
+  series: HOUST
+  unit: pct
+  default: -0.2
+  min: -0.5
+  max: 0.5
+  step: 0.05
+  text: "Homebuilders start fewer or more homes; lumber, fixtures and appliances follow."
+  hits:
+    market:
+    - {at: ms-homebuilders, kind: demand, per: 0.9, why: "Sales follow starts within a few quarters"}
+    - {at: ms-real-estate-services-and-brokers, kind: demand, per: 0.15, why: "New homes are a small part of all sales"}
+    - {at: ms-home-improvement-and-specialty, kind: demand, per: 0.1, why: "New owners furnish and fix"}
+- id: ads
+  name: Advertising budgets
+  group: Economy
+  unit: pct
+  default: -0.1
+  min: -0.4
+  max: 0.4
+  step: 0.05
+  text: "Brands change what they spend on advertising."
+  hits:
+    market:
+    - {at: ms-search-social-and-online-platforms, kind: demand, per: 0.9, why: "Nearly all sales are ads"}
+    - {at: ms-advertising-and-marketing, kind: demand, per: 1, why: "Agencies are paid from the same budgets"}
+    - {at: [ms-film-tv-and-streaming, ms-publishing-and-information], kind: demand, per: 0.35, why: "Ads next to subscriptions"}
+- id: care
+  name: Use of medical care
+  group: Economy
+  unit: pct
+  default: 0.02
+  min: -0.1
+  max: 0.1
+  step: 0.01
+  text: "Patients see doctors and hospitals more or less often. Insurers pay, with premiums fixed for the year."
+  hits:
+    market:
+    - {at: [ms-hospitals-and-care-facilities, ms-physician-home-and-outpatient-care], kind: demand, per: 1, why: "Visits and procedures"}
+    - {at: ms-drug-stores-and-pharmacies, kind: demand, per: 0.4, why: "More visits mean more prescriptions"}
+    - {at: ms-managed-care-and-health-insurers, kind: cost, per: 0.8, why: "Claims take most of the premium"}
+    pharma:
+    - {at: pharma-s-pbms-and-pharmacies, kind: demand, per: 0.6, why: "More visits mean more prescriptions"}
+    - {at: pharma-s-health-insurers, kind: cost, per: 0.8, why: "Claims take most of the premium"}
+- id: evsales
+  name: Electric car sales
+  group: Technology
+  unit: pct
+  default: -0.2
+  min: -0.6
+  max: 1
+  step: 0.05
+  text: "Demand for electric cars changes; batteries, chips and metals follow."
+  hits:
+    ev:
+    - {at: ev-s-ev-makers, kind: demand, per: 1, why: "The event itself"}
+    - {at: ev-s-charging-networks, kind: demand, per: 0.2, why: "More or fewer cars to charge"}
+    market:
+    - {at: ms-batteries-and-energy-storage, kind: demand, per: 0.6, why: "Cars are the largest use of batteries"}
+    - {at: ms-automakers, kind: demand, per: 0.1, why: "Electric cars are a small part of all cars sold"}
+
+inputs:
+- {from: ms-exploration-and-production, to: {ms-refining: 0.35, ms-lng-and-gas-export: 0.25, ms-commodity-chemicals-and-plastics: 0.15, ms-independent-power-and-renewable: 0.2, ms-regulated-electric-utilities: 0.1, ms-multi-utilities: 0.1, ms-gas-distribution: 0.3}}
+- {from: ms-integrated-oil-and-gas, to: {ms-refining: 0.4, ms-lng-and-gas-export: 0.1}}
+- {from: ms-refining, to: {ms-airlines: 0.22, ms-trucking: 0.12, ms-railroads: 0.08, ms-marine-shipping-and-ports: 0.15, ms-commodity-chemicals-and-plastics: 0.12, ms-grocery-and-convenience-stores: 0.12, ms-aggregates-and-cement: 0.06}}
+- {from: ms-coal, to: {ms-steel-and-iron-ore: 0.06, ms-regulated-electric-utilities: 0.04, ms-multi-utilities: 0.04, ms-independent-power-and-renewable: 0.03}}
+- {from: ms-agricultural-products, to: {ms-renewable-fuels: 0.6, ms-packaged-foods-and-meats: 0.18, ms-soft-drinks-and-non-alcoholic: 0.06, ms-brewers-distillers-and-vintners: 0.07, ms-tobacco-and-nicotine: 0.04, ms-apparel-and-textiles: 0.04}}
+- {from: ms-steel-and-iron-ore, to: {ms-automakers: 0.05, ms-construction-mining-and-farm: 0.07, ms-trucks-rail-and-transport: 0.1, ms-tools-and-fabricated-metal: 0.15, ms-metal-and-glass-containers: 0.1}}
+- {from: ms-aluminum-and-base-metals, to: {ms-metal-and-glass-containers: 0.35, ms-aerospace-components: 0.06, ms-automakers: 0.03, ms-auto-parts-and-tires: 0.05, ms-wire-and-cable: 0.4, ms-power-and-grid-equipment: 0.08, ms-electronic-components: 0.06}}
+- {from: ms-semiconductors, to: {ms-computers-phones-and-storage: 0.2, ms-networking-and-communications: 0.18, ms-consumer-electronics: 0.15, ms-auto-parts-and-tires: 0.06, ms-data-processing-and-cloud-services: 0.12}}
+- {from: ms-independent-power-and-renewable, to: {ms-data-center-and-tower-reits: 0.08, ms-data-processing-and-cloud-services: 0.03, ms-regulated-electric-utilities: 0.08, ms-multi-utilities: 0.06}}
+- {from: ms-regulated-electric-utilities, to: {ms-aluminum-and-base-metals: 0.06, ms-steel-and-iron-ore: 0.05, ms-semiconductors: 0.01, ms-industrial-gases: 0.1}}
+- {from: ms-multi-utilities, to: {ms-aluminum-and-base-metals: 0.02, ms-steel-and-iron-ore: 0.02, ms-semiconductors: 0.004, ms-industrial-gases: 0.03}}
+- {from: ms-marine-shipping-and-ports, to: {ms-refining: 0.01, ms-lng-and-gas-export: 0.05, ms-broadline-and-department-stores: 0.02, ms-apparel-and-footwear-retail: 0.02}}
+- {from: ms-critical-minerals-and-diversified, to: {ms-batteries-and-energy-storage: 0.2, ms-auto-parts-and-tires: 0.01, ms-defense-systems-and-shipbuilding: 0.005, ms-steel-and-iron-ore: 0.15}}
+- {from: oilgas-s-exploration-and-production, to: {oilgas-s-refining: 0.7, oilgas-s-lng: 0.35, oilgas-s-petrochemicals: 0.15}}
+- {from: oilgas-s-refining, to: {oilgas-s-petrochemicals: 0.12, oilgas-s-fuel-retail-and-distribution: 0.75}}
+- {from: food-s-grain-trading-and-ingredients, to: {food-s-meat-poultry-and-eggs: 0.3, food-s-packaged-foods: 0.12, food-s-beverages: 0.06}}
+- {from: food-s-meat-poultry-and-eggs, to: {food-s-packaged-foods: 0.08, food-s-grocery-retail: 0.1, food-s-restaurants: 0.1}}
+- {from: ev-s-lithium-and-battery-metals, to: {ev-s-battery-cells-and-storage: 0.25}}
+- {from: ev-s-copper-and-rare-earths, to: {ev-s-battery-cells-and-storage: 0.05, ev-s-ev-makers: 0.02, ev-s-drivetrain-electronics-and-adas: 0.05, ev-s-charging-networks: 0.05}}
+- {from: ev-s-battery-cells-and-storage, to: {ev-s-ev-makers: 0.25}}
+- {from: f-natural-gas-and-renewables, to: {f-hyperscale-and-gigawatt-ai: 0.12, f-wholesale-and-edge-colocation: 0.15}}
+- {from: f-nuclear-and-firm-zero-carbon, to: {f-hyperscale-and-gigawatt-ai: 0.06, f-wholesale-and-edge-colocation: 0.06}}
+- {from: f-high-bandwidth-memory-hbm, to: {f-rack-scale-ai-servers-and-odm: 0.12, f-edge-ai-hardware-and-client: 0.08}}
+- {from: ms-aircraft-and-engines, to: {ms-airlines: 0.12, ms-logistics-and-parcel-delivery: 0.03}}
+- {from: ms-construction-mining-and-farm, to: {ms-agricultural-products: 0.03}}
+- {from: ms-computers-phones-and-storage, to: {ms-warehouse-clubs-and-mass-merchants: 0.08, ms-e-commerce-and-direct-retail: 0.1, ms-wireless-carriers: 0.12}}
+- {from: f-ai-compute-silicon-gpus-asics, to: {f-hyperscalers-and-gpu-neoclouds: 0.75, f-edge-ai-hardware-and-client: 0.06, f-autonomous-vehicles-and-mobility: 0.04, f-humanoid-industrial-robotics: 0.04}}
+- {from: f-leading-edge-logic-foundries, to: {f-ai-compute-silicon-gpus-asics: 0.18, f-edge-ai-hardware-and-client: 0.04}}
+
+pass_through:
+- {at: [ms-agricultural-products, food-s-grain-trading-and-ingredients], part: 0.98, why: "Traders buy and sell at the same market price and live on the difference"}
+- {at: [ms-refining, ms-pipelines-and-storage, ms-fuel-distribution-and-marketing, ms-gas-distribution, oilgas-s-refining, oilgas-s-pipelines-and-storage, oilgas-s-fuel-retail-and-distribution], part: 0.95, why: "Buys and resells fuel or gas at the market price plus a fee"}
+- {at: [ms-regulated-electric-utilities, ms-multi-utilities, ms-lng-and-gas-export, oilgas-s-lng], part: 0.9, why: "Regulators let fuel and power costs into rates, or contracts pass them on"}
+- {at: [ms-health-care-distributors, ms-food-distribution, ms-technology-distribution, ms-industrial-and-building, pharma-s-drug-wholesalers, food-s-food-distribution, semis-s-component-distributors], part: 0.97, why: "Distributors resell at cost plus a margin"}
+- {at: [ms-railroads, ms-trucking, ms-logistics-and-parcel-delivery], part: 0.8, why: "Fuel surcharges are part of the contract"}
+- {at: [ms-airlines], part: 0.4, why: "Fares follow competition and demand more than costs"}
+- {at: [ms-managed-care-and-health-insurers, pharma-s-health-insurers], part: 0.1, why: "Premiums are set a year ahead"}
+
+# many_products: segments that sell or use many things side by side, so a missing input costs them its share of what they buy
+#   and doesn't stop the rest (a car can't be finished without a chip, a supermarket can open without one brand).
+many_products:
+- [ms-broadline-and-department-stores, ms-warehouse-clubs-and-mass-merchants, ms-e-commerce-and-direct-retail, ms-home-improvement-and-specialty]
+- [ms-apparel-and-footwear-retail, ms-grocery-and-convenience-stores, ms-drug-stores-and-pharmacies, ms-restaurants, ms-auto-dealers-and-services]
+- [ms-food-distribution, ms-health-care-distributors, ms-technology-distribution, ms-industrial-and-building, ms-online-marketplaces-and-gig, ms-travel-services]
+- [ms-large-diversified-banks, ms-regional-and-community-banks, ms-managed-care-and-health-insurers, ms-hospitals-and-care-facilities]
+- [ms-application-software, ms-infrastructure-and-security, ms-it-consulting-and-outsourcing, ms-data-processing-and-cloud-services, ms-search-social-and-online-platforms]
+- [ms-wireless-carriers, ms-cable-fiber-and-wireline, ms-film-tv-and-streaming, ms-diversified-industrials, ms-engineering-and-construction]
+- [f-hyperscalers-and-gpu-neoclouds, f-ai-assistants-search, f-workplace-productivity-cx, f-enterprise-data-platforms, f-financial-services-and-legal-ai, f-healthcare-and-ai-life-sciences]
+- [semis-s-component-distributors, food-s-food-distribution, food-s-grocery-retail, food-s-restaurants, pharma-s-drug-wholesalers, pharma-s-pbms-and-pharmacies, pharma-s-health-insurers]
+- [software-s-public-cloud, software-s-it-services, ev-s-charging-networks, oilgas-s-fuel-retail-and-distribution]
+
+# whole_capex: segments where companies spend their whole investment budget even though only part of their sales is there.
+whole_capex: [f-hyperscalers-and-gpu-neoclouds]
