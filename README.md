@@ -45,6 +45,25 @@ are computed from SEC filings through [finkit](https://github.com/ronberkoai/fin
   chain, Financials (five 10-K years), Valuation and Peers. The Valuation tab runs QuickVal's Damodaran-style FCFF
   DCF (see below). Valuations can be saved in the browser (Saved valuations).
 
+## Screener and comparison
+
+- **Screener** (`/screener`): filters every company by where it sits (any chain, sector, industry or segment) and by size,
+  growth, margins, return on capital, leverage, spending and multiples, with a minimum and maximum each, or starts from a
+  ready-made screen. The table shows figures or percentiles among peers, sorts on any column and downloads as CSV. The
+  whole screen is in the URL (`?in=mk-technology&f=roic:0.15:,pe::20&sort=-roic`). Companies left out only because they
+  don't report a filtered figure (or have no meaningful one, like a P/E in a loss year) are counted.
+- **Compare** (`/compare?c=NVDA,AMD,s:ms-semiconductors`): 2 to 5 companies or segments side by side, each figure with its
+  percentile, and a chart by fiscal year (revenue indexed to the first year in common). Opened from the screener's
+  checkboxes, a company page or a segment panel.
+- **Percentile**: the share of the other peers with a lower figure, ties counting half. Peers are the company's industry by
+  default, or its segment, its sector or all companies; a group with fewer than 5 others reporting the figure gives way
+  to the next wider one. A company's place is its whole-market segment, else the segment with most of its revenue.
+  Segments are ranked among those of their chain at the same resolution. High is not always good, so nothing is scored.
+- **Only current figures count**: multiples at the latest close, filing figures within 400 days of the latest revenue. The
+  figures of companies with an error on the Data health page are marked and left out of the percentiles.
+- **API**: `GET /api/screener` is one table of every company; the browser does the rest (`web/src/screen.ts`), so a static
+  snapshot screens the same way.
+
 ## Macro
 
 `/macro` has two views. The **dashboard** opens with ten plain readings (curve, inflation against target, real policy

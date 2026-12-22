@@ -7,6 +7,7 @@ import { ExposureTag, MetricCell, Spark } from "./components";
 import { fiscalYear, fmt, LTM_SOURCE, pct, periodLabel, usd } from "./format";
 import { chainUrl, usePageLabel, useShell } from "./shell";
 import FlowStrip from "./FlowStrip";
+import { compareUrl } from "./screen";
 import { useData } from "./useData";
 import Valuation from "./Valuation";
 import { money, perShare } from "./valuation";
@@ -204,9 +205,12 @@ function Overview({ c, defs, onTab }: { c: CompanyView; defs: MetricDef[]; onTab
             </li>
           ))}
         </ul>
-        <button className="cta" onClick={() => onTab("valuation")}>
-          Value {c.name}
-        </button>
+        <div className="golinks">
+          <button className="cta" onClick={() => onTab("valuation")}>
+            Value {c.name}
+          </button>
+          <Link to={compareUrl([{ kind: "company", id: c.ticker }])}>Compare with peers</Link>
+        </div>
       </aside>
     </div>
   );

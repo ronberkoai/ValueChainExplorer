@@ -2,12 +2,14 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import Company from "./Company";
+import Compare from "./Compare";
 import DataHealth from "./DataHealth";
 import Explorer from "./Explorer";
 import Macro from "./Macro";
 import MarketMap from "./MarketMap";
 import Network from "./Network";
 import Saved from "./Saved";
+import Screener from "./Screener";
 import ShellLayout from "./shell";
 import { STATIC } from "./static";
 import Tree from "./Tree";
@@ -27,6 +29,8 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/chain/:chainId/network" element={<Network />} />
           <Route path="/chain/:chainId/tree" element={<Tree />} />
           <Route path="/company/:ticker" element={<Company />} />
+          <Route path="/screener" element={<Screener />} />
+          <Route path="/compare" element={<Compare />} />
           <Route path="/macro" element={<Macro />} />
           <Route path="/saved" element={<Saved />} />
           <Route path="/health" element={<DataHealth />} />
