@@ -134,6 +134,7 @@ def build(
 # Top-level dicts keyed by an id that the app needs one entry of at a time, by shard group:
 # group -> (keys, number of shards). A key not listed stays in core.json.
 SPLIT: dict[str, tuple[tuple[str, ...], int]] = {
+    "n": (("models",), 16),  # one chain's segments; search reads them all
     "c": (("companies", "valuation_bases"), 64),
     "l": (("links", "histories"), 64),
     # quarters and share prices, loaded when they are opened
