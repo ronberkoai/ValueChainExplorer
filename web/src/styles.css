@@ -299,6 +299,8 @@ td.out,b.out{text-decoration:underline dotted var(--neg);text-underline-offset:3
 .golinks .cta{min-height:40px;padding:0 14px}
 table.fin th[scope=row],table.stack td:first-child{white-space:nowrap}
 table.fin td,table.fin th[scope=col]{text-align:right}
+.ctab{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+table.stack .path{white-space:normal;text-align:start}
 tr.me td{background:var(--zone)}
 @media(max-width:900px){.ogrid{grid-template-columns:minmax(0,1fr)}}
 
@@ -868,6 +870,10 @@ a.chip{color:inherit;text-decoration:none}a.chip:hover{border-color:var(--co2)}
 .pfcos a:hover span:first-child{color:var(--co2);text-decoration:underline}
 .pfyears .num,.pfyears .muted,.pfcos .num,.pfcos .muted{text-align:right;white-space:nowrap}
 .pfyears .part{opacity:.5}
+.pfbasis{margin:4px 0 8px;font-size:13px}
+.pfbasis div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.pfbasis dt{color:var(--mute)}
+.pfbasis dd{margin:0}
 .pfyears .rb,.pfcos .rb{height:8px;display:block}
 .pfyears .rb i,.pfcos .rb i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--co2)}
 .pfyears .rb i.n,.pfcos .rb i.n{background:var(--neg)}

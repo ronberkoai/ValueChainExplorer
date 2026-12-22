@@ -17,18 +17,23 @@ links:
     - ticker: AMZN
       name: Amazon
       share: 0.17
+      profit: [amzn:AmazonWebServicesSegmentMember]
     - ticker: MSFT
       name: Microsoft
       share: 0.42
+      profit: [msft:IntelligentCloudMember]
     - ticker: GOOGL
       name: Alphabet
       share: 0.15
+      profit: [goog:GoogleCloudMember]
     - ticker: ORCL
       name: Oracle
       share: 0.3
+      profit: [orcl:CloudAndSoftwareBusinessMember]
     - ticker: IBM
       name: IBM
       share: 0.1
+      profit: [ibm:InfrastructureMember]
     - ticker: DOCN
       name: DigitalOcean
 - id: software-platforms
@@ -116,6 +121,7 @@ links:
     - ticker: MSFT
       name: Microsoft
       share: 0.4
+      profit: [msft:ProductivityAndBusinessProcessesMember]
   - id: software-s-vertical-and-industrial-software
     name: Vertical & Industrial Software
     description: Software for specific industries, engineering and design.
@@ -131,6 +137,7 @@ links:
     - ticker: ROP
       name: ROPER TECHNOLOGIES INC
       share: 0.6
+      profit: [rop:ApplicationSoftwareSegmentMember]
     - ticker: SSNC
       name: SS&C Technologies Holdings Inc
     - ticker: GWRE
@@ -148,6 +155,7 @@ links:
     - ticker: IBM
       name: IBM
       share: 0.3
+      profit: [ibm:ConsultingMember]
     - ticker: CTSH
       name: COGNIZANT TECHNOLOGY SOLUTIONS CORP
     - ticker: INFY

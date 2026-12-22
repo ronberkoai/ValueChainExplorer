@@ -1,11 +1,11 @@
 // Company page: /company/:ticker?tab=overview|chain|customers|financials|trends|valuation|peers. The tab and the valuation's
 // inputs live in the URL, so a valuation can be bookmarked, shared or saved.
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { api, rulesQuery, type CompanyView, type MetricDef, type Value } from "./api";
+import { api, rulesQuery, type CompanyView, type MetricDef, type SegmentProfit, type Value } from "./api";
 import { latestClose, valuationClose } from "./close";
 import CustomersTab from "./Customers";
 import { ExposureTag, MetricCell, Spark } from "./components";
-import { fiscalYear, fmt, LTM_SOURCE, pct, periodLabel, usd } from "./format";
+import { fiscalYear, fmt, LTM_SOURCE, marginSource, pct, periodLabel, usd } from "./format";
 import { chainUrl, usePageLabel, useShell } from "./shell";
 import FlowStrip from "./FlowStrip";
 import { compareUrl } from "./screen";
@@ -274,39 +274,104 @@ function MarketValues({ c, defs }: { c: CompanyView; defs: MetricDef[] }) {
   );
 }
 
-function ChainTab({ c }: { c: CompanyView }) {
+const MEASURES: Record<string, string> = {
+  operating: "Operating profit", pretax: "Pre-tax profit", ebitda: "EBITDA", contribution: "Contribution profit", net: "Net profit", gross: "Gross profit",
+};
+/** Margin of every reported business segment as filed, latest first. A company can change its segments or its measure between years. */
+function ReportedSegments({ periods }: { periods: SegmentProfit }) {
+  const latest = periods[0];
+  const shown = periods.filter((p) => p.measure === latest.measure).slice(0, 7);
+  const has = (key: string) => shown.map((p) => p.items.find((i) => i.key === key));
+  const total = latest.items.reduce((t, i) => t + i.profit, 0);
   return (
-    <div className="panel">
-      <h2>In {c.placements.length} segments</h2>
-      <p className="sub">Each placement carries the estimated share of the company's revenue from that segment. Open one to see its peers and economics.</p>
+    <section className="panel" aria-label="Reported segments">
+      <h2>Reported business segments</h2>
+      <p className="sub">
+        {MEASURES[latest.measure]} margin of each segment as the company files it, before costs it doesn't give by segment. Companies measure segment
+        profit differently, so compare these within the company only.
+      </p>
       <div className="scroll">
-        <table className="stack">
+        <table className="fin">
           <thead>
             <tr>
-              <th scope="col">Segment</th>
-              <th scope="col">Path</th>
-              <th scope="col">Share of revenue</th>
-              <th scope="col">Revenue there</th>
-              <th scope="col">Role</th>
+              <th scope="col" />
+              <th scope="col">Revenue</th>
+              <th scope="col">Profit</th>
+              {total > 0 && <th scope="col">Of all segments' profit</th>}
+              {shown.map((p) => (
+                <th scope="col" key={p.period}>
+                  <a href={p.url} target="_blank" rel="noreferrer" title={`Open the ${p.form}`}>
+                    {periodLabel(p.period, p.kind === "ltm")}
+                  </a>
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
-            {c.placements.map((p) => (
-              <tr key={p.link_id}>
-                <td>
-                  <Link to={chainUrl(p.chain_id, { link: p.link_id, co: c.ticker })}>{p.path[p.path.length - 1].name}</Link>
-                </td>
-                <td className="muted">{p.path.slice(0, -1).map((x) => x.name).join(" › ")}</td>
-                <td className="num">{pct(p.share)}</td>
-                <td className="num">{usd(p.segment_revenue_usd)}</td>
-                <td>
-                  <ExposureTag e={p} />
-                </td>
+            {latest.items.map((i) => (
+              <tr key={i.key}>
+                <th scope="row">{i.label}</th>
+                <td className="num">{pct(i.revenue / latest.total)}</td>
+                <td className={`num ${i.profit < 0 ? "bad" : ""}`}>{pct(i.profit / latest.total, 1)}</td>
+                {total > 0 && <td className="num">{pct(i.profit / total)}</td>}
+                {has(i.key).map((x, n) => (
+                  <td key={shown[n].period} className={`num ${x && x.profit < 0 ? "bad" : ""}`}>
+                    {x && x.revenue > 0 ? pct(x.profit / x.revenue, 1) : "–"}
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <p className="note">
+        Revenue and profit are shares of the company's revenue, {latest.kind === "ltm" ? "over the last twelve months" : "in the last fiscal year"}. Segments can sell to each other, so the revenue can add
+        up to more than 100%.
+      </p>
+    </section>
+  );
+}
+
+function ChainTab({ c }: { c: CompanyView }) {
+  return (
+    <div className="ctab">
+      <div className="panel">
+        <h2>In {c.placements.length} segments</h2>
+        <p className="sub">Each placement carries the share of the company's revenue from that segment, and its operating margin there where the company reports one. Hover a margin for its source.</p>
+        <div className="scroll">
+          <table className="stack">
+            <thead>
+              <tr>
+                <th scope="col">Segment</th>
+                <th scope="col" className="path">Path</th>
+                <th scope="col">Share of revenue</th>
+                <th scope="col">Revenue there</th>
+                <th scope="col">Margin there</th>
+                <th scope="col">Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              {c.placements.map((p) => (
+                <tr key={p.link_id}>
+                  <td>
+                    <Link to={chainUrl(p.chain_id, { link: p.link_id, co: c.ticker })}>{p.path[p.path.length - 1].name}</Link>
+                  </td>
+                  <td className="muted path">{p.path.slice(0, -1).map((x) => x.name).join(" › ")}</td>
+                  <td className="num">{pct(p.share)}</td>
+                  <td className="num">{usd(p.segment_revenue_usd)}</td>
+                  <td className="num" title={marginSource(p.margin_detail, p.margin).title}>
+                    {pct(p.margin)} <small className="est">{p.margin != null && marginSource(p.margin_detail).mark}</small>
+                  </td>
+                  <td>
+                    <ExposureTag e={p} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {!!c.segment_profit?.length && <ReportedSegments periods={c.segment_profit} />}
     </div>
   );
 }

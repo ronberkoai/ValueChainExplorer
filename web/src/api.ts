@@ -171,6 +171,28 @@ export type LinkView = Omit<ModelLink, "companies"> & {
   companies: LinkCompany[];
 };
 
+/** What a placement's margin rests on (backend segprofit.py): the reported segments themselves, a larger reported segment it is
+ *  part of, the company's own margin, or a company wholly in the segment. */
+export type MarginSource = "reported" | "wider" | "company" | "whole";
+export type MarginDetail = {
+  source: MarginSource;
+  /** the rest only for reported and wider: the segments, their profit measure and margin as filed */
+  segments?: string[];
+  measure?: string;
+  filed_margin?: number;
+  kind?: "fy" | "ltm";
+  form?: string;
+  period?: string;
+  url?: string;
+};
+/** Profit by reported business segment, newest first; `ltm` is the last twelve months */
+export type SegmentProfit = {
+  periods: {
+    period: string; kind: "fy" | "ltm"; form: string; url: string; measure: string; total: number;
+    items: { key: string; label: string; revenue: number; profit: number }[];
+  }[];
+}["periods"];
+
 export type Placement = Exposure & {
   chain_id: string;
   chain_name: string;
@@ -178,6 +200,9 @@ export type Placement = Exposure & {
   pillar_id: string;
   path: LinkRef[];
   share_detail?: { source: ShareSource; segments?: string[]; form?: string; period?: string; url?: string };
+  /** operating margin in this segment, and what it rests on; missing in older snapshots */
+  margin?: number | null;
+  margin_detail?: MarginDetail;
 };
 /** A segment, industry or sector by fiscal year (today's companies and shares applied to every year). */
 export type LinkHistory = {
@@ -227,6 +252,7 @@ export type CompanyView = {
   ltm?: boolean; // the period is the last twelve months (10-K + 10-Qs), not a fiscal year
   stale: boolean;
   reported_revenue?: ReportedRevenue | null;
+  segment_profit?: SegmentProfit | null;
   customers?: CompanyCustomers | null; // missing in older snapshots
 };
 

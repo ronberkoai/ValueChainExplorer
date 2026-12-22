@@ -56,9 +56,11 @@ links:
     - ticker: Q
       name: Qnity Electronics
       share: 0.56
+      profit: [q:SemiconductorTechnologiesMember]
     - ticker: MKSI
       name: MKS
       share: 0.35
+      profit: [mksi:MaterialsSolutionsDivisionMember]
     - ticker: LIN
       name: Linde
       share: 0.08
@@ -92,6 +94,7 @@ links:
     - ticker: TER
       name: Teradyne
       share: 0.7
+      profit: [ter:SemiconductorTestMember]
     - ticker: COHU
       name: Cohu
     - ticker: FORM
@@ -111,9 +114,11 @@ links:
     - ticker: AVGO
       name: Broadcom
       share: 0.7
+      profit: [avgo:SemiconductorSolutionsMember]
     - ticker: QCOM
       name: Qualcomm
       share: 0.8
+      profit: [qcom:QctMember]
     - ticker: MRVL
       name: Marvell
     - ticker: INTC
@@ -164,6 +169,7 @@ links:
     - ticker: ARW
       name: ARROW ELECTRONICS, INC.
       share: 0.45
+      profit: [arw:GlobalComponentsMember]
     - ticker: AVT
       name: AVNET INC
     - ticker: RS

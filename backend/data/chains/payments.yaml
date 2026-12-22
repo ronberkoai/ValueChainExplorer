@@ -32,6 +32,7 @@ links:
     - ticker: COF
       name: CAPITAL ONE FINANCIAL CORP
       share: 0.6
+      profit: [cof:CreditCardSegmentMember]
     - ticker: SYF
       name: Synchrony Financial
     - ticker: AXP
@@ -42,9 +43,11 @@ links:
     - ticker: JPM
       name: JPMORGAN CHASE & CO
       share: 0.15
+      profit: [jpm:ConsumerCommunityBankingMember]
     - ticker: C
       name: CITIGROUP INC
       share: 0.2
+      profit: [c:USPersonalBankingMember]
   - id: payments-s-buy-now-pay-later
     name: Buy Now, Pay Later
     description: Point-of-sale installment lending.
@@ -85,6 +88,7 @@ links:
     - ticker: XYZ
       name: Block, Inc.
       share: 0.6
+      profit: [xyz:SquareSegmentMember]
     - ticker: TOST
       name: Toast, Inc.
     - ticker: SHOP
@@ -105,6 +109,7 @@ links:
     - ticker: XYZ
       name: Block, Inc.
       share: 0.4
+      profit: [xyz:CashAppSegmentMember]
     - ticker: SOFI
       name: SoFi Technologies, Inc.
       share: 0.2
@@ -142,5 +147,6 @@ links:
     - ticker: FICO
       name: Fair Isaac
       share: 0.4
+      profit: [fico:SoftwareMember]
     - ticker: BILL
       name: BILL Holdings, Inc.

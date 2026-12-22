@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from . import customers, flows
+from . import customers, flows, segprofit
 from .metrics import LATEST_ONLY, MARKET
 
 
@@ -240,8 +240,11 @@ class ChainIndex:
         self.members: dict[str, list[tuple[str, float]]] = {}  # leaf -> [(ticker, share)]
         # (leaf, ticker) -> where the share comes from: {"source": "reported" | "estimate", ...}
         self.share_info: dict[tuple[str, str], dict[str, Any]] = {}
+        # (leaf, ticker) -> XBRL members of its revenue, and the reported segments its margin comes from (segprofit.py)
+        self.revenue_members: dict[tuple[str, str], list[str]] = {}
+        self.profit_members: dict[tuple[str, str], list[str]] = {}
         rows = con.execute(
-            "SELECT m.link_id, m.ticker, m.share, m.members FROM membership m JOIN link l ON l.id = m.link_id "
+            "SELECT m.link_id, m.ticker, m.share, m.members, m.profit FROM membership m JOIN link l ON l.id = m.link_id "
             "WHERE l.chain_id = ? ORDER BY m.rowid",
             (chain_id,),
         ).fetchall()
@@ -250,7 +253,12 @@ class ChainIndex:
             share = 1.0 if r["share"] is None else r["share"]
             # a company placed wholly in one segment needs no revenue split, so its share is not an estimate
             info: dict[str, Any] = {"source": "whole" if share >= 1 else "estimate"}
-            rep = reported_share(reported.get(r["ticker"]), json.loads(r["members"]) if r["members"] else [])
+            members = json.loads(r["members"]) if r["members"] else []
+            rep = reported_share(reported.get(r["ticker"]), members)
+            self.revenue_members[r["link_id"], r["ticker"]] = members
+            self.profit_members[r["link_id"], r["ticker"]] = (
+                json.loads(r["profit"]) if r["profit"] else (members if r["profit"] is None else [])
+            )
             if rep:
                 share, info = rep
             self.share_info[(r["link_id"], r["ticker"])] = info
@@ -640,6 +648,22 @@ def link_history(
     }
 
 
+def _own_margin(data: Data, ticker: str) -> tuple[float | None, str | None]:
+    """A company's current operating margin and the period of its latest revenue."""
+    ms = data.values.get(ticker, {})
+    margin, revenue = ms.get("operating_margin"), ms.get("revenue")
+    return margin["value"] if margin else None, revenue["period"] if revenue else None
+
+
+def _margins(con: sqlite3.Connection, idx: ChainIndex, ctx: dict[str, Any] | None) -> segprofit.Margins:
+    if ctx is None:
+        return segprofit.Margins(con, idx)
+    key = ("margins", idx.chain["id"])
+    if key not in ctx:
+        ctx[key] = segprofit.Margins(con, idx)
+    return ctx[key]
+
+
 def company_view(
     con: sqlite3.Connection, ticker: str, rules: Rules = Rules(), ctx: dict[str, Any] | None = None
 ) -> dict[str, Any]:
@@ -670,8 +694,10 @@ def company_view(
         )
     ]
     placements = []
+    own = _own_margin(data, t)
     for cid in chain_ids:
         idx = _index(con, cid, ctx)
+        margins = _margins(con, idx, ctx)
         for lid, share in sorted(idx.placements(t), key=lambda p: -p[1]):
             seg = segment(data, idx.shares(lid), rules, sources=idx.share_sources(lid))
             placements.append(
@@ -684,6 +710,8 @@ def company_view(
                     **seg["companies"][t],
                     "share": share,
                     "share_detail": idx.share_info[(lid, t)],
+                    "margin": margins.margin(lid, t, *own),
+                    "margin_detail": margins.info[lid, t],
                 }
             )
     rev = data.values.get(t, {}).get("revenue")
@@ -698,6 +726,7 @@ def company_view(
         "ltm": bool(rev) and rev["source"] == "sec-ltm",  # the period is the last twelve months, not a fiscal year
         "stale": data.stale(t),
         "reported_revenue": reported_revenue(con, [t]).get(t),
+        "segment_profit": segprofit.load(con, [t]).get(t),
         "customers": customers.of_company(con, t, data.fx),
     }
 

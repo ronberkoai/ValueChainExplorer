@@ -215,8 +215,9 @@ def ingest_segments(
     """Store revenue by reported segment and product from each company's latest annual XBRL filing.
 
     A company with no annual report under its own CIK yet uses its newest predecessor's (data/predecessors.yaml).
-    Kept as the company attribute 'reported_revenue'. Returns {ticker: error} for those that failed."""
-    from . import segments
+    Kept as the company attribute 'reported_revenue'; the segments' profit, with older years and the last twelve months,
+    as 'segment_profit' (segprofit.py). Returns {ticker: error} for those that failed."""
+    from . import segments, segprofit
 
     if predecessors is None:
         predecessors = load_predecessors()
@@ -239,8 +240,13 @@ def ingest_segments(
             con.execute(
                 "INSERT OR REPLACE INTO attribute VALUES ('company', ?, 'reported_revenue', ?)", (t, json.dumps(value))
             )
+            profits = segprofit.fetch(client, cik, filing)
+            segprofit.store(con, t, profits)
             con.commit()
-            progress(f"{t}: {len(data['items'])} revenue items ({filing['form']} {filing['period']})")
+            progress(
+                f"{t}: {len(data['items'])} revenue items ({filing['form']} {filing['period']}), "
+                + (f"{profits[0]['measure']} by segment for {len(profits)} periods" if profits else "no segment profit")
+            )
         except (EdgarError, ET.ParseError, KeyError, ValueError) as e:
             failed[t] = str(e)
             progress(f"{t}: failed ({e})")

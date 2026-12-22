@@ -24,7 +24,7 @@ from typing import Any
 
 import yaml
 
-from . import flows, profit, queries
+from . import flows, profit, queries, segprofit
 
 KINDS = ("demand", "spending", "price", "cost", "supply")
 COVERED = 0.6
@@ -136,11 +136,17 @@ def _purchases(ms: dict[str, Any], margin: float | None) -> tuple[float, float] 
         cost = OVERHEAD * (1 - margin)
     else:
         return None
+    if margin is not None:
+        cost = min(cost, 1 - margin)  # a segment that earns more than its company's gross margin
     return min(max(cost, 0.05), 1.0), min(max(get("capex_pct_revenue") or 0.0, 0.0), 1.0)
 
 
 def _sizes(
-    idx: queries.ChainIndex, data: queries.Data, series: dict[str, Any], whole_capex: set[str]
+    idx: queries.ChainIndex,
+    data: queries.Data,
+    series: dict[str, Any],
+    whole_capex: set[str],
+    margins: segprofit.Margins,
 ) -> dict[str, dict[str, Any]]:
     """Revenue, margin and purchases of every leaf segment."""
     out: dict[str, dict[str, Any]] = {}
@@ -154,10 +160,11 @@ def _sizes(
                 continue
             rev = now[0] * share
             pool += rev
-            if now[1] is not None:
+            margin = margins.margin(leaf, t, now[1], series[t]["ends"]["latest"])
+            if margin is not None:
                 with_margin += rev
-                earned += rev * now[1]
-            if bought := _purchases(data.values.get(t, {}), now[1]):
+                earned += rev * margin
+            if bought := _purchases(data.values.get(t, {}), margin):
                 with_cost += rev
                 cost += rev * bought[0]
                 capex += (now[0] if leaf in whole_capex else rev) * bought[1]
@@ -304,7 +311,8 @@ def base(con: sqlite3.Connection, chain_id: str, shocks: Shocks, ctx: dict[str, 
         for t, share in idx.shares(leaf).items():
             placed.setdefault(t, {})[leaf] = share
     series = profit._series(con, data, sorted(placed)) if placed else {}
-    size = _sizes(idx, data, series, shocks.whole_capex)
+    margins = queries._margins(con, idx, ctx)
+    size = _sizes(idx, data, series, shocks.whole_capex, margins)
     ends = {lid for lid in leaves if idx.attrs[lid].get("end_markets")}
     inputs = {k: v for k, v in shocks.inputs.items() if k[0] in leaves and k[1] in leaves}
     # a database loaded before a flow was renamed simply lacks that input
@@ -314,9 +322,16 @@ def base(con: sqlite3.Connection, chain_id: str, shocks: Shocks, ctx: dict[str, 
     for t, parts in sorted(placed.items()):
         now = series.get(t, {}).get("latest")
         if now and now[0] > 0:
-            companies.append(
-                {"ticker": t, "name": data.names.get(t, t), "revenue": now[0], "margin": now[1], "parts": parts}
-            )
+            row = {"ticker": t, "name": data.names.get(t, t), "revenue": now[0], "margin": now[1], "parts": parts}
+            # its margin in the segments it reports a profit for (segprofit.py); the others have the company's
+            own = {
+                leaf: margins.margin(leaf, t, now[1], series[t]["ends"]["latest"])
+                for leaf in parts
+                if (leaf, t) in margins.gaps
+            }
+            if own and now[1] is not None:
+                row["margins"] = own
+            companies.append(row)
     events = [
         {**{k: v for k, v in e.items() if k != "hits"}, "hits": [h for h in e["hits"][chain_id] if h["at"] in leaves]}
         for e in shocks.events

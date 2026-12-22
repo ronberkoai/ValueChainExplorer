@@ -1,4 +1,4 @@
-import type { Aggregate, MetricDef } from "./api";
+import type { Aggregate, MarginDetail, MetricDef } from "./api";
 
 const MINUS = "−";
 
@@ -148,6 +148,17 @@ export function shareSource(e: {
   if (e.share_source === "whole") return { mark: "", title: "The whole company is placed in this segment" };
   if (e.share_source === "mixed") return { mark: "part est.", title: "Partly from reported segment revenue, partly estimated" };
   return { mark: "est.", title: "Estimated from the company's segment disclosures; not a reported figure" };
+}
+
+/** Where a margin in a segment comes from, as a short mark (empty when reported, or when the whole company is there) and a hover text. */
+export function marginSource(d: MarginDetail | undefined | null, own?: number | null): { mark: string; title: string } {
+  if (!d) return { mark: "", title: "" };
+  if (d.source === "whole") return { mark: "", title: "The whole company is placed in this segment" };
+  if (d.source === "company") return { mark: "company-wide", title: "The company reports no profit for this part of its business; this is its margin as a whole" };
+  const when = d.kind === "ltm" ? `twelve months to ${d.period}` : `fiscal year to ${d.period}`;
+  const filed = `${(d.segments ?? []).join(" + ")} reported ${pct(d.filed_margin, 1)} (${d.measure}, ${when})`;
+  const ours = own == null || d.filed_margin == null || Math.abs(own - d.filed_margin) < 0.0005 ? "" : `. ${pct(own, 1)} after its part of the costs the company doesn't give by segment`;
+  return d.source === "reported" ? { mark: "", title: filed + ours } : { mark: "wider segment", title: `Part of a larger segment: ${filed}${ours}` };
 }
 
 /** The axis to show for a company's reported revenue split: business segments first, else products and services. */

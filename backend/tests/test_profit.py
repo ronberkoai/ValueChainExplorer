@@ -112,7 +112,7 @@ def test_whole_company_is_noted_where_another_chain_splits_it(con):
     fill(con)
     chips = profit.pools(con, "m")["stages"]["chips"]
     a, b = (next(c for c in chips["top"] if c["ticker"] == t) for t in "AB")
-    assert a["elsewhere"] == {"chain": "X", "parts": [["SHOP", 0.6], ["CLOUD", 0.18]]}
+    assert a["elsewhere"] == {"chain": "X", "parts": [["SHOP", 0.6, None], ["CLOUD", 0.18, None]]}
     assert "elsewhere" not in b  # already split here
 
 

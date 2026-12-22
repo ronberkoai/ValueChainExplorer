@@ -14,7 +14,7 @@ from __future__ import annotations
 import sqlite3
 from typing import Any
 
-from . import health, queries
+from . import health, profit, queries, segprofit
 
 SIZE = ("revenue", "market_cap", "enterprise_value")
 
@@ -40,12 +40,14 @@ def figures(data: queries.Data, ticker: str, keys: list[str]) -> tuple[list[floa
 
 def table(con: sqlite3.Connection, ctx: dict[str, Any] | None = None) -> dict[str, Any]:
     """{as_of, metrics, links, companies}: `links` are the segments of every chain (the filter and the peer groups),
-    and each company's `at` lists the leaf segments it is in with its share of revenue there."""
+    and each company's `at` lists the leaf segments it is in with its share of revenue there. `worth` has its share of the
+    company's profit in those it reports a profit for: what the Scenarios page splits its market value by."""
     ctx = {} if ctx is None else ctx
     data = queries._data(con, ctx)
     keys = metric_keys(data.defs)
     links: list[dict[str, Any]] = []
     placed: dict[str, list[list[Any]]] = {}
+    worth: dict[str, dict[str, float]] = {}
     for (chain_id,) in con.execute("SELECT id FROM chain ORDER BY id").fetchall():
         idx = queries._index(con, chain_id, ctx)
         for link in sorted(idx.links.values(), key=lambda x: (x["level"], x["ord"])):
@@ -55,6 +57,11 @@ def table(con: sqlite3.Connection, ctx: dict[str, Any] | None = None) -> dict[st
         for leaf, members in idx.members.items():
             for t, share in members:
                 placed.setdefault(t, []).append([leaf, round(share, 4)])
+        margins = queries._margins(con, idx, ctx)
+        series = profit._series(con, data, sorted({t for _, t in margins.gaps})) if margins.gaps else {}
+        own = {t: (s["latest"][1] if s["latest"] else None, s["ends"]["latest"]) for t, s in series.items()}
+        for t, parts in segprofit.worth(margins, own).items():
+            worth.setdefault(t, {}).update({leaf: round(w, 4) for leaf, w in parts.items()})
     issues: dict[str, str] = {}
     for f in (health.load(con) or {"findings": []})["findings"]:
         if f["severity"] == health.ERROR:
@@ -82,6 +89,7 @@ def table(con: sqlite3.Connection, ctx: dict[str, Any] | None = None) -> dict[st
             "sample": any(v["source"] == "sample" for v in ms.values()),
             "issue": issues.get(t),
             "at": placed.get(t, []),
+            "worth": worth.get(t),
             "values": values,
             "older": older,
         }

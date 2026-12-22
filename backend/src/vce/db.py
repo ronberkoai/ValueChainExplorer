@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS membership (
   role TEXT NOT NULL DEFAULT 'key',
   share REAL,                      -- estimated fraction of the company's revenue from this link (NULL = unknown)
   members TEXT,                    -- JSON list of XBRL segment members that make up the share, if reported
+  profit TEXT,                     -- JSON list of reported segments whose margin stands for this one (segprofit.py)
   PRIMARY KEY (ticker, link_id)
 );
 CREATE TABLE IF NOT EXISTS flow (
@@ -171,4 +172,6 @@ def _migrate(con: sqlite3.Connection) -> None:
         con.execute("ALTER TABLE membership ADD COLUMN share REAL")
     if "members" not in cols:
         con.execute("ALTER TABLE membership ADD COLUMN members TEXT")
+    if "profit" not in cols:
+        con.execute("ALTER TABLE membership ADD COLUMN profit TEXT")
     con.commit()

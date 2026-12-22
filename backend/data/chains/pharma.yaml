@@ -17,9 +17,11 @@ links:
     - ticker: TMO
       name: THERMO FISHER SCIENTIFIC INC.
       share: 0.5
+      profit: [tmo:LifeSciencesSolutionsMember, tmo:AnalyticalInstrumentsMember]
     - ticker: DHR
       name: DANAHER CORP /DE/
       share: 0.6
+      profit: [dhr:BiotechnologySegmentMember, dhr:LifeSciencesSegmentMember]
     - ticker: A
       name: AGILENT TECHNOLOGIES, INC.
     - ticker: ILMN
@@ -47,6 +49,7 @@ links:
     - ticker: TMO
       name: THERMO FISHER SCIENTIFIC INC.
       share: 0.2
+      profit: [tmo:LaboratoryProductsAndBiopharmaServicesMember]
 - id: pharma-drug-makers
   name: Drug Makers
   description: Branded, biotech and generic medicines.
@@ -60,9 +63,11 @@ links:
     - ticker: JNJ
       name: JOHNSON & JOHNSON
       share: 0.6
+      profit: [jnj:InnovativeMedicineMember]
     - ticker: MRK
       name: Merck & Co., Inc.
       share: 0.9
+      profit: [mrk:PharmaceuticalsegmentMember]
     - ticker: PFE
       name: PFIZER INC
     - ticker: ABBV
@@ -134,14 +139,17 @@ links:
     - ticker: TMO
       name: THERMO FISHER SCIENTIFIC INC.
       share: 0.15
+      profit: [tmo:LaboratoryProductsAndBiopharmaServicesMember]
     - ticker: BDX
       name: BECTON DICKINSON & CO
       share: 0.25
+      profit: [bdx:BioPharmaSystemsMember]
     - ticker: AVTR
       name: Avantor, Inc.
     - ticker: STE
       name: STERIS plc
       share: 0.3
+      profit: [ste:AppliedSterilizationTechnologiesMember, ste:LifeScienceMemberMember]
 - id: pharma-distribution-and-dispensing
   name: Distribution & Dispensing
   description: Wholesale distribution, pharmacy benefit managers and pharmacies.
@@ -159,6 +167,7 @@ links:
     - ticker: HSIC
       name: HENRY SCHEIN INC
       share: 0.4
+      profit: [hsic:GlobalDistributionAndValueAddedServicesMember]
   - id: pharma-s-pbms-and-pharmacies
     name: PBMs & Pharmacies
     description: Pharmacy benefit management and retail pharmacy.
@@ -166,12 +175,15 @@ links:
     - ticker: CVS
       name: CVS HEALTH Corp
       share: 0.65
+      profit: [cvs:HealthServicesSegmentMember, cvs:PharmacyAndConsumerHealthSegmentMember]
     - ticker: CI
       name: Cigna Group
       share: 0.7
+      profit: [ci:EvernorthMember]
     - ticker: UNH
       name: UNITEDHEALTH GROUP INC
       share: 0.25
+      profit: [unh:OptumrxMember]
 - id: pharma-payers
   name: Payers
   description: Health insurers and managed care.
@@ -183,11 +195,13 @@ links:
     - ticker: UNH
       name: UNITEDHEALTH GROUP INC
       share: 0.5
+      profit: [unh:UnitedhealthcareMember]
     - ticker: ELV
       name: Elevance Health, Inc.
     - ticker: CI
       name: Cigna Group
       share: 0.3
+      profit: [ci:CignaHealthcareMember]
     - ticker: HUM
       name: HUMANA INC
     - ticker: CNC
@@ -197,5 +211,6 @@ links:
     - ticker: CVS
       name: CVS HEALTH Corp
       share: 0.35
+      profit: [cvs:HealthCareBenefitsSegmentMember]
     - ticker: OSCR
       name: Oscar Health, Inc.

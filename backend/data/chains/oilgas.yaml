@@ -21,6 +21,7 @@ links:
     - ticker: BKR
       name: Baker Hughes Co
       share: 0.6
+      profit: [bkr:OilfieldServicesAndEquipmentMember]
     - ticker: FTI
       name: TechnipFMC plc
     - ticker: NOV
@@ -38,9 +39,11 @@ links:
     - ticker: XOM
       name: ExxonMobil Holdings Corp
       share: 0.25
+      profit: [xom:UpstreamMember]
     - ticker: CVX
       name: CHEVRON CORP
       share: 0.3
+      profit: [cvx:UpstreamSegmentMember]
     - ticker: COP
       name: CONOCOPHILLIPS
     - ticker: EOG
@@ -48,6 +51,7 @@ links:
     - ticker: OXY
       name: OCCIDENTAL PETROLEUM CORP /DE/
       share: 0.7
+      profit: [oxy:OilAndGasSegmentMember]
     - ticker: DVN
       name: DEVON ENERGY CORP/DE
     - ticker: FANG
@@ -57,6 +61,7 @@ links:
     - ticker: SHEL
       name: Shell plc
       share: 0.2
+      profit: [shel:IntegratedGasMember, shel:UpstreamMember]
 - id: oilgas-midstream
   name: Midstream
   description: Moving and storing oil and gas.
@@ -110,6 +115,7 @@ links:
     - ticker: PSX
       name: Phillips 66
       share: 0.75
+      profit: [psx:RefiningSegmentMember, psx:MarketingSpecialitySegmentMember]
     - ticker: VLO
       name: VALERO ENERGY CORP/TX
     - ticker: PBF
@@ -121,12 +127,15 @@ links:
     - ticker: XOM
       name: ExxonMobil Holdings Corp
       share: 0.6
+      profit: [xom:EnergyProductsMember]
     - ticker: CVX
       name: CHEVRON CORP
       share: 0.6
+      profit: [cvx:DownstreamSegmentMember]
     - ticker: SHEL
       name: Shell plc
       share: 0.55
+      profit: [shel:MarketingSegmentMember, shel:ChemicalsAndProductsSegmentMember]
   - id: oilgas-s-petrochemicals
     name: Petrochemicals
     description: Ethylene, polyethylene and other oil- and gas-based chemicals.
@@ -142,6 +151,7 @@ links:
     - ticker: XOM
       name: ExxonMobil Holdings Corp
       share: 0.15
+      profit: [xom:ChemicalProductsMember, xom:SpecialtyProductsMember]
     - ticker: PSX
       name: Phillips 66
       share: 0.25

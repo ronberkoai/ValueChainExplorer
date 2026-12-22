@@ -145,9 +145,23 @@ describe("a segment", () => {
     expect(model.value).toBeCloseTo(value("A") + 0.25 * value("B") + value("TWN"), 6);
     expect(t.median).toBeNull(); // fewer than five companies
   });
+  it("splits a company by the profit it reports for its segments, or by revenue", () => {
+    const split = new Screen({
+      ...screenTable,
+      links: [...screenTable.links, { chain: "market", id: "other", name: "Other", level: 2, parent: "top" }],
+      companies: [{ ...row("A"), at: [["seg", 0.2], ["other", 0.5]], worth: { seg: 0.6 } }],
+    });
+    const at = (id: string, by?: "revenue") => membersOf(book, split, id, "price", null, by).parts.map((p) => [p.share, p.weight]);
+    expect(at("seg")).toEqual([[0.2, 0.6]]);
+    expect(at("seg", "revenue")).toEqual([[0.2, 0.2]]);
+    expect(at("top")).toEqual([[0.7, 1]]); // the part without a reported profit keeps its revenue share, within the whole
+    expect(total(valueParts(membersOf(book, split, "seg", "price").parts, {}, "price")).cap).toBeCloseTo(0.6 * 4000, 6);
+    // who counts as core stays a matter of revenue
+    expect(membersOf(book, split, "seg", "price", { pure: 0.5, sig: 2 }).parts).toHaveLength(0);
+  });
   it("counts equity below zero as nothing", () => {
     const deep = new Book({ ...table, companies: { A: co(4000, 1, { debt: 90000 }) } }).companies.get("A")!;
-    expect(valueParts([{ c: deep, share: 1 }], {}, "model")[0].value).toBe(0);
+    expect(valueParts([{ c: deep, share: 1, weight: 1 }], {}, "model")[0].value).toBe(0);
   });
   it("finds one growth shift for the group", () => {
     const parts = valueParts(m.parts, {}, "model");
@@ -161,8 +175,8 @@ describe("a segment", () => {
     const rows = rowsOf(screen, valueParts(m.parts, {}, "price"), valueParts(m.parts, s, "price"));
     expect(rows[0].change).toBeLessThan(0);
     const csv = scenarioCsv(rows, s, "price").split("\n");
-    expect(csv[0].split(",")).toHaveLength(12);
-    expect(csv[1]).toMatch(/^A,A Inc,1,4000,4000,.*,rates:1,price$/);
+    expect(csv[0].split(",")).toHaveLength(13);
+    expect(csv[1]).toMatch(/^A,A Inc,1,1,4000,4000,.*,rates:1,price$/);
   });
 });
 

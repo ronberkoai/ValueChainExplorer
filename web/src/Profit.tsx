@@ -6,9 +6,9 @@ import { api, rulesQuery, type Model } from "./api";
 import { companyUrl } from "./Company";
 import { modelFor, modelIndex } from "./Explorer";
 import { graph } from "./flows";
-import { chainNoun, pct, usd } from "./format";
+import { chainNoun, marginSource, pct, usd } from "./format";
 import { networkUrl } from "./Network";
-import { bars, COVERED, FLOOR, judge, last, lasting, MIN_LISTED, profitUrl, rows, ruleOf, unlisted, type Judged, type Pools, type Row, type Rule, type Stage } from "./profit";
+import { bars, COVERED, FLOOR, judge, last, lasting, MIN_LISTED, profitUrl, rows, ruleOf, unlisted, type Judged, type Pools, type Row, type Rule, type Stage, type StageCompany } from "./profit";
 import { chainUrl, usePageLabel, useShell } from "./shell";
 import { useData } from "./useData";
 
@@ -312,6 +312,36 @@ function Shift({ r, top, p }: { r: Row; top: number; p: Pools }) {
   );
 }
 
+/** What a company's margin in the segment rests on, for the hover. */
+function basisOf(c: StageCompany): string {
+  const filed = (c.filed ?? []).map((d) => marginSource(d).title).join("; ");
+  if (filed) return `. ${filed}. Company-wide ${pct(c.company_margin, 1)}`;
+  return c.source === "company" ? ". Company-wide margin: it reports no profit that fits this segment" : "";
+}
+
+/** How much of the segment's profit rests on reported segment profits. Whole companies need no split and are not in it. */
+function Basis({ s }: { s: Stage }) {
+  const rows = ([
+    ["Reported for these segments", s.reported_usd ?? 0, "The companies report a profit for exactly this part of their business"],
+    ["Reported for a larger segment", s.wider_usd ?? 0, "The companies report a profit for a larger segment that this is a part of; its margin is used"],
+    ["Estimated at the company-wide margin", s.split_usd, "The companies report no profit that fits. A segment that earns more or less than the rest of its company is off by the difference"],
+  ] as const).filter(([, v]) => v > 0);
+  if (!rows.length) return null;
+  return (
+    <>
+      <h3>Profit of companies split over segments</h3>
+      <dl className="pfbasis">
+        {rows.map(([label, v, about]) => (
+          <div key={label} title={about}>
+            <dt>{label}</dt>
+            <dd className="num">{usd(v)}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}
+
 /** One segment: its profit by period, who earns it, and what the figures rest on. */
 function StagePanel({ r, p, ix, chainId }: { r: Row; p: Pools; ix: Index; chainId: string }) {
   const s = r.stage;
@@ -341,14 +371,20 @@ function StagePanel({ r, p, ix, chainId }: { r: Row; p: Pools; ix: Index; chainI
       <h3>Who earns it</h3>
       <div className="pfcos">
         {s.top.map((c) => (
-          <Link key={c.ticker} to={companyUrl(c.ticker)} title={`${c.name}: ${pct(c.margin)} margin on ${usd(c.revenue)} of revenue here`}>
+          <Link key={c.ticker} to={companyUrl(c.ticker)} title={`${c.name}: ${pct(c.margin)} margin on ${usd(c.revenue)} of revenue here${basisOf(c)}`}>
             <span>{c.ticker}</span>
             <span className="rb"><i className={(c.profit[n] ?? 0) < 0 ? "n" : ""} style={{ width: `${(Math.abs(c.profit[n] ?? 0) / most) * 100}%` }} /></span>
             <span className="num">{usd(c.profit[n])}</span>
-            <span className="muted">{c.basis === "pretax" ? "pre-tax" : pct(c.margin)}</span>
+            <span className="muted">
+              {c.basis === "pretax" ? "pre-tax" : pct(c.margin)}
+              {(c.source === "company" || c.source === "mixed") && <small className="est">*</small>}
+            </span>
           </Link>
         ))}
       </div>
+      {s.top.some((c) => c.source === "company" || c.source === "mixed") && (
+        <p className="note">* At its company-wide margin, at least in part: only some of the company is here, and it reports no profit that fits.</p>
+      )}
       {rest > 0 && <p className="note">And {rest} more.</p>}
       {s.top_share[n] != null && (
         <p className="desc">
@@ -359,15 +395,10 @@ function StagePanel({ r, p, ix, chainId }: { r: Row; p: Pools; ix: Index; chainI
       )}
       {whole.map((c) => (
         <p className="note" key={c.ticker}>
-          {c.name} counts wholly here. The {chainNoun(c.elsewhere!.chain)} puts {c.elsewhere!.parts.filter(([, v]) => v >= 0.01).slice(0, 3).map(([name, v]) => `${pct(v)} of its revenue in ${name}`).join(", ")}.
+          {c.name} counts wholly here. The {chainNoun(c.elsewhere!.chain)} puts {c.elsewhere!.parts.filter(([, v]) => v >= 0.01).slice(0, 3).map(([name, v, w]) => `${pct(v)} of its revenue${w != null && Math.abs(w - v) >= 0.02 ? ` and ${pct(w)} of its profit` : ""} in ${name}`).join(", ")}.
         </p>
       ))}
-      {s.split_usd > 0.1 * Math.abs(r.profit ?? 0) && (
-        <p className="note">
-          {usd(s.split_usd)} comes from companies that are only partly in this segment. Their company-wide margin is used, so a segment that
-          earns more or less than the rest of its company is off by the difference.
-        </p>
-      )}
+      <Basis s={s} />
       {s.pretax_usd !== 0 && <p className="note">{usd(s.pretax_usd)} is pre-tax profit, of companies that report no operating income.</p>}
       <div className="golinks">
         <Link className="cta" to={chainUrl(chainId, { link: r.id })}>

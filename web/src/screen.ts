@@ -18,6 +18,8 @@ export type ScreenCompany = {
   issue?: string;
   /** [leaf segment, share of the company's revenue there] in every chain */
   at: [string, number][];
+  /** part of the company's value in the leaf segments it reports a profit for, by that profit (backend segprofit.py) */
+  worth?: Record<string, number>;
   /** in the order of ScreenTable.metrics; null when not reported or no longer current */
   values: (number | null)[];
   /** period of the figures that are not from the latest one */
@@ -62,7 +64,8 @@ export function rankText(r: Rank | null): string {
   return `Higher than ${Math.round(r.pct * 100)}% of ${all ? `all ${r.n} other companies` : `${r.n} peers ${where}`}`;
 }
 
-type Member = { c: ScreenCompany; share: number };
+/** `share`: of the company's revenue; `worth`: of its value, by profit where it reports one for its segments, else the same */
+type Member = { c: ScreenCompany; share: number; worth: number };
 
 /** Lookups over the table, built once: segments, who is in them, and each company's place among its peers. */
 export class Screen {
@@ -77,12 +80,16 @@ export class Screen {
     this.links = new Map(table.links.map((l) => [l.id, l]));
     this.col = new Map(table.metrics.map((k, i) => [k, i]));
     for (const c of table.companies) {
-      const share = new Map<string, number>();
-      for (const [leaf, s] of c.at) for (const l of this.path(leaf)) share.set(l.id, Math.min(1, (share.get(l.id) ?? 0) + s));
-      for (const [id, s] of share) {
+      const parts = new Map<string, Member>();
+      for (const [leaf, s] of c.at)
+        for (const l of this.path(leaf)) {
+          const p = parts.get(l.id) ?? { c, share: 0, worth: 0 };
+          parts.set(l.id, { c, share: Math.min(1, p.share + s), worth: Math.min(1, p.worth + (c.worth?.[leaf] ?? s)) });
+        }
+      for (const [id, p] of parts) {
         const list = this.members.get(id);
-        if (list) list.push({ c, share: s });
-        else this.members.set(id, [{ c, share: s }]);
+        if (list) list.push(p);
+        else this.members.set(id, [p]);
       }
     }
   }
@@ -110,8 +117,8 @@ export class Screen {
     return best;
   }
 
-  /** A segment's companies, each with the share of its revenue there. */
-  membersOf(id: string): readonly { c: ScreenCompany; share: number }[] {
+  /** A segment's companies, each with the share of its revenue and of its value there. */
+  membersOf(id: string): readonly Member[] {
     return this.members.get(id) ?? [];
   }
 
@@ -165,7 +172,7 @@ export class Screen {
       const use = pure.length >= MIN_PEERS ? pure : others(ms);
       if (use.length >= MIN_PEERS) return { pct: percentile(v, use), n: use.length, group: home[i - 1].name };
     }
-    const all = others(this.table.companies.map((x) => ({ c: x, share: 1 })));
+    const all = others(this.table.companies.map((x) => ({ c: x, share: 1, worth: 1 })));
     return all.length >= MIN_PEERS ? { pct: percentile(v, all), n: all.length, group: "All companies" } : null;
   }
 }

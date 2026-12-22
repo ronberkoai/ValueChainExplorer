@@ -98,7 +98,7 @@ margin squeeze...) sit next to the sliders. The page is its URL (`?in=ms-semicon
   margin, that makes value equal price. A company's Valuation tab shows both for that company.
 - **Rates**: a rise is a rise in real rates, so long-run growth stays; `follow` moves it with rates (inflation). A fall always
   lowers it, because it can't exceed the risk-free rate.
-- **Totals** add each company's market cap and value times the share of its revenue in the segment, in US dollars; equity
+- **Totals** add the part of each company's market cap and value that is in the segment (by reported segment profit, else revenue), in US dollars; equity
   below zero counts as zero. Left out, and listed with the reason: financials, companies without a recent price, usable
   figures or figures from the last 18 months, those the data check doubts, and those whose price nothing explains.
 - **Limits**: default inputs are mechanical, so one company near a cyclical peak can carry a segment's total in *model
@@ -116,9 +116,8 @@ margin squeeze...) sit next to the sliders. The page is its URL (`?in=ms-semicon
 - **Profit pool**: each segment as a column, revenue wide and operating margin high, so its area is its profit. Below,
   every segment's profit by year, its share of the chain's profit then and now, its margin and how concentrated it is; picking one
   lists who earns it.
-- **Profit** is a company's operating margin x its revenue in the segment. The margin is company-wide, as everywhere in the app, so a
-  company split over segments has its profit spread by revenue (AWS counts at Amazon's margin); the page says how much
-  of a segment rests on that. Banks, insurers and others with no operating income count with pre-tax profit, marked as such.
+- **Profit** is a company's revenue in the segment x its operating margin there. A company split over segments gets the margin it
+  reports for them (see *Profit by reported segment*), else its company-wide margin; the page says how much of a segment rests on each. Banks, insurers and others with no operating income count with pre-tax profit, marked as such.
 - **Shares** are of the profitable segments' profit; losses are shown but have no share.
 - **Years**: today's companies and shares in every year, starting with the first year that covers 90% of the chain's revenue (a
   database keeps five annual reports per company, so a chain with mid-year filers may start one year later).
@@ -127,8 +126,28 @@ margin squeeze...) sit next to the sliders. The page is its URL (`?in=ms-semicon
 - **Bottlenecks** (`&n=4&gap=5`): segments with at most `n` equal-sized suppliers and a margin at least `gap` points above the chain's
   median segment (never under 15%), with at least 3 listed companies. Each says in how many years the margin was that high, which tells a
   lasting position from a good year, and how many segments buy from it. The network view marks them too (`/network?bn=1`).
-- **Whole market**: a company counts wholly in one segment there; where another chain splits it, the page says how.
+- **Whole market**: a company counts wholly in one segment there; where another chain splits it, the page says how, by revenue and by profit.
 - **API**: `GET /api/chains/{id}/profit`; the browser does the shares and the bottleneck rule (`web/src/profit.ts`).
+
+## Profit by reported segment
+
+`vce segments` also reads what each company earns in its own business segments (`segprofit.py`): six fiscal years from two annual
+reports, and the last twelve months from the newest 10-Q. The profit pool, the bottlenecks, the shock simulator and the Scenarios page use it, and
+a company's *Value chain* tab lists it as filed.
+
+- **From filed to operating margin**: companies choose their own measure (operating income for most, else pre-tax profit, EBITDA,
+  contribution, net or gross profit; the nearest to operating income that covers 85% of revenue is used) and leave out head
+  office costs and the like. That difference to the company's own operating profit is spread over the segments by revenue, so they add up to it.
+  Google Cloud's filed 23.7% for 2025 becomes 20%.
+- **What a margin rests on** is always marked: *reported* (the placement is exactly these reported segments), *wider segment* (it is a part of a
+  larger one, like advertising within Amazon's stores), *company-wide* (no segment profit fits). `profit:` in the chain YAML names the segments;
+  `profit: []` opts out (Intel, whose foundry sells to its other segments at a loss).
+- **Not available**: companies with one segment or geographic ones (Apple, NVIDIA's networking, Micron's memory types) report no profit by product.
+- **Years** without a filed figure keep the segment's distance to the company's margin. Shares of revenue are today's in every year, so a segment that
+  grew fast counts too large in early years.
+- **Scenarios** split a company's market value over its segments by that profit (AWS is about half of Amazon, not 18%), or by revenue
+  with *Split companies by* (`&split=revenue`), which is also used for segments that make a loss and companies earning under 5%.
+- Medians, the screener and the segment tables stay company-wide.
 
 ## Shocks
 
@@ -151,7 +170,7 @@ slider; several can be combined, and any segment can be given a change of its ow
 - **What history says**: for oil, gas, copper, rates and housing, how often a move that large happened within a year, and what sector share
   prices did with it on average over ten years. It is a check on the direction.
 - **Limits**: read it as which way and roughly how much, for one year at today's figures. Hedges, contracts, prices that rise in a
-  shortage, currencies, interest bills and policy responses are not in it. A company takes its segments' average change at its own margin.
+  shortage, currencies, interest bills and policy responses are not in it. A company takes its segments' average change at its margin in each.
 - **Adding an event**: an entry in `backend/data/shocks.yaml`, whose header explains the fields. Every hit names a leaf segment, and a
   test checks them all.
 - **API**: `GET /api/chains/{id}/shock` gives the segments, estimated amounts and events (`shock.py`); the browser spreads the shock

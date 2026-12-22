@@ -41,6 +41,7 @@ links:
     - ticker: TECK
       name: Teck Resources
       share: 0.5
+      profit: [teck:CopperSegmentMember]
 - id: ev-cells-and-power-electronics
   name: Cells & Power Electronics
   description: Battery cells and packs, and the chips that switch and convert power.
@@ -70,6 +71,7 @@ links:
     - ticker: 'ON'
       name: onsemi
       share: 0.5
+      profit: [on:PowerSolutionsGroupMember]
     - ticker: WOLF
       name: Wolfspeed
     - ticker: NXPI
@@ -95,12 +97,15 @@ links:
     - ticker: APTV
       name: Aptiv PLC
       share: 0.4
+      profit: [aptv:AdvancedSafetyandUserExperienceMember]
     - ticker: BWA
       name: BORGWARNER INC
       share: 0.3
+      profit: [bwa:PowerDriveSystemsMember, bwa:BatteryChargingSystemsMember]
     - ticker: LEA
       name: LEAR CORP
       share: 0.25
+      profit: [lear:ESystemsSegmentMember]
     - ticker: VC
       name: VISTEON CORP
       share: 0.4
@@ -109,6 +114,7 @@ links:
     - ticker: GNTX
       name: GENTEX CORP
       share: 0.1
+      profit: [gntx:AutomotiveProductsSegmentMember]
 - id: ev-vehicle-makers
   name: Vehicle Makers
   description: Makers of battery-electric and plug-in vehicles.
@@ -120,6 +126,7 @@ links:
     - ticker: TSLA
       name: Tesla
       share: 0.75
+      profit: [tsla:AutomotiveSegmentMember]
     - ticker: RIVN
       name: Rivian Automotive, Inc. / DE
     - ticker: LCID
@@ -136,6 +143,7 @@ links:
     - ticker: F
       name: FORD MOTOR CO
       share: 0.04
+      profit: [f:FordModelEMember]
 - id: ev-charging-and-energy
   name: Charging & Energy
   description: Public and home charging networks and vehicle-to-grid energy.
@@ -155,3 +163,4 @@ links:
     - ticker: TSLA
       name: Tesla
       share: 0.1
+      profit: [tsla:AutomotiveSegmentMember]
