@@ -20,6 +20,7 @@ import time
 from bisect import bisect_right
 from collections.abc import Callable
 from datetime import date, timedelta
+from itertools import pairwise
 from typing import Any
 
 from . import market, metrics, queries
@@ -200,7 +201,8 @@ def latest(con: sqlite3.Connection) -> int:
 
 def volatility(closes: list[float]) -> float | None:
     """Standard deviation of daily log returns over the last year of trading, a year's worth."""
-    xs = [math.log(b / a) for a, b in zip(closes[-253:], closes[-252:], strict=False)]
+    year = closes[-253:]
+    xs = [math.log(b / a) for a, b in pairwise(year)]
     if len(xs) < 60:
         return None
     mean = sum(xs) / len(xs)

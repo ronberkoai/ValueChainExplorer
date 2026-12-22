@@ -780,6 +780,10 @@ a.chip{color:inherit;text-decoration:none}a.chip:hover{border-color:var(--co2)}
 .tr-panel td.bad{color:var(--neg)}
 .tr-panel td.good{color:var(--pos)}
 .tr-panel .fin{margin-top:10px}
+.tr-panel .mx-chart,.hist-grid .mx-chart{margin-top:0}
+.tr-table th:first-child{position:sticky;left:0;background:var(--card)}
+.tr-panel .mx-ax,.hist-grid .mx-ax{font-size:11px}
+@media(max-width:600px){.tr-table table.fin th[scope=row]{white-space:normal;min-width:8.5em}}
 
 /* ---- profit pool and bottlenecks */
 .pftabs{margin-left:auto;order:2}

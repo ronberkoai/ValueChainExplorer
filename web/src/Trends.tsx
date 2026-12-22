@@ -1,12 +1,12 @@
 // Quarterly trends and share prices. The company page's Trends tab (?tab=trends&m=&y=&w=&vs=): each quarter against a year
 // earlier and against the segment's median, then the share price against the segment's and the S&P 500.
 // SegmentQuarters and SegmentPrices are the other two views of a segment's History (History.tsx).
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api, rulesQuery, type CompanyCloses, type CompanyQuarters, type CompanyView, type LinkCloses, type LinkQuarters, type MetricDef, type Placement } from "./api";
 import { AVG_FIELD, AVGS, compact, fmt, pct, usd } from "./format";
 import { showDate, windowLabel } from "./macro";
-import TimeChart, { type Line } from "./MacroChart";
+import TimeChart, { useWidth, type Line } from "./MacroChart";
 import { useShell } from "./shell";
 import { growthReading, quarterBack, quarterEnd, quarterLabel, quarterOf, quarterPoints, rebased, windowPoints } from "./trends";
 import { useData } from "./useData";
@@ -36,23 +36,24 @@ const fine = (d: MetricDef, v: number | null | undefined) => (d.unit === "ratio"
 /** Bars by calendar quarter; one gets faded when it is still being reported. */
 function QuarterBars(p: { title: string; quarters: string[]; values: (number | null)[]; faded?: boolean[]; show: (v: number) => string; note?: (i: number) => string }) {
   const [at, setAt] = useState<number | null>(null);
-  const W = 560,
-    H = 210,
+  const fig = useRef<HTMLElement>(null);
+  const vs = p.values.filter((v): v is number => v != null);
+  const W = useWidth(fig, vs.length > 1);
+  const H = 210,
     L = 52,
     R = W - 10,
     T = 18,
     B = H - 24;
-  const vs = p.values.filter((v): v is number => v != null);
   if (vs.length < 2) return <p className="note">Not enough quarters for a chart.</p>;
   const hi = Math.max(...vs, 0) * 1.05;
   const lo = Math.min(...vs, 0) * 1.05;
   const y = (v: number) => B - ((v - lo) / (hi - lo || 1)) * (B - T);
   const step = (R - L) / p.quarters.length;
   const w = Math.max(2, Math.min(24, step - 2));
-  const every = Math.ceil(p.quarters.length / 4 / 6); // years between labels
+  const every = Math.ceil(p.quarters.length / 4 / Math.min(6, (R - L) / 55)); // years between labels
   const i = at ?? p.quarters.length - 1;
   return (
-    <figure className="mx-chart">
+    <figure className="mx-chart" ref={fig}>
       <figcaption className="tr-cap">
         {p.title}{" "}
         <span className="muted">
@@ -167,14 +168,14 @@ function Quarters(p: { c: CompanyView; defs: MetricDef[]; q?: CompanyQuarters; e
         {def && (
           <div>
             <div className="tr-cap">{def.key === "revenue_growth" ? "Revenue growth on a year earlier" : def.label}</div>
-            <TimeChart lines={lines} show={(v) => fine(def, v)} when={quarterOf} />
+            <TimeChart fluid lines={lines} show={(v) => fine(def, v)} when={quarterOf} />
           </div>
         )}
       </div>
       <div className="hist-pick" role="group" aria-label="Figure shown by quarter">
         {keys.map((d) => (
           <button key={d.key} className={`chip${d === def ? " on" : ""}`} aria-pressed={d === def} onClick={() => p.set("m", d.key === "revenue_growth" ? null : d.key)}>
-            {d.short || d.label}
+            {d.label}
           </button>
         ))}
       </div>
@@ -192,9 +193,14 @@ const spanOf = (a: string, b: string) => (Number(b.slice(0, 4)) - Number(a.slice
 function QuarterTable({ q, defs }: { q: CompanyQuarters; defs: MetricDef[] }) {
   const from = Math.max(0, q.quarters.length - TABLE);
   const cols = q.quarters.slice(from);
+  // on a narrow screen the table opens at its newest quarter
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (box.current) box.current.scrollLeft = box.current.scrollWidth;
+  }, [q]);
   const money = Object.entries(q.items).filter(([, x]) => x.prior && x.values.slice(from).some((v) => v != null));
   return (
-    <div className="scroll">
+    <div className="scroll tr-table" ref={box}>
       <table className="fin">
         <thead>
           <tr>
@@ -290,7 +296,7 @@ function Prices(p: { c: CompanyView; px?: CompanyCloses; error?: string; peers?:
           : mine != null && peer != null && `Over ${windowLabel(months)}, ${Math.abs((mine - peer) * 100).toFixed(0)} points ${mine >= peer ? "ahead of" : "behind"} the median of ${p.peerName}.`}
       </p>
       {lines[0].points.length > 1 ? (
-        <TimeChart lines={lines} show={(v) => signed(v)} mark={undefined} />
+        <TimeChart fluid lines={lines} show={(v) => signed(v)} />
       ) : (
         <p className="note">{p.c.name} was not trading for the whole of this window.</p>
       )}
@@ -379,14 +385,14 @@ export function SegmentQuarters({ linkId, defs }: { linkId: string; defs: Metric
             <div className="tr-cap">
               {def.label} <span className="muted">· {use === "median" ? "median and middle half" : word.toLowerCase()}</span>
             </div>
-            <TimeChart lines={lines} show={(v) => fine(def, v)} when={quarterOf} />
+            <TimeChart fluid lines={lines} show={(v) => fine(def, v)} when={quarterOf} />
           </div>
         )}
       </div>
       <div className="hist-pick" role="group" aria-label="Metric shown by quarter">
         {keys.map((x) => (
           <button key={x.key} className={`chip${x === def ? " on" : ""}`} aria-pressed={x === def} onClick={() => setKey(x.key)}>
-            {x.short || x.label}
+            {x.label}
           </button>
         ))}
       </div>
@@ -446,7 +452,7 @@ export function SegmentPrices({ linkId }: { linkId: string }) {
         <Choice label="Time shown" value={months} options={MONTHS.map((m) => [m, windowLabel(m)])} onPick={setMonths} />
       </div>
       {w && (
-        <TimeChart show={(v) => signed(v)}
+        <TimeChart fluid show={(v) => signed(v)}
           lines={[{ id: "seg", label: "Segment median", points: windowPoints(w, "median") }, ...(w.market ? [{ id: "mkt", label: "S&P 500", points: windowPoints(w, "market") }] : [])]} />
       )}
       <p className="note">To {showDate(h.data.as_of)}, adjusted for splits and listed spin-offs, without dividends. Each company counts the same.</p>

@@ -313,9 +313,9 @@ def _misscaled(revenue: dict[date, Decimal]) -> set[date]:
     for e in ends:
         ratio = revenue[e] / median(after[-4:])
         off: Decimal | int = 1
-        if 200 < ratio < 5000:
+        if 200 < ratio < 10000:
             off = 1000
-        elif Decimal("0.0002") < ratio < Decimal("0.005") and any(revenue[x] > 200 * revenue[e] for x in ends if x < e):
+        elif Decimal("0.0001") < ratio < Decimal("0.005") and any(revenue[x] > 200 * revenue[e] for x in ends if x < e):
             off = Decimal("0.001")  # sales were that high before too, so this is not a company starting to sell
         if off != 1:
             out.add(e)

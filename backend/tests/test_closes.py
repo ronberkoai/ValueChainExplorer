@@ -106,3 +106,10 @@ def test_link_view_is_the_median_company_against_the_index(con):
     year = v["windows"]["12"]
     assert year["days"][-1] == "2026-12-21" and len(year["days"]) < 60  # weekly
     assert closes.link_view(con, link, ctx={}) == v
+
+
+def test_volatility_with_less_than_a_year_of_closes():
+    up_down = [100.0 if i % 2 else 101.0 for i in range(100)]
+    assert closes.volatility(up_down) == pytest.approx(0.158, abs=0.002)
+    assert closes.volatility([50.0] * 400 + up_down * 3) == pytest.approx(closes.volatility(up_down), rel=0.01)
+    assert closes.volatility(up_down[:40]) is None

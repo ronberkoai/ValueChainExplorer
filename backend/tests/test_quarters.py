@@ -162,6 +162,8 @@ def test_misscaled_quarters():
     assert quarters._misscaled(good) == set()
     assert quarters._misscaled(good | dict.fromkeys(days[:7], Decimal(15_000_000_000))) == set(days[:7])
     assert quarters._misscaled(good | {days[5]: Decimal(20_000)}) == {days[5]}
+    peak = dict.fromkeys(days[:7], Decimal(15_000_000_000)) | {days[5]: Decimal(120_000_000_000)}  # six times usual
+    assert quarters._misscaled(good | peak) == set(days[:7])
     assert quarters._misscaled(good | {days[0]: Decimal(50_000)}) == set()  # a company starting to sell
 
 
