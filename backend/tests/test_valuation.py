@@ -6,6 +6,7 @@ Offline: Damodaran's tables are small hand-made fixtures and the filings come fr
 from __future__ import annotations
 
 import json
+from decimal import Decimal
 
 import numpy as np
 import pandas as pd
@@ -16,7 +17,7 @@ from finkit import damodaran, dcf
 from finkit import valuation as fv
 from test_ingest import FakeClient
 
-from vce import api, ingest, snapshot, valuation
+from vce import api, filings, ingest, snapshot, valuation
 
 INDUSTRIES = pd.DataFrame(
     {
@@ -53,6 +54,8 @@ def nvda_facts(unit: str = "USD") -> dict:
         for y in (2022, 2023, 2024)
     }
     cf = company_facts(years, unit=unit)
+    count = cf["facts"]["us-gaap"]["CommonStockSharesOutstanding"]
+    count["units"] = {"shares": count["units"].pop(unit)}
     cf["facts"]["dei"] = {
         "EntityCommonStockSharesOutstanding": {
             "units": {
@@ -166,7 +169,7 @@ def test_unavailable_without_filings_and_notes(con, valued):
 def test_foreign_currency_is_labelled(con):
     ingest.ingest_sec(con, FakeClient({"TSM": nvda_facts("TWD")}), ["TSM"], progress=lambda s: None)
     out = valuation.run(con, "TSM", MARKET, valuation.Request())
-    assert out["currency"] == "TWD" and any("ADR" in n for n in out["notes"])
+    assert out["currency"] == "TWD" and any("TWD per ADS (5 ordinary shares each)" in n for n in out["notes"])
 
 
 def test_api_valuation(valued):
@@ -251,8 +254,9 @@ def test_base_rows_derive_operating_income_except_for_financials():
             for y in (2023, 2024)
         }
     )
-    rows, _, _ = valuation.base_rows(cf)
+    filed = filings.Filed(cf, None, Decimal(1), {})
+    rows, _, _ = valuation.base_rows(filed)
     val, note = rows["operating_income"]["2024-12-31"]
     assert val == 100 and note.startswith("Not reported: derived as pre-tax income + interest expense")
-    rows, _, _ = valuation.base_rows(cf, financial=True)
+    rows, _, _ = valuation.base_rows(filed, financial=True)
     assert "operating_income" not in rows

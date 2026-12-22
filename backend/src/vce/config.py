@@ -25,6 +25,10 @@ def predecessors_file() -> Path:
     return BACKEND / "data" / "predecessors.yaml"
 
 
+def corrections_file() -> Path:
+    return BACKEND / "data" / "corrections.yaml"
+
+
 def fx_file() -> Path:
     return BACKEND / "data" / "fx.yaml"
 

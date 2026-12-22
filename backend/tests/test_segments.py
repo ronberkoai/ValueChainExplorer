@@ -49,10 +49,12 @@ def test_latest_annual_skips_amendments_and_quarters():
                 "accessionNumber": ["a", "b", "c"],
                 "primaryDocument": ["q.htm", "a.htm", "k.htm"],
                 "reportDate": ["2026-03-31", "2025-12-31", "2025-12-31"],
+                "filingDate": ["2026-05-01", "2026-04-01", "2026-02-15"],
             }
         }
     }
     assert segments.latest_annual(subs)["accession"] == "c"
+    assert segments.latest_annual(subs, segments.PERIODIC)["filed"] == "2026-05-01"
     assert segments.instance_name(["k_htm.xml", "k_cal.xml"], "k.htm") == "k_htm.xml"
 
 

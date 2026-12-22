@@ -1,0 +1,118 @@
+# What a filing's tags don't say, or say wrongly, by ticker. `vce ingest` applies these (corrections.py) and the
+# data-health page lists every one with its reason. Check the entries against the new annual report once a year.
+#
+# ads: ordinary shares per listed ADS (0.5 = two ADSs per share; 1 = the ordinary shares themselves are listed).
+#   The ratio on the date of the share count; later changes come with the stock splits (`vce prices`).
+#   Only needed when the cover page's security title doesn't give the ratio: finkit reads it from there otherwise.
+# class_ratios: {class member: listed shares one share of that class stands for}
+# exclude: [class members that are no claim on the business]
+# basis: "weighted average", when the cover page counts shares that aren't outstanding
+# shares: {value, as_of}: the count itself, in ordinary shares, when no tag has it
+# revenue: the one XBRL concept that holds total revenue
+# facts: values to add or put right, in the shape of EDGAR's company facts
+# common: false, when the listed securities are preferred stock or notes: no market cap
+# reviewed: {check: why the data-health finding is no error}
+# note: something unusual that is right as filed
+# reason, source: why, and the filing (accession number)
+
+# ---- depositary shares whose cover page doesn't give the ratio
+TSM: {ads: 5, reason: "1 ADS = 5 common shares", source: "20-F 0001628280-26-025362"}
+ONC: {ads: 13, reason: "1 ADS = 13 ordinary shares; the cover page counts ordinary shares", source: "10-K 0001628280-26-011946"}
+IMOS: {ads: 20, reason: "1 ADS = 20 common shares", source: "20-F for 2025"}
+PBR: {ads: 2, reason: "1 ADS = 2 shares; common and preferred shares are both counted", source: "20-F for 2025"}
+ASX: {ads: 2, reason: "1 ADS = 2 common shares", source: "20-F for 2025"}
+SHEL: {ads: 2, reason: "1 ADS = 2 ordinary shares", source: "20-F for 2025"}
+BP:
+  ads: 6
+  shares: {value: 15377210044, as_of: 2025-12-31}
+  reason: "1 ADS = 6 ordinary shares; the share count is in the text of the cover page only"
+  source: "20-F 0000313807-26-000006"
+E: {ads: 2, reason: "1 ADS = 2 ordinary shares", source: "20-F for 2025"}
+EQNR: {ads: 1, reason: "1 ADS = 1 ordinary share", source: "20-F for 2025"}
+RIO: {ads: 1, reason: "1 ADS = 1 ordinary share", source: "20-F for 2025"}
+BHP: {ads: 2, reason: "1 ADS = 2 ordinary shares", source: "20-F for fiscal 2026"}
+VALE: {ads: 1, reason: "1 ADS = 1 common share", source: "20-F for 2025"}
+SUZ: {ads: 1, reason: "1 ADS = 1 common share", source: "20-F for 2025"}
+EMBJ: {ads: 4, reason: "1 ADS = 4 common shares", source: "20-F for 2025"}
+TM: {ads: 10, reason: "1 ADS = 10 shares", source: "20-F for fiscal 2026"}
+HMC: {ads: 3, reason: "1 ADS = 3 shares", source: "20-F for fiscal 2026"}
+JD: {ads: 2, reason: "1 ADS = 2 class A shares", source: "20-F for 2025"}
+TCOM: {ads: 1, reason: "1 ADS = 1 ordinary share", source: "20-F for 2025"}
+BUD: {ads: 1, reason: "1 ADS = 1 ordinary share", source: "20-F for 2025"}
+DEO: {ads: 4, reason: "1 ADS = 4 ordinary shares", source: "20-F for fiscal 2026"}
+BTI: {ads: 1, reason: "1 ADS = 1 ordinary share", source: "20-F for 2025"}
+NVS: {ads: 1, reason: "1 ADS = 1 share", source: "20-F for 2025"}
+GSK: {ads: 2, reason: "1 ADS = 2 ordinary shares", source: "20-F for 2025"}
+SNY: {ads: 0.5, reason: "2 ADSs = 1 ordinary share", source: "20-F for 2025"}
+NVO: {ads: 1, reason: "1 ADS = 1 B share", source: "20-F for 2025"}
+BIDU: {ads: 8, reason: "1 ADS = 8 class A shares", source: "20-F for 2025"}
+BEKE: {ads: 3, reason: "1 ADS = 3 class A shares", source: "20-F for 2025"}
+NAAS: {ads: 3200, reason: "1 ADS = 3,200 class A shares", source: "20-F for 2025"}
+SAP: {ads: 1, reason: "1 ADS = 1 ordinary share", source: "20-F for 2025"}
+NOK: {ads: 1, reason: "1 ADS = 1 share; assumed, the annual report's text does not state it", source: "20-F for 2025"}
+AZN: {ads: 0.5, reason: "2 ADSs = 1 ordinary share, until the ordinary shares were listed on 2026-02-02 (in the splits)", source: "20-F for 2025"}
+TTE: {ads: 1, reason: "The ordinary shares are listed; the ADS programme ended", source: "20-F for 2025"}
+
+# ---- share classes with another claim on the business
+BRK-B:
+  class_ratios: {CommonClassAMember: 1500}
+  reason: "1 class A share converts into 1,500 class B shares"
+  source: "10-K cover page"
+ERIE:
+  class_ratios: {CommonClassBMember: 2400}
+  reason: "1 class B share converts into 2,400 class A shares"
+  source: "10-K for 2025"
+V:
+  class_ratios: {CommonClassB1Member: 1.5400, CommonClassB2Member: 1.4924, CommonClassB3Member: 1.4773, CommonClassCMember: 4.0}
+  reason: "Classes B and C at their conversion rates into class A"
+  source: "10-K 0001403161-26-000134"
+SUN:
+  exclude: [CommonClassCMember]
+  reason: "The class C units are held by the partnership's own subsidiaries"
+  source: "10-K for 2025"
+DKNG:
+  exclude: [CommonClassBMember]
+  reason: "Class B shares have votes and no economic rights"
+  source: "10-K 0001883685-26-000013"
+ACN:
+  basis: weighted average
+  reason: "The cover page's class A count includes about 81 million treasury shares"
+  source: "10-K for fiscal 2026"
+BEP:
+  shares: {value: 305987962, as_of: 2025-12-31}
+  reason: "Units of the listed partnership; the tagged count is of preferred units"
+  source: "20-F 0001533232-26-000011"
+
+# ---- the listed securities are not common stock
+ATHS: {common: false, reason: "Athene's common stock is owned by Apollo; its preferred stock and notes are listed", source: "10-K cover page"}
+CTGG: {common: false, reason: "Qwest's common stock is owned by Lumen; its notes are listed", source: "10-K cover page"}
+CHSCL: {common: false, reason: "CHS is a cooperative; its preferred stock is listed", source: "10-K cover page"}
+
+# ---- revenue
+BXMT: {revenue: "us-gaap:NoninterestIncome", reason: "Total net revenues, net interest income included, are tagged as noninterest income", source: "10-K for 2025"}
+AMH: {revenue: "us-gaap:OperatingLeaseLeaseIncome", reason: "Rents are all of its revenue and are tagged as lease income only", source: "10-K for 2025"}
+JKS: {revenue: "us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax", reason: "Its Revenues tag holds a small part of sales", source: "20-F for 2025"}
+LHX:
+  facts:
+    - {concept: "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", unit: USD, start: 2025-01-04, end: 2026-01-02, val: 21865000000, form: 10-K, filed: 2026-02-12, accn: 0000202058-26-000015}
+  reason: "Revenue for fiscal 2025 is tagged with the fourth quarter's start date"
+  source: "10-K 0000202058-26-000015"
+
+# ---- findings that are no error
+GLXY: {note: "Revenue is gross digital-asset sales, as filed: not only the margin on them"}
+SNEX: {note: "Revenue includes gross physical-commodity sales, as filed"}
+LAC: {reviewed: {no_revenue: "It has no revenue yet: its lithium mine is being built."}}
+NXE: {reviewed: {no_revenue: "It has no revenue yet: its uranium mine is being developed."}}
+OKLO: {reviewed: {no_revenue: "It has no revenue yet: its reactors are being developed."}}
+QS: {reviewed: {no_revenue: "It has no revenue yet: its batteries are being developed."}}
+QXO: {reviewed: {revenue_jump: "It bought Beacon Roofing Supply in 2025."}}
+CRWV: {reviewed: {revenue_jump: "Growth of its AI cloud."}}
+NBIS: {reviewed: {revenue_jump: "Growth of its AI cloud, after selling its Russian business."}}
+AGNC: {reviewed: {revenue_jump: "Revenue is net interest income, which was close to zero in 2024."}}
+AD: {reviewed: {revenue_jump: "It sold its wireless business in 2025 and kept the towers."}}
+ASTS: {reviewed: {revenue_jump: "Its first commercial revenue."}}
+EOSE: {reviewed: {revenue_jump: "It started volume deliveries."}}
+GEVO: {reviewed: {revenue_jump: "It bought an ethanol plant in 2025."}}
+NRGV: {reviewed: {revenue_jump: "Revenue comes from a few large projects."}}
+UEC: {reviewed: {revenue_jump: "Revenue is sales from its uranium stock, which vary by year."}}
+UROY: {reviewed: {revenue_jump: "Revenue is sales from its uranium stock, which vary by year."}}

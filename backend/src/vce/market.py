@@ -6,21 +6,24 @@ history, needs MASSIVE_API_KEY), for the latest trading day and each month-end o
 
 `compute` then writes, for every fiscal year-end with a close within PRICE_WINDOW days before it, and for the latest
 close (on the latest 10-K's figures), the metrics in MARKET_METRICS. Net debt needs no price, so every fiscal year
-has it. Values use the share count of that balance sheet (the latest cover page for the latest close) and closes not
-adjusted for later splits, so price x shares is the market cap of the day. Only companies filing in US dollars get
-price-based values: an ADR's price and its filer's per-share figures don't match.
+has it. Values use the listed shares of that balance sheet (the latest count for the latest close; ADSs for an ADR,
+see filings.py) and closes not adjusted for later splits, so price x shares is the market cap of the day. Market
+values are in US dollars: a foreign filer's figures are converted at the year's average rate (data/fx.yaml) for its
+enterprise value and multiples; net debt at a fiscal year-end stays in the reporting currency.
 """
 
 from __future__ import annotations
 
+import json
 import math
 import sqlite3
 import time
 from collections.abc import Callable
 from datetime import date, timedelta
+from fractions import Fraction
 from typing import Any
 
-from . import metrics
+from . import metrics, queries
 from . import valuation as val
 
 PRICE = metrics.PRICE
@@ -42,6 +45,26 @@ def month_ends(today: date, months: int = 24) -> list[date]:
     return out
 
 
+def _get(
+    url: str,
+    params: dict[str, Any] | None,
+    api_key: str | None,
+    get: Callable[..., Any],
+    sleep: Callable[[float], None],
+    tries: int = 6,
+) -> Any:
+    """One request to Massive, waiting out the free plan's limit of 5 a minute (429)."""
+    for _ in range(tries):
+        r = get(url, params=params, headers={"Authorization": f"Bearer {api_key}"} if api_key else {}, timeout=60)
+        if r.status_code != 429:
+            break
+        sleep(15)
+    if r.status_code in (401, 403):
+        raise PermissionError("Massive refused the request: set MASSIVE_API_KEY or store the key for api.massive.com.")
+    r.raise_for_status()
+    return r
+
+
 def fetch_day(
     day: date, api_key: str | None, get: Callable[..., Any], sleep: Callable[[float], None] = time.sleep, tries: int = 6
 ) -> dict[str, float]:
@@ -49,19 +72,14 @@ def fetch_day(
 
     Without `api_key` no Authorization header is sent: the network proxy adds it when the key is stored as a
     network secret for api.massive.com."""
-    for _ in range(tries):  # the free plan allows 5 requests a minute: wait out 429s
-        r = get(
-            f"{API_BASE}/v2/aggs/grouped/locale/us/market/stocks/{day.isoformat()}",
-            params={"adjusted": "false"},
-            headers={"Authorization": f"Bearer {api_key}"} if api_key else {},
-            timeout=60,
-        )
-        if r.status_code != 429:
-            break
-        sleep(15)
-    if r.status_code in (401, 403):
-        raise PermissionError("Massive refused the request: set MASSIVE_API_KEY or store the key for api.massive.com.")
-    r.raise_for_status()
+    r = _get(
+        f"{API_BASE}/v2/aggs/grouped/locale/us/market/stocks/{day.isoformat()}",
+        {"adjusted": "false"},
+        api_key,
+        get,
+        sleep,
+        tries,
+    )
     return {x["T"]: float(x["c"]) for x in r.json().get("results") or [] if x.get("T") and x.get("c")}
 
 
@@ -113,6 +131,51 @@ def load_prices(
     return n
 
 
+def _spin_off(x: dict[str, Any]) -> bool:
+    """True for a price adjustment after a spin-off, which Massive lists as a forward split of, say, 1,226 for 1,000
+    (FedEx in 2026): the number of shares stays the same."""
+    ratio = Fraction(str(x["split_to"])) / Fraction(str(x["split_from"]))
+    return x.get("adjustment_type") == "forward_split" and ratio.denominator > 10
+
+
+def load_splits(
+    con: sqlite3.Connection,
+    api_key: str | None,
+    get: Callable[..., Any],
+    since: date,
+    today: date,
+    sleep: Callable[[float], None] = time.sleep,
+) -> int:
+    """Store the stock splits executed from `since` to `today` as the company attribute 'splits' ([[day, new shares per
+    old]]). A share count in a filing is from before a later split, the close from after it."""
+    known = {r[0] for r in con.execute("SELECT ticker FROM company")}
+    found: dict[str, dict[str, float]] = {}
+    url = f"{API_BASE}/stocks/v1/splits"
+    params: dict[str, Any] | None = {
+        "execution_date.gte": since.isoformat(),
+        "execution_date.lte": today.isoformat(),
+        "limit": 1000,
+    }
+    while url:
+        r = _get(url, params, api_key, get, sleep)
+        body = r.json()
+        for x in body.get("results") or []:
+            tk = x["ticker"] if x["ticker"] in known else x["ticker"].replace(".", "-")
+            if tk in known and x.get("split_from") and x.get("split_to") and not _spin_off(x):
+                found.setdefault(tk, {})[x["execution_date"]] = x["split_to"] / x["split_from"]
+        url, params = body.get("next_url"), None
+        if url and not url.startswith(API_BASE + "/"):
+            break  # the key goes to the API only
+    con.execute("DELETE FROM attribute WHERE entity_type='company' AND key='splits'")
+    con.executemany(
+        "INSERT INTO attribute VALUES ('company', ?, 'splits', ?)",
+        [(t, json.dumps(sorted(d.items()))) for t, d in found.items()],
+    )
+    con.execute("INSERT OR REPLACE INTO attribute VALUES ('dataset', 'all', 'splits', ?)", (json.dumps(str(today)),))
+    con.commit()
+    return sum(len(d) for d in found.values())
+
+
 # --------------------------------------------------------------------------- market values
 
 
@@ -120,8 +183,11 @@ def _ok(x: Any) -> bool:
     return x is not None and isinstance(x, float | int) and math.isfinite(x)
 
 
-def _row_values(fin: dict[str, float], price: float, shares: float) -> dict[str, float]:
-    """Market cap, enterprise value and multiples from one year's figures, a close and a share count."""
+def _row_values(fin: dict[str, float], price: float, shares: float, own: float = 1.0) -> dict[str, float]:
+    """Market cap, enterprise value and multiples from one year's figures, a close and a share count.
+
+    `own` is the part of the shares that net income and book equity belong to: less than 1 when the count includes
+    units of outside owners (an Up-C)."""
     out: dict[str, float] = {}
     mcap = price * shares
     out["market_cap"] = mcap
@@ -140,15 +206,27 @@ def _row_values(fin: dict[str, float], price: float, shares: float) -> dict[str,
     if _ok(ebit) and _ok(da) and ebit + da > 0:
         out["ev_ebitda"] = ev / (ebit + da)
     if _ok(ni) and ni > 0:
-        out["pe"] = mcap / ni
+        out["pe"] = mcap * own / ni
     if _ok(book) and book > 0:
-        out["pb"] = mcap / book
+        out["pb"] = mcap * own / book
     return out
 
 
 def net_debt(fin: dict[str, float]) -> float | None:
     debt, cash = fin.get("total_debt"), fin.get("cash_and_securities")
     return debt - cash if _ok(debt) and _ok(cash) else None
+
+
+def _own_closes(
+    prices: list[tuple[date, float, str]], factor: Callable[[str, str], float]
+) -> list[tuple[date, float, str]]:
+    """The closes since the ticker last changed hands: months without one, then a price 3 times off, splits aside
+    (BNY was a BlackRock fund until Bank of New York Mellon took the ticker in 2026)."""
+    start = 0
+    for i, ((d0, a, _), (d1, b, _)) in enumerate(zip(prices, prices[1:], strict=False)):
+        if (d1 - d0).days > 70 and a > 0 and not 1 / 3 < b * factor(d0.isoformat(), d1.isoformat()) / a < 3:
+            start = i + 1
+    return prices[start:]
 
 
 def compute(con: sqlite3.Connection, ticker: str) -> int:
@@ -159,7 +237,7 @@ def compute(con: sqlite3.Connection, ticker: str) -> int:
         (ticker, *MARKET_METRICS),
     )
     table, shares_latest, currency = val.load_table(con, ticker)
-    if table.empty:
+    if table.empty and not shares_latest:
         con.commit()
         return 0
     years = {end.date(): {k: v for k, v in row.items() if _ok(v)} for end, row in table.iterrows()}
@@ -171,46 +249,70 @@ def compute(con: sqlite3.Connection, ticker: str) -> int:
             (ticker, PRICE),
         )
     ]
-    usd = (currency or "USD") == "USD"
+    prices = _own_closes(prices, lambda a, b: val.split_factor(con, ticker, a, b))
+    currency = currency or "USD"
+    fx = queries.Fx(con)
+    info = val.share_info(con, ticker)
+    own = info["listed"] / info["total"] if info.get("units") else 1.0
+    each = f" ADSs of {info['ads']:g} shares" if info.get("ads", 1) != 1 else " shares"
     rows: list[tuple[str, str, float, str | None, str, str]] = []  # key, period, value, unit, source, detail
 
-    def add(end: date, vals: dict[str, float], source: str, detail: str) -> None:
+    def add(end: date, vals: dict[str, float], source: str, detail: str, unit: str = "USD") -> None:
         for k, v in vals.items():
-            rows.append((k, end.isoformat(), v, "USD" if MARKET_METRICS[k][1] == "amount" else None, source, detail))
+            rows.append((k, end.isoformat(), v, unit if MARKET_METRICS[k][1] == "amount" else None, source, detail))
 
-    last = max(years)
+    def usd(fin: dict[str, float], day: date) -> tuple[dict[str, float], str]:
+        """A year's figures in US dollars, and the rate used; nothing without a rate (then only the market cap)."""
+        rate, note = fx.to_usd(1.0, currency, day.isoformat())
+        if rate is None:
+            return {}, f"; {note}"
+        return {k: v * rate for k, v in fin.items()}, f"; {note}" if note else ""
+
+    last = max(years, default=None)
     ltm = val.ltm_end(con, ticker)
-    basis = f"the last twelve months to {last} (10-K + 10-Qs)" if ltm == last else f"10-K FY ending {last}"
+    basis = (
+        "no annual report yet"
+        if last is None
+        else f"the last twelve months to {last} (10-K + 10-Qs)"
+        if ltm == last
+        else f"10-K FY ending {last}"
+    )
     for end, fin in years.items():
         nd = net_debt(fin)
         if nd is not None:
             if end == ltm:
-                add(end, {"net_debt": nd}, val.SEC_LTM, "total debt - cash and marketable securities, latest 10-Q")
+                add(
+                    end,
+                    {"net_debt": nd},
+                    val.SEC_LTM,
+                    "total debt - cash and marketable securities, latest 10-Q",
+                    currency,
+                )
             else:
-                add(end, {"net_debt": nd}, val.SEC, "total debt - cash and marketable securities, 10-K")
-        if not usd or end == ltm:  # past market values sit at fiscal year-ends; the latest close uses the LTM
+                add(end, {"net_debt": nd}, val.SEC, "total debt - cash and marketable securities, 10-K", currency)
+        if end == ltm:  # past market values sit at fiscal year-ends; the latest close uses the LTM
             continue
         near = [p for p in prices if end - timedelta(days=PRICE_WINDOW) <= p[0] <= end]
-        # balance-sheet shares of that year; else the latest cover page's (many filers tag only the cover page)
         sh = fin.get("shares_outstanding") or shares_latest
-        which = "shares" if fin.get("shares_outstanding") else "shares (latest cover page)"
         if near and sh:
             day, close, src = near[-1]
-            detail = f"close {close:,.2f} on {day} x {sh / 1e6:,.1f}M {which}; 10-K FY ending {end}"
-            add(end, _row_values(fin, close, sh), src, detail)
-    if usd and prices and prices[-1][0] > last:
+            detail = f"close {close:,.2f} on {day} x {sh / 1e6:,.1f}M{each}; 10-K FY ending {end}"
+            figures, note = usd(fin, end)
+            add(end, _row_values(figures, close, sh, own), src, detail + note)
+    if prices and (last is None or prices[-1][0] > last):
         day, close, src = prices[-1]
-        fin = years[last]
+        fin = years.get(last, {})
         sh = shares_latest or fin.get("shares_outstanding")
         if sh:
-            vals = _row_values(fin, close, sh)
-            if (nd := net_debt(fin)) is not None:
+            figures, note = usd(fin, day)
+            vals = _row_values(figures, close, sh, own)
+            if (nd := net_debt(figures)) is not None:
                 vals["net_debt"] = nd
             add(
                 day,
                 vals,
                 src,
-                f"close {close:,.2f} on {day} x {sh / 1e6:,.1f}M shares; figures from {basis}",
+                f"close {close:,.2f} on {day} x {sh / 1e6:,.1f}M{each}; figures from {basis}{note}",
             )
     con.executemany(
         """INSERT OR REPLACE INTO observation (entity_type, entity_id, metric_key, period_end, value, unit, source, detail)
@@ -225,8 +327,8 @@ def compute_all(con: sqlite3.Connection) -> int:
     tickers = [
         r[0]
         for r in con.execute(
-            "SELECT DISTINCT entity_id FROM observation WHERE entity_type='company' AND metric_key=?",
-            (metrics.FIN_PREFIX + "revenue",),
+            "SELECT DISTINCT entity_id FROM observation WHERE entity_type='company' AND metric_key IN (?,?)",
+            (metrics.FIN_PREFIX + "revenue", metrics.SHARES_LATEST),
         )
     ]
     return sum(compute(con, t) for t in tickers)

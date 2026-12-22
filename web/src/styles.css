@@ -439,3 +439,30 @@ table.sens td.base{background:var(--co);color:#fff;font-weight:600;border-radius
 .seg.avg.sm button{padding:3px 9px;min-height:28px;font-size:13px}
 .avg-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
 .avg-row .muted{font-size:13px}
+
+/* ---- data health */
+.hsum{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:16px}
+.hcount{flex:1 1 150px;max-width:230px;display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 14px}
+.hcount:hover{border-color:var(--co)}
+.hcount[aria-pressed=true]{border-color:var(--co);background:var(--tint)}
+.hcount .hl{font-size:13px;color:var(--mute)}
+.hcount .num{font-size:28px;font-weight:600;line-height:1.2}
+.hcount.s-error .num{color:var(--neg)}.hcount.s-review .num{color:var(--warn)}
+.hcount .ha{font-size:12.5px;color:var(--mute)}
+.hsum dl{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;margin:0;padding:4px 8px}
+.hsum dt{font-size:13px;color:var(--mute)}
+.hsum dd{margin:0;font:600 18px "Space Grotesk",sans-serif}
+.hsum dd .muted{font-size:14px;font-weight:500}
+.hpage .chip{min-height:34px}
+.hpage .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+.sev{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--na)}
+.sev.s-error{background:var(--neg)}.sev.s-review{background:var(--warn)}
+.hfilter{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-bottom:8px;font-size:14px}
+.hfilter input[type=search]{height:40px;width:min(260px,100%);border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px Inter,sans-serif;padding:0 12px}
+.htable tbody tr{cursor:default}
+.htable th,.htable td{text-align:left;vertical-align:top}
+table.htable td,table.htable td:first-child{white-space:normal}
+.htable a{color:var(--co2)}
+@media(min-width:601px){.htable td:nth-child(2){white-space:nowrap}}
+.htable .ex{font-size:11.5px;color:var(--co2);border:1px solid var(--co2);border-radius:10px;padding:0 6px;margin-left:6px}
+@media(max-width:600px){.hcount{flex-basis:30%;padding:8px 10px}.hcount .ha{display:none}.hpage .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.hpage .chip{flex:none}}
