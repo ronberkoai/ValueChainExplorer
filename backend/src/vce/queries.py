@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from . import flows
+from . import customers, flows
 from .metrics import MARKET
 
 
@@ -162,7 +162,7 @@ class Data:
         self.checked = AT_CLOSE | {d["key"] for d in self.defs if d["aggregation"] == "median"}
         self.values = {t: current(ms, self.checked) for t, ms in _latest(con, "company", None).items()}
         self.names = {r["ticker"]: r["name"] for r in con.execute("SELECT ticker, name FROM company")}
-        fx = Fx(con)
+        fx = self.fx = Fx(con)
         self.revenue_usd: dict[str, float] = {}
         self.fx_note: dict[str, str] = {}
         for t, ms in self.values.items():
@@ -431,7 +431,11 @@ def chain_model(
     data = _data(con, ctx)
     direct = _latest(con, "link", list(idx.links))
     links = sorted(idx.links.values(), key=lambda x: (x["level"], x["ord"]))
-    tickers = {t for ms in idx.members.values() for t, _ in ms}
+    places: dict[str, list[tuple[str, float]]] = {}
+    for leaf, ms in idx.members.items():
+        for t, share in ms:
+            places.setdefault(t, []).append((leaf, share))
+    tickers = set(places)
     return {
         **idx.chain,
         "levels": idx.levels,
@@ -439,6 +443,7 @@ def chain_model(
         "metric_sets": {p["id"]: idx.attrs[p["id"]].get("metrics", []) for p in idx.at_level(1)},
         "company_count": len(tickers),
         "flows": flows.of_chain(con, chain_id),
+        "customers": customers.of_chain(con, places, data.names),
         "companies_with_figures": sum(1 for t in tickers if t in data.revenue_usd),
         "links": [
             _link_summary(
@@ -693,6 +698,7 @@ def company_view(
         "ltm": bool(rev) and rev["source"] == "sec-ltm",  # the period is the last twelve months, not a fiscal year
         "stale": data.stale(t),
         "reported_revenue": reported_revenue(con, [t]).get(t),
+        "customers": customers.of_company(con, t, data.fx),
     }
 
 

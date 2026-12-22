@@ -1,0 +1,612 @@
+# Who the customers named in annual reports are (backend/src/vce/customers.py). Filers name them in their own words, as
+# XBRL members such as cost:WalMartStoresIncMember; a name that equals a company's name in the app needs no entry here.
+# After editing: `uv run vce customers --recompute`, and `--review` lists the names that nothing here covers yet.
+#
+# customers      name (shown in the app), ticker (when it files with the SEC, even if the app doesn't have it yet),
+#                kind (default named; government for agencies and public programmes), as (other names, any spelling of
+#                Inc, Corp, "and affiliates" is ignored). A subsidiary points to its listed parent.
+# unnamed        one customer the report doesn't name, in words the patterns in customers.py miss
+# groups         several customers together, likewise
+# not_customers  classes of customers, segments, regions and other members that are no customer at all
+# sellers        exceptions for one filer, by member (without its prefix): an entry as above, or null to drop it. When the
+#                tag says only "Customer A" but the report's text names it with the same percentage, the name goes here,
+#                with the `period` of the report it was read in: the entry stops applying to later reports, where
+#                Customer A may be someone else.
+# whole_company  filers that tag a customer with the segment it buys from although the percentage is of total revenue
+#                (each checked in the report's text); for others the app says which part the share was tagged with
+
+customers:
+# listed companies
+- {name: AbbVie, ticker: ABBV}
+- {name: Amazon, ticker: AMZN, as: [Whole Foods Market]}
+- {name: América Móvil (Claro), ticker: AMX, as: [Claro]}
+- {name: Apple, ticker: AAPL}
+- {name: Archer-Daniels-Midland, ticker: ADM, as: [ADM]}
+- {name: Ardent Health, ticker: ARDT, as: [Ardent]}
+- {name: AT&T, ticker: T, as: [ATT, AT and T, AT and T Mobility]}
+- {name: Bank of Montreal, ticker: BMO}
+- {name: Barrick, ticker: B, as: [Barrick Gold]}
+- {name: Berkshire Hathaway (McLane), ticker: BRK-B, as: [Mc Lane Company]}
+- {name: Boeing, ticker: BA}
+- {name: Brookdale Senior Living, ticker: BKD}
+- {name: Camping World (FreedomRoads), ticker: CWH, as: [Freedom Roads]}
+- {name: Canadian Imperial Bank of Commerce, ticker: CM}
+- {name: Cencora, ticker: COR, as: [ASD Specialty Healthcare, Ameri Source Bergen]}
+- {name: Centerra Gold, ticker: CGAU}
+- {name: Charter Communications, ticker: CHTR}
+- {name: 'Cigna (Evernorth, Express Scripts)', ticker: CI, as: [Evernorth Health Services, Express Scripts, Accredo Health]}
+- {name: Cleveland-Cliffs, ticker: CLF, as: [Cliffs Steel]}
+- {name: Coca-Cola Europacific Partners, ticker: CCEP, as: [Coca Cola European Partners]}
+- {name: Costco, ticker: COST}
+- {name: D.R. Horton, ticker: DHI}
+- {name: Delek US, ticker: DK, as: [DK Trading and Supply]}
+- {name: Deutsche Bank, ticker: DB, as: [Deutsche Bank AG Customer]}
+- {name: Energy Transfer, ticker: ET, as: [Energy Transfer Crude Marketing]}
+- {name: Enterprise Products, ticker: EPD, as: [Enterprise Crude Oil]}
+- {name: Eversource (Connecticut Light and Power), ticker: ES, as: [Connecticut Light and Power]}
+- {name: ExxonMobil, ticker: XOM, as: [Exxon Mobil Corporation Exxon Mobil, Exxon Mobile Research and Engineering, Esso Nederland]}
+- {name: Ford, ticker: F, as: [Ford Motor Company]}
+- {name: General Motors, ticker: GM, as: [GM]}
+- {name: Google, ticker: GOOGL}
+- {name: Home Depot, ticker: HD}
+- {name: JPMorgan Chase, ticker: JPM, as: [Chase Bank]}
+- {name: Lockheed Martin, ticker: LMT, as: [Lockheed]}
+- {name: Lowe's, ticker: LOW}
+- {name: Micron, ticker: MU}
+- {name: Millicom (Tigo), ticker: TIGO, as: [Tigo]}
+- {name: Northrop Grumman, ticker: NOC, as: [Northrop]}
+- {name: OneWater Marine, ticker: ONEW, as: [Dealers Under Common Control of One Water Marine]}
+- {name: ONEOK (Medallion Midstream), ticker: OKE, as: [Medallion Midstream]}
+- {name: Petrobras, ticker: PBR}
+- {name: Royal Bank of Canada, ticker: RY}
+- {name: RTX, ticker: RTX, as: [Raytheon Technologies]}
+- {name: Shell, ticker: SHEL, as: [Royal Dutch Shell, Shell Trading USA]}
+- {name: T-Mobile US, ticker: TMUS, as: [T Mobile]}
+- {name: Talos Energy, ticker: TALO, as: [Talos]}
+- {name: TD SYNNEX, ticker: SNX, as: [Tech Data]}
+- {name: Telefónica, ticker: TEF, as: [Telefonica]}
+- {name: TIM Brasil, ticker: TIMB, as: [Tim]}
+- {name: TSMC, ticker: TSM, as: [Taiwan Semiconductor Manufacturing]}
+- {name: UnitedHealth, ticker: UNH, as: [United Healthcare, Optum Specialty Pharmacy]}
+- {name: Verizon, ticker: VZ, as: [Verizon Wireless, Verizon Communications]}
+- {name: Walmart, ticker: WMT, as: [Wal Mart Stores, Walmart Inc.Walmart]}
+- {name: Webull, ticker: BULL, as: [Webull Pay LLC Webull]}
+- {name: ZIM, ticker: ZIM, as: [ZIM Integrated Shipping Services]}
+
+# companies that don't file with the SEC, or only through a parent the app wouldn't show
+- {name: 7-Eleven, as: [A7 Eleven]}
+- {name: Afastor}
+- {name: Airbus}
+- {name: Alabama Kanu Holdings}
+- {name: Azule Energy, as: [Azule]}
+- {name: BMW}
+- {name: Boryung Biopharma, as: [Boryung Biopharma Korea]}
+- {name: Cal Microturbine}
+- {name: CGN Yulchon Generation, as: [Cgn Yulchon Generation]}
+- {name: Circle Health}
+- {name: Citadel Securities}
+- {name: CMA CGM, as: [CMACGM]}
+- {name: Cook County Health, as: [Cook County Health and Hospitals System]}
+- {name: Daikin Industries}
+- {name: Daimler Truck, as: [Daimler]}
+- {name: Davidson's, as: [Davidsons]}
+- {name: Digicomm}
+- {name: DTC Soluciones, as: [Dtc Soluciones]}
+- {name: E-Finity Distributed Generation, as: [E Finity Distributed Generation]}
+- {name: Edom Technology}
+- {name: Experian}
+- {name: FFF Enterprises}
+- {name: Fit Energy USA}
+- {name: Florida Blue}
+- {name: Foresight Energy, as: [Foresight Energy Resources]}
+- {name: Foundry USA Pool}
+- {name: Glencore}
+- {name: Grand Canyon University}
+- {name: Gyeonggi Green Energy}
+- {name: Haoseng Industrial}
+- {name: Hapag-Lloyd, as: [HAPAGLLOYD]}
+- {name: Honestar Technologies}
+- {name: Imperial Brands, as: [Imperial Tobacco]}
+- {name: Ipsen}
+- {name: Irish Energy Drilling Asset DAC}
+- {name: Japan Tobacco, as: [Japanese Tobacco]}
+- {name: Jefferson Terminal}
+- {name: Jenne}
+- {name: Kindred}
+- {name: Kioxia}
+- {name: Lenovo}
+- {name: Lipsey's, as: [Lipseys]}
+- {name: LLOG}
+- {name: Lloyds Pharmacy}
+- {name: Lone Star Power Solutions}
+- {name: Maersk}
+- {name: Medistik, as: [Mexico Medistik]}
+- {name: Menards}
+- {name: Mercedes-Benz, as: [Mercedes Benz]}
+- {name: MSC, as: [Msc]}
+- {name: National Bank of Canada}
+- {name: Nestlé, as: [Nestle]}
+- {name: Nevada Gold Mines}
+- {name: Patterson Companies}
+- {name: Phisemi, as: [PHISEMI]}
+- {name: PRI Operating, as: [Pri Operating]}
+- {name: Priory Group}
+- {name: PTTEP, as: [PTT Exploration and Production Public Company Limited]}
+- {name: Public, as: [Public Platform LLC Public]}
+- {name: Red Bull}
+- {name: Renault}
+- {name: Reyes Beer Division}
+- {name: RSP Systems, as: [Rsp Systems]}
+- {name: Salcomp}
+- {name: Samsung, as: [Samsung Electronics, Samsung Semiconductor]}
+- {name: Saudi Aramco, as: [Saudi Arabian Oil]}
+- {name: Shanghai Pharmaceuticals, as: [Shanghai Pharmaceutical]}
+- {name: SK hynix}
+- {name: Sonadrill}
+- {name: Southern Glazer's, as: [Southern Wine and Spirits]}
+- {name: Sports South}
+- {name: Standard Chartered}
+- {name: Stripe}
+- {name: Tianshui Huatian Technology}
+- {name: Trafigura, as: [Trafigura Trading]}
+- {name: Traton}
+- {name: U.S. Steel, as: [US Steel]}
+- {name: United Illuminating}
+- {name: Vitol}
+- {name: Volkswagen}
+- {name: Walgreens and Boots, as: [Walgreens and Boots UK]}
+- {name: Westcon}
+- {name: Wintermute, as: [Wintermute Trading]}
+- {name: WT Microelectronics, as: [WT]}
+
+# governments and public programmes
+- name: U.S. government
+  kind: government
+  as: [US Government, United States Government, Us Government Agencies, US Federal Government, Federal Government,
+       Agencies of U.S.Government, Agencies of US Federal Government, U.S.Federal Governmentandits Agencies,
+       United States Federal Government Agencies, US Government Contracts, US Government As An Individual Customer,
+       US Department of Defense Other US Government Agencies and Contractors]
+- name: U.S. Department of Defense
+  kind: government
+  as: [Department of Defense, US Department of Defense, U.S.Government Department of War]
+- name: U.S. defense and intelligence agencies
+  kind: government
+  as: [Department of War and U.S.Intelligence Community, Do D and US Intelligence Community,
+       US Do D and US Intelligence Community, U.S.Government Defense and Intelligence Clients]
+- {name: U.S. Army, kind: government, as: [Us Army]}
+- {name: U.S. Postal Service, kind: government, as: [United States Postal Service]}
+- {name: U.S. Department of Health and Human Services, kind: government, as: [Department of Health and Human Services]}
+- {name: U.S. Immigration and Customs Enforcement, kind: government, as: [United States Immigration and Customs Enforcement]}
+- {name: U.S. Marshals Service, kind: government, as: [United States Marshals Service]}
+- {name: Medicare, kind: government}
+- {name: Medicaid, kind: government}
+- {name: Medicare and Medicaid, kind: government, as: [CMS, Medicaid and Medicare]}
+- {name: New York State agencies, kind: government, as: [New York State Government Agencies]}
+- {name: Long Island Power Authority, kind: government}
+- {name: Government of Canada, kind: government, as: [Public Works and Government Services Canada]}
+- {name: UK government, kind: government}
+- {name: New York City Department of Transportation, kind: government, as: [City of New York Department of Transportation]}
+- {name: Israeli Ministry of Defense, kind: government}
+- {name: Israeli government, kind: government, as: [Israel Government Authorities]}
+
+unnamed:
+- A1st Customer Over10
+- A2nd Customer Over10
+- A3rd Customer Over10
+- A4th Customer Over10
+- Another Customer
+- App Store A
+- App Store B
+- Automotive Industry Client
+- Card Network Partner
+- Customera
+- Customerb
+- Customerd
+- Customer A Retailer
+- Customer B Retailer Member
+- Customer C Retailer
+- Customer One Concentration Risk
+- Distribution Channel One
+- Distribution Channel Two
+- E Commerce Retail Customer
+- First Major Customer Accounting For More Than10 Percent of Revenues
+- Global Channel Partner
+- Global OEM
+- Home Center Retailer
+- Large Defense Primary Contractor1
+- Largest Drilling Customer
+- Largest Non-Affiliated Customer
+- Largest Single End User
+- Major Customer and Its Subsidiaries
+- Major Customer of Cameco All Segments
+- Major Royalty and Stream and Working Interest One
+- Net Revenues Largest Customer
+- One Biopharmaceutical Customer
+- One Bottler
+- One Channel
+- One Homebuilder Customer
+- One Payment Processor
+- Payment Processor
+- Pipeline Company
+- Second Payment Processor
+- Single Pharmacy Benefit Client
+- Utility Coal Mining Customer
+- Wholesale Capacity Customer
+
+- Charterer A
+- Charterer B
+- Charterer C
+- Customer Risk
+
+groups:
+- Five Largest Customer
+- Two Holding Companies
+- Cliffs Steel and U.S.Steel
+- Second Largest Customers
+- All Major Wholesalers
+- Clients1125
+- Clients25
+- Clients610
+- Combined Bank Partners
+- Customer A and B
+- Customer ABCD and E
+- Customer Concentration Risk Top Five
+- Customer One Two and Three
+- Customers Above10
+- Customers Accounted More Than Ten Percent
+- Customers Accounting For More Than10 of Dayrate Revenue
+- Customers Individually Accounting For More Than Ten Percent
+- Customers Over Ten Percent Revenue
+- Delta United Continental Combined
+- Expedia and Booking
+- Five Largest Credit Card Programs
+- Four Customer
+- Four Health Plan Customer
+- Janssen and Roche
+- Major Customers ABCD and E
+- Novartis and Lily
+- NRG Energy and Vistra Corp
+- Principal US Customers
+- Six Largest Company
+- Ten Largest Distributor
+- Three Channel Partner
+- Three Customer
+- Three Homebuilder Customer
+- Three Largest Outsourced Manufacturer
+- Three Payment Processors
+- TMOATT and Verizon Combined
+- Top Fifty Customers
+- Top Five Originators
+- Trans Union Equifax and Experian Customers
+- Two Channel Partner
+- Two Client
+- Two Customer
+- Two Digital Asset Trading Platforms
+- Two End Users
+- Two Homebuilder Customer
+- Two Third Party Aggregator One
+- Wal Mart Stores Inc and The Kroger Company
+
+not_customers:
+- Government
+- International Customer
+- Manufacturing
+- Patient
+- Retail Customer
+- AEP Subsidiaries
+- Affiliated Customer
+- All Client
+- Americas Customers
+- Annual Minimum Rentals Plus Incremental Rents
+- Argentina Customer
+- Asia Customers
+- Behavioral Health Facilities
+- Black and Decker
+- Builders
+- Building Systems
+- Business To Business and Other Receivables
+- Cellular Network Carriers
+- Center In New York City
+- Chicago Marriott
+- China Customer
+- Civil Government
+- Civil Space
+- Civil and Commercial Clients
+- Clients
+- Commercial
+- Commercial Aerospace and Other Commercial
+- Commercial Customer
+- Commercial Insurers
+- Commercial Salesand Other
+- Commercial Services
+- Commercial State and Local Agencies
+- Commercial Utility Sales
+- Commercial and Infrastructure
+- Commercial and International
+- Commercial and Non US Customers
+- Commercial and Other
+- Commercialand Industrial
+- Communications
+- Company
+- Construction1
+- Contractors
+- Core and Other Customers
+- Customer Managed Care Payors
+- Customer With Annual Run Rate Above100000 and Under500000
+- Customer With Annual Run Rate Above1000000
+- Customer With Annual Run Rate Above500000 and Under1000000
+- Customer With Annual Run Rate Above6000 and Under100000
+- Customers
+- DIY Customer
+- Defense Clients
+- Defense and Intelligence
+- Developers and Other
+- Digital Native Enterprise Customers
+- Direct Channel
+- Distributors
+- Education
+- Electrical Utility
+- End Customers
+- Europe Customer
+- External Customer
+- External Customers
+- Federal Civilian Agencies
+- Federal Correctional and Detention Authorities
+- Federal Government Centers For Medicare and Medicaid Services Florida Medicare Advantage
+- Firm Transportation
+- Fivelargestcustomers
+- Foreign Customer
+- Foreign Government Direct Commercial Sales
+- Foreign Military
+- Foreign Military Sales Through The US Government
+- Freestanding ER Urgent Care Facilities
+- General Acute Care Hospitals
+- Government Customer
+- Government Defense
+- Government Payers
+- Government Payor
+- Government Transactions
+- Group Customer
+- Group Purchasing Organizations
+- Healthcare
+- Healthcare Sector Customer
+- Individual One Marketplaces
+- Industrial
+- Industrial Utility Sales
+- Insurance Carriers
+- Insurance Payor
+- Intelligence Clients
+- Intelligence Community
+- Internal Customers
+- Internal Proprietary Platforms
+- International
+- International Government
+- International Government Agencies
+- International and Commercial Customers
+- Interruptible Off Tariff and Other
+- Investment Portfolios
+- Laboratory Partners
+- Learners Testers and Other
+- Local Small To Medium Businesses
+- Managed Care
+- Manufacturing Customer
+- Manufacturing Customers
+- Manufacturing Heavy
+- Manufacturing Light
+- Master Service Agreement Customers
+- Matress Firm
+- Medicaid MCO
+- Medicaid Skilled
+- Multi Family and Residential
+- National Account Customers
+- National Security
+- National Security Clients
+- Nonrecurring Revenue
+- Office Building Customer
+- Patient Customer
+- Patient Payor
+- Patients
+- Post Acute Care Facilities
+- Power Generation
+- Private Pay and Other
+- Private and Other
+- Product and Service Revenue
+- Professional Service Provider Customer
+- Public Sector
+- Public Sector Customers
+- Pumps and Consumables
+- Railroad
+- Recurring Revenue
+- Regional and National Large Businesses
+- Related Party Customers
+- Rental
+- Residential
+- Residential Utility Sales
+- Retail
+- Retail Restaurants and Entertainment
+- Retail Wholesale
+- Retenanting Activity
+- Rewards Program Members
+- Sales of Purchased Product
+- Scalers
+- Scalers Plus
+- Self Pay Customer
+- Self Payor
+- Semiconductor Products
+- Singapore Customer
+- Small and Mid Size Customers
+- State Correctional Authorities
+- Stateand Local Governmentagency
+- Supplier
+- Supply and Installation
+- Taiwan Customer
+- Technology
+- Third Party
+- Third Party Customers
+- Third Party Payor International Operations
+- Third Party Platform
+- Top Ten Directories
+- Total As Percentage of Total Revenue
+- Total Customer
+- Total United States State Government Agencies
+- Transportation
+- Trasmission Distribution
+- U.S.Commercial
+- U.S.Government Federal Civilian Clients
+- U.S.Government Foreign Military Sales
+- U.S.Government Non Department of War
+- U.S.Market
+- US Government Sales Excluding Foreign Military Sales
+- Unaffiliated Customers
+- Unis Venture
+- United States Commercial and Other
+- United States and Europe Based End Customers
+- Utilities
+- Value Added Resellers
+- Vendor One
+- Vendor Six
+- Vendor Two
+- Warehousing
+- Wholesale
+- Wholesale Customers
+- Wholesale Retail Trade
+- Revenue From External Customers
+- Channel Partners
+- Pharmaceutical Customers
+- Biologics Customers
+- Automotive
+- Industrial Customers
+- Pharma Customers
+- Contract Manufactured Customers
+- US Government Related
+- Generics Customers
+- Indirect Sales To US Government
+- Direct Customers
+- Governmental and Academic Customers
+- Military and Aerospace
+- Government Solutions
+- Healthcare Customers
+- Direct Sales To US Government
+- Platform Distributor Customers
+
+sellers:
+  MGA:
+    customers:
+      DaimlerAgMember: {name: Mercedes-Benz}
+  ALTO:
+    period: 2025-12-31
+    customers:
+      CustomerAMember: {name: Chevron, ticker: CVX}
+  AMGN:
+    period: 2025-12-31
+    customers:
+      CustomerTwoMember: {name: McKesson, ticker: MCK}
+      CustomerOneMember: {name: Cencora, ticker: COR}
+      CustomerThreeMember: {name: Cardinal Health, ticker: CAH}
+  AMKR:
+    period: 2025-12-31
+    customers:
+      FirstLargestCustomerMember: {name: Apple, ticker: AAPL}
+      SecondLargestCustomerMember: {name: Qualcomm, ticker: QCOM}
+  BZFD:
+    period: 2025-12-31
+    customers:
+      Customer1Member: {name: Amazon, ticker: AMZN}
+  CORZ:
+    period: 2025-12-31
+    customers:
+      CustomerJMember: {name: CoreWeave, ticker: CRWV}
+  CRWV:
+    period: 2025-12-31
+    customers:
+      CustomerAMember: {name: Microsoft, ticker: MSFT}
+  ELAN:
+    period: 2025-12-31
+    customers:
+      CustomerAMember: {name: Cencora, ticker: COR}
+  ELF:
+    period: 2026-03-31
+    customers:
+      CustomerAMember: {name: Target, ticker: TGT}
+      CustomerBMember: {name: Walmart, ticker: WMT}
+      CustomerDMember: {name: Amazon, ticker: AMZN}
+      CustomerEMember: {name: Sephora}
+  ENTG:
+    period: 2025-12-31
+    customers:
+      OneCustomerMember: {name: TSMC, ticker: TSM}
+  FOXF:
+    period: 2026-01-02
+    customers:
+      CustomerAMember: {name: Ford, ticker: F}
+  HELE:
+    period: 2026-02-28
+    customers:
+      FirstLargestCustomerMember: {name: Amazon, ticker: AMZN}
+      SecondLargestCustomerMember: {name: Walmart, ticker: WMT}
+  KN:
+    period: 2025-12-31
+    customers:
+      CustomerAMember: {name: WS Audiology}
+      CustomerBMember: {name: Berkshire Hathaway (TTI), ticker: BRK-B}
+  KTB:
+    period: 2026-01-03
+    customers:
+      LargestCustomerMember: {name: Walmart, ticker: WMT}
+      LargeCustomer1Member: {name: Walmart, ticker: WMT}
+  LOGI:
+    period: 2026-03-31
+    customers:
+      CustomerAMember: {name: Ingram Micro, ticker: INGM}
+      CustomerBMember: {name: Amazon, ticker: AMZN}
+      CustomerCMember: {name: TD SYNNEX, ticker: SNX}
+  MBLY:
+    period: 2025-12-27
+    customers:
+      CustomerMember: {name: ZF}
+      CustomerCMember: {name: Aptiv, ticker: APTV}
+  NVST:
+    period: 2025-12-31
+    customers:
+      LargestCustomerMember: {name: Henry Schein, ticker: HSIC}
+  PLUG:
+    period: 2025-12-31
+    customers:
+      OneCustomerMember: {name: Walmart, ticker: WMT}
+  SITM:
+    period: 2025-12-31
+    customers:
+      CustomerOneMember: {name: Arrow Electronics, ticker: ARW}
+      CustomerTwoMember: {name: Pernas Electronics}
+  SLQT:
+    period: 2026-06-30
+    customers:
+      MajorCustomerOneMember: {name: UnitedHealth, ticker: UNH}
+      MajorCustomerTwoMember: {name: Humana, ticker: HUM}
+      MajorCustomerThreeMember: {name: CVS Health (Aetna), ticker: CVS}
+  SONO:
+    period: 2026-10-03
+    customers:
+      CustomerAMember: {name: Best Buy, ticker: BBY}
+      CustomerBMember: {name: Amazon, ticker: AMZN}
+  SWKS:
+    period: 2026-10-02
+    customers:
+      CompanyMember: {name: Apple, ticker: AAPL}
+  SYM:
+    period: 2026-09-26
+    customers:
+      CustomerAMember: {name: Walmart, ticker: WMT}
+  TENB:
+    period: 2025-12-31
+    customers:
+      OneDistributorMember: {name: Ingram Micro, ticker: INGM}
+  WMG:
+    period: 2026-09-30
+    customers:
+      CustomerOneMember: {name: Spotify, ticker: SPOT}
+      CustomerTwoMember: {name: Google (YouTube), ticker: GOOGL}
+      CustomerThreeMember: {name: Apple, ticker: AAPL}
+
+whole_company: [ACM, ALNY, AMGN, AMTM, CAH, CLS, ESTC, FLR, FTI, HWM, JELD, JHX, KN, KTOS, MNST, NC, NE, NEM, NOVT, NVDA,
+                OC, PENG, PLUS, PM, SSRM, TER, VC, WMG]

@@ -1,6 +1,6 @@
 // The value chain as a network: who supplies whom, with optional mediators, supporting suppliers and loops.
 // The API gives flows between leaf segments (backend flows.py); everything here is derived from them in the browser.
-import type { Flow, Model, ModelLink } from "./api";
+import type { FiledLink, Flow, Model, ModelLink } from "./api";
 
 /** All flows between two segments at one resolution, merged. */
 export type Edge = {
@@ -22,14 +22,19 @@ const add = (xs: string[], x: string | null | undefined) => {
   if (x && !xs.includes(x)) xs.push(x);
 };
 
-/** Roll the leaf flows up to `level`. Flows inside one segment at that level disappear. */
-export function graph(m: Pick<Model, "links" | "flows">, level: number): Graph {
+/** The segment at `level` that holds a segment, or null when it has none there. */
+export function ancestorAt(m: Pick<Model, "links">, level: number) {
   const byId = new Map(m.links.map((l) => [l.id, l]));
-  const at = (id: string): string | null => {
+  return (id: string): string | null => {
     let l = byId.get(id);
     while (l && l.level > level) l = l.parent_id ? byId.get(l.parent_id) : undefined;
     return l?.level === level ? l.id : null;
   };
+}
+
+/** Roll the leaf flows up to `level`. Flows inside one segment at that level disappear. */
+export function graph(m: Pick<Model, "links" | "flows">, level: number): Graph {
+  const at = ancestorAt(m, level);
   const edges = new Map<string, Edge>();
   const put = (from: string, to: string, f: Flow, via: string[], optional: boolean) => {
     if (from === to) return;
@@ -69,6 +74,25 @@ export function graph(m: Pick<Model, "links" | "flows">, level: number): Graph {
   for (const es of up.values()) es.sort((a, b) => rank(b, b.from) - rank(a, a.from));
   for (const es of down.values()) es.sort((a, b) => rank(b, b.to) - rank(a, a.to));
   return { level, nodes, edges: [...edges.values()], up, down };
+}
+
+/** Customer links from filings between two segments, strongest first. */
+export type FiledEdge = { from: string; to: string; links: FiledLink[] };
+/** Roll the customer links between companies up to `level`. Links inside one segment keep from === to. */
+export function filedEdges(m: Pick<Model, "links" | "customers">, level: number): Map<string, FiledEdge> {
+  const at = ancestorAt(m, level);
+  const out = new Map<string, FiledEdge>();
+  for (const l of m.customers?.links ?? []) {
+    const from = at(l.from);
+    const to = at(l.to);
+    if (!from || !to) continue;
+    const key = `${from}>${to}`;
+    const e = out.get(key);
+    if (e) e.links.push(l);
+    else out.set(key, { from, to, links: [l] });
+  }
+  for (const e of out.values()) e.links.sort((a, b) => b.share - a.share);
+  return out;
 }
 
 /** What sits before and after a segment. A mediator that only ever stands between it and a direct partner is listed

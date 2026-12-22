@@ -53,6 +53,22 @@ CREATE TABLE IF NOT EXISTS flow (
   note TEXT
 );
 CREATE INDEX IF NOT EXISTS flow_chain ON flow(chain_id);
+CREATE TABLE IF NOT EXISTS customer_link (   -- customers named or numbered in annual reports (customers.py)
+  seller TEXT NOT NULL REFERENCES company(ticker) ON DELETE CASCADE,
+  member TEXT NOT NULL,            -- the XBRL member, e.g. crus:AppleMember
+  scope TEXT NOT NULL DEFAULT '',  -- the part of the business the share is of ('' = all revenue)
+  kind TEXT NOT NULL,              -- named, government, unnamed ("Customer One"), group ("Ten Largest"), unreviewed
+  name TEXT NOT NULL,
+  buyer TEXT REFERENCES company(ticker) ON DELETE SET NULL,   -- when the customer is a company in the app
+  share REAL,                      -- of the seller's revenue in the fiscal year; NULL when only receivables are given
+  prior1 REAL,                     -- the same one and two fiscal years earlier
+  prior2 REAL,
+  receivables REAL,                -- of the seller's year-end receivables
+  in_text INTEGER NOT NULL DEFAULT 0,  -- the tag hides the name, the report's text gives it (data/customers.yaml)
+  period TEXT NOT NULL,            -- fiscal year end
+  PRIMARY KEY (seller, member, scope)
+);
+CREATE INDEX IF NOT EXISTS customer_buyer ON customer_link(buyer);
 CREATE TABLE IF NOT EXISTS fx_rate (
   currency TEXT NOT NULL,          -- ISO code, e.g. EUR
   year INTEGER NOT NULL,

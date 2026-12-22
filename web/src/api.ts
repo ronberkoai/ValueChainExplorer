@@ -54,6 +54,49 @@ export type Flow = {
   via: string[]; // optional mediators: part of the flow goes through them, the rest direct
   note: string | null; // when a mediator is used
 };
+/** named: a company; government: an agency or public programme; unnamed: "Customer One"; group: "Ten Largest Customers" */
+export type CustomerKind = "named" | "government" | "unnamed" | "group";
+/** One company's customer as its annual report says (backend customers.py), between the two companies' main segments here. */
+export type FiledLink = {
+  seller: string;
+  seller_name: string;
+  buyer: string;
+  buyer_name: string;
+  from: string;
+  to: string;
+  /** of the seller's revenue, or of the part of it named by `scope` */
+  share: number;
+  scope: string;
+  period: string;
+};
+export type FiledCustomer = {
+  member: string;
+  scope: string;
+  kind: CustomerKind;
+  name: string;
+  buyer: string | null;
+  share: number | null; // null: the report gives only its share of receivables
+  prior1: number | null; // a year and two years earlier
+  prior2: number | null;
+  receivables: number | null;
+  in_text: number; // 1 when the tag says "Customer A" and the report's text gives the name
+};
+export type FiledSupplier = {
+  seller: string;
+  name: string;
+  scope: string;
+  share: number | null; // of the supplier's revenue
+  prior1: number | null;
+  receivables: number | null;
+  period: string;
+  sales_usd: number | null;
+};
+export type CompanyCustomers = {
+  filing: { form: string; period: string; filed: string; url: string } | null;
+  customers: FiledCustomer[];
+  top: number | null; // the largest single customer's share of revenue
+  suppliers: FiledSupplier[];
+};
 export type ModelLink = {
   id: string;
   name: string;
@@ -87,6 +130,8 @@ export type Model = {
   companies_with_figures: number;
   links: ModelLink[];
   flows?: Flow[]; // missing in older snapshots
+  /** links between companies from filings, and the largest customer of those whose report names none of the companies here */
+  customers?: { links: FiledLink[]; others: (Omit<FiledLink, "to" | "buyer_name" | "buyer"> & { name: string; kind: CustomerKind; buyer: string | null })[] };
 };
 export type ChainSummary = { id: string; name: string; description: string; levels: number[]; company_count: number };
 
@@ -178,6 +223,7 @@ export type CompanyView = {
   ltm?: boolean; // the period is the last twelve months (10-K + 10-Qs), not a fiscal year
   stale: boolean;
   reported_revenue?: ReportedRevenue | null;
+  customers?: CompanyCustomers | null; // missing in older snapshots
 };
 
 export type SearchHit =

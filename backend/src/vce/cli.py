@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import chains, config, db, flows, health, ingest
+from . import chains, config, customers, db, flows, health, ingest
 
 
 def cmd_load(args) -> None:
@@ -16,6 +16,7 @@ def cmd_load(args) -> None:
         print(f"Loaded chain '{ch.id}': {len(ch.links)} links over {ch.depth} levels")
     counts = flows.load_dir(con, config.flows_dir())
     print(f"Flows between segments: {sum(counts.values())} in {len(counts)} chains")
+    print(f"Customer links: {_counts(customers.resolve(con))}")
     print(f"FX rates: {chains.load_fx(con, config.fx_file())}")
     if not args.no_sample:
         n = ingest.load_sample(con, config.sample_file())
@@ -58,6 +59,32 @@ def cmd_segments(args) -> None:
         ]
     failed = ingest.ingest_segments(con, client, tickers)
     print(f"Done. {len(failed)} failed" + (": " + ", ".join(failed) if failed else ""))
+
+
+def _counts(kinds: dict[str, int]) -> str:
+    return ", ".join(f"{n} {k}" for k, n in sorted(kinds.items(), key=lambda x: -x[1])) or "none (run vce customers)"
+
+
+def cmd_customers(args) -> None:
+    from finkit.edgar import EdgarClient, EdgarError
+
+    con = db.connect(config.db_path())
+    if not (args.recompute or args.review):
+        agent = args.user_agent or config.sec_user_agent()
+        try:
+            client = EdgarClient(agent or "", cache_dir=config.cache_dir())
+        except EdgarError as e:
+            sys.exit(f"{e}. Set SEC_USER_AGENT='Your Name you@domain' or pass --user-agent.")
+        failed = customers.fetch(con, client, [t.upper() for t in args.tickers] or None)
+        print(f"Done. {len(failed)} failed" + (": " + ", ".join(failed) if failed else ""))
+    print(f"Customer links: {_counts(customers.resolve(con))}")
+    left = customers.unreviewed(con)
+    if args.review:
+        for r in left:
+            share = f"{r['share']:.1%} of {r['scope'] or 'revenue'}" if r["share"] else "receivables only"
+            print(f"{r['seller']:8} {r['member']}  '{r['name']}'  {share}")
+    elif left:
+        print(f"{len(left)} filed names are not in data/customers.yaml yet and stay hidden: vce customers --review")
 
 
 def cmd_place(args) -> None:
@@ -182,6 +209,14 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("tickers", nargs="*", help="default: companies in several segments or only partly in one")
     s.add_argument("--user-agent", help="SEC User-Agent, 'Name you@domain' (default: $SEC_USER_AGENT)")
     s.set_defaults(fn=cmd_segments)
+    s = sub.add_parser("customers", help="customers named in each company's latest annual report, matched to companies")
+    s.add_argument("tickers", nargs="*", help="default: every company")
+    s.add_argument(
+        "--recompute", action="store_true", help="only match names again (after editing data/customers.yaml)"
+    )
+    s.add_argument("--review", action="store_true", help="list the filed names data/customers.yaml doesn't cover yet")
+    s.add_argument("--user-agent", help="SEC User-Agent, 'Name you@domain' (default: $SEC_USER_AGENT)")
+    s.set_defaults(fn=cmd_customers)
     s = sub.add_parser("place", help="place listed companies in a chain's segments by SIC code (writes the YAML)")
     s.add_argument("chain", help="chain id, e.g. market")
     s.add_argument("--per-segment", type=int, default=10, help="companies per segment, largest by revenue")

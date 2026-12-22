@@ -4,7 +4,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { MetricDef, Model } from "./api";
 import { companyUrl } from "./Company";
-import { around, graph, hexHeight, honeycomb, routes, type Edge, type Graph, type Point } from "./flows";
+import { FiledList, share } from "./Customers";
+import { around, filedEdges, graph, hexHeight, honeycomb, routes, type Edge, type Graph, type Point } from "./flows";
 import { aggValue, fmt, usd } from "./format";
 import { curve, Hex } from "./Hex";
 import { chainUrl, useShell } from "./shell";
@@ -62,6 +63,7 @@ export default function FlowStrip(p: {
   const uid = useId().replace(/:/g, "");
   const level = m.links.find((l) => l.id === center)?.level ?? 0;
   const g = useMemo(() => graph(m, level), [m, level]);
+  const filed = useMemo(() => filedEdges(m, level), [m, level]);
   const [hover, setHover] = useState<string | null>(null);
   const [open, setOpen] = useState(false); // show every neighbour, not just the first few
   const box = useRef<HTMLDivElement>(null);
@@ -105,7 +107,7 @@ export default function FlowStrip(p: {
     if (s.end) lines.push({ key: s.key, d: curve(mid, abs(s.at), S), cls: "", ends: [s.key] });
     if (!s.edge) continue;
     const here = abs(s.at);
-    const cls = s.edge.kind === "enable" ? "en" : s.edge.optional ? "op" : "";
+    const cls = filed.has(`${s.edge.from}>${s.edge.to}`) ? "fd" : s.edge.kind === "enable" ? "en" : s.edge.optional ? "op" : "";
     lines.push({ key: s.key, d: s.side === "up" ? curve(here, mid, S) : curve(mid, here, S), cls, ends: [s.key] });
     for (const v of s.mediator ? [] : s.edge.via) {
       const med = spots.find((x) => x.mediator && x.side === s.side && x.id === v);
@@ -113,6 +115,8 @@ export default function FlowStrip(p: {
     }
   }
   const hot = spots.find((s) => s.key === hover);
+  const evidence = hot?.edge && filed.get(`${hot.edge.from}>${hot.edge.to}`)?.links[0];
+  const here = [...filed.values()].filter((e) => e.from === center || e.to === center).flatMap((e) => e.links).sort((a, b) => b.share - a.share);
 
   const steps = co && !co.holds.has(center) ? distance(g, co.home, center) : null;
   const ends = me.end_markets ?? [];
@@ -130,9 +134,12 @@ export default function FlowStrip(p: {
               <marker id={uid} viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto">
                 <path d="M0,0L8,4L0,8z" />
               </marker>
+              <marker id={`${uid}f`} className="fd" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="4.5" markerHeight="4.5" orient="auto">
+                <path d="M0,0L8,4L0,8z" />
+              </marker>
             </defs>
             {lines.map((l) => (
-              <path key={l.key} d={l.d} className={`${l.cls}${hover ? (l.ends.includes(hover) ? " hot" : " dim") : ""}`} markerEnd={`url(#${uid})`} />
+              <path key={l.key} d={l.d} className={`${l.cls}${hover ? (l.ends.includes(hover) ? " hot" : " dim") : ""}`} markerEnd={`url(#${uid}${l.cls === "fd" ? "f" : ""})`} />
             ))}
           </svg>
           {spots.map((s) =>
@@ -162,6 +169,7 @@ export default function FlowStrip(p: {
               {name(hot.edge.from)} → {name(hot.edge.to)}
             </b>{" "}
             {hot.edge.what.join("; ")}.{hot.edge.via.length > 0 && !hot.mediator && ` ${hot.edge.notes.join(" ")}`}
+            {evidence && ` Filed: ${evidence.buyer_name} is ${share(evidence.share)} of ${evidence.seller_name}'s ${evidence.scope ? `${evidence.scope} ` : ""}revenue.`}
           </>
         ) : (
           <>
@@ -190,6 +198,15 @@ export default function FlowStrip(p: {
         {co && <Link to={chainUrl(m.id, { link: center, co: co.ticker })}>Open the segment</Link>}
       </div>
       <Moves g={g} id={center} onCenter={p.onCenter} />
+      {here.length > 0 && (
+        <details className="moves" key={center}>
+          <summary>
+            {here.length} customer link{here.length === 1 ? "" : "s"} named in filings
+          </summary>
+          <FiledList links={here} max={12} />
+          <p className="note">Seller → customer, with the customer's share of the seller's revenue, from annual reports. Placed in each company's main segment of this chain.</p>
+        </details>
+      )}
     </section>
   );
 }
