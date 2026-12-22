@@ -54,6 +54,7 @@ export function TopBar(p: {
         <NavLink to={`/chain/${p.chainId}`}>Chains</NavLink>
         <NavLink to="/macro">Macro</NavLink>
         <NavLink to="/saved">Saved</NavLink>
+        <NavLink to="/health">Data health</NavLink>
       </nav>
       <div className="nav">
         <button className="ib" aria-label="Back" title="Back" disabled={!p.canBack} onClick={p.onBack}>

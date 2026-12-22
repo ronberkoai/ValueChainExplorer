@@ -16,6 +16,7 @@ from datetime import date
 from typing import Any
 
 ANNUAL = ("10-K", "20-F", "40-F")  # amendments are usually Part III only, without financials
+PERIODIC = (*ANNUAL, "10-Q")
 NS = {"xbrli": "http://www.xbrl.org/2003/instance", "xbrldi": "http://xbrl.org/2006/xbrldi"}
 # Revenue concepts, most specific first (local names, us-gaap and ifrs-full)
 REVENUE = [
@@ -47,16 +48,18 @@ def label(member: str) -> str:
     return words.replace(" And ", " and ").replace(" Of ", " of ").strip() or name
 
 
-def latest_annual(submissions: dict[str, Any]) -> dict[str, str] | None:
-    """Form, accession number, primary document and period of the newest annual report."""
+def latest_annual(submissions: dict[str, Any], forms: tuple[str, ...] = ANNUAL) -> dict[str, str] | None:
+    """Form, accession number, primary document, period and filing date of the newest annual report (or of the newest
+    of other `forms`)."""
     r = submissions.get("filings", {}).get("recent", {})
     for i, form in enumerate(r.get("form", [])):
-        if form in ANNUAL and r["primaryDocument"][i]:
+        if form in forms and r["primaryDocument"][i]:
             return {
                 "form": form,
                 "accession": r["accessionNumber"][i],
                 "primary": r["primaryDocument"][i],
                 "period": r["reportDate"][i],
+                "filed": r["filingDate"][i],
             }
     return None
 

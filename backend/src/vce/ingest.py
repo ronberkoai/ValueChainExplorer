@@ -3,16 +3,18 @@
 from __future__ import annotations
 
 import csv
+import json
 import logging
 import sqlite3
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
+from datetime import date
 from pathlib import Path
 
 from finkit import xbrl
-from finkit.edgar import EdgarClient, EdgarError
+from finkit.edgar import EdgarClient, EdgarError, NotFound
 
-from . import config, market, metrics, valuation
+from . import config, corrections, filings, health, market, metrics, valuation
 
 log = logging.getLogger(__name__)
 SAMPLE_SOURCE = "sample"
@@ -98,10 +100,32 @@ def load_predecessors(path: str | Path | None = None) -> dict[str, list[int]]:
 
 def company_facts(client: EdgarClient, cik: int, predecessors: list[int] = ()) -> dict:
     """A company's XBRL facts, pooled with its predecessor registrants' (see data/predecessors.yaml)."""
-    facts = client.company_facts(cik)
+    try:
+        facts = client.company_facts(cik)
+    except NotFound:  # nothing in the API (ICICI Bank): its latest annual report may still have figures
+        facts = {"facts": {}}
     if predecessors:
         facts = xbrl.merge_facts(facts, *(client.company_facts(p) for p in predecessors))
     return facts
+
+
+def set_attribute(con: sqlite3.Connection, ticker: str, key: str, value: object) -> None:
+    """Store one company attribute as JSON; None removes it."""
+    if value is None:
+        con.execute("DELETE FROM attribute WHERE entity_type='company' AND entity_id=? AND key=?", (ticker, key))
+    else:
+        con.execute("INSERT OR REPLACE INTO attribute VALUES ('company', ?, ?, ?)", (ticker, key, json.dumps(value)))
+
+
+def find_cik(con: sqlite3.Connection, client: EdgarClient, ticker: str) -> int:
+    """A ticker's CIK from the SEC's list, or the one stored earlier when the list has dropped the ticker."""
+    try:
+        return client.lookup_cik(ticker)[0]
+    except NotFound:
+        r = con.execute("SELECT cik FROM company WHERE ticker=?", (ticker,)).fetchone()
+        if r and r[0]:
+            return r[0]
+        raise
 
 
 def ingest_sec(
@@ -112,12 +136,16 @@ def ingest_sec(
     years: int = 5,
     progress: Callable[[str], None] = print,
     predecessors: dict[str, list[int]] | None = None,
+    fixes: dict[str, corrections.Correction] | None = None,
 ) -> dict[str, str]:
     """Fetch company facts for each ticker (all companies by default) and store the registry metrics.
 
     `predecessors` ({ticker: [CIK, ...]}, default data/predecessors.yaml) adds the facts of a company's earlier
-    registrants. Returns {ticker: error} for the companies that failed; the rest are stored.
+    registrants; `fixes` (default data/corrections.yaml) corrects what filings tag wrongly. Returns {ticker: error}
+    for the companies that failed, also kept as the company attribute 'ingest_error'; the rest are stored.
     """
+    if fixes is None:
+        fixes = corrections.load()
     if predecessors is None:
         predecessors = load_predecessors()
     if tickers is None:
@@ -127,32 +155,51 @@ def ingest_sec(
     failed: dict[str, str] = {}
     for t in tickers:
         try:
-            cik, _ = client.lookup_cik(t)
+            cik = find_cik(con, client, t)
             profile = client.company_profile(cik)
+            fix = fixes.get(t, corrections.Correction())
             facts = company_facts(client, cik, predecessors.get(t, []))
+            filed = filings.read(client, cik, facts, profile.get("country"), fix)
+            facts = filed.facts
+            own = flows | fix.flows()
             # every year: metrics.compute picks the last `years` after normalize() has added total revenues (a
             # window cut on finkit's revenue alone dropped later years tagged only as total revenue), and earlier
             # years give the first one its growth rate
-            items = xbrl.annual_items(facts, flows=flows, instants=instants)
+            items = xbrl.annual_items(facts, flows=own, instants=instants)
             financial = metrics.is_financial(profile.get("sic"))
             results = metrics.compute(items, years, financial=financial)
             if not results:
+                set_attribute(con, t, "shares", filed.shares)
+                valuation.store_shares(con, t, filed)  # a new listing has a market cap before its first 10-K
+                market.compute(con, t)
                 raise EdgarError("no annual figures found")
             # the last twelve months, when a 10-Q is newer than the latest 10-K: each company's latest period
-            lt = xbrl.ltm_items(facts, flows=flows, instants=instants)
+            lt = xbrl.ltm_items(facts, flows=own, instants=instants)
             ltm = None
             if lt:
                 merged = {k: {**items.get(k, {}), **lt.get(k, {})} for k in items.keys() | lt.keys()}
                 ltm = metrics.compute_at(merged, max(lt["revenue"]), financial=financial)
             n = store_company(con, t, profile, results, ltm)
+            set_attribute(con, t, "shares", filed.shares)
+            used = {c for concepts in (*own.values(), *instants.values()) for c in concepts}
+            scale = [
+                {"form": x.form, "filed": x.filed, "concept": x.concept, "factor": float(x.factor)}
+                for x in filed.fixes
+                if (x.concept is None or x.concept in used) and x.filed >= f"{date.today().year - years}"
+            ]
+            set_attribute(con, t, "scale_fixes", scale or None)
+            set_attribute(con, t, "ingest_error", None)
             # base-year financials for the valuation (quickval's annual table)
             unit = next(iter(results.get("revenue", {}).values()), None)
-            n += valuation.store_base(con, t, facts, years, unit.unit if unit else None, financial=financial)
+            n += valuation.store_base(con, t, filed, years, unit.unit if unit else None, financial=financial, fix=fix)
             n += market.compute(con, t)  # net debt, and market values from any stored closes
             progress(f"{t}: {n} values")
         except EdgarError as e:
             failed[t] = str(e)
+            set_attribute(con, t, "ingest_error", str(e))
+            con.commit()
             progress(f"{t}: failed ({e})")
+    health.store(con, fixes=fixes)
     return failed
 
 
@@ -168,8 +215,6 @@ def ingest_segments(
 
     A company with no annual report under its own CIK yet uses its newest predecessor's (data/predecessors.yaml).
     Kept as the company attribute 'reported_revenue'. Returns {ticker: error} for those that failed."""
-    import json
-
     from . import segments
 
     if predecessors is None:
@@ -177,7 +222,7 @@ def ingest_segments(
     failed: dict[str, str] = {}
     for t in tickers:
         try:
-            cik, _ = client.lookup_cik(t)
+            cik = find_cik(con, client, t)
             filing = None
             for c in [cik, *predecessors.get(t, [])]:
                 if filing := segments.latest_annual(client.submissions(c)):
@@ -185,16 +230,11 @@ def ingest_segments(
                     break
             if not filing:
                 raise EdgarError("no annual report listed")
-            folder = f"https://www.sec.gov/Archives/edgar/data/{cik}/{filing['accession'].replace('-', '')}/"
-            index = client.get_json(folder + "index.json", cache_name=f"index_{filing['accession']}.json")
-            name = segments.instance_name([x["name"] for x in index["directory"]["item"]], filing["primary"])
-            if not name:
-                raise EdgarError("no XBRL instance in the filing")
-            xml = client.get_bytes(folder + name, cache_name=f"instance_{filing['accession']}.xml")
+            xml = filings.read_instance(client, cik, filing)
             data = segments.parse(xml, filing["period"])
             if not data:
                 raise EdgarError("no revenue total for the fiscal year")
-            value = {**filing, **data, "url": folder + filing["primary"]}
+            value = {**filing, **data, "url": filings.folder(cik, filing["accession"]) + filing["primary"]}
             con.execute(
                 "INSERT OR REPLACE INTO attribute VALUES ('company', ?, 'reported_revenue', ?)", (t, json.dumps(value))
             )

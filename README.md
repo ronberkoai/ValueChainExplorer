@@ -95,8 +95,8 @@ top of `finkit.dcf`), so a company gets the same defaults and value in both apps
   January spread scaled by how much the ICE BofA spread for that rating bucket has moved since. The tab says which
   were used and switches back to Damodaran's January data (`&mkt=jan`; API body `"market_inputs": "damodaran"`). A static snapshot
   carries both sets.
-- **Limits**: foreign filers are valued in their reporting currency per ordinary share; convert before comparing with
-  an ADR price. Banks and insurers get a warning (FCFF does not fit).
+- **Limits**: foreign filers are valued in their reporting currency, per depositary share when that is what is listed;
+  convert before comparing with the dollar price, which is why the tab offers the latest close to dollar filers only. Banks and insurers get a warning (FCFF does not fit).
 - **Static snapshots**: a snapshot carries each company's valuation inputs (`valuation.base`), and the browser runs the
   same DCF, sensitivity and Monte Carlo (`web/src/engine.ts`, checked against the backend by `engine.test.ts` with
   `engine.cases.json`; regenerate it with `uv run python tests/engine_cases.py` after a finkit change). Changing the
@@ -109,13 +109,39 @@ latest trading day and each month-end of the last two years, one request each fo
 be stored as a network secret for api.massive.com (Authorization: Bearer <key>), with MASSIVE_API_KEY left unset. `market.py` then
 writes market cap, net debt, enterprise value (market cap + net debt + minority interests) and EV/revenue, EV/EBITDA,
 EV/EBIT, P/E and P/B: at the latest close on the latest figures (LTM when there is one), and at each fiscal year-end with a close within 35 days
-before it. Closes are not split-adjusted and shares come from the same balance sheet, so each market cap is that day's.
-Multiples need a positive denominator and are segment medians like the other ratios. Net debt needs no price. Only
-US-dollar filers get price-based values (an ADR's price is per ADR). `vce ingest` recomputes them;
+before it. Closes are not split-adjusted, so each market cap uses the share count of its own time; `vce prices` also
+loads the stock splits (`/stocks/v1/splits`), which adjust a count filed before a split.
+Multiples need a positive denominator and are segment medians like the other ratios. Net debt needs no price. The
+market cap of a company that reports in another currency is in dollars, and its figures are converted for the
+multiples. `vce ingest` recomputes them;
 `vce prices --recompute` does without fetching.
 - **Live check**: the offline tests use made-up filings and Damodaran rows. `tests/test_live_valuation.py` values
   Microsoft from its real filings and Damodaran's real files; run it with `uv run pytest -m live` and SEC_USER_AGENT
   set, or from GitHub's Actions tab (workflow `live`, which needs the repository secret `SEC_USER_AGENT`).
+
+## Share counts and corrections
+
+A market cap needs the shares of every class, in the unit the price is quoted in. `filings.py` reads them, with
+finkit's `shares` and `instance` modules:
+
+- **Classes** are added up from the cover page of the latest filing and weighed against the balance sheet and the average
+  share count; a stale or implausible count (Fox's placeholder of 1) is rejected. Units that outside owners of an Up-C
+  hold count as shares in the market cap, and P/E and P/B use the listed company's part of it.
+- **Depositary shares**: the ratio (TSMC: 1 ADS = 5 shares) comes from the cover page of the 20-F, or from
+  `corrections.yaml` when the cover doesn't say.
+- **Annual reports missing from EDGAR's companyfacts** are read from the filing's own XBRL.
+- **Wrong scale**: amounts a filing tags 1,000 or 1,000,000 times off are put right, and every fix is recorded.
+- `backend/data/corrections.yaml` holds what no filing gives in a usable form, company by company, each with its reason
+  and source: ADS ratios, share counts, classes with other rights, revenue, or a finding that was checked and is right.
+
+## Data check
+
+`vce ingest` and `vce prices` end with a check of every company (`health.py`): failed loads, missing or out-of-date
+revenue, no market cap, market caps far out of line with revenue, jumps in share count or revenue, newer reports that
+were not used and prices that stopped. The **Data health** page (`/health`, `GET /api/health`) lists the findings,
+marks the new ones and lists the corrections made. `uv run vce check` prints it (`--all` adds what to review and the notes, `--strict` exits
+with an error when there are errors). When a finding turns out to be right as filed, add it under `reviewed` in
+`corrections.yaml` and it becomes a note.
 
 ## Accuracy rules
 
@@ -169,6 +195,7 @@ uv run vce damodaran                 # Damodaran's datasets for valuations
 MASSIVE_API_KEY=... uv run vce prices  # closes, market cap, EV and multiples (free key from massive.com)
 uv run vce macro                     # macro and market series (FRED, Damodaran's monthly ERP); re-run to update
 cd ../web && npm install && npm run build && cd ../backend
+uv run vce check                     # what is missing, out of date or implausible
 uv run vce serve                     # http://127.0.0.1:8000
 ```
 

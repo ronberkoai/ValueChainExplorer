@@ -28,6 +28,8 @@ from finkit import montecarlo as mc
 from finkit import valuation as fv
 
 from . import macro, metrics
+from .corrections import Correction
+from .filings import NOT_COMMON, Filed
 
 BASE_FIELDS = metrics.FINANCIALS
 PREFIX = metrics.FIN_PREFIX
@@ -51,40 +53,54 @@ DERIVED_NOTES = {
 }
 
 
+SHARES_NOTE = (
+    "Listed shares, all classes together, as they stood then (before later splits). Where the balance sheet doesn't "
+    "give them: the year's average shares, or the latest count"
+)
+
+
 def base_rows(
-    facts: dict, years: int = 5, *, financial: bool = False
+    filed: Filed, years: int = 5, *, financial: bool = False, fix: Correction | None = None
 ) -> tuple[dict[str, dict[str, tuple[float, str | None]]], float | None, str | None]:
     """({column: {period_end: (value, concept)}} for BASE_FIELDS, latest share count, LTM period end or None).
 
+    Shares are listed shares, what a US share price is the price of: ADSs for an ADR, all classes together.
     The rows are the last `years` fiscal years plus, when a 10-Q is newer than the latest 10-K, the last twelve months.
     Operating income a filer doesn't report is derived (`xbrl.derive_items`), except for financials.
     """
-    table, sources = xbrl.annual_table(facts, years=years, ltm=True, derive=not financial)
+    flows = xbrl.FLOW_CONCEPTS | (fix.flows() if fix else {})
+    table, sources = xbrl.annual_table(filed.facts, years=years, ltm=True, derive=not financial, flows=flows)
     out: dict[str, dict[str, tuple[float, str | None]]] = {}
     ltm_end = next((e.isoformat() for e, src in sources.items() if src.get("period") == xbrl.LTM), None)
+    latest = filed.listed(filed.count.total) if filed.count else None
     for end, row in table.items():
+        tagged = row.get("shares_outstanding")
+        n = latest if end.isoformat() == ltm_end else filed.at(end)
+        row["shares_outstanding"] = n
+        if n is not None and (tagged is None or filed.listed(tagged) != n):
+            sources.setdefault(end, {})["shares_outstanding"] = SHARES_NOTE
         for col in BASE_FIELDS:
             v = row.get(col)
             if v is not None:
                 concept = sources.get(end, {}).get(col)
                 out.setdefault(col, {})[end.isoformat()] = (float(v), DERIVED_NOTES.get(concept, concept))
-    shares = xbrl.latest_shares(facts)
-    return out, float(shares) if shares is not None else None, ltm_end
+    return out, float(latest) if latest is not None else None, ltm_end
 
 
 def store_base(
     con: sqlite3.Connection,
     ticker: str,
-    facts: dict,
+    filed: Filed,
     years: int = 5,
     unit: str | None = None,
     *,
     financial: bool = False,
+    fix: Correction | None = None,
 ) -> int:
     """Write the valuation's base-year financials for one company (after `ingest.store_company`).
 
     The last-twelve-months row, if any, is stored with source 'sec-ltm'."""
-    rows, shares, ltm_end = base_rows(facts, years, financial=financial)
+    rows, _, ltm_end = base_rows(filed, years, financial=financial, fix=fix)
     con.execute(
         "DELETE FROM observation WHERE entity_type='company' AND entity_id=? AND metric_key LIKE 'fin\\_%' ESCAPE '\\'",
         (ticker,),
@@ -99,16 +115,58 @@ def store_base(
                 (ticker, PREFIX + col, end, val, u, SEC_LTM if end == ltm_end else SEC, concept),
             )
             n += 1
-    if shares is not None and rows.get("revenue"):
-        last = max(rows["revenue"])
-        con.execute(
-            """INSERT OR REPLACE INTO observation (entity_type, entity_id, metric_key, period_end, value, source, detail)
-               VALUES ('company',?,?,?,?,'sec','dei:EntityCommonStockSharesOutstanding, latest filing')""",
-            (ticker, SHARES_LATEST, last, shares),
-        )
-        n += 1
+    n += store_shares(con, ticker, filed, max(rows.get("revenue", {}), default=None))
     con.commit()
     return n
+
+
+def store_shares(con: sqlite3.Connection, ticker: str, filed: Filed, period: str | None = None) -> int:
+    """Write the latest listed share count, dated `period` (the latest figures) or else its own date."""
+    con.execute(
+        "DELETE FROM observation WHERE entity_type='company' AND entity_id=? AND metric_key=?", (ticker, SHARES_LATEST)
+    )
+    if not filed.count:
+        return 0
+    con.execute(
+        """INSERT INTO observation (entity_type, entity_id, metric_key, period_end, value, source, detail)
+           VALUES ('company',?,?,?,?,'sec',?)""",
+        (
+            ticker,
+            SHARES_LATEST,
+            period or filed.count.as_of.isoformat(),
+            float(filed.listed(filed.count.total)),
+            share_note(filed.shares),
+        ),
+    )
+    return 1
+
+
+def split_factor(con: sqlite3.Connection, ticker: str, since: str | None, to: str | None = None) -> float:
+    """New shares per old one from the stock splits (and ADS ratio changes) after `since`, up to `to`."""
+    r = con.execute(
+        "SELECT value FROM attribute WHERE entity_type='company' AND entity_id=? AND key='splits'", (ticker,)
+    ).fetchone()
+    return math.prod(f for day, f in json.loads(r[0]) if since and since < day <= (to or "9999")) if r else 1.0
+
+
+def share_info(con: sqlite3.Connection, ticker: str) -> dict[str, Any]:
+    """How a company's share count was made (`filings.read`); empty for databases ingested before it was kept."""
+    r = con.execute(
+        "SELECT value FROM attribute WHERE entity_type='company' AND entity_id=? AND key='shares'", (ticker,)
+    ).fetchone()
+    return json.loads(r[0]) if r else {}
+
+
+def share_note(info: dict[str, Any]) -> str:
+    """'25,932.4M shares (cover, 2025-12-31) / 5 per ADS': the latest count in words."""
+    if not info.get("total"):
+        return ""
+    out = f"{info['total'] / 1e6:,.1f}M shares ({info['source']}, {info['as_of']})"
+    if info["ads"] != 1:
+        out += f" / {info['ads']:g} per ADS"
+    if info.get("detail"):
+        out += f": {info['detail']}"
+    return out
 
 
 def ltm_label(end) -> str:
@@ -128,7 +186,10 @@ def ltm_end(con: sqlite3.Connection, ticker: str) -> date | None:
 
 
 def load_table(con: sqlite3.Connection, ticker: str) -> tuple[pd.DataFrame, float | None, str | None]:
-    """(annual table in reporting currency units, latest share count, currency) from stored observations."""
+    """(annual table in reporting currency units, latest share count, currency) from stored observations.
+
+    The latest share count is adjusted for stock splits since its date. When the share count includes the operating-company units of outside owners (an Up-C), their part of the business
+    is in the market cap already, so minority interests are 0 here."""
     rows = con.execute(
         """SELECT metric_key, period_end, value, unit FROM observation
            WHERE entity_type='company' AND entity_id=? AND source IN ('sec','sec-ltm') AND metric_key LIKE 'fin\\_%' ESCAPE '\\'""",
@@ -143,10 +204,19 @@ def load_table(con: sqlite3.Connection, ticker: str) -> tuple[pd.DataFrame, floa
         data.setdefault(r["period_end"], {})[r["metric_key"][len(PREFIX) :]] = r["value"]
         if r["metric_key"] == PREFIX + "revenue" and r["unit"]:
             currency = r["unit"]
+    info = share_info(con, ticker)
+    if shares is not None:
+        shares *= split_factor(con, ticker, info.get("as_of"))
     if not data:
         return pd.DataFrame(), shares, currency
     df = pd.DataFrame.from_dict(data, orient="index").reindex(columns=list(BASE_FIELDS))
+    # a year whose count is the latest one (its own has share classes missing): as it was before later splits
+    raw = next((r["value"] for r in rows if r["metric_key"] == SHARES_LATEST), None)
+    for end in df.index[df["shares_outstanding"] == raw] if raw else ():
+        df.loc[end, "shares_outstanding"] = raw / split_factor(con, ticker, end, info.get("as_of"))
     df.index = pd.to_datetime(df.index)
+    if info.get("units"):
+        df["minority_interests"] = 0.0
     return df.sort_index().astype(float), shares, currency
 
 
@@ -248,7 +318,7 @@ BOOK_NOTE = "No price typed: debt-to-equity uses book equity. Type a price for m
 INVALID_NOTE = "No valid value: check that terminal cost of capital stays above terminal growth."
 
 
-def fixed_notes(industry: str, currency: str | None) -> list[str]:
+def fixed_notes(industry: str, currency: str | None, info: dict[str, Any] | None = None) -> list[str]:
     """Notes that depend on the company and industry only, not on the request."""
     notes = []
     if industry in damodaran.FINANCIAL_INDUSTRIES:
@@ -256,10 +326,21 @@ def fixed_notes(industry: str, currency: str | None) -> list[str]:
             f"{industry} is a financial industry: for banks and insurers debt is raw material, not financing, so an "
             "FCFF DCF does not fit. Treat the result with great caution."
         )
+    info = info or {}
+    ads = info.get("ads", 1)
     if currency and currency != "USD":
+        per = f"per ADS ({ads:g} ordinary shares each)" if ads != 1 else "per listed share"
         notes.append(
-            f"Figures are in {currency} as filed, so the value is {currency} per ordinary share. "
-            "An ADR can represent several shares: convert before comparing with a US price."
+            f"Figures are in {currency} as filed, so the value is {currency} {per}. "
+            "Convert it before comparing with a US price."
+        )
+    elif ads != 1:
+        notes.append(f"The value is per ADS, as the US price is: one ADS stands for {ads:g} ordinary shares.")
+    if info.get("units"):
+        outside = (info["total"] - info["listed"]) / info["ads"] / MILLION
+        notes.append(
+            f"The share count includes {outside:,.0f}M units of the operating company that outside owners hold, so "
+            "minority interests are not taken off again."
         )
     return notes
 
@@ -291,7 +372,7 @@ def base(con: sqlite3.Connection, ticker: str, market: Market, live: macro.Live 
         "lease_debt": {"default": debt["default"], "source": debt["source"]},
         "book_equity_m": float(table[table["revenue"].notna()]["book_equity"].iloc[-1]) / MILLION,  # as `run`
         "history": out["history"],
-        "notes": fixed_notes(out["industry"], currency),
+        "notes": fixed_notes(out["industry"], currency, share_info(con, out["ticker"])),
         **({"live": {"inputs": replaced, "used": used}} if used else {}),
     }
 
@@ -368,6 +449,13 @@ def run(
     for col in ("operating_income", "cash_and_securities", "total_debt", "book_equity"):
         if pd.isna(table[col].iloc[-1]):
             raise Unavailable(f"{t}'s latest 10-K has no {BASE_FIELDS[col][0].lower()} figure, so it can't be valued.")
+    info = share_info(con, t)
+    if info.get("problem") == NOT_COMMON:
+        raise Unavailable(
+            f"{t}'s listed securities are preferred shares or notes, so there is no common share to value."
+        )
+    if not shares and pd.isna(table["shares_outstanding"].iloc[-1]) and not req.overrides.get("shares"):
+        raise Unavailable(f"{t}'s filings give no usable share count, so it can't be valued per share.")
 
     suggested, suggested_from = suggested_industry(con, t, row["sic"])
     industry = req.industry or suggested
@@ -408,7 +496,7 @@ def run(
     valid = bool(res.valid[0])
     vps = _num(res.value_per_share[0]) if valid else None
 
-    notes = fixed_notes(industry, currency)
+    notes = fixed_notes(industry, currency, info)
     if coc.equity_basis == "book":
         notes.append(BOOK_NOTE)
     if not valid:

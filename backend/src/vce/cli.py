@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import chains, config, db, ingest
+from . import chains, config, db, health, ingest
 
 
 def cmd_load(args) -> None:
@@ -32,6 +32,7 @@ def cmd_ingest(args) -> None:
     tickers = [t.upper() for t in args.tickers] or None
     failed = ingest.ingest_sec(con, client, tickers, years=args.years)
     print(f"Done. {len(failed)} failed" + (": " + ", ".join(failed) if failed else ""))
+    print(health.summary(health.latest(con)))
 
 
 def cmd_segments(args) -> None:
@@ -88,7 +89,7 @@ def cmd_damodaran(args) -> None:
 
 
 def cmd_prices(args) -> None:
-    from datetime import date
+    from datetime import date, timedelta
 
     import httpx
 
@@ -102,7 +103,21 @@ def cmd_prices(args) -> None:
         except PermissionError as e:
             raise SystemExit(f"{e} Get a free key at massive.com.") from e
         print(f"Stored {n} closes")
+        since = date.today() - timedelta(days=31 * args.months)
+        n = market.load_splits(con, key, httpx.get, since, date.today())
+        print(f"Stored {n} stock splits")
     print(f"Wrote {market.compute_all(con)} market values (market cap, net debt, EV, multiples)")
+    print(health.summary(health.store(con)))
+
+
+def cmd_check(args) -> None:
+    rep = health.store(db.connect(config.db_path()))
+    print(health.summary(rep))
+    for f in rep["findings"]:
+        if args.all or f["severity"] == health.ERROR:
+            print(f"{f['ticker']:8} {health.CHECKS[f['check']][1]}: {f['text']}")
+    if args.strict and any(f["severity"] == health.ERROR for f in rep["findings"]):
+        sys.exit(1)
 
 
 def cmd_macro(args) -> None:
@@ -183,6 +198,10 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--years", type=int, default=27, help="history to fetch the first time (default 27: since 2000)")
     s.add_argument("--full", action="store_true", help="fetch the whole window again, not just new values")
     s.set_defaults(fn=cmd_macro)
+    s = sub.add_parser("check", help="list missing, out-of-date and implausible figures (also runs after each load)")
+    s.add_argument("--all", action="store_true", help="also list what to review and the notes")
+    s.add_argument("--strict", action="store_true", help="exit with status 1 when there are errors")
+    s.set_defaults(fn=cmd_check)
     s = sub.add_parser("serve", help="run the API and the built web app")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)

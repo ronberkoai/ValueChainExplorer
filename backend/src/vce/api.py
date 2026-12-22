@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import config, db, macro, queries, valuation
+from . import config, db, health, macro, queries, valuation
 
 
 class Spec(BaseModel):
@@ -110,6 +110,10 @@ def create_app(
     @app.get("/api/macro/sectors/{sector_id}")
     def macro_sector(sector_id: str):
         return guard(macro.sector_strip, cat, sector_id)
+
+    @app.get("/api/health")
+    def data_health():
+        return guard(health.latest)
 
     @app.post("/api/companies/{ticker}/valuation")
     def value_company(ticker: str, body: ValuationBody | None = None):

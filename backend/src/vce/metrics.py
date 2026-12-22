@@ -415,7 +415,7 @@ REGISTRY += [
 REGISTRY.append(
     Metric(
         SHARES_LATEST,
-        "Shares outstanding (latest cover page)",
+        "Shares outstanding (latest)",
         "Shares",
         "count",
         "Latest 10-K or 10-Q cover page",
@@ -537,15 +537,9 @@ def is_financial(sic: int | str | None) -> bool:
 
 
 def normalize(items: Items, *, financial: bool = False) -> Items:
-    """Use total revenue where a filer reports one larger than its contract revenue (lessors, e.g. REITs), then
-    derive the operating income (EBIT) and gross profit a filer doesn't report (`finkit.xbrl.derive_items`; no derived
-    EBIT for financials)."""
-    rev = dict(items.get("revenue", {}))
-    for end, total in items.get("revenues_total", {}).items():
-        cur = rev.get(end)
-        if total.unit and (cur is None or (total.unit == cur.unit and total.val > cur.val)):
-            rev[end] = total
-    return xbrl.derive_items({**items, "revenue": rev}, operating_income=not financial)
+    """Derive the operating income (EBIT) and gross profit a filer doesn't report (`finkit.xbrl.derive_items`; no
+    derived EBIT for financials)."""
+    return xbrl.derive_items(items, operating_income=not financial)
 
 
 SEC, SEC_LTM = "sec", "sec-ltm"  # observation sources: 10-K fiscal years, and the last twelve months from 10-Qs

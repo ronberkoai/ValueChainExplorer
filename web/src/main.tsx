@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import Company from "./Company";
+import DataHealth from "./DataHealth";
 import Explorer from "./Explorer";
 import Macro from "./Macro";
 import MarketMap from "./MarketMap";
@@ -26,6 +27,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/company/:ticker" element={<Company />} />
           <Route path="/macro" element={<Macro />} />
           <Route path="/saved" element={<Saved />} />
+          <Route path="/health" element={<DataHealth />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
