@@ -25,6 +25,9 @@ class FakeClient:
     def company_facts(self, cik):
         return next(iter(self.facts.values()))
 
+    def submissions(self, cik):
+        return {}  # no filing list: companyfacts is all there is
+
 
 def test_sec_values_replace_sample(con):
     cf = company_facts(

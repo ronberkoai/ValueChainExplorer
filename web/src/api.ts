@@ -1,5 +1,6 @@
 // Types and fetchers for the backend JSON API (/api), or the snapshot file in static mode.
 import { revalue, type ValuationBase } from "./engine";
+import type { HealthReport } from "./health";
 import * as stat from "./static";
 
 export type MetricDef = {
@@ -297,6 +298,7 @@ const live = {
   company: (t: string, r: Rules) => get<CompanyView>(`/api/companies/${enc(t)}?${rulesQuery(r)}`),
   search: (q: string) => get<SearchHit[]>(`/api/search?q=${enc(q)}&limit=10`),
   status: () => get<Status>("/api/status"),
+  health: () => get<HealthReport>("/api/health"),
   valuation: (t: string, body: ValuationRequest) => post<Valuation>(`/api/companies/${enc(t)}/valuation`, body),
 };
 
@@ -313,6 +315,7 @@ const fromSnapshot: typeof live = {
   company: (t) => stat.part<CompanyView>("companies", t.toUpperCase()).then(found),
   search: (q) => stat.snapshot().then((s) => stat.search(s, q)),
   status: () => stat.snapshot().then((s) => s.status),
+  health: () => stat.part<HealthReport>("health", "report").then(found),
   // a snapshot holds each company's valuation inputs; the model runs in the browser (engine.ts)
   valuation: (t, body) =>
     stat.part<ValuationBase>("valuation_bases", t.toUpperCase()).then((b) => {

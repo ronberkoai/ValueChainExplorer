@@ -8,7 +8,7 @@ import pytest
 from test_ingest import FakeClient
 from test_valuation import nvda_facts
 
-from vce import ingest, market, metrics
+from vce import ingest, market, metrics, valuation
 
 
 def facts(unit: str = "USD") -> dict:
@@ -97,11 +97,84 @@ def test_losses_leave_multiples_out(con):
     assert ("pe", "2024-12-31") not in v and ("ev_ebit", "2024-12-31") in v
 
 
-def test_foreign_filers_get_net_debt_only(con):
+def test_foreign_filers_in_dollars_per_ads(con):
     ingest.ingest_sec(con, FakeClient({"TSM": facts("TWD")}), ["TSM"], progress=lambda s: None)
     market.store_prices(con, date(2024, 12, 31), {"TSM": 200.0})
     market.compute(con, "TSM")
-    assert {k for k, _ in values(con, "TSM")} == {"net_debt"}
+    v = values(con, "TSM")
+    twd = con.execute("SELECT usd FROM fx_rate WHERE currency='TWD' AND year=2024").fetchone()[0]
+    cap = 200.0 * 100e6 / 5  # one ADS is 5 shares (corrections.yaml)
+    assert v[("market_cap", "2024-12-31")] == pytest.approx(cap)
+    assert v[("ev_revenue", "2024-12-31")] == pytest.approx((cap - 100e6 * twd) / (1440e6 * twd))
+    unit, detail = con.execute(
+        "SELECT unit, detail FROM observation WHERE entity_id='TSM' AND metric_key='market_cap'"
+    ).fetchone()
+    assert unit == "USD" and "20.0M ADSs of 5 shares" in detail and "TWD at" in detail
+    assert {
+        r[0] for r in con.execute("SELECT unit FROM observation WHERE entity_id='TSM' AND metric_key='net_debt'")
+    } == {"TWD"}
+
+
+def split(ticker, day, a, b, kind="forward_split"):
+    return {"ticker": ticker, "execution_date": day, "split_from": a, "split_to": b, "adjustment_type": kind}
+
+
+def test_splits_since_the_share_count(nvda):
+    pages = {
+        None: {"results": [split("NVDA", "2025-02-10", 1, 4), split("ZZZZ", "2025-02-10", 1, 2)], "next_url": "PAGE2"},
+        "PAGE2": {
+            "results": [
+                split("NVDA", "2025-01-10", 1, 10),  # before the cover page's date: already in the count
+                split("NVDA", "2025-02-20", 1000, 1226),  # a spin-off's price adjustment
+            ]
+        },
+    }
+    pages[None]["next_url"] = market.API_BASE + "/page2"
+    urls = []
+
+    def get(url, params, headers, timeout):
+        urls.append(url)
+        return FakeResponse(pages["PAGE2" if url.endswith("page2") else None])
+
+    assert market.load_splits(nvda, "k", get, date(2024, 1, 1), date(2025, 3, 3)) == 2
+    assert len(urls) == 2
+    market.store_prices(nvda, date(2025, 3, 3), {"NVDA": 15.0})
+    market.compute(nvda, "NVDA")
+    assert values(nvda, "NVDA")[("market_cap", "2025-03-03")] == pytest.approx(15.0 * 4 * 105e6)
+    assert valuation.load_table(nvda, "NVDA")[1] == pytest.approx(420e6)
+
+
+def test_year_end_with_the_latest_count_is_taken_back_before_splits(con):
+    f = facts()
+    del f["facts"]["us-gaap"]["CommonStockSharesOutstanding"]  # no count at year-ends: the latest one is stored
+    ingest.ingest_sec(con, FakeClient({"NVDA": f}), ["NVDA"], progress=lambda s: None)
+    ingest.set_attribute(con, "NVDA", "splits", [["2025-01-10", 5.0]])  # before the cover page of 2025-02-01
+    market.store_prices(con, date(2024, 12, 31), {"NVDA": 50.0})
+    market.compute(con, "NVDA")
+    assert values(con, "NVDA")[("market_cap", "2024-12-31")] == pytest.approx(50.0 * 105e6 / 5)
+
+
+def test_closes_of_a_ticker_s_earlier_owner_are_ignored(nvda):
+    market.store_prices(nvda, date(2024, 12, 31), {"NVDA": 5.0})  # another company's
+    market.store_prices(nvda, date(2025, 5, 30), {"NVDA": 60.0})
+    market.compute(nvda, "NVDA")
+    assert {end for k, end in values(nvda, "NVDA") if k == "market_cap"} == {"2025-05-30"}
+
+
+def test_up_c_units(nvda):
+    info = {"problem": None, "ads": 1, "total": 105e6, "listed": 42e6, "units": True, "as_of": "2025-02-01"}
+    ingest.set_attribute(nvda, "NVDA", "shares", info)
+    nvda.execute(
+        "INSERT INTO observation (entity_type, entity_id, metric_key, period_end, value, unit, source) "
+        "VALUES ('company','NVDA','fin_minority_interests','2024-12-31',70e6,'USD','sec')"
+    )
+    market.store_prices(nvda, date(2025, 3, 3), {"NVDA": 60.0})
+    market.compute(nvda, "NVDA")
+    v = values(nvda, "NVDA")
+    cap = 60.0 * 105e6
+    assert v[("market_cap", "2025-03-03")] == pytest.approx(cap)
+    assert v[("enterprise_value", "2025-03-03")] == pytest.approx(cap - 100e6)  # not + 70M: the units are in the cap
+    assert v[("pe", "2025-03-03")] == pytest.approx(60.0 * 42e6 / 190e6)  # net income is the listed shares'
 
 
 def test_dotted_tickers_match(con):

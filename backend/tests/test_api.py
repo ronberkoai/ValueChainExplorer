@@ -18,3 +18,5 @@ def test_endpoints(con, tmp_path):
     assert c.get("/api/links/nope").status_code == 404
     assert c.get("/api/chains/ai?pure=2").status_code == 422
     assert c.get("/chain/ai?link=x").text == "<html>app</html>"  # client-side route
+    rep = c.get("/api/health").json()
+    assert rep["companies"] > 1000 and {f["check"] for f in rep["findings"]} <= {k["key"] for k in rep["checks"]}
