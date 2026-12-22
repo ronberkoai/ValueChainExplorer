@@ -1,0 +1,21 @@
+# What flows between the segments of this chain: `from` sells to `to`. Drawn by hand from how these industries work,
+# not from filings, and never a claim about two named companies. Format: see the docstring of src/vce/flows.py.
+chain: semis
+flows:
+- {from: semis-s-eda-software-and-ip, to: [semis-s-compute-and-networking-chips, semis-s-analog-power-and-microcontrollers, semis-s-memory-and-storage], what: Design software and licensed IP}
+- {from: semis-s-eda-software-and-ip, to: semis-s-foundries, kind: enable, what: Process design kits and sign-off}
+- {from: semis-s-wafer-fab-equipment, to: [semis-s-foundries, semis-s-memory-and-storage, semis-s-analog-power-and-microcontrollers], what: 'Lithography, deposition and etch tools'}
+- {from: semis-s-wafer-fab-equipment, to: semis-s-packaging-and-test, what: Packaging and inspection tools}
+- {from: semis-s-materials-and-chemicals, to: [semis-s-foundries, semis-s-memory-and-storage, semis-s-analog-power-and-microcontrollers], what: 'Gases, slurries and process chemicals'}
+- {from: semis-s-materials-and-chemicals, to: semis-s-wafer-fab-equipment, what: Subsystems and components}
+- from: semis-s-foundries
+  to: [semis-s-compute-and-networking-chips, semis-s-analog-power-and-microcontrollers]
+  via: semis-s-packaging-and-test
+  what: Processed wafers
+  note: Foundries increasingly package leading chips themselves; otherwise wafers go to an outside assembly and test house.
+- {from: semis-s-packaging-and-test, to: semis-s-memory-and-storage, what: Test equipment and outsourced assembly}
+- {from: semis-s-memory-and-storage, to: semis-s-compute-and-networking-chips, what: Memory packaged beside processors}
+- {from: [semis-s-compute-and-networking-chips, semis-s-memory-and-storage, semis-s-analog-power-and-microcontrollers], to: semis-s-component-distributors, what: Chips for smaller buyers}
+ends:
+  Cloud providers and device makers: [semis-s-compute-and-networking-chips, semis-s-memory-and-storage]
+  Car and industrial manufacturers: [semis-s-analog-power-and-microcontrollers, semis-s-component-distributors]

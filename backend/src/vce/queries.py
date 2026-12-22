@@ -21,6 +21,8 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
+from . import flows
+
 
 class NotFound(LookupError):
     pass
@@ -344,6 +346,7 @@ def _link_summary(idx: ChainIndex, link: dict[str, Any], seg: dict[str, Any]) ->
         **link,
         "drivers": a.get("drivers", []),
         "others": a.get("others", []),
+        "end_markets": a.get("end_markets", []),
         "added": bool(a.get("added")),
         "subsegment_count": _count_subs(a.get("subsegments", [])),
         "subsegment_names": _sub_names(a.get("subsegments", [])),
@@ -408,6 +411,7 @@ def chain_model(
         "rules": rules.as_dict(),
         "metric_sets": {p["id"]: idx.attrs[p["id"]].get("metrics", []) for p in idx.at_level(1)},
         "company_count": len(tickers),
+        "flows": flows.of_chain(con, chain_id),
         "companies_with_figures": sum(1 for t in tickers if t in data.revenue_usd),
         "links": [
             _link_summary(

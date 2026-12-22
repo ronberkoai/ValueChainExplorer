@@ -1,0 +1,27 @@
+# What flows between the segments of this chain: `from` sells to `to`. Drawn by hand from how these industries work,
+# not from filings, and never a claim about two named companies. Format: see the docstring of src/vce/flows.py.
+chain: food
+flows:
+- {from: food-s-seeds-crop-protection, to: food-s-grain-trading-and-ingredients, what: 'Seed and fertilizer, by way of farmers'' harvests'}
+- {from: food-s-farm-equipment, to: [food-s-grain-trading-and-ingredients, food-s-meat-poultry-and-eggs], kind: enable, what: Machinery for the farms that supply them}
+- {from: food-s-grain-trading-and-ingredients, to: food-s-meat-poultry-and-eggs, what: Animal feed}
+- {from: food-s-grain-trading-and-ingredients, to: [food-s-packaged-foods, food-s-beverages], what: 'Flour, oils, sweeteners and flavors'}
+- {from: food-s-meat-poultry-and-eggs, to: food-s-packaged-foods, what: Meat and eggs as ingredients}
+- from: food-s-meat-poultry-and-eggs
+  to: [food-s-grocery-retail, food-s-restaurants]
+  via: food-s-food-distribution
+  what: Fresh and prepared meat
+  note: Large grocers and restaurant chains buy direct; smaller buyers go through a distributor.
+- from: [food-s-packaged-foods, food-s-beverages]
+  to: food-s-grocery-retail
+  via: food-s-food-distribution
+  what: Branded food and drinks
+  note: Big retailers take delivery at their own warehouses; independents rely on a wholesaler.
+- from: [food-s-packaged-foods, food-s-beverages]
+  to: food-s-restaurants
+  via: food-s-food-distribution
+  what: Kitchen supplies and drinks
+  note: Global chains contract with producers; most restaurants order from a foodservice distributor.
+ends:
+  Households: [food-s-grocery-retail, food-s-restaurants, food-s-packaged-foods]
+  Farmers: [food-s-seeds-crop-protection, food-s-farm-equipment]

@@ -15,6 +15,7 @@ import { companyUrl } from "./Company";
 import { aggNote, AvgPicker, Bar, MetricCell, ShareValue, Spark } from "./components";
 import { aggValue, AVGS, axisPos, delta, fmt, isOutlier, periodLabel, PILLAR_COLORS, pct, reportedSplit, usd } from "./format";
 import { chainUrl, useShell, usePageLabel } from "./shell";
+import FlowStrip from "./FlowStrip";
 import History from "./History";
 import { MacroStrip } from "./Macro";
 import Scatter from "./Scatter";
@@ -170,6 +171,9 @@ export default function Explorer() {
           <Rail m={m} ix={ix} level={level} defs={rail} selected={linkId} co={co} company={company.data} onSelect={(id) => go({ link: id })} />
         ) : (
           <div className="rail skeleton" />
+        )}
+        {m && ix && defs.data && linkId && ix.byId.has(linkId) && (
+          <FlowStrip m={m} defs={defs.data} center={linkId} onCenter={(id) => go({ link: id })} />
         )}
       </section>
       <section className="band tight">

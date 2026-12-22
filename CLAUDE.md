@@ -17,6 +17,8 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
   and `include` tickers (and optionally a `damodaran` industry for valuations), and `vce place market` (`place.py`) writes their companies from SEC data.
 - `backend/data/chains/ai.yaml` - the AI chain (links as a tree; depth = resolution; companies on leaf links with
   a revenue `share`, and `members` when the share comes from reported segment revenue; `others` = leaders without SEC filings). `backend/data/fx.yaml` - FX rates.
+- `backend/data/flows/<chain>.yaml` - who supplies whom between leaf segments (optional mediators, supporting inputs, end
+  customers), loaded by `flows.py`. A new or renamed leaf needs flows too (a test checks every leaf is connected).
 - `backend/data/corrections.yaml` (`corrections.py`) - values no filing gives in a usable form (ADS ratios, share counts),
   each with a reason and source, and data-check findings that were `reviewed`.
 - `backend/src/vce/metrics.py` - metric registry and XBRL calculators. New data point = new `Metric` entry.
@@ -36,6 +38,7 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 - `web/src/Macro.tsx` (dashboard, sector strip), `MacroCorr.tsx` (correlations), `MacroChart.tsx`, `macro.ts` (formats,
   readings), `correlate.ts` (the correlation maths: always on changes, never levels).
 - `web/src/shell.tsx` - top bar, trail, settings; `MarketMap.tsx`, `Explorer.tsx` (chain view), `Tree.tsx`.
+  `flows.ts` (roll-up, routes, layout of the network), `FlowStrip.tsx` (before/after strip), `Network.tsx`, `Hex.tsx`.
   `Company.tsx` (company page tabs), `Valuation.tsx` + `valuation.ts` (Valuation tab), `Saved.tsx`.
   Page state lives in the URL. `trail.ts` - breadcrumb history.
 
