@@ -207,3 +207,27 @@ def test_shard_hash_matches_static_ts():
     # the same values are asserted in web/src/static.test.ts
     assert [snapshot.shard(k, 64) for k in ("NVDA", "MSFT", "a1", "mkt-semis")] == [22, 51, 39, 49]
     assert snapshot.shard("", 7) == 0x811C9DC5 % 7
+
+
+def test_outdated_figures_are_left_out(mini):
+    """A figure a company no longer has keeps its last value in the database; medians and latest figures skip it."""
+
+    def put(t, key, period, value):
+        mini.execute(
+            "INSERT INTO observation (entity_type, entity_id, metric_key, period_end, value, source) "
+            "VALUES ('company',?,?,?,?,'massive')",
+            (t, key, period, value),
+        )
+
+    for i, t in enumerate(("P1", "P2", "P3", "EU", "BIG")):
+        put(t, "market_cap", "2026-12-11", 1000)
+        put(t, "pe", "2026-12-11" if t != "BIG" else "2024-12-31", 10 + i)  # BIG has made a loss since
+        put(t, "roic", "2025-12-31" if t != "P1" else "2023-12-31", 0.1)  # P1 stopped reporting an input
+        put(t, "gross_margin", "2024-12-31", 0.5)  # 365 days before the latest revenue: still counts
+    v = queries.link_view(mini, "a1")
+    assert v["metrics"]["pe"] == {"mode": "figures", "basis": "all", "n": 4}
+    assert v["metrics"]["roic"]["n"] == 4 and v["metrics"]["gross_margin"]["n"] == 5
+    assert "pe" not in next(c for c in v["companies"] if c["ticker"] == "BIG")["metrics"]
+    big = queries.company_view(mini, "BIG")
+    assert "pe" not in big["metrics"] and big["history"]["pe"][0]["period"] == "2024-12-31"
+    assert "operating_margin" in big["metrics"]

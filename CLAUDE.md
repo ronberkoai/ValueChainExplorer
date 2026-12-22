@@ -32,7 +32,7 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
   DCF and Monte Carlo through `finkit.valuation` / `finkit.montecarlo`. Valuation logic changes go in finkit, then
   in `web/src/engine.ts` (the browser copy static snapshots use) with `tests/engine_cases.py` regenerated.
 - `backend/src/vce/market.py` - share prices (`vce prices`) and market cap, net debt, EV and multiples.
-- `backend/src/vce/screen.py` - every company's current figures in one table (`/api/screener`): which figures are too old to use.
+- `backend/src/vce/screen.py` - every company's current figures in one table (`/api/screener`); `queries.current` decides which figures are too old to use anywhere.
   `web/src/screen.ts` has the logic (filters, peer groups, percentiles, presets), `Screener.tsx` and `Compare.tsx` the pages.
   A new visible metric with a median shows up in both by itself; put it in a group in `screen.ts` (`GROUPS`).
 - `backend/src/vce/macro.py` - macro series: fetch (FRED CSV, Damodaran ERP), `macro_observation` table, transformed and

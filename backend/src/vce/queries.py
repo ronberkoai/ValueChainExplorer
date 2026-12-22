@@ -11,6 +11,8 @@ Accuracy rules (see README):
 - Alongside the median, the same companies give a simple average and averages weighted by segment revenue
   (revenue x share) and by enterprise value (EV x share, positive EV only). A weighted average also needs
   `Rules.min_median` companies with a weight. The UI picks which one to show.
+- Only current figures count (`current`). A metric a company stopped having keeps its last value in the database, say
+  a P/E from its last profitable year; its history still shows it, but no median, ranking or latest figure does.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from datetime import date
 from typing import Any
 
 from . import flows
+from .metrics import MARKET
 
 
 class NotFound(LookupError):
@@ -106,6 +109,28 @@ def _latest(con: sqlite3.Connection, etype: str, ids: list[str] | None) -> dict[
     return out
 
 
+AT_CLOSE = {"enterprise_value"} | {k for k, m in MARKET.items() if m[1] == "multiple"}  # worked out at each close
+MAX_LAG_DAYS = 400  # a figure in the last annual report but not in the newer LTM period still counts
+
+
+def current(ms: dict[str, dict[str, Any]], checked: set[str]) -> dict[str, dict[str, Any]]:
+    """One company's latest values without the outdated ones, among the metrics in `checked`.
+
+    Market values count at the latest close only (the period of the latest market cap), and figures from filings
+    within MAX_LAG_DAYS of the company's latest revenue."""
+    close = (ms.get("market_cap") or {}).get("period")
+    latest = (ms.get("revenue") or {}).get("period")
+
+    def ok(key: str, period: str) -> bool:
+        if key not in checked:
+            return True
+        if key in AT_CLOSE:
+            return close is None or period == close
+        return latest is None or (date.fromisoformat(latest) - date.fromisoformat(period)).days <= MAX_LAG_DAYS
+
+    return {k: v for k, v in ms.items() if ok(k, v["period"])}
+
+
 class Fx:
     """Annual average rates to US dollars; a missing year falls back to the nearest year on file."""
 
@@ -133,7 +158,9 @@ class Data:
     def __init__(self, con: sqlite3.Connection, today: date | None = None):
         self.today = today or date.today()
         self.defs = metric_defs(con)
-        self.values = _latest(con, "company", None)
+        # metrics people see as "latest"; the valuation's hidden inputs and closes keep their own dates
+        self.checked = AT_CLOSE | {d["key"] for d in self.defs if d["aggregation"] == "median"}
+        self.values = {t: current(ms, self.checked) for t, ms in _latest(con, "company", None).items()}
         self.names = {r["ticker"]: r["name"] for r in con.execute("SELECT ticker, name FROM company")}
         fx = Fx(con)
         self.revenue_usd: dict[str, float] = {}
@@ -658,7 +685,7 @@ def company_view(
     return {
         **dict(row),
         "placements": placements,
-        "metrics": {k: v[-1] for k, v in hist.items()},
+        "metrics": {k: v[-1] for k, v in hist.items() if k not in data.checked or k in data.values.get(t, {})},
         "history": hist,
         "revenue_usd": data.revenue_usd.get(t),
         "fx_note": data.fx_note.get(t),
