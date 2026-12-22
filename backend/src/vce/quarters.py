@@ -49,7 +49,6 @@ STOCK_ITEMS = {
     "inventory": "Inventory",
     "payables": "Payables",
     "cash": "Cash and short-term investments",
-    "debt": "Total debt",
     "book_equity": "Book equity",
 }
 ITEMS = FLOW_ITEMS | STOCK_ITEMS
@@ -438,7 +437,7 @@ def build(
 
 
 def _sums(now: metrics.Items, e: date, q: Quarter) -> None:
-    """Balance-sheet items made of several facts: inventory by component, cash with securities, total debt."""
+    """Balance-sheet items made of several facts: inventory by component, cash with securities."""
 
     def total(item: str, facts: list[Fact]) -> None:
         facts = [f for f in facts if f.unit == q.unit]
@@ -449,8 +448,6 @@ def _sums(now: metrics.Items, e: date, q: Quarter) -> None:
     total("inventory", parts("inventory") or parts("inventory_finished", "inventory_wip", "inventory_raw"))
     if e in now.get("cash", {}):
         total("cash", parts("cash", "marketable_securities"))
-    if debt := metrics._debt(now, e):
-        total("debt", debt[1])
 
 
 # --------------------------------------------------------------------------- store

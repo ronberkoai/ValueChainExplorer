@@ -84,6 +84,27 @@ the filed names are.
 - **API**: `GET /api/screener` is one table of every company; the browser does the rest (`web/src/screen.ts`), so a static
   snapshot screens the same way.
 
+## Profit pool and bottlenecks
+
+`/chain/ai/profit` shows who earns a chain's profit, at any resolution (`&v=bottlenecks` for the second view).
+
+- **Profit pool**: each segment as a column, revenue wide and operating margin high, so its area is its profit. Below,
+  every segment's profit by year, its share of the chain's profit then and now, its margin and how concentrated it is; picking one
+  lists who earns it.
+- **Profit** is a company's operating margin x its revenue in the segment. The margin is company-wide, as everywhere in the app, so a
+  company split over segments has its profit spread by revenue (AWS counts at Amazon's margin); the page says how much
+  of a segment rests on that. Banks, insurers and others with no operating income count with pre-tax profit, marked as such.
+- **Shares** are of the profitable segments' profit; losses are shown but have no share.
+- **Years**: today's companies and shares in every year, starting with the first year that covers 90% of the chain's revenue (a
+  database keeps five annual reports per company, so a chain with mid-year filers may start one year later).
+- **Suppliers**: 1 / HHI of segment revenue, the number of equal-sized suppliers a segment amounts to. Only companies with SEC filings count;
+  the page names the large ones left out.
+- **Bottlenecks** (`&n=4&gap=5`): segments with at most `n` equal-sized suppliers and a margin at least `gap` points above the chain's
+  median segment (never under 15%), with at least 3 listed companies. Each says in how many years the margin was that high, which tells a
+  lasting position from a good year, and how many segments buy from it. The network view marks them too (`/network?bn=1`).
+- **Whole market**: a company counts wholly in one segment there; where another chain splits it, the page says how.
+- **API**: `GET /api/chains/{id}/profit`; the browser does the shares and the bottleneck rule (`web/src/profit.ts`).
+
 ## Macro
 
 `/macro` has two views. The **dashboard** opens with ten plain readings (curve, inflation against target, real policy
