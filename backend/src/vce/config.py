@@ -37,6 +37,10 @@ def damodaran_dir() -> Path:
     return Path(os.environ.get("VCE_DAMODARAN", BACKEND / "data" / "cache" / "damodaran"))
 
 
+def macro_file() -> Path:
+    return Path(os.environ.get("VCE_MACRO", BACKEND / "data" / "macro.yaml"))
+
+
 def web_dist() -> Path:
     return Path(os.environ.get("VCE_WEB_DIST", ROOT / "web" / "dist"))
 

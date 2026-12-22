@@ -6,13 +6,14 @@ import sqlite3
 import threading
 from collections.abc import Callable
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import config, db, queries, valuation
+from . import config, db, macro, queries, valuation
 
 
 class Spec(BaseModel):
@@ -31,14 +32,18 @@ class ValuationBody(BaseModel):
     runs: int = Field(10_000, ge=100, le=valuation.MAX_RUNS)
     seed: int = 42
     specs: dict[str, Spec] = {}
+    market_inputs: Literal["live", "damodaran"] = "live"
 
 
 def create_app(
     con: sqlite3.Connection | None = None,
     web_dist: Path | None = None,
     market: Callable[[], valuation.Market] | None = None,
+    catalogue: macro.Catalogue | None = None,
 ) -> FastAPI:
     con = con or db.connect(config.db_path())
+    cat = catalogue or macro.load_catalogue(config.macro_file())
+    macro.ensure(con)
     market = market or valuation.MarketCache(config.damodaran_dir()).get
     app = FastAPI(title="Value Chain Explorer", version="0.2.0")
 
@@ -92,6 +97,20 @@ def create_app(
     def status():
         return guard(queries.status)
 
+    # months: the window the Macro page shows (changes, ranges and chart points)
+    @app.get("/api/macro")
+    def macro_overview(months: int = Query(12, ge=1, le=360)):
+        return guard(macro.overview, cat, months)
+
+    # every series on one weekly, monthly or quarterly grid: the browser computes the correlations from it
+    @app.get("/api/macro/aligned")
+    def macro_aligned(freq: Literal["weekly", "monthly", "quarterly"] = "monthly"):
+        return guard(macro.aligned, cat, freq)
+
+    @app.get("/api/macro/sectors/{sector_id}")
+    def macro_sector(sector_id: str):
+        return guard(macro.sector_strip, cat, sector_id)
+
     @app.post("/api/companies/{ticker}/valuation")
     def value_company(ticker: str, body: ValuationBody | None = None):
         b = body or ValuationBody()
@@ -104,11 +123,12 @@ def create_app(
             runs=b.runs,
             seed=b.seed,
             specs={k: s.model_dump() for k, s in b.specs.items()},
+            market_inputs=b.market_inputs,
         )
         try:
             m = market()
             with lock:
-                return valuation.run(con, ticker, m, req)
+                return valuation.run(con, ticker, m, req, macro.live_inputs(con, cat))
         except LookupError as e:
             raise HTTPException(404, f"Not found: company '{ticker}'") from e
         except valuation.Unavailable as e:

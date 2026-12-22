@@ -4,6 +4,7 @@
 //   /chain/:chainId?link=&co= chain view (the link sets the resolution; level= when only a company is given)
 //   /chain/:chainId/tree      full tree
 //   /company/:ticker?tab=     company page; tab=valuation&price=&o=&ind=&leases=&mc= for a valuation
+//   /macro?r=&focus=          macro & markets (window in months, highlighted series)
 //   /saved                    valuations saved in this browser
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
@@ -188,6 +189,13 @@ export default function ShellLayout() {
             <path d="M7.5 12h2M14.5 12h2" />
           </svg>
           Chain
+        </NavLink>
+        <NavLink to="/macro">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M3 20h18" />
+            <path d="M4 16l5-6 4 3 7-8" />
+          </svg>
+          Macro
         </NavLink>
         <button onClick={() => document.getElementById("search")?.focus()}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

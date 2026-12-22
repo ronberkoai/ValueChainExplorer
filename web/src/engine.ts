@@ -3,7 +3,7 @@
 // A static snapshot (no server) carries one compact `ValuationBase` per company (backend `valuation.base`), and
 // `revalue` turns it into the same answer the server gives for any price, overrides and Monte Carlo settings.
 // engine.test.ts checks it against backend answers in engine.cases.json (see backend/tests/engine_cases.py).
-import type { InputUnit, McSpec, MonteCarlo, ValInput, Valuation, ValuationRequest } from "./api";
+import type { InputUnit, MarketInputs, McSpec, MonteCarlo, ValInput, Valuation, ValuationRequest } from "./api";
 
 export const YEARS = 10;
 const HIGH = 5;
@@ -493,6 +493,8 @@ export type ValuationBase = Pick<
   lease_debt: { default: number | null; source: string };
   book_equity_m: number;
   notes: string[];
+  /** the inputs today's markets replace, and where they came from (snapshots made with macro series only) */
+  live?: { inputs: Record<string, { default: number | null; source: string }>; used: MarketInputs["used"] };
 };
 
 export const BOOK_NOTE = "No price typed: debt-to-equity uses book equity. Type a price for market weights.";
@@ -507,7 +509,9 @@ const num = (x: number | null | undefined) => (x == null || !Number.isFinite(x) 
 export function revalue(b: ValuationBase, req: ValuationRequest, seed = 42): Valuation {
   if (req.industry && req.industry !== b.industry) throw new Error(STATIC_INDUSTRY);
   const leases = !!req.include_operating_leases;
-  const inputs = b.inputs.map((i) => (i.key === "debt" && leases ? { ...i, ...b.lease_debt } : i));
+  const requested = req.market_inputs ?? "live";
+  const live = requested === "live" ? b.live : undefined;
+  const inputs = b.inputs.map((i) => (i.key === "debt" && leases ? { ...i, ...b.lease_debt } : { ...i, ...live?.inputs[i.key] }));
   const overrides = Object.fromEntries(Object.entries(req.overrides ?? {}).filter(([, v]) => v != null)) as Record<string, number>;
   const unknown = Object.keys(overrides).filter((k) => !inputs.some((i) => i.key === k));
   if (unknown.length) throw new Error(`Unknown inputs: ${unknown.sort().join(", ")}`);
@@ -537,6 +541,7 @@ export function revalue(b: ValuationBase, req: ValuationRequest, seed = 42): Val
     suggested_from: b.suggested_from,
     industries: [b.industry],
     damodaran: b.damodaran,
+    market_inputs: { mode: live ? "live" : "damodaran", requested, live_available: !!b.live, used: live?.used ?? {} },
     price,
     include_operating_leases: leases,
     inputs: inputs.map(

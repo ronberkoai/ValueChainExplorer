@@ -19,6 +19,8 @@ OUT = HERE.parent.parent / "web" / "src" / "engine.cases.json"
 REQUESTS = [
     {},
     {"price": 120.0},
+    {"price": 120.0, "market_inputs": "damodaran"},
+    {"overrides": {"risk_free": 0.03}},
     {"overrides": {"growth_y1": 0.3, "target_margin": 0.25, "terminal_roic": 0.15, "nol": 100.0, "failure_prob": 0.1}},
     {"price": 50.0, "overrides": {"initial_wacc": 0.12, "terminal_wacc": 0.1, "sales_to_capital_6_10": 2.5}},
     {"include_operating_leases": True, "price": 80.0},
@@ -32,6 +34,14 @@ REQUESTS = [
         }
     },
 ]
+
+
+# Made-up market data, so that the live inputs differ from the January ones
+LIVE = {
+    "risk_free": ("2025-06-02", 0.0475),
+    "erp": ("2025-06-01", 0.0405),
+    "spreads": {b: [("2024-12-31", 1.0), ("2025-06-02", 1.3)] for b in ("AAA", "AA", "A", "BBB", "BB", "B", "CCC")},
+}
 
 
 def _round(x):
@@ -49,7 +59,7 @@ def build_cases() -> dict:
     import test_valuation as tv
     from test_ingest import FakeClient
 
-    from vce import chains, db, ingest, valuation
+    from vce import chains, db, ingest, macro, valuation
 
     con = db.connect(":memory:")
     for ch in chains.load_dir(HERE.parent / "data" / "chains"):
@@ -69,17 +79,19 @@ def build_cases() -> dict:
         )
     ingest.ingest_sec(con, FakeClient({"NVDA": facts}), ["NVDA"], progress=lambda s: None)
     cases = []
+    live = macro.Live(**LIVE)
     for r in REQUESTS:
         req = valuation.Request(
             price=r.get("price"),
             include_operating_leases=r.get("include_operating_leases", False),
             overrides=r.get("overrides", {}),
             specs=r.get("specs", {}),
+            market_inputs=r.get("market_inputs", "live"),
             monte_carlo=True,
             runs=20_000,
         )
-        cases.append({"request": r, "expected": valuation.run(con, "NVDA", tv.MARKET, req)})
-    return _round({"base": valuation.base(con, "NVDA", tv.MARKET), "cases": cases})
+        cases.append({"request": r, "expected": valuation.run(con, "NVDA", tv.MARKET, req, live)})
+    return _round({"base": valuation.base(con, "NVDA", tv.MARKET, live), "cases": cases})
 
 
 if __name__ == "__main__":

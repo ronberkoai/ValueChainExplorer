@@ -34,6 +34,42 @@ are computed from SEC filings through [finkit](https://github.com/ronberkoai/fin
   chain, Financials (five 10-K years), Valuation and Peers. The Valuation tab runs QuickVal's Damodaran-style FCFF
   DCF (see below). Valuations can be saved in the browser (Saved valuations).
 
+## Macro
+
+`/macro` has two views. The **dashboard** opens with ten plain readings (curve, inflation against target, real policy
+rate, recession indicator, financial conditions, credit, volatility, equity premium, interest burden), then panels for
+equity, US sectors, rates (with the Treasury curve now, a month and a year ago), inflation and expectations, growth and
+jobs, consumers and housing, money and the Fed, government debt, credit, and commodities and currencies, over 6 months
+to 25 years with recessions shaded. Each sector's segment panels show a strip of the 2-3 series that matter to it.
+
+**Correlations** (`/macro?v=corr`) compares changes in any of the series, weekly, monthly or quarterly:
+
+- **What moves together**: a matrix of a preset or hand-picked set. Cells are coloured only when |r| is beyond the 95%
+  range for unrelated series with that many observations.
+- **One pair**: rolling correlation, scatter with the average move, and leads and lags (a lead is named only when it
+  passes a stricter test, because many lags are tried).
+- **What changed**: pairs whose recent correlation differs from the years before by more than chance (Fisher z).
+- **What each sector reacts to**: the 11 sector indices against rates, spreads, oil, the dollar and so on, on their
+  return over the market's (US large caps) or their own.
+- **Rules** (`web/src/correlate.ts`): changes, never levels: log changes for `kind: price`, differences for
+  `kind: rate`. Only finished periods count, nothing is filled forward, a gap breaks the change on both sides, and
+  fewer than 12 common periods gives no figure.
+
+How it is stored and served:
+
+- **Sources**: FRED's keyless CSV download (fred.stlouisfed.org) and Damodaran's ERPbymonth.xlsx
+  (pages.stern.nyu.edu). Third-party series (S&P, Nasdaq, ICE, CBOE...) are shown with attribution, as FRED's terms
+  require. FRED licenses the S&P 500 and Dow for the last ten years and ICE BofA spreads for about three; the Nasdaq
+  indices and Moody's Baa spread cover longer histories.
+- **Catalogue**: `backend/data/macro.yaml` lists about 105 series (panel, unit, kind, transform, scale, derived formula,
+  rating bucket, sector) and each sector's strip. A new series is a new line there, then `vce macro SERIES_ID`.
+- **Storage**: `macro_observation` (series, date, value, source) holds values as published; transforms and formulas
+  are worked out when read. `vce macro` takes about half a minute and fetches from 2000 the first time; later runs fetch
+  new values, re-reading the last 60 days of daily and weekly series and all of the monthly and quarterly ones, which
+  get revised.
+- **API**: `GET /api/macro?months=12`, `GET /api/macro/aligned?freq=monthly` (every series on one grid, which the
+  browser computes the correlations from), `GET /api/macro/sectors/{sector_id}`.
+
 ## Valuation
 
 The logic is QuickVal's, moved into finkit 0.3.0 (`finkit.damodaran`, `finkit.valuation`, `finkit.montecarlo`, on
@@ -54,6 +90,11 @@ top of `finkit.dcf`), so a company gets the same defaults and value in both apps
 - **API**: `POST /api/companies/{ticker}/valuation` with an optional JSON body (`price`, `industry`,
   `include_operating_leases`, `overrides`, `monte_carlo`, `runs`, `specs`). 409 means no filed financials (sample
   values are never valued) or no Damodaran data yet.
+- **Live market inputs**: with macro series stored (`vce macro`), the risk-free rate is the latest 10-year Treasury
+  yield, the ERP is Damodaran's latest monthly implied ERP, and the synthetic rating's default spread is Damodaran's
+  January spread scaled by how much the ICE BofA spread for that rating bucket has moved since. The tab says which
+  were used and switches back to Damodaran's January data (`&mkt=jan`; API body `"market_inputs": "damodaran"`). A static snapshot
+  carries both sets.
 - **Limits**: foreign filers are valued in their reporting currency per ordinary share; convert before comparing with
   an ADR price. Banks and insurers get a warning (FCFF does not fit).
 - **Static snapshots**: a snapshot carries each company's valuation inputs (`valuation.base`), and the browser runs the
@@ -126,6 +167,7 @@ SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce segments # revenue by r
 SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce place market --per-segment 10
 uv run vce damodaran                 # Damodaran's datasets for valuations
 MASSIVE_API_KEY=... uv run vce prices  # closes, market cap, EV and multiples (free key from massive.com)
+uv run vce macro                     # macro and market series (FRED, Damodaran's monthly ERP); re-run to update
 cd ../web && npm install && npm run build && cd ../backend
 uv run vce serve                     # http://127.0.0.1:8000
 ```

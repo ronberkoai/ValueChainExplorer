@@ -16,6 +16,7 @@ import { aggNote, AvgPicker, Bar, MetricCell, ShareValue, Spark } from "./compon
 import { aggValue, AVGS, axisPos, delta, fmt, isOutlier, periodLabel, PILLAR_COLORS, pct, reportedSplit, usd } from "./format";
 import { chainUrl, useShell, usePageLabel } from "./shell";
 import History from "./History";
+import { MacroStrip } from "./Macro";
 import Scatter from "./Scatter";
 import { STATIC } from "./static";
 import { useData } from "./useData";
@@ -340,6 +341,7 @@ function SegmentPanel(p: {
         <span className="muted">Segment figures as</span>
         <AvgPicker avg={avg} onAvg={setAvg} compact />
       </div>
+      <MacroStrip sectorId={l.path[0]?.id ?? l.id} />
       <div className="kpis">
         <div className="kpi" title="Sum of each company's revenue in this segment (revenue × share), in US dollars">
           <div className="l">Revenue pool</div>

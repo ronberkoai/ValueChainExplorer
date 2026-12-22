@@ -105,6 +105,15 @@ def cmd_prices(args) -> None:
     print(f"Wrote {market.compute_all(con)} market values (market cap, net debt, EV, multiples)")
 
 
+def cmd_macro(args) -> None:
+    from . import macro
+
+    con = db.connect(config.db_path())
+    cat = macro.load_catalogue(config.macro_file())
+    failed = macro.fetch(con, cat, args.series or None, years=args.years, full=args.full)
+    print(f"Done. {len(failed)} failed" + (": " + ", ".join(failed) if failed else ""))
+
+
 def cmd_serve(args) -> None:
     import uvicorn
 
@@ -116,14 +125,14 @@ def cmd_serve(args) -> None:
 def cmd_snapshot(args) -> None:
     import json
 
-    from . import snapshot, valuation
+    from . import macro, snapshot, valuation
 
     try:
         market = valuation.MarketCache(config.damodaran_dir()).get()
     except valuation.Unavailable as e:
         market = None
         print(f"No valuations in the snapshot: {e}")
-    data = snapshot.build(db.connect(config.db_path()), market)
+    data = snapshot.build(db.connect(config.db_path()), market, macro.load_catalogue(config.macro_file()))
     out = Path(args.out)
     files = {out.name: data} if out.suffix == ".json" else snapshot.split(data)
     folder = out.parent if out.suffix == ".json" else out
@@ -169,6 +178,11 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--months", type=int, default=24, help="month-end closes to load for history (default 24)")
     s.add_argument("--recompute", action="store_true", help="only recompute market values from stored prices")
     s.set_defaults(fn=cmd_prices)
+    s = sub.add_parser("macro", help="fetch macro and market series (FRED, Damodaran's monthly ERP)")
+    s.add_argument("series", nargs="*", help="limit to these series ids (default: all in data/macro.yaml)")
+    s.add_argument("--years", type=int, default=27, help="history to fetch the first time (default 27: since 2000)")
+    s.add_argument("--full", action="store_true", help="fetch the whole window again, not just new values")
+    s.set_defaults(fn=cmd_macro)
     s = sub.add_parser("serve", help="run the API and the built web app")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)
