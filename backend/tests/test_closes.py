@@ -113,3 +113,41 @@ def test_volatility_with_less_than_a_year_of_closes():
     assert closes.volatility(up_down) == pytest.approx(0.158, abs=0.002)
     assert closes.volatility([50.0] * 400 + up_down * 3) == pytest.approx(closes.volatility(up_down), rel=0.01)
     assert closes.volatility(up_down[:40]) is None
+
+
+def test_ticker_that_changed_or_stood_for_another_share(con):
+    day = date(2026, 6, 1)
+    rules = {
+        "NVDA": closes.Listing(day, "OLDN"),
+        "AMD": closes.Listing(day, reason="New shares after a bankruptcy"),
+    }
+    got = {"NVDA": 5.0, "OLDN": 90.0, "AMD": 1.0}
+    before = date(2026, 5, 29)
+    con.execute("INSERT INTO close_day VALUES ('AMD', ?, 1.0)", (str(before),))  # stored before the rule was known
+    assert closes.store_day(con, before, got, rules) == 1
+    assert closes.store_day(con, day, got, rules) == 2
+    rows = [tuple(r) for r in con.execute("SELECT ticker, day, close FROM close_day ORDER BY 1, 2")]
+    assert rows == [("AMD", "2026-06-01", 1.0), ("NVDA", "2026-05-29", 90.0), ("NVDA", "2026-06-01", 5.0)]
+
+
+def test_ticker_taken_over_after_months_without_a_close(con):
+    fill(con, "NVDA", lambda i: 50.0, days=100)
+    fill(con, "NVDA", lambda i: 9.0, days=100, end=date(2026, 6, 1))
+    v = closes.company_view(con, "NVDA")
+    assert set(v["closes"]) == {50.0} and v["returns"] == {"3": 0}
+
+
+def test_listings_file_is_valid(tmp_path):
+    assert all(x.was or x.reason for x in closes.listings().values())
+    p = tmp_path / "x.yaml"
+    for bad in (
+        "ON: {since: 2026-01-01, was: A}",
+        "A: {was: B}",
+        "A: {since: 2026-01-01}",
+        "A: {sins: 2026-01-01, was: B}",
+    ):
+        p.write_text(bad)
+        with pytest.raises(ValueError):
+            closes.listings(p)
+    p.write_text("CTVA: {spin_offs: [{day: 2026-10-01, factor: 6.4}], reason: r}")
+    assert closes.listings(p)["CTVA"].spin_offs == (("2026-10-01", 6.4),)

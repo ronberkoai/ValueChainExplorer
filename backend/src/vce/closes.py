@@ -7,7 +7,8 @@ month-end closes that market caps and multiples are worked out from.)
 
 Closes are stored as traded (`close_day`). When read they are adjusted for stock splits and for the spin-offs Massive
 lists with a price factor. Dividends are not added, so returns are price returns, like the S&P 500 index they are
-shown against. A segment's line is the median return of its companies since the start of the window, under the same rules
+shown against. `data/listings.yaml` says where a company's closes are under an earlier ticker, and where a ticker
+stood for another share. A segment's line is the median return of its companies since the start of the window, under the same rules
 as its other medians.
 """
 
@@ -24,9 +25,11 @@ from itertools import pairwise
 from typing import Any
 
 from . import market, metrics, queries
+from .market import Listing, listings
 
 PAUSE = 12.1  # seconds between requests: the free plan allows 5 a minute
 WINDOWS = (3, 6, 12, 24)  # months
+NEW_HANDS = 60  # days without a close after which a ticker stands for another share
 GAP_DAYS = 10  # a return needs a close this near the start of its window, and this recent
 DAILY_UP_TO = 6  # months: longer windows are drawn weekly
 MARKET_INDEX = "SP500"  # macro series the returns are shown against
@@ -35,14 +38,24 @@ MARKET_INDEX = "SP500"  # macro series the returns are shown against
 # --------------------------------------------------------------------------- load
 
 
-def store_day(con: sqlite3.Connection, day: date, closes: dict[str, float]) -> int:
+def store_day(
+    con: sqlite3.Connection, day: date, closes: dict[str, float], changed: dict[str, Listing] | None = None
+) -> int:
     """Store one day for the companies the database knows (BRK.B is BRK-B here), and that the day was fetched."""
     known = {r[0] for r in con.execute("SELECT ticker FROM company")}
+    changed = listings() if changed is None else changed
     rows = {}
     for t, c in closes.items():
         tk = t if t in known else t.replace(".", "-")
-        if tk in known and c > 0:
+        if tk in known and c > 0 and not (tk in changed and changed[tk].before(day)):
             rows[tk] = c
+    for tk, x in changed.items():
+        if tk in known and x.was and x.before(day) and closes.get(x.was, 0) > 0:
+            rows[tk] = closes[x.was]
+    con.executemany(
+        "DELETE FROM close_day WHERE ticker=? AND day=?",
+        [(t, str(day)) for t in changed if changed[t].before(day) and t not in rows],
+    )
     con.executemany("INSERT OR REPLACE INTO close_day VALUES (?,?,?)", [(t, str(day), c) for t, c in rows.items()])
     con.execute("INSERT OR REPLACE INTO close_fetched VALUES (?,?)", (str(day), len(rows)))
     con.commit()
@@ -71,6 +84,7 @@ def load(
 ) -> int:
     """Fetch the missing days. Each is stored as it arrives, so a run that stops can be started again."""
     n = refused = 0
+    changed = listings()
     days = missing_days(con, today, months, full)
     for i, d in enumerate(days):
         if i:
@@ -83,7 +97,7 @@ def load(
                 raise  # not one day too old for the plan, but no access at all
             progress(f"{d}: not in the plan")
             continue
-        got = store_day(con, d, closes)
+        got = store_day(con, d, closes, changed)
         n += got
         progress(f"{d}: {got} closes ({len(days) - i - 1} days to go)")
     return n
@@ -135,10 +149,18 @@ def _load(
         closes.append(c)
     factors = _factors(con)
     for t, (days, closes) in out.items():
+        if cut := _new_hands(days):
+            days, closes = out[t] = (days[cut:], closes[cut:])
         for day, f in factors.get(t, []):
             for i in range(bisect_right(days, day) - (day in days)):
                 closes[i] /= f
     return out
+
+
+def _new_hands(days: list[str]) -> int:
+    """Where the ticker's current share starts: after the last long time without a close."""
+    ds = [date.fromisoformat(d) for d in days]
+    return next((i for i in range(len(ds) - 1, 0, -1) if (ds[i] - ds[i - 1]).days > NEW_HANDS), 0)
 
 
 def newest(con: sqlite3.Connection) -> str | None:

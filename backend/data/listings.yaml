@@ -1,0 +1,53 @@
+# Where a company's daily closes (`vce closes`) are not all under its ticker of today.
+#
+# TICKER: {since, was}: until the day before `since`, its closes are under the ticker `was` (a new name, or a successor
+#   whose shares replaced the old ones one for one). Closes run on without a jump.
+# TICKER: {since, reason}: before `since` the ticker stood for another share, so those closes are left out.
+# TICKER: {spin_offs: [{day, factor}], reason}: a spin-off Massive doesn't list. The factor is the value of what one old share
+#   became (its own new price plus the shares received) over the new price, at the first day's closes.
+# A ticker without closes for 60 days needs no entry: it is taken to be another share after that.
+#
+# After adding one, `vce closes --full` loads the days again.
+
+AD: {since: 2025-08-12, was: USM}
+AGNT: {since: 2026-05-08, was: EXPI}
+BNY: {since: 2026-05-21, was: BK}
+BRSL: {since: 2025-07-02, was: IGT}
+CALY: {since: 2026-01-16, was: MODG}
+CASK: {since: 2026-11-02, was: MGPI}
+CNR: {since: 2025-01-15, was: CEIX}
+DCH: {since: 2026-02-05, was: AXL}
+DMC: {since: 2026-06-29, was: FDP}
+ECHO: {since: 2026-06-24, was: SATS}
+EFOR: {since: 2026-04-24, was: ASGN}
+EMBJ: {since: 2025-11-03, was: ERJ}
+FISV: {since: 2025-11-11, was: FI}
+GOLD: {since: 2025-12-02, was: AMRK}
+HOS: {since: 2026-09-02, was: HLX}
+HTO: {since: 2025-05-06, was: SJW}
+JOYY: {since: 2025-03-31, was: YY}
+MPT: {since: 2026-02-02, was: MPW}
+MRSH: {since: 2026-01-14, was: MMC}
+ONC: {since: 2025-01-02, was: BGNE}
+ONT: {since: 2026-05-04, was: MEG}
+OPTU: {since: 2025-11-19, was: ATUS}
+P: {since: 2026-04-17, was: PSTG}
+PARA: {since: 2026-08-07, was: BNZI}
+RJET: {since: 2025-11-25, was: MESA}
+SGI: {since: 2025-02-18, was: TPX}
+SKYD: {since: 2026-10-06, was: PSKY}
+SRTA: {since: 2025-08-29, was: BLDE}
+TDAY: {since: 2025-11-18, was: GCI}
+VSXY: {since: 2026-06-02, was: VSCO}
+XYZ: {since: 2025-01-21, was: SQ}
+
+WOLF: {since: 2025-09-29, reason: "The old shares were cancelled when it left bankruptcy, and new ones issued"}
+CTVA:
+  spin_offs: [{day: 2026-10-01, factor: 6.430}]
+  reason: "One Vylor share (68.26) for each Corteva share (12.57)"
+CMCSA:
+  spin_offs: [{day: 2026-01-05, factor: 1.0577}]
+  reason: "One Versant share (40.57) for every 25 Comcast shares (28.13)"
+HON:
+  spin_offs: [{day: 2026-06-29, factor: 0.9833}]
+  reason: "One Honeywell Aerospace share (220.19) for every two shares, which then became one (227.80)"

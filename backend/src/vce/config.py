@@ -33,6 +33,10 @@ def corrections_file() -> Path:
     return BACKEND / "data" / "corrections.yaml"
 
 
+def listings_file() -> Path:
+    return BACKEND / "data" / "listings.yaml"
+
+
 def customers_file() -> Path:
     return BACKEND / "data" / "customers.yaml"
 

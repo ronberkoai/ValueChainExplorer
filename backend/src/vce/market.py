@@ -19,11 +19,13 @@ import math
 import sqlite3
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import date, timedelta
 from fractions import Fraction
+from pathlib import Path
 from typing import Any
 
-from . import metrics, queries
+from . import config, metrics, queries
 from . import valuation as val
 
 PRICE = metrics.PRICE
@@ -138,6 +140,36 @@ def _spin_off(x: dict[str, Any]) -> bool:
     return x.get("adjustment_type") == "forward_split" and ratio.denominator > 10
 
 
+@dataclass(frozen=True)
+class Listing:
+    """What data/listings.yaml says about a company's ticker."""
+
+    since: date | None = None  # the first day the ticker stands for this share
+    was: str | None = None  # the ticker its closes are under before that day, None for none
+    spin_offs: tuple[tuple[str, float], ...] = ()  # those Massive doesn't list: day, price before / price after
+    reason: str = ""
+
+    def before(self, day: date) -> bool:
+        return self.since is not None and day < self.since
+
+
+def listings(path: str | Path | None = None) -> dict[str, Listing]:
+    import yaml
+
+    p = Path(path) if path is not None else config.listings_file()
+    out = {}
+    for ticker, x in (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).items() if p.exists() else ():
+        if not isinstance(ticker, str) or not isinstance(x.get("was", ""), str):
+            raise ValueError(f"Quote the tickers of {ticker!r}: YAML reads one as something else")
+        if unknown := set(x) - {*Listing.__dataclass_fields__}:
+            raise ValueError(f"{ticker}: unknown {', '.join(sorted(unknown))}")
+        if not (x.get("since") or x.get("spin_offs")) or not (x.get("was") or x.get("reason")):
+            raise ValueError(f"{ticker}: needs a day (since) or spin-offs, and an earlier ticker (was) or a reason")
+        spun = tuple((str(s["day"]), float(s["factor"])) for s in x.get("spin_offs", ()))
+        out[ticker] = Listing(x.get("since"), x.get("was"), spun, x.get("reason", ""))
+    return out
+
+
 def load_splits(
     con: sqlite3.Connection,
     api_key: str | None,
@@ -145,12 +177,19 @@ def load_splits(
     since: date,
     today: date,
     sleep: Callable[[float], None] = time.sleep,
+    changed: dict[str, Listing] | None = None,
 ) -> int:
     """Store the stock splits executed from `since` to `today` as the company attribute 'splits' ([[day, new shares per
     old]]). A share count in a filing is from before a later split, the close from after it. Spin-offs go to 'spin_offs' as
-    [[day, price before / price after]]: they matter to past prices (closes.py) and not to share counts."""
+    [[day, price before / price after]]: they matter to past prices (closes.py) and not to share counts.
+    An event under a company's earlier ticker is its own; one under its ticker before it took it is not (listings.yaml)."""
     known = {r[0] for r in con.execute("SELECT ticker FROM company")}
+    changed = listings() if changed is None else changed
+    earlier = {x.was: (t, x) for t, x in changed.items() if x.was and t in known}
     found: dict[str, dict[str, dict[str, float]]] = {"splits": {}, "spin_offs": {}}
+    for t, x in changed.items():
+        if t in known and x.spin_offs:
+            found["spin_offs"][t] = dict(x.spin_offs)
     url = f"{API_BASE}/stocks/v1/splits"
     params: dict[str, Any] | None = {
         "execution_date.gte": since.isoformat(),
@@ -162,9 +201,14 @@ def load_splits(
         body = r.json()
         for x in body.get("results") or []:
             tk = x["ticker"] if x["ticker"] in known else x["ticker"].replace(".", "-")
-            if tk in known and x.get("split_from") and x.get("split_to"):
-                key = "spin_offs" if _spin_off(x) else "splits"
-                found[key].setdefault(tk, {})[x["execution_date"]] = x["split_to"] / x["split_from"]
+            if not (x.get("split_from") and x.get("split_to")):
+                continue
+            key, day = "spin_offs" if _spin_off(x) else "splits", date.fromisoformat(x["execution_date"])
+            if tk in known and not (tk in changed and changed[tk].before(day)):
+                found[key].setdefault(tk, {})[str(day)] = x["split_to"] / x["split_from"]
+            now, listing = earlier.get(x["ticker"], (None, None))
+            if now and listing and day <= listing.since:  # a split on the day of the new name can be under the old one
+                found[key].setdefault(now, {})[str(day)] = x["split_to"] / x["split_from"]
         url, params = body.get("next_url"), None
         if url and not url.startswith(API_BASE + "/"):
             break  # the key goes to the API only

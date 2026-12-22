@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date
 
 import pytest
@@ -142,6 +143,24 @@ def test_splits_since_the_share_count(nvda):
     market.compute(nvda, "NVDA")
     assert values(nvda, "NVDA")[("market_cap", "2025-03-03")] == pytest.approx(15.0 * 4 * 105e6)
     assert valuation.load_table(nvda, "NVDA")[1] == pytest.approx(420e6)
+
+
+def test_splits_under_an_earlier_ticker_and_unlisted_spin_offs(nvda):
+    day = date(2025, 2, 1)
+    rules = {"NVDA": market.Listing(day, "OLDN", (("2025-02-20", 1.5),))}
+    results = [
+        split("OLDN", "2025-01-15", 10, 1),
+        split("OLDN", "2025-02-01", 5, 1),  # the day of the new name
+        split("OLDN", "2025-02-15", 3, 1),  # by then another company's
+        split("NVDA", "2025-01-20", 7, 1),  # still another company's
+        split("NVDA", "2025-02-10", 1, 4),
+    ]
+    get = lambda *a, **k: FakeResponse({"results": results})  # noqa: E731
+    market.load_splits(nvda, "k", get, date(2024, 1, 1), date(2025, 3, 3), changed=rules)
+    q = "SELECT key, value FROM attribute WHERE entity_id='NVDA' AND key IN ('splits','spin_offs') ORDER BY key"
+    got = {k: json.loads(v) for k, v in nvda.execute(q)}
+    assert got["spin_offs"] == [["2025-02-20", 1.5]]
+    assert got["splits"] == [["2025-01-15", 0.1], ["2025-02-01", 0.2], ["2025-02-10", 4]]
 
 
 def test_year_end_with_the_latest_count_is_taken_back_before_splits(con):

@@ -38,6 +38,7 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 - `backend/src/vce/market.py` - share prices (`vce prices`) and market cap, net debt, EV and multiples.
 - `backend/src/vce/quarters.py` - fiscal quarters from the filings (as first reported, `prior` = a year earlier in the same
   reports), segment view by calendar quarter; `closes.py` - daily closes, price returns against segment and S&P 500.
+  `backend/data/listings.yaml`: ticker changes, and spin-offs Massive doesn't list.
   `web/src/Trends.tsx` + `trends.ts`: the company's Trends tab and a segment's Quarters / Share prices (`History.tsx`).
 - `backend/src/vce/screen.py` - every company's current figures in one table (`/api/screener`); `queries.current` decides which figures are too old to use anywhere.
   `web/src/screen.ts` has the logic (filters, peer groups, percentiles, presets), `Screener.tsx` and `Compare.tsx` the pages.
