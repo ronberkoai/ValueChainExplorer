@@ -44,7 +44,7 @@ are computed from SEC filings through [finkit](https://github.com/ronberkoai/fin
   arrow keys move along the chain and Esc zooms out.
 
 - **Company pages and valuation**: clicking a company opens its page (`/company/MSFT`) with tabs for Overview, Value
-  chain, Financials (five 10-K years), Valuation and Peers. The Valuation tab runs QuickVal's Damodaran-style FCFF
+  chain, Customers, Financials (five 10-K years), Trends (quarters and share price), Valuation and Peers. The Valuation tab runs QuickVal's Damodaran-style FCFF
   DCF (see below). Valuations can be saved in the browser (Saved valuations).
 
 ## Customer links
@@ -198,6 +198,30 @@ top of `finkit.dcf`), so a company gets the same defaults and value in both apps
   `engine.cases.json`; regenerate it with `uv run python tests/engine_cases.py` after a finkit change). Changing the
   industry needs the server.
 
+## Quarterly trends and share prices
+
+A company's Trends tab (`/company/NVDA?tab=trends`), the Quarters and Share prices views of a segment's History, and the
+"Latest quarter" and "Share price" figures in the screener and comparison.
+
+- **Quarters** (`quarters.py`, `vce ingest` or `vce quarters`): every fiscal quarter in a company's XBRL filings, back to about
+  2009: revenue, costs, profit, cash flow and working capital. A quarter comes from its own report, or from one
+  year-to-date figure less the one before; the fourth is the year less nine months. When SEC's combined data lacks a recent
+  10-Q, it is read from the filing itself.
+- **As first reported**: a quarter keeps the figure it was reported with (`value`), beside the year-earlier figure from the same
+  reports (`prior`), so growth compares like with like after a restatement, a sale or a spin-off. Four quarters can
+  therefore differ from a year that was restated later (about 5% of company-years since 2022 do, by over 2%). A fourth quarter whose year
+  and nine months are on different bases is left out. `filed` is the day the figure became public.
+- **Coverage**: about 1,400 of the 1,486 companies. Most foreign companies file detailed figures once a year and have none.
+- **Segments** line fiscal quarters up by the calendar quarter most of each falls in. Growth of the pool is like for like, and a
+  quarter counts as complete once 80% of the companies have filed it; "speeding up" is the share of companies growing
+  faster than the quarter before.
+- **Share prices** (`closes.py`, `vce closes`): a close for every trading day of the last two years, from Massive's daily summary.
+  The free plan allows 5 requests a minute, so the first run takes about 1 hour 45 minutes; later runs fetch only the new days, and
+  older days stay. Stored as traded; adjusted when read for splits and for spin-offs that Massive lists (`vce prices` loads
+  both). Returns leave out dividends, for companies, segments and the S&P 500 alike.
+- **A segment's return** is the median return of its companies that traded through the window, each counting the same.
+- **API**: `GET /api/companies/{ticker}/quarters` and `/closes`, `GET /api/links/{id}/quarters` and `/closes`.
+
 ## Market values
 
 `vce prices` loads end-of-day closes from Massive (formerly Polygon.io; a free Basic key in `MASSIVE_API_KEY`): the
@@ -294,6 +318,7 @@ SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce place market --per-segm
 SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce customers # customers named in annual reports
 uv run vce damodaran                 # Damodaran's datasets for valuations
 MASSIVE_API_KEY=... uv run vce prices  # closes, market cap, EV and multiples (free key from massive.com)
+MASSIVE_API_KEY=... uv run vce closes  # daily closes, for price history (the first run takes about 1 h 45 min)
 uv run vce macro                     # macro and market series (FRED, Damodaran's monthly ERP); re-run to update
 cd ../web && npm install && npm run build && cd ../backend
 uv run vce check                     # what is missing, out of date or implausible
@@ -305,7 +330,7 @@ PowerShell: `$env:SEC_USER_AGENT="Your Name you@yourdomain.com"; uv run vce inge
 **Static build** (no server, e.g. to share a snapshot): in `web/` run `npm run build:static`, then from `backend/`
 `uv run vce snapshot ../web/dist-static/data`. That writes a small `core.json` (chains, map, search index) and shards
 of company and segment pages that the app fetches as they are opened, so the first screen loads about 1 MB instead
-of the whole snapshot (~18 MB). The folder opens anywhere; exposure settings are fixed at the defaults there. An out
+of the whole snapshot (about 100 MB; quarters and prices are shards of their own). The folder opens anywhere; exposure settings are fixed at the defaults there. An out
 path ending in `.json` writes the old single file, which the app also reads (as `data.json` beside `index.html`).
 
 For front-end work run `uv run vce serve` and, in `web/`, `npm run dev` (Vite on :5173, proxying `/api`).
@@ -329,6 +354,8 @@ Structure and values are separate, so new data points never need a schema change
 | `flow` | What one leaf link sells to another: `kind`, `what`, optional mediators (`via`) and when they are used |
 | `customer_link` | A customer in a company's annual report: share of revenue (and the two years before), share of receivables, and the buyer when it is a company in the app. Rebuilt from the `customers` attribute |
 | `company`, `membership` | Companies and the leaf links they belong to, with their revenue `share` there |
+| `quarter`, `quarter_value`, `quarter_source` | A company's fiscal quarters, their figures as first reported with the year-earlier figure from the same reports, and the filing facts they come from |
+| `close_day`, `close_fetched` | A share's close on a day, as traded, and the days fetched |
 | `fx_rate` | Annual average exchange rates to US dollars |
 | `metric_def` | The metric registry: label, unit, aggregation rule, display range |
 | `observation` | Every value: entity (company or link), metric, period end (fiscal year, or LTM with source `sec-ltm`), value, source, provenance |

@@ -109,6 +109,42 @@ CREATE TABLE IF NOT EXISTS attribute (
   value TEXT NOT NULL,             -- JSON
   PRIMARY KEY (entity_type, entity_id, key)
 );
+CREATE TABLE IF NOT EXISTS quarter (           -- one fiscal quarter of a company (quarters.py)
+  ticker TEXT NOT NULL REFERENCES company(ticker) ON DELETE CASCADE,
+  period_end TEXT NOT NULL,        -- ISO date the fiscal quarter ended
+  period_start TEXT NOT NULL,
+  calendar TEXT NOT NULL,          -- the calendar quarter it is compared in, e.g. 2026Q3
+  filed TEXT NOT NULL,             -- when its revenue was first reported
+  form TEXT NOT NULL,
+  accn TEXT NOT NULL,
+  unit TEXT NOT NULL,              -- reporting currency
+  PRIMARY KEY (ticker, period_end)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS quarter_calendar ON quarter(calendar);
+CREATE TABLE IF NOT EXISTS quarter_source (
+  id INTEGER PRIMARY KEY,
+  text TEXT NOT NULL UNIQUE        -- XBRL concept, and how the quarter was worked out from it
+);
+CREATE TABLE IF NOT EXISTS quarter_value (
+  ticker TEXT NOT NULL,
+  item TEXT NOT NULL,              -- see ITEMS
+  period_end TEXT NOT NULL,
+  value REAL NOT NULL,
+  prior REAL,                      -- the same quarter a year earlier, from the same reports (flows only)
+  source_id INTEGER NOT NULL REFERENCES quarter_source(id),
+  PRIMARY KEY (ticker, item, period_end),
+  FOREIGN KEY (ticker, period_end) REFERENCES quarter(ticker, period_end) ON DELETE CASCADE
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS close_day (         -- daily closes (closes.py)
+  ticker TEXT NOT NULL REFERENCES company(ticker) ON DELETE CASCADE,
+  day TEXT NOT NULL,
+  close REAL NOT NULL,             -- US dollars, as traded (not split-adjusted)
+  PRIMARY KEY (ticker, day)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS close_fetched (
+  day TEXT PRIMARY KEY,
+  companies INTEGER NOT NULL       -- closes stored; 0 on a market holiday
+) WITHOUT ROWID;
 """
 
 

@@ -1,14 +1,28 @@
 // Time chart for the Macro page: up to three lines on one axis, NBER recessions shaded, and a crosshair that reads
 // every line at the date under the pointer (arrow keys move it too).
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 import { polyline, showDate, ticks, type Box } from "./macro";
 
 export type Line = { id: string; label: string; points: [string, number][] };
 export const LINE_COLORS = ["var(--l1)", "var(--l2)", "var(--l3)"];
 
-const W = 560,
-  H = 210,
-  BOX: Box = { l: 52, r: W - 10, t: 10, b: H - 24 };
+const WIDTH = 560,
+  H = 210;
+
+/** The width an element is drawn at, so that a chart can use it and keep its text at reading size. */
+export function useWidth(ref: RefObject<Element | null>, on = true): number {
+  const [w, setW] = useState(WIDTH);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!on || !el) return;
+    const read = () => setW(Math.max(240, Math.round(el.getBoundingClientRect().width)) || WIDTH);
+    read();
+    const o = new ResizeObserver(read);
+    o.observe(el);
+    return () => o.disconnect();
+  }, [ref, on]);
+  return w;
+}
 
 export default function TimeChart(p: {
   lines: Line[];
@@ -19,10 +33,17 @@ export default function TimeChart(p: {
   /** a horizontal reference line with its label */
   mark?: { value: number; label: string };
   monthly?: boolean;
+  /** how a date reads under the pointer, e.g. a quarter */
+  when?: (d: string) => string;
+  /** drawn at the width there is, instead of scaled to it */
+  fluid?: boolean;
 }) {
   const [at, setAt] = useState<number | null>(null);
   const svg = useRef<SVGSVGElement>(null);
+  const plot = useRef<HTMLDivElement>(null);
   const all = p.lines.flatMap((l) => l.points);
+  const W = useWidth(plot, !!p.fluid && all.length > 1);
+  const BOX: Box = { l: 52, r: W - 10, t: 10, b: H - 24 };
   if (all.length < 2) return <p className="note">Not enough history in this window for a chart.</p>;
   const ts = all.map((q) => Date.parse(q[0]));
   const x: [number, number] = [ts.reduce((a, b) => Math.min(a, b)), ts.reduce((a, b) => Math.max(a, b))];
@@ -59,10 +80,10 @@ export default function TimeChart(p: {
   };
   const t = at != null ? stops[Math.min(at, stops.length - 1)] : null;
   const reads = t == null ? [] : p.lines.map((l) => ({ l, q: nearest(l.points, t) }));
-  const date = (d: string) => (p.monthly ? new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) : showDate(d));
+  const date = (d: string) => (p.when ? p.when(d) : p.monthly ? new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) : showDate(d));
   return (
     <figure className="mx-chart">
-      <div className="mx-plot">
+      <div className="mx-plot" ref={plot}>
         <svg ref={svg} viewBox={`0 0 ${W} ${H}`} role="img" tabIndex={0} aria-label={`${p.lines.map((l) => l.label).join(", ")}. Arrow keys read values.`}
           onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => setAt(null)} onBlur={() => setAt(null)} onKeyDown={onKey}>
           {(p.recessions ?? []).map(([a, b]) => {

@@ -24,7 +24,7 @@ from datetime import date
 from typing import Any
 
 from . import customers, flows
-from .metrics import MARKET
+from .metrics import LATEST_ONLY, MARKET
 
 
 class NotFound(LookupError):
@@ -534,7 +534,7 @@ def link_history(
     shares = idx.shares(link_id)
     data = _data(con, ctx)
     core = {t for t, c in segment(data, shares, rules)["companies"].items() if c["core"]}
-    defs = [d for d in data.defs if d["aggregation"] == "median" and d["visible"]]
+    defs = [d for d in data.defs if d["aggregation"] == "median" and d["visible"] and d["key"] not in LATEST_ONLY]
     keys = ["revenue", "enterprise_value"] + [d["key"] for d in defs if d["key"] not in ("revenue", "enterprise_value")]
     fx = Fx(con)
     series: dict[str, dict[int, dict[str, float]]] = {}  # ticker -> year -> metric -> value

@@ -228,6 +228,43 @@ export type CompanyView = {
   customers?: CompanyCustomers | null; // missing in older snapshots
 };
 
+/** One company's fiscal quarters as columns (backend quarters.py). `prior` is the same quarter a year earlier as given in
+ *  the same reports, so that growth compares like with like. */
+export type CompanyQuarters = {
+  ticker: string;
+  unit: string | null;
+  quarters: { calendar: string; period_start: string; period_end: string; filed: string; form: string }[];
+  items: Record<string, { label: string; values: (number | null)[]; prior?: (number | null)[]; source?: string }>;
+  metrics: Record<string, (number | null)[]>;
+};
+/** A segment by calendar quarter, over today's companies that report quarterly. */
+export type LinkQuarters = {
+  link_id: string;
+  quarters: string[];
+  companies: number;
+  yearly_only: number;
+  coverage: number[];
+  complete: boolean[];
+  pool_usd: number[];
+  growth_like_for_like: (number | null)[];
+  speeding_up: (number | null)[];
+  metrics: Record<string, Record<"median" | "p25" | "p75" | "mean" | "rev_wmean", (number | null)[]> & { n: number[] }>;
+};
+/** Daily closes, adjusted for splits and spin-offs (backend closes.py); returns are by window in months. */
+export type CompanyCloses = {
+  ticker: string;
+  days: string[];
+  closes: number[];
+  stopped?: boolean;
+  returns?: Record<string, number>;
+  high?: number;
+  low?: number;
+  volatility?: number | null;
+  adjusted?: [string, number][];
+};
+export type CloseWindow = { n: number; days: string[]; median: (number | null)[]; p25: (number | null)[]; p75: (number | null)[]; market?: (number | null)[] };
+export type LinkCloses = { link_id: string; as_of: string | null; windows: Record<string, CloseWindow> };
+
 export type SearchHit =
   | { type: "company"; ticker: string; name: string; link_id: string; chain_id: string }
   | { type: "segment"; link_id: string; chain_id: string; name: string; match: "name" | "driver" | "subsegment"; detail?: string };
@@ -416,6 +453,10 @@ const live = {
   profit: (id: string) => get<Pools>(`/api/chains/${enc(id)}/profit`),
   link: (id: string, r: Rules) => get<LinkView>(`/api/links/${enc(id)}?${rulesQuery(r)}`),
   linkHistory: (id: string, r: Rules) => get<LinkHistory>(`/api/links/${enc(id)}/history?${rulesQuery(r)}`),
+  linkQuarters: (id: string, r: Rules) => get<LinkQuarters>(`/api/links/${enc(id)}/quarters?${rulesQuery(r)}`),
+  linkCloses: (id: string, r: Rules) => get<LinkCloses>(`/api/links/${enc(id)}/closes?${rulesQuery(r)}`),
+  companyQuarters: (t: string) => get<CompanyQuarters>(`/api/companies/${enc(t)}/quarters`),
+  companyCloses: (t: string) => get<CompanyCloses>(`/api/companies/${enc(t)}/closes`),
   company: (t: string, r: Rules) => get<CompanyView>(`/api/companies/${enc(t)}?${rulesQuery(r)}`),
   search: (q: string) => get<SearchHit[]>(`/api/search?q=${enc(q)}&limit=10`),
   status: () => get<Status>("/api/status"),
@@ -443,6 +484,10 @@ const fromSnapshot: typeof live = {
     }),
   link: (id) => stat.part<LinkView>("links", id).then(found),
   linkHistory: (id) => stat.part<LinkHistory>("histories", id).then(found),
+  linkQuarters: (id) => stat.part<LinkQuarters>("link_quarters", id).then(found),
+  linkCloses: (id) => stat.part<LinkCloses>("link_closes", id).then(found),
+  companyQuarters: (t) => stat.part<CompanyQuarters>("company_quarters", t.toUpperCase()).then(found),
+  companyCloses: (t) => stat.part<CompanyCloses>("company_closes", t.toUpperCase()).then(found),
   company: (t) => stat.part<CompanyView>("companies", t.toUpperCase()).then(found),
   search: (q) => stat.snapshot().then((s) => stat.search(s, q)),
   status: () => stat.snapshot().then((s) => s.status),

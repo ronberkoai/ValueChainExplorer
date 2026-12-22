@@ -147,9 +147,10 @@ def load_splits(
     sleep: Callable[[float], None] = time.sleep,
 ) -> int:
     """Store the stock splits executed from `since` to `today` as the company attribute 'splits' ([[day, new shares per
-    old]]). A share count in a filing is from before a later split, the close from after it."""
+    old]]). A share count in a filing is from before a later split, the close from after it. Spin-offs go to 'spin_offs' as
+    [[day, price before / price after]]: they matter to past prices (closes.py) and not to share counts."""
     known = {r[0] for r in con.execute("SELECT ticker FROM company")}
-    found: dict[str, dict[str, float]] = {}
+    found: dict[str, dict[str, dict[str, float]]] = {"splits": {}, "spin_offs": {}}
     url = f"{API_BASE}/stocks/v1/splits"
     params: dict[str, Any] | None = {
         "execution_date.gte": since.isoformat(),
@@ -161,19 +162,21 @@ def load_splits(
         body = r.json()
         for x in body.get("results") or []:
             tk = x["ticker"] if x["ticker"] in known else x["ticker"].replace(".", "-")
-            if tk in known and x.get("split_from") and x.get("split_to") and not _spin_off(x):
-                found.setdefault(tk, {})[x["execution_date"]] = x["split_to"] / x["split_from"]
+            if tk in known and x.get("split_from") and x.get("split_to"):
+                key = "spin_offs" if _spin_off(x) else "splits"
+                found[key].setdefault(tk, {})[x["execution_date"]] = x["split_to"] / x["split_from"]
         url, params = body.get("next_url"), None
         if url and not url.startswith(API_BASE + "/"):
             break  # the key goes to the API only
-    con.execute("DELETE FROM attribute WHERE entity_type='company' AND key='splits'")
-    con.executemany(
-        "INSERT INTO attribute VALUES ('company', ?, 'splits', ?)",
-        [(t, json.dumps(sorted(d.items()))) for t, d in found.items()],
-    )
+    for key, by_ticker in found.items():
+        con.execute("DELETE FROM attribute WHERE entity_type='company' AND key=?", (key,))
+        con.executemany(
+            "INSERT INTO attribute VALUES ('company', ?, ?, ?)",
+            [(t, key, json.dumps(sorted(d.items()))) for t, d in by_ticker.items()],
+        )
     con.execute("INSERT OR REPLACE INTO attribute VALUES ('dataset', 'all', 'splits', ?)", (json.dumps(str(today)),))
     con.commit()
-    return sum(len(d) for d in found.values())
+    return sum(len(d) for d in found["splits"].values())
 
 
 # --------------------------------------------------------------------------- market values
