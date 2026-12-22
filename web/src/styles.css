@@ -766,3 +766,17 @@ a.chip{color:inherit;text-decoration:none}a.chip:hover{border-color:var(--co2)}
   .cp-table tbody th,.cp-table thead th:first-child{min-width:104px;max-width:104px;font-size:13px}
   .cp-chart{min-width:640px}.cp-chart text{font-size:14px}.cp-chart .cp-end{font-size:15px}
 }
+
+/* Quarterly trends and share prices (Trends.tsx, and the Quarters and Share prices views of a segment's history) */
+.tr-panel+.tr-panel,.tr-vs{margin-bottom:0;margin-top:0}
+.tr-vs{margin-bottom:12px}
+.tr-panel+.tr-panel{margin-top:16px}
+.tr-head{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;align-items:center}
+.tr-head .hist-note{flex:1 1 300px}
+.tr-cap{font-size:13px;font-weight:600}
+.tr-cap .muted{font-weight:400}
+.hist-note{margin:4px 0 8px;font-size:12.5px;color:var(--mute)}
+.seg.sm button{padding:3px 9px;min-height:28px;font-size:13px}
+.tr-panel td.bad{color:var(--neg)}
+.tr-panel td.good{color:var(--pos)}
+.tr-panel .fin{margin-top:10px}

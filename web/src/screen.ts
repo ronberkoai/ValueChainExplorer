@@ -201,11 +201,11 @@ export const filtersParam = (f: Filters): string =>
     .join(",");
 
 /** What the inputs are typed in: percent for ratios, billions of dollars for amounts, else the figure itself. */
-export const inputScale = (d: Pick<MetricDef, "unit">) => (d.unit === "ratio" ? 0.01 : d.unit === "amount" ? 1e9 : 1);
-export const inputUnit = (d: Pick<MetricDef, "unit">) => (d.unit === "ratio" ? "%" : d.unit === "amount" ? "$B" : d.unit === "days" ? "days" : "x");
+export const inputScale = (d: Pick<MetricDef, "unit">) => (d.unit === "ratio" || d.unit === "points" ? 0.01 : d.unit === "amount" ? 1e9 : 1);
+export const inputUnit = (d: Pick<MetricDef, "unit">) => (d.unit === "ratio" ? "%" : d.unit === "points" ? "pts" : d.unit === "amount" ? "$B" : d.unit === "days" ? "days" : "x");
 /** A typed bound in the metric's own unit; undefined when it is not a number (yet), null when empty. */
 export function readBound(text: string, d: Pick<MetricDef, "unit">): number | null | undefined {
-  const s = text.trim().replace(/−/g, "-").replace(/[%x$,\s]/gi, "");
+  const s = text.trim().replace(/−/g, "-").replace(/pts|[%x$,\s]/gi, "");
   if (!s) return null;
   if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return undefined;
   return Number((Number(s) * inputScale(d)).toPrecision(12));
@@ -296,6 +296,13 @@ export const PRESETS: Preset[] = [
     f: { capex_pct_revenue: min(0.15), capex_to_depreciation: min(2) },
     sort: { key: "capex_pct_revenue", desc: true },
   },
+  {
+    id: "speeding",
+    label: "Speeding up",
+    about: "Latest quarter's revenue up at least 10% on a year earlier, faster than the quarter before, with a wider operating margin",
+    f: { quarter_growth: min(0.1), quarter_acceleration: min(0.01), quarter_margin_change: min(0) },
+    sort: { key: "quarter_acceleration", desc: true },
+  },
 ];
 
 // ---- table and comparison
@@ -304,6 +311,8 @@ export const COLUMNS = ["revenue", "market_cap", "revenue_growth", "gross_margin
 export const GROUPS: { label: string; keys: string[] }[] = [
   { label: "Size", keys: ["revenue", "market_cap", "enterprise_value"] },
   { label: "Growth and margins", keys: ["revenue_growth", "gross_margin", "operating_margin", "fcf_margin"] },
+  { label: "Latest quarter", keys: ["quarter_growth", "quarter_acceleration", "quarter_margin_change"] },
+  { label: "Share price", keys: ["return_3m", "return_12m"] },
   { label: "Returns and capital", keys: ["roic", "net_debt_ebitda", "capex_pct_revenue", "capex_to_depreciation", "owc_pct_revenue", "inventory_days"] },
   { label: "Multiples", keys: ["ev_revenue", "ev_ebitda", "ev_ebit", "pe", "pb"] },
   { label: "Spending", keys: ["rd_pct_revenue", "sbc_pct_revenue"] },

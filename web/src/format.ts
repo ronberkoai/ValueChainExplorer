@@ -22,10 +22,11 @@ export function compact(v: number | null | undefined, unit?: string | null): str
 
 export const usd = (v: number | null | undefined) => compact(v, "USD");
 
-/** A metric value in its unit: 42% for ratios, 73d for days, 1.5x for multiples. */
+/** A metric value in its unit: 42% for ratios, +1.5 pts for changes in a ratio, 73d for days, 1.5x for multiples. */
 export function fmt(def: MetricDef, v: number | null | undefined, unit?: string | null): string {
   if (v == null || Number.isNaN(v)) return "–";
   if (def.unit === "ratio") return pct(v);
+  if (def.unit === "points") return `${v < 0 ? MINUS : "+"}${Math.abs(v * 100).toFixed(1)} pts`;
   if (def.unit === "days") return `${Math.round(v)}d`;
   if (def.unit === "multiple") return `${v < 0 ? MINUS : ""}${Math.abs(v).toFixed(1)}x`;
   return compact(v, unit);
@@ -35,7 +36,7 @@ export function fmt(def: MetricDef, v: number | null | undefined, unit?: string 
 export function delta(def: MetricDef, a: number, b: number): string {
   const d = a - b;
   const sign = d >= 0 ? "+" : MINUS;
-  if (def.unit === "ratio") return `${sign}${Math.abs(Math.round(d * 100))} pts`;
+  if (def.unit === "ratio" || def.unit === "points") return `${sign}${Math.abs(Math.round(d * 100))} pts`;
   if (def.unit === "days") return `${sign}${Math.abs(Math.round(d))}d`;
   return `${sign}${Math.abs(d).toFixed(1)}x`;
 }
@@ -66,15 +67,18 @@ export function fiscalYear(period: string | null | undefined): string {
 }
 
 export const LTM_SOURCE = "sec-ltm";
+export const QUARTER_SOURCE = "sec-quarter"; // the latest fiscal quarter (backend quarters.py)
 
 /** "FY2025", or "LTM Q3'26" for the last twelve months to a 10-Q period end: the calendar quarter most of its last
  *  three months fall in (a 52/53-week period can end a few weeks into the next quarter). */
 export function periodLabel(period: string | null | undefined, ltm?: boolean | string | null): string {
   if (!period) return "";
   const isLtm = ltm === true || ltm === LTM_SOURCE;
-  if (!isLtm) return fiscalYear(period);
+  const isQuarter = ltm === QUARTER_SOURCE;
+  if (ltm === "massive") return `to ${period}`; // from share prices
+  if (!isLtm && !isQuarter) return fiscalYear(period);
   const d = new Date(Date.parse(period.slice(0, 10) + "T00:00:00Z") - 45 * 864e5);
-  return `LTM Q${Math.floor(d.getUTCMonth() / 3) + 1}'${String(d.getUTCFullYear() % 100).padStart(2, "0")}`;
+  return `${isLtm ? "LTM " : ""}Q${Math.floor(d.getUTCMonth() / 3) + 1}'${String(d.getUTCFullYear() % 100).padStart(2, "0")}`;
 }
 
 /** How a segment's figure is summarised across its companies. */

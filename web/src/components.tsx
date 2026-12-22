@@ -333,7 +333,7 @@ export function MetricCell({ def, v }: { def: MetricDef; v?: Value }) {
   const val = v?.value;
   const out = isOutlier(def, val);
   const cls = [val != null && val < 0 && def.higher_is_better !== false ? "neg" : "", out ? "out" : ""].join(" ").trim();
-  const title = v ? `${periodLabel(v.period, v.source)} · ${v.source === "sec" ? "SEC filing" : v.source === "sec-ltm" ? "SEC filings, last twelve months" : v.source}${out ? " · outlier: far outside the usual range" : ""}` : "Not reported";
+  const title = v ? `${periodLabel(v.period, v.source)} · ${v.source === "sec" ? "SEC filing" : v.source === "sec-ltm" ? "SEC filings, last twelve months" : v.source === "sec-quarter" ? "SEC filings, latest quarter" : v.source === "massive" ? "daily closes" : v.source}${out ? " · outlier: far outside the usual range" : ""}` : "Not reported";
   return (
     <td className={cls} title={title}>
       {fmt(def, val)}

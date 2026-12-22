@@ -19,6 +19,8 @@ export default function TimeChart(p: {
   /** a horizontal reference line with its label */
   mark?: { value: number; label: string };
   monthly?: boolean;
+  /** how a date reads under the pointer, e.g. a quarter */
+  when?: (d: string) => string;
 }) {
   const [at, setAt] = useState<number | null>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -59,7 +61,7 @@ export default function TimeChart(p: {
   };
   const t = at != null ? stops[Math.min(at, stops.length - 1)] : null;
   const reads = t == null ? [] : p.lines.map((l) => ({ l, q: nearest(l.points, t) }));
-  const date = (d: string) => (p.monthly ? new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) : showDate(d));
+  const date = (d: string) => (p.when ? p.when(d) : p.monthly ? new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) : showDate(d));
   return (
     <figure className="mx-chart">
       <div className="mx-plot">
