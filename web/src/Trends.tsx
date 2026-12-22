@@ -324,7 +324,7 @@ function Prices(p: { c: CompanyView; px?: CompanyCloses; error?: string; peers?:
       </div>
       <p className="note">
         Daily closes{px.volatility != null ? `; volatility over the last year is ${pct(px.volatility)} annualised` : ""}. Adjusted for splits
-        {px.adjusted?.length ? ` (${px.adjusted.map(([d, f]) => `${Number(f.toFixed(3))} for 1 on ${showDate(d)}`).join(", ")})` : ""} and listed spin-offs. Dividends are not
+        {px.adjusted?.length ? ` (${px.adjusted.map(([d, f]) => `${Number(f.toFixed(3))} for 1 on ${showDate(d)}`).join(", ")})` : ""} and spin-offs{px.spin_offs?.length ? ` (${px.spin_offs.map(showDate).join(", ")})` : ""}. Dividends are not
         included, for the company, the segment or the index.
       </p>
     </section>
@@ -455,7 +455,7 @@ export function SegmentPrices({ linkId }: { linkId: string }) {
         <TimeChart fluid show={(v) => signed(v)}
           lines={[{ id: "seg", label: "Segment median", points: windowPoints(w, "median") }, ...(w.market ? [{ id: "mkt", label: "S&P 500", points: windowPoints(w, "market") }] : [])]} />
       )}
-      <p className="note">To {showDate(h.data.as_of)}, adjusted for splits and listed spin-offs, without dividends. Each company counts the same.</p>
+      <p className="note">To {showDate(h.data.as_of)}, adjusted for splits and spin-offs, without dividends. Each company counts the same.</p>
     </>
   );
 }

@@ -265,8 +265,9 @@ A company's Trends tab (`/company/NVDA?tab=trends`), the Quarters and Share pric
   faster than the quarter before.
 - **Share prices** (`closes.py`, `vce closes`): a close for every trading day of the last two years, from Massive's daily summary.
   The free plan allows 5 requests a minute, so the first run takes about 1 hour 45 minutes; later runs fetch only the new days, and
-  older days stay. Stored as traded; adjusted when read for splits and for spin-offs that Massive lists (`vce prices` loads
-  both). Returns leave out dividends, for companies, segments and the S&P 500 alike.
+  older days stay. Stored as traded; adjusted when read for splits and spin-offs (`vce prices` loads both). Returns leave out dividends, for companies, segments and the S&P 500 alike.
+- **`backend/data/listings.yaml`** follows a company through a new ticker (Marsh was MMC), leaves out closes from before a
+  bankruptcy or from a ticker's earlier owner, and adds spin-offs that Massive doesn't list (Corteva's). After a new entry, `vce closes --full`.
 - **A segment's return** is the median return of its companies that traded through the window, each counting the same.
 - **API**: `GET /api/companies/{ticker}/quarters` and `/closes`, `GET /api/links/{id}/quarters` and `/closes`.
 
