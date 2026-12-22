@@ -9,16 +9,21 @@ import { graph, networkLayout, reach, routes } from "./flows";
 import { Moves } from "./FlowStrip";
 import { aggValue, fmt, heat, heatInk, usd } from "./format";
 import { curve, Hex } from "./Hex";
+import { judge, profitUrl, putRule, ruleOf, type Rule } from "./profit";
 import { chainUrl, usePageLabel, useShell } from "./shell";
 import { useData } from "./useData";
 
 const PAD = 40; // room above and below for flows that run back
 
-export const networkUrl = (chainId: string, q: { link?: string | null; to?: string | null; level?: number }) => {
+export const networkUrl = (chainId: string, q: { link?: string | null; to?: string | null; level?: number; bottlenecks?: Rule | null }) => {
   const s = new URLSearchParams();
   if (q.link) s.set("link", q.link);
   if (q.link && q.to) s.set("to", q.to);
   if (q.level && !q.link) s.set("level", String(q.level));
+  if (q.bottlenecks) {
+    s.set("bn", "1");
+    putRule(s, q.bottlenecks);
+  }
   return `/chain/${chainId}/network${s.size ? "?" + s : ""}`;
 };
 
@@ -42,7 +47,15 @@ export default function Network() {
   const g = useMemo(() => (m ? graph(m, level) : null), [m, level]);
   const S = level === 3 ? 52 : 58;
   const lay = useMemo(() => (g ? networkLayout(g, S, level === 3 ? 7 : 5) : null), [g, S, level]);
-  const go = (q: { link?: string | null; to?: string | null }) => navigate(networkUrl(chainId, { level, ...q }));
+  // bn=1 marks the segments with few suppliers and high margins (profit.ts)
+  const marked = params.get("bn") === "1";
+  const rule = ruleOf(params);
+  const pools = useData(marked ? `profit:${chainId}` : null, () => api.profit(chainId));
+  const bn = useMemo(
+    () => new Set(marked && g && pools.data ? judge(pools.data, [...g.nodes.values()], g, rule).filter((j) => j.verdict === "bottleneck").map((j) => j.id) : []),
+    [marked, g, pools.data, rule.suppliers, rule.gap], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const go = (q: { link?: string | null; to?: string | null; bottlenecks?: Rule | null }) => navigate(networkUrl(chainId, { level, bottlenecks: marked ? rule : null, ...q }));
 
   useEffect(() => {
     if (!ix) return;
@@ -52,12 +65,12 @@ export default function Network() {
         let l = link ? ix.byId.get(link) : undefined;
         while (l && l.level > t && l.parent_id) l = ix.byId.get(l.parent_id);
         while (l && l.level < t) l = ix.kids(l.id)[0];
-        navigate(networkUrl(chainId, { link: l?.id, level: t }));
+        navigate(networkUrl(chainId, { link: l?.id, level: t, bottlenecks: marked ? rule : null }));
       },
     });
     return () => setLevelControl(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [level, link, ix, chainId]);
+  }, [level, link, ix, chainId, marked, rule.suppliers, rule.gap]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
@@ -66,7 +79,7 @@ export default function Network() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [link, to, chainId, level]);
+  }, [link, to, chainId, level, marked, rule.suppliers, rule.gap]);
   // bring the selected segment into view when it comes from the URL or the side panel
   useEffect(() => {
     const p = link && lay?.at.get(link);
@@ -130,6 +143,9 @@ export default function Network() {
         <p>
           {g.nodes.size} segments, sellers on the left and buyers on the right
         </p>
+        <label className="tog" title="Segments with few suppliers and high margins">
+          <input type="checkbox" checked={marked} onChange={(e) => go({ link, to, bottlenecks: e.target.checked ? rule : null })} /> Mark bottlenecks
+        </label>
       </div>
       <div className="netcols">
         <div>
@@ -155,8 +171,8 @@ export default function Network() {
               </svg>
               {[...lay.at].map(([id, at]) => (
                 <Hex key={id} at={{ x: at.x + 12, y: at.y + PAD }} s={S} fill={heat(value(id))} ink={heatInk(value(id))} pressed={id === link}
-                  cls={`net${level === 3 ? " sm" : ""}${optional.has(id) ? " med" : ""}${id === link || id === to ? " sel" : ""}${tone(id)}`}
-                  label={`${name(id)}${value(id) != null ? `, operating margin ${fmt(margin!, value(id))}` : ""}`}
+                  cls={`net${level === 3 ? " sm" : ""}${optional.has(id) ? " med" : ""}${id === link || id === to ? " sel" : ""}${bn.has(id) ? " bn" : ""}${tone(id)}`}
+                  label={`${name(id)}${value(id) != null ? `, operating margin ${fmt(margin!, value(id))}` : ""}${bn.has(id) ? ", bottleneck" : ""}`}
                   name={name(id)} dot={ix.color(id)} onHover={(on) => setHover(on ? id : null)} onClick={() => go({ link: id === link ? null : id })}>
                   {value(id) != null ? fmt(margin!, value(id)) : ""}
                 </Hex>
@@ -170,6 +186,12 @@ export default function Network() {
               loss <i className="sw na" />
               no figure
             </span>
+            {marked && (
+              <span>
+                <i className="sw bn" title="Judged on the segment's total profit over its revenue, which can differ from the median shown" />
+                <Link to={profitUrl(chainId, { view: "bottlenecks", level, rule })}>{pools.error ? "bottlenecks unavailable" : `bottleneck (${bn.size})`}</Link>, by the segment's total margin
+              </span>
+            )}
             <span className="lk">Supplies</span>
             <span className="lk op">Optional route</span>
             <span className="lk en">Supports</span>

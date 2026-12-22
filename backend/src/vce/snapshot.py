@@ -13,7 +13,7 @@ import math
 import sqlite3
 from typing import Any
 
-from . import health, macro, metrics, queries, screen, valuation
+from . import health, macro, metrics, profit, queries, screen, valuation
 
 MACRO_WINDOWS = (6, 12, 24, 60, 120, 300)
 
@@ -95,6 +95,7 @@ def build(
             "health": {"report": health.latest(con)},
             "screener": {"table": screen.table(con, ctx)},
             "models": models,
+            "profits": {cid: profit.pools(con, cid, ctx) for cid in models},
             "links": links,
             "histories": histories,
             "companies": companies,
@@ -113,6 +114,7 @@ def build(
 SPLIT: dict[str, tuple[tuple[str, ...], int]] = {
     "c": (("companies", "valuation_bases"), 64),
     "l": (("links", "histories"), 64),
+    "p": (("profits",), 16),
     "m": (("macro",), 16),
     "s": (("macro_sectors",), 1),
     "h": (("health",), 1),

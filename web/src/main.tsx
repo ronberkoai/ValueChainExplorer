@@ -8,6 +8,7 @@ import Explorer from "./Explorer";
 import Macro from "./Macro";
 import MarketMap from "./MarketMap";
 import Network from "./Network";
+import Profit from "./Profit";
 import Saved from "./Saved";
 import Screener from "./Screener";
 import ShellLayout from "./shell";
@@ -27,6 +28,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/map/:chainId" element={<MarketMap />} />
           <Route path="/chain/:chainId" element={<Explorer />} />
           <Route path="/chain/:chainId/network" element={<Network />} />
+          <Route path="/chain/:chainId/profit" element={<Profit />} />
           <Route path="/chain/:chainId/tree" element={<Tree />} />
           <Route path="/company/:ticker" element={<Company />} />
           <Route path="/screener" element={<Screener />} />
