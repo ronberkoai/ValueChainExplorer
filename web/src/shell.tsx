@@ -5,6 +5,7 @@
 //   /chain/:chainId/network?link=&to= who supplies whom, and the routes between two segments
 //   /chain/:chainId/tree      full tree
 //   /company/:ticker?tab=     company page; tab=valuation&price=&o=&ind=&leases=&mc= for a valuation
+//   /macro?r=&focus=          macro & markets (window in months, highlighted series)
 //   /saved                    valuations saved in this browser
 //   /health?show=&new=&q=     data check: missing, out-of-date or implausible figures
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
@@ -190,6 +191,13 @@ export default function ShellLayout() {
             <path d="M7.5 12h2M14.5 12h2" />
           </svg>
           Chain
+        </NavLink>
+        <NavLink to="/macro">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M3 20h18" />
+            <path d="M4 16l5-6 4 3 7-8" />
+          </svg>
+          Macro
         </NavLink>
         <button onClick={() => document.getElementById("search")?.focus()}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

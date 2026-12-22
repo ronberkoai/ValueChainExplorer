@@ -1,0 +1,181 @@
+# Macro and market series for the Macro page, its correlations and the valuation's live inputs. `vce macro` fetches them.
+#
+# Series fields:
+#   id         our key (FRED series ids are kept as they are)
+#   source     fred (fred.stlouisfed.org CSV download, no key), damodaran (his monthly implied ERP workbook) or
+#              derived (worked out from series listed above it, never fetched)
+#   label      display name;  unit: pct (percent), pt (percentage points), index, usd, usd_t ($ trillion), k (thousands), fx
+#   panel      a panel of the page (macro.PANELS); curve, buckets, market and hidden are stored but have no tile
+#   freq       daily | weekly | monthly | quarterly
+#   kind       price: a level that compounds (changes in %, correlations on log changes); rate: moves in a range (changes
+#              in its own unit, percentile of its history). Default: rate for pct and pt, else price
+#   transform  yoy: year-on-year % change;  diff: change on the month before;  sum12: trailing 12-month sum
+#   scale      multiplies the published value;  base: read another entry's stored series
+#   op, of     derived only. ratio: 100 x first / second;  sum: weighted by `weights`
+#   dated      start: a value dated the 1st describes the end of the month before
+#   attribution  third-party owner FRED requires us to name
+# Sectors list the 2-3 series that matter most to each market sector, shown as a strip on its page.
+series:
+  # Equity indices. FRED licenses the S&P and Dow for the last ten years only; the Nasdaq series go back further
+  - {id: SP500, source: fred, label: S&P 500, unit: index, panel: equity, freq: daily, attribution: S&P Dow Jones Indices LLC}
+  - {id: NASDAQCOM, source: fred, label: Nasdaq Composite, unit: index, panel: equity, freq: daily, attribution: "Nasdaq, Inc."}
+  - {id: NASDAQ100, source: fred, label: Nasdaq-100, unit: index, panel: equity, freq: daily, attribution: "Nasdaq, Inc."}
+  - {id: DJIA, source: fred, label: Dow Jones Industrials, unit: index, panel: equity, freq: daily, attribution: S&P Dow Jones Indices LLC}
+  - {id: NASDAQNQUSS, source: fred, label: US small caps, unit: index, panel: equity, freq: daily, attribution: "Nasdaq, Inc."}
+  - {id: NASDAQSOX, source: fred, label: Semiconductors (PHLX), unit: index, panel: equity, freq: daily, attribution: "Nasdaq, Inc."}
+  - {id: NASDAQNQDMXUS, source: fred, label: Developed ex US, unit: index, panel: equity, freq: daily, attribution: "Nasdaq, Inc."}
+  - {id: NASDAQNQEM, source: fred, label: Emerging markets, unit: index, panel: equity, freq: daily, attribution: "Nasdaq, Inc."}
+  - {id: NIKKEI225, source: fred, label: Nikkei 225, unit: index, panel: equity, freq: daily, attribution: Nikkei Industry Research Institute}
+  - {id: VIXCLS, source: fred, label: VIX, unit: index, panel: equity, freq: daily, kind: rate, attribution: Chicago Board Options Exchange}
+  - {id: ERP, source: damodaran, label: Implied ERP (Damodaran), unit: pct, panel: equity, freq: monthly, dated: start, attribution: "Aswath Damodaran, NYU Stern"}
+  # US sectors: Nasdaq US Benchmark indices, matched to the market map's sectors for the sensitivity table
+  - {id: NASDAQNQUSL, source: fred, label: US large caps, unit: index, panel: market, freq: daily, attribution: "Nasdaq, Inc."}
+  - {id: NASDAQNQUSB10, source: fred, label: Technology, unit: index, panel: sectors, freq: daily, sector: mk-technology, attribution: "Nasdaq, Inc."}
+  - {id: NASDAQNQUSB15, source: fred, label: Telecommunications, unit: index, panel: sectors, freq: daily, sector: mk-media-and-telecom, attribution: "Nasdaq, Inc."}
+  - {id: NASDAQNQUSB20, source: fred, label: Health care, unit: index, panel: sectors, freq: daily, sector: mk-health-care, attribution: "Nasdaq, Inc."}
+  - {id: NASDAQNQUSB30, source: fred, label: Financials, unit: index, panel: sectors, freq: daily, sector: mk-financials, attribution: "Nasdaq, Inc."}
+  - {id: NASDAQNQUSB35, source: fred, label: Real estate, unit: index, panel: sectors, freq: daily, sector: mk-real-estate, attribution: "Nasdaq, Inc."}
+  - {id: NASDAQNQUSB40, source: fred, label: Consumer discretionary, unit: index, panel: sectors, freq: daily, sector: mk-consumer-discretionary, attribution: "Nasdaq, Inc."}
+  - {id: NASDAQNQUSB45, source: fred, label: Consumer staples, unit: index, panel: sectors, freq: daily, sector: mk-consumer-staples, attribution: "Nasdaq, Inc."}
+  - {id: NASDAQNQUSB50, source: fred, label: Industrials, unit: index, panel: sectors, freq: daily, sector: mk-industrials, attribution: "Nasdaq, Inc."}
+  - {id: NASDAQNQUSB55, source: fred, label: Basic materials, unit: index, panel: sectors, freq: daily, sector: mk-materials, attribution: "Nasdaq, Inc."}
+  - {id: NASDAQNQUSB60, source: fred, label: Energy, unit: index, panel: sectors, freq: daily, sector: mk-energy, attribution: "Nasdaq, Inc."}
+  - {id: NASDAQNQUSB65, source: fred, label: Utilities, unit: index, panel: sectors, freq: daily, sector: mk-utilities, attribution: "Nasdaq, Inc."}
+  # Rates: the Treasury curve (FRED republishes the Fed's H.15 constant-maturity yields)
+  - {id: DGS1MO, source: fred, label: 1M Treasury, unit: pct, panel: curve, freq: daily, tenor: 0.0833}
+  - {id: DGS3MO, source: fred, label: 3M Treasury, unit: pct, panel: curve, freq: daily, tenor: 0.25}
+  - {id: DGS6MO, source: fred, label: 6M Treasury, unit: pct, panel: curve, freq: daily, tenor: 0.5}
+  - {id: DGS1, source: fred, label: 1Y Treasury, unit: pct, panel: curve, freq: daily, tenor: 1}
+  - {id: DGS2, source: fred, label: 2Y Treasury, unit: pct, panel: rates, freq: daily, tenor: 2}
+  - {id: DGS3, source: fred, label: 3Y Treasury, unit: pct, panel: curve, freq: daily, tenor: 3}
+  - {id: DGS5, source: fred, label: 5Y Treasury, unit: pct, panel: rates, freq: daily, tenor: 5}
+  - {id: DGS7, source: fred, label: 7Y Treasury, unit: pct, panel: curve, freq: daily, tenor: 7}
+  - {id: DGS10, source: fred, label: 10Y Treasury, unit: pct, panel: rates, freq: daily, tenor: 10}
+  - {id: DGS20, source: fred, label: 20Y Treasury, unit: pct, panel: curve, freq: daily, tenor: 20}
+  - {id: DGS30, source: fred, label: 30Y Treasury, unit: pct, panel: rates, freq: daily, tenor: 30}
+  - {id: T10Y2Y, source: fred, label: 10Y minus 2Y, unit: pt, panel: rates, freq: daily}
+  - {id: T10Y3M, source: fred, label: 10Y minus 3M, unit: pt, panel: rates, freq: daily}
+  - {id: DFII10, source: fred, label: 10Y real yield (TIPS), unit: pct, panel: rates, freq: daily}
+  - {id: THREEFYTP10, source: fred, label: 10Y term premium, unit: pct, panel: rates, freq: daily}
+  - {id: IRLTLT01DEM156N, source: fred, label: Germany 10Y, unit: pct, panel: rates, freq: monthly, attribution: OECD}
+  - {id: IRLTLT01JPM156N, source: fred, label: Japan 10Y, unit: pct, panel: rates, freq: monthly, attribution: OECD}
+  # Inflation and expectations
+  - {id: CPIAUCSL, source: fred, label: CPI, unit: pct, panel: inflation, freq: monthly, transform: yoy}
+  - {id: CPILFESL, source: fred, label: Core CPI, unit: pct, panel: inflation, freq: monthly, transform: yoy}
+  - {id: PCEPI, source: fred, label: PCE, unit: pct, panel: inflation, freq: monthly, transform: yoy}
+  - {id: PCEPILFE, source: fred, label: Core PCE, unit: pct, panel: inflation, freq: monthly, transform: yoy}
+  - {id: PPIACO, source: fred, label: Producer prices, unit: pct, panel: inflation, freq: monthly, transform: yoy}
+  - {id: CES0500000003, source: fred, label: Hourly earnings, unit: pct, panel: inflation, freq: monthly, transform: yoy}
+  - {id: T5YIE, source: fred, label: 5Y breakeven inflation, unit: pct, panel: inflation, freq: daily}
+  - {id: T10YIE, source: fred, label: 10Y breakeven inflation, unit: pct, panel: inflation, freq: daily}
+  - {id: T5YIFR, source: fred, label: 5Y5Y forward inflation, unit: pct, panel: inflation, freq: daily}
+  - {id: EXPINF1YR, source: fred, label: 1Y expected inflation (Cleveland Fed), unit: pct, panel: inflation, freq: monthly}
+  - {id: MICH, source: fred, label: 1Y expected inflation (households), unit: pct, panel: inflation, freq: monthly, attribution: University of Michigan}
+  # Growth and jobs
+  - {id: A191RL1Q225SBEA, source: fred, label: Real GDP growth (annualised), unit: pct, panel: growth, freq: quarterly}
+  - {id: CFNAI, source: fred, label: Chicago Fed activity index, unit: index, panel: growth, freq: monthly, kind: rate}
+  - {id: INDPRO, source: fred, label: Industrial production, unit: pct, panel: growth, freq: monthly, transform: yoy}
+  - {id: TCU, source: fred, label: Capacity utilisation, unit: pct, panel: growth, freq: monthly}
+  - {id: PAYEMS, source: fred, label: "Payrolls, monthly change", unit: k, panel: growth, freq: monthly, transform: diff, kind: rate}
+  - {id: UNRATE, source: fred, label: Unemployment, unit: pct, panel: growth, freq: monthly}
+  - {id: ICSA, source: fred, label: Initial jobless claims, unit: k, panel: growth, freq: weekly, scale: 0.001}
+  - {id: JTSJOL, source: fred, label: Job openings, unit: k, panel: growth, freq: monthly}
+  - {id: SAHMREALTIME, source: fred, label: Sahm recession indicator, unit: pt, panel: growth, freq: monthly}
+  # Consumers and housing
+  - {id: RSAFS, source: fred, label: Retail sales, unit: pct, panel: consumer, freq: monthly, transform: yoy}
+  - {id: UMCSENT, source: fred, label: Consumer sentiment, unit: index, panel: consumer, freq: monthly, kind: rate, attribution: University of Michigan}
+  - {id: PSAVERT, source: fred, label: Saving rate, unit: pct, panel: consumer, freq: monthly}
+  - {id: MORTGAGE30US, source: fred, label: 30Y mortgage rate, unit: pct, panel: consumer, freq: weekly, attribution: Freddie Mac}
+  - {id: HOUST, source: fred, label: Housing starts (annual rate), unit: k, panel: consumer, freq: monthly}
+  - {id: CSUSHPISA, source: fred, label: House prices (Case-Shiller), unit: pct, panel: consumer, freq: monthly, transform: yoy, attribution: S&P Dow Jones Indices LLC}
+  # Money and the Fed
+  - {id: M2SL, source: fred, label: M2 growth, unit: pct, panel: money, freq: monthly, transform: yoy}
+  - {id: M2LEVEL, source: fred, label: M2 money supply, unit: usd_t, panel: money, freq: monthly, base: M2SL, scale: 0.001}
+  - {id: WALCL, source: fred, label: Fed balance sheet, unit: usd_t, panel: money, freq: weekly, scale: 0.000001}
+  - {id: WTREGEN, source: fred, label: Treasury cash at the Fed, unit: usd_t, panel: money, freq: weekly, scale: 0.000001}
+  - {id: RRPONTSYD, source: fred, label: Reverse repo at the Fed, unit: usd_t, panel: money, freq: daily, scale: 0.001, kind: rate}
+  - {id: NETLIQ, source: derived, label: Net liquidity, unit: usd_t, panel: money, freq: weekly, op: sum, of: [WALCL, WTREGEN, RRPONTSYD], weights: [1, -1, -1]}
+  - {id: DFF, source: fred, label: Fed funds, unit: pct, panel: money, freq: daily}
+  - {id: SOFR, source: fred, label: SOFR, unit: pct, panel: money, freq: daily}
+  - {id: REALFF, source: derived, label: Real Fed funds (less core PCE), unit: pct, panel: money, freq: monthly, op: sum, of: [PCEPILFE, DFF], weights: [-1, 1]}
+  - {id: NFCI, source: fred, label: Financial conditions (NFCI), unit: index, panel: money, freq: weekly, kind: rate}
+  # Government debt
+  - {id: GDP, source: fred, label: Nominal GDP, unit: usd_t, panel: hidden, freq: quarterly, scale: 0.001}
+  - {id: W006RC1Q027SBEA, source: fred, label: Federal tax receipts, unit: usd_t, panel: hidden, freq: quarterly, scale: 0.001}
+  - {id: GFDEBTN, source: fred, label: Total national debt, unit: usd_t, panel: debt, freq: quarterly, scale: 0.000001}
+  - {id: GFDEGDQ188S, source: fred, label: "National debt, % of GDP", unit: pct, panel: debt, freq: quarterly}
+  - {id: MTSDS133FMS, source: fred, label: "Federal balance, 12 months", unit: usd_t, panel: debt, freq: monthly, transform: sum12, scale: 0.000001, kind: rate}
+  - {id: DEFICITGDP, source: derived, label: "Federal balance, % of GDP", unit: pct, panel: debt, freq: monthly, op: ratio, of: [MTSDS133FMS, GDP]}
+  - {id: A091RC1Q027SBEA, source: fred, label: Interest on the debt (annual rate), unit: usd_t, panel: debt, freq: quarterly, scale: 0.001}
+  - {id: INTTAX, source: derived, label: "Interest, % of tax receipts", unit: pct, panel: debt, freq: quarterly, op: ratio, of: [A091RC1Q027SBEA, W006RC1Q027SBEA]}
+  - {id: FDHBFIN, source: fred, label: Debt held by foreigners, unit: usd_t, panel: debt, freq: quarterly, scale: 0.001}
+  # Credit. ICE BofA spreads go back about three years on FRED; Moody's Baa spread carries the longer history. The rating
+  # buckets scale Damodaran's default spreads in valuations
+  - {id: BAA10Y, source: fred, label: Baa corporate minus 10Y, unit: pct, panel: credit, freq: daily, attribution: Moody's Investors Service}
+  - {id: BAMLC0A0CM, source: fred, label: Investment grade spread, unit: pct, panel: credit, freq: daily, attribution: ICE Data Indices LLC}
+  - {id: BAMLH0A0HYM2, source: fred, label: High yield spread, unit: pct, panel: credit, freq: daily, attribution: ICE Data Indices LLC}
+  - {id: BAMLC0A1CAAA, source: fred, label: AAA spread, unit: pct, panel: buckets, freq: daily, bucket: AAA, attribution: ICE Data Indices LLC}
+  - {id: BAMLC0A2CAA, source: fred, label: AA spread, unit: pct, panel: buckets, freq: daily, bucket: AA, attribution: ICE Data Indices LLC}
+  - {id: BAMLC0A3CA, source: fred, label: A spread, unit: pct, panel: buckets, freq: daily, bucket: A, attribution: ICE Data Indices LLC}
+  - {id: BAMLC0A4CBBB, source: fred, label: BBB spread, unit: pct, panel: credit, freq: daily, bucket: BBB, attribution: ICE Data Indices LLC}
+  - {id: BAMLH0A1HYBB, source: fred, label: BB spread, unit: pct, panel: buckets, freq: daily, bucket: BB, attribution: ICE Data Indices LLC}
+  - {id: BAMLH0A2HYB, source: fred, label: B spread, unit: pct, panel: buckets, freq: daily, bucket: B, attribution: ICE Data Indices LLC}
+  - {id: BAMLH0A3HYC, source: fred, label: CCC and below spread, unit: pct, panel: credit, freq: daily, bucket: CCC, attribution: ICE Data Indices LLC}
+  - {id: DRTSCILM, source: fred, label: Banks tightening business loans (net), unit: pct, panel: credit, freq: quarterly}
+  - {id: DRCCLACBS, source: fred, label: Credit card delinquencies, unit: pct, panel: credit, freq: quarterly}
+  # Commodities and currencies
+  - {id: DCOILWTICO, source: fred, label: WTI crude, unit: usd, panel: commodities, freq: daily}
+  - {id: DCOILBRENTEU, source: fred, label: Brent crude, unit: usd, panel: commodities, freq: daily}
+  - {id: DHHNGSP, source: fred, label: Henry Hub natural gas, unit: usd, panel: commodities, freq: daily}
+  - {id: PCOPPUSDM, source: fred, label: Copper, unit: usd, panel: commodities, freq: monthly, attribution: International Monetary Fund}
+  - {id: PALLFNFINDEXM, source: fred, label: All commodities, unit: index, panel: commodities, freq: monthly, attribution: International Monetary Fund}
+  - {id: DTWEXBGS, source: fred, label: Dollar index (broad), unit: index, panel: commodities, freq: daily}
+  - {id: DEXUSEU, source: fred, label: Dollars per euro, unit: fx, panel: commodities, freq: daily}
+  - {id: DEXJPUS, source: fred, label: Yen per dollar, unit: fx, panel: commodities, freq: daily}
+  - {id: DEXCHUS, source: fred, label: Yuan per dollar, unit: fx, panel: commodities, freq: daily}
+  - {id: CBBTCUSD, source: fred, label: Bitcoin, unit: usd, panel: commodities, freq: daily, attribution: Coinbase}
+  # Shading on the charts
+  - {id: USREC, source: fred, label: NBER recession, unit: index, panel: hidden, freq: monthly, kind: rate}
+
+sectors:
+  mk-energy:
+    - {series: DCOILWTICO, why: Oil price drives upstream revenue}
+    - {series: DHHNGSP, why: Gas price for producers and utilities}
+    - {series: DTWEXBGS, why: Commodities are priced in dollars}
+  mk-materials:
+    - {series: PCOPPUSDM, why: Metals prices}
+    - {series: INDPRO, why: Industrial demand}
+    - {series: DTWEXBGS, why: Export competitiveness}
+  mk-industrials:
+    - {series: INDPRO, why: Factory output}
+    - {series: A191RL1Q225SBEA, why: Capital spending follows growth}
+    - {series: BAA10Y, why: Funding cost for capex}
+  mk-consumer-discretionary:
+    - {series: RSAFS, why: Consumer spending}
+    - {series: UMCSENT, why: Willingness to spend}
+    - {series: UNRATE, why: Household income}
+  mk-consumer-staples:
+    - {series: CPIAUCSL, why: Pricing power against input costs}
+    - {series: RSAFS, why: Volumes}
+    - {series: DTWEXBGS, why: Overseas earnings in dollars}
+  mk-health-care:
+    - {series: DGS10, why: Long-duration pipelines are rate sensitive}
+    - {series: CPIAUCSL, why: Cost inflation against regulated prices}
+  mk-financials:
+    - {series: T10Y2Y, why: Net interest margin}
+    - {series: BAMLH0A0HYM2, why: Credit losses and deal activity}
+    - {series: DGS10, why: Bond portfolio marks}
+  mk-technology:
+    - {series: DFII10, why: Real rates set long-duration multiples}
+    - {series: NASDAQSOX, why: Semiconductor cycle}
+    - {series: DTWEXBGS, why: Overseas revenue in dollars}
+  mk-media-and-telecom:
+    - {series: DGS10, why: Leveraged, bond-like cash flows}
+    - {series: RSAFS, why: Advertising follows consumer spending}
+  mk-utilities:
+    - {series: DGS10, why: Bond proxy valuation}
+    - {series: DHHNGSP, why: Fuel cost}
+  mk-real-estate:
+    - {series: MORTGAGE30US, why: Housing demand}
+    - {series: DGS10, why: Cap rates follow long yields}
+    - {series: BAA10Y, why: Refinancing cost}

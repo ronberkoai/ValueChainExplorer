@@ -289,7 +289,31 @@
     288.0
    ]
   },
-  "notes": []
+  "notes": [],
+  "live": {
+   "inputs": {
+    "risk_free": {
+     "default": 0.0475,
+     "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%"
+    },
+    "erp": {
+     "default": 0.0405,
+     "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%"
+    }
+   },
+   "used": {
+    "risk_free": {
+     "date": "2025-06-02",
+     "value": 0.0475,
+     "damodaran": 0.04
+    },
+    "erp": {
+     "date": "2025-06-01",
+     "value": 0.0405,
+     "damodaran": 0.05
+    }
+   }
+  }
  },
  "cases": [
   {
@@ -311,6 +335,23 @@
      "as_of": "start of 2026",
      "dataset": "Jan 2026",
      "downloaded": null
+    },
+    "market_inputs": {
+     "mode": "live",
+     "requested": "live",
+     "live_available": true,
+     "used": {
+      "risk_free": {
+       "date": "2025-06-02",
+       "value": 0.0475,
+       "damodaran": 0.04
+      },
+      "erp": {
+       "date": "2025-06-01",
+       "value": 0.0405,
+       "damodaran": 0.05
+      }
+     }
     },
     "price": null,
     "include_operating_leases": false,
@@ -365,8 +406,8 @@
       "group": "Growth",
       "unit": "pct",
       "source": "Risk-free rate (growth can't exceed the economy's)",
-      "default": 0.04,
-      "value": 0.04,
+      "default": 0.0475,
+      "value": 0.0475,
       "linked": true,
       "overridden": false
      },
@@ -441,9 +482,9 @@
       "label": "Risk-free rate",
       "group": "Cost of capital",
       "unit": "pct",
-      "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
-      "default": 0.04,
-      "value": 0.04,
+      "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+      "default": 0.0475,
+      "value": 0.0475,
       "linked": false,
       "overridden": false
      },
@@ -452,9 +493,9 @@
       "label": "Equity risk premium",
       "group": "Cost of capital",
       "unit": "pct",
-      "source": "Damodaran, start of 2026: implied ERP 5.00%",
-      "default": 0.05,
-      "value": 0.05,
+      "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+      "default": 0.0405,
+      "value": 0.0405,
       "linked": false,
       "overridden": false
      },
@@ -486,8 +527,8 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
-      "default": 0.096,
-      "value": 0.096,
+      "default": 0.09227727273,
+      "value": 0.09227727273,
       "linked": true,
       "overridden": false
      },
@@ -497,8 +538,8 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
-      "default": 0.09,
-      "value": 0.09,
+      "default": 0.088,
+      "value": 0.088,
       "linked": true,
       "overridden": false
      },
@@ -508,8 +549,8 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Equal to terminal cost of capital (no excess returns forever)",
-      "default": 0.09,
-      "value": 0.09,
+      "default": 0.088,
+      "value": 0.088,
       "linked": true,
       "overridden": false
      },
@@ -617,20 +658,20 @@
      "debt_to_equity": 0.2222222222,
      "equity_weight": 0.8181818182,
      "levered_beta": 1.4,
-     "cost_of_equity": 0.11,
-     "pre_tax_cost_of_debt": 0.044,
-     "after_tax_cost_of_debt": 0.033,
-     "wacc": 0.096,
+     "cost_of_equity": 0.1042,
+     "pre_tax_cost_of_debt": 0.0515,
+     "after_tax_cost_of_debt": 0.038625,
+     "wacc": 0.09227727273,
      "equity_basis": "book"
     },
     "result": {
      "valid": true,
-     "value_per_share": 74.21187201,
-     "equity_value": 7792.246561,
-     "value_of_operations": 7692.246561,
-     "pv_fcff": 2921.336773,
-     "pv_terminal": 4770.909788,
-     "terminal_value": 11737.07318,
+     "value_per_share": 78.34983646,
+     "equity_value": 8226.732828,
+     "value_of_operations": 8126.732828,
+     "pv_fcff": 2958.514702,
+     "pv_terminal": 5168.218126,
+     "terminal_value": 12346.97237,
      "cash": 300.0,
      "debt": 200.0,
      "minority_interests": 0.0,
@@ -658,11 +699,11 @@
       0.15,
       0.15,
       0.15,
-      0.128,
-      0.106,
-      0.084,
-      0.062,
-      0.04
+      0.1295,
+      0.109,
+      0.0885,
+      0.068,
+      0.0475
      ],
      "revenue": [
       1728.0,
@@ -670,11 +711,11 @@
       2285.28,
       2628.072,
       3022.2828,
-      3409.134998,
-      3770.503308,
-      4087.225586,
-      4340.633572,
-      4514.258915
+      3413.668423,
+      3785.758281,
+      4120.797889,
+      4401.012145,
+      4610.060222
      ],
      "margin": [
       0.26,
@@ -694,11 +735,11 @@
       639.8784,
       762.14088,
       906.68484,
-      1022.7405,
-      1131.150992,
-      1226.167676,
-      1302.190072,
-      1354.277675
+      1024.100527,
+      1135.727484,
+      1236.239367,
+      1320.303643,
+      1383.018067
      ],
      "tax_rate": [
       0.2,
@@ -718,59 +759,59 @@
       511.90272,
       609.712704,
       725.347872,
-      807.9649946,
-      882.2977741,
-      944.1491104,
-      989.6644545,
-      1015.708256
+      809.0394162,
+      885.8674377,
+      951.9043122,
+      1003.430769,
+      1037.26355
      ],
      "reinvestment": [
       172.8,
       198.72,
       228.528,
       262.8072,
-      257.9014656,
-      240.9122066,
-      211.1481853,
-      168.9386576,
-      115.7502286,
-      120.3802377
+      260.9237484,
+      248.0599054,
+      223.3597386,
+      186.8095043,
+      139.3653846,
+      145.9852404
      ],
      "fcff": [
       186.624,
       230.5152,
       283.37472,
       346.905504,
-      467.4464064,
-      567.0527881,
-      671.1495889,
-      775.2104528,
-      873.9142259,
-      895.3280182
+      464.4241236,
+      560.9795108,
+      662.5076991,
+      765.094808,
+      864.0653845,
+      891.2783095
      ],
      "wacc": [
-      0.096,
-      0.096,
-      0.096,
-      0.096,
-      0.096,
-      0.0948,
-      0.0936,
-      0.0924,
-      0.0912,
-      0.09
+      0.09227727273,
+      0.09227727273,
+      0.09227727273,
+      0.09227727273,
+      0.09227727273,
+      0.09142181818,
+      0.09056636364,
+      0.08971090909,
+      0.08885545455,
+      0.088
      ],
      "pv_fcff": [
-      170.2773723,
-      191.9015398,
-      215.2432008,
-      240.4191037,
-      295.5827291,
-      327.5185711,
-      354.4649251,
-      374.7933422,
-      387.2012041,
-      363.9347851
+      170.8577159,
+      193.2118564,
+      217.4515022,
+      243.7135082,
+      298.710359,
+      330.5901288,
+      357.9989174,
+      379.3977402,
+      393.5100796,
+      373.0728941
      ]
     },
     "history": {
@@ -802,137 +843,137 @@
     },
     "sensitivity": {
      "wacc": [
-      0.086,
-      0.091,
-      0.096,
-      0.101,
-      0.106
+      0.08227727273,
+      0.08727727273,
+      0.09227727273,
+      0.09727727273,
+      0.1022772727
      ],
      "growth": [
-      0.03,
-      0.035,
-      0.04,
-      0.045,
-      0.05
+      0.0375,
+      0.0425,
+      0.0475,
+      0.0525,
+      0.0575
      ],
      "values": [
       [
-       84.64651214,
-       85.54342192,
-       86.45305544,
-       87.37555432,
-       88.31106129
+       89.73424449,
+       90.70648833,
+       91.69248448,
+       92.69238538,
+       93.70634466
       ],
       [
-       78.34112892,
-       79.13819908,
-       79.94652768,
-       80.76623979,
-       81.59746146
+       82.85227905,
+       83.71493797,
+       84.58974696,
+       85.47684046,
+       86.37635393
       ],
       [
-       72.78050841,
-       73.49119286,
-       74.21187201,
-       74.94265667,
-       75.68365854
+       76.80288311,
+       77.5709739,
+       78.34983646,
+       79.13958974,
+       79.94035362
       ],
       [
-       67.84532135,
-       68.48082638,
-       69.12522993,
-       69.7786305,
-       70.44112732
+       71.449732,
+       72.13571505,
+       72.83127704,
+       73.53652357,
+       74.25156102
       ],
       [
-       63.44018353,
-       64.00992415,
-       64.58760766,
-       65.17332179,
-       65.76715497
+       66.68441764,
+       67.29872614,
+       67.92157578,
+       68.55306052,
+       69.19327506
       ]
      ]
     },
     "monte_carlo": {
      "runs": 20000,
      "valid_share": 1.0,
-     "mean": 74.48481984,
-     "sd": 12.60867722,
+     "mean": 78.65181136,
+     "sd": 13.39170652,
      "percentiles": {
-      "5": 54.77330769,
-      "10": 58.79963769,
-      "25": 65.73101384,
-      "50": 73.9130617,
-      "75": 82.61779628,
-      "90": 90.95079601,
-      "95": 96.38910309
+      "5": 57.71996058,
+      "10": 61.97562783,
+      "25": 69.34954302,
+      "50": 78.02827937,
+      "75": 87.28819475,
+      "90": 96.17665308,
+      "95": 101.8940811
      },
      "p_above_price": null,
      "histogram": {
       "edges": [
-       45.13908933,
-       47.30126017,
-       49.463431,
-       51.62560183,
-       53.78777266,
-       55.94994349,
-       58.11211432,
-       60.27428515,
-       62.43645599,
-       64.59862682,
-       66.76079765,
-       68.92296848,
-       71.08513931,
-       73.24731014,
-       75.40948097,
-       77.57165181,
-       79.73382264,
-       81.89599347,
-       84.0581643,
-       86.22033513,
-       88.38250596,
-       90.54467679,
-       92.70684763,
-       94.86901846,
-       97.03118929,
-       99.19336012,
-       101.355531,
-       103.5177018,
-       105.6798726,
-       107.8420434,
-       110.0042143
+       47.52657764,
+       49.82155133,
+       52.11652502,
+       54.41149872,
+       56.70647241,
+       59.0014461,
+       61.2964198,
+       63.59139349,
+       65.88636718,
+       68.18134088,
+       70.47631457,
+       72.77128826,
+       75.06626196,
+       77.36123565,
+       79.65620934,
+       81.95118304,
+       84.24615673,
+       86.54113042,
+       88.83610412,
+       91.13107781,
+       93.4260515,
+       95.7210252,
+       98.01599889,
+       100.3109726,
+       102.6059463,
+       104.90092,
+       107.1958937,
+       109.4908674,
+       111.7858411,
+       114.0808147,
+       116.3757884
       ],
       "counts": [
-       184,
-       123,
-       198,
-       302,
-       460,
-       536,
-       718,
-       865,
-       971,
-       1234,
-       1243,
-       1341,
-       1402,
+       186,
+       119,
+       206,
+       299,
+       458,
+       546,
+       723,
+       854,
+       986,
+       1238,
+       1245,
+       1331,
+       1398,
        1424,
-       1335,
-       1240,
-       1066,
-       990,
-       889,
-       755,
-       611,
-       476,
-       410,
-       306,
-       281,
-       180,
+       1330,
+       1238,
+       1075,
+       984,
+       886,
+       758,
+       613,
+       473,
+       403,
+       304,
+       278,
+       185,
        139,
-       94,
-       67,
-       160
+       95,
+       69,
+       157
       ]
      },
      "specs": {
@@ -953,7 +994,7 @@
       "terminal_growth": {
        "kind": "Fixed",
        "params": [
-        0.04
+        0.0475
        ]
       },
       "target_margin": {
@@ -991,14 +1032,14 @@
       "initial_wacc": {
        "kind": "Normal",
        "params": [
-        0.096,
+        0.09227727273,
         0.0075
        ]
       },
       "terminal_wacc": {
        "kind": "Fixed",
        "params": [
-        0.09
+        0.088
        ]
       },
       "failure_prob": {
@@ -1035,29 +1076,29 @@
        "input": "target_margin",
        "low_input": 0.2487379374,
        "high_input": 0.3512620626,
-       "low_value": 60.69789436,
-       "high_value": 87.72584966
+       "low_value": 64.03508324,
+       "high_value": 92.66458967
       },
       {
        "input": "growth_y2_5",
        "low_input": 0.1223606798,
        "high_input": 0.1776393202,
-       "low_value": 66.9487684,
-       "high_value": 82.36440561
+       "low_value": 70.55846749,
+       "high_value": 87.09768418
       },
       {
        "input": "initial_wacc",
-       "low_input": 0.08638836326,
-       "high_input": 0.1056116367,
-       "low_value": 78.44729632,
-       "high_value": 70.24915119
+       "low_input": 0.08266563599,
+       "high_input": 0.1018889095,
+       "low_value": 82.85990959,
+       "high_value": 74.13160568
       },
       {
        "input": "sales_to_capital",
        "low_input": 1.2,
        "high_input": 1.8,
-       "low_value": 72.2073586,
-       "high_value": 75.54821428
+       "low_value": 76.31988126,
+       "high_value": 79.70313992
       }
      ]
     },
@@ -1087,6 +1128,804 @@
      "as_of": "start of 2026",
      "dataset": "Jan 2026",
      "downloaded": null
+    },
+    "market_inputs": {
+     "mode": "live",
+     "requested": "live",
+     "live_available": true,
+     "used": {
+      "risk_free": {
+       "date": "2025-06-02",
+       "value": 0.0475,
+       "damodaran": 0.04
+      },
+      "erp": {
+       "date": "2025-06-01",
+       "value": 0.0405,
+       "damodaran": 0.05
+      }
+     }
+    },
+    "price": 120.0,
+    "include_operating_leases": false,
+    "inputs": [
+     {
+      "key": "revenue",
+      "label": "Base-year revenue",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 1440.0,
+      "value": 1440.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "operating_income",
+      "label": "Base-year operating income (EBIT)",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024 (margin 25.0%)",
+      "default": 360.0,
+      "value": 360.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y1",
+      "label": "Revenue growth, year 1",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: revenue growth FY2023 to FY2024",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y2_5",
+      "label": "Revenue growth, years 2-5",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Year-1 growth 20.0% limited to 0%-15%",
+      "default": 0.15,
+      "value": 0.15,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "terminal_growth",
+      "label": "Terminal growth",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Risk-free rate (growth can't exceed the economy's)",
+      "default": 0.0475,
+      "value": 0.0475,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "target_margin",
+      "label": "Target pre-tax operating margin",
+      "group": "Profitability",
+      "unit": "pct",
+      "source": "Damodaran, Semiconductor, Jan 2026: 30.0% (above NVDA's 25.0%, FY2022-FY2024)",
+      "default": 0.3,
+      "value": 0.3,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "margin_convergence_year",
+      "label": "Year margin reaches target",
+      "group": "Profitability",
+      "unit": "year",
+      "source": "Damodaran default",
+      "default": 5.0,
+      "value": 5.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital",
+      "label": "Sales-to-capital, years 1-5",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital_6_10",
+      "label": "Sales-to-capital, years 6-10",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "effective_tax",
+      "label": "Effective tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: income tax / pre-tax income",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "marginal_tax",
+      "label": "Marginal tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "US federal 21% + state (Damodaran uses 25%)",
+      "default": 0.25,
+      "value": 0.25,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "risk_free",
+      "label": "Risk-free rate",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+      "default": 0.0475,
+      "value": 0.0475,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "erp",
+      "label": "Equity risk premium",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+      "default": 0.0405,
+      "value": 0.0405,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "unlevered_beta",
+      "label": "Unlevered beta",
+      "group": "Cost of capital",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.20 (corrected for cash)",
+      "default": 1.2,
+      "value": 1.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "default_spread",
+      "label": "Default spread on debt",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Synthetic rating Aaa/AAA from interest coverage 36.0x (FY2024), Damodaran large-firm table",
+      "default": 0.004,
+      "value": 0.004,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "initial_wacc",
+      "label": "Initial cost of capital (years 1-5)",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
+      "default": 0.09577148437,
+      "value": 0.09577148437,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_wacc",
+      "label": "Terminal cost of capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+      "default": 0.088,
+      "value": 0.088,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_roic",
+      "label": "Terminal return on capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Equal to terminal cost of capital (no excess returns forever)",
+      "default": 0.088,
+      "value": 0.088,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "failure_prob",
+      "label": "Probability of failure",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default for a healthy firm",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "distress_proceeds",
+      "label": "Proceeds on failure, share of value",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default",
+      "default": 0.5,
+      "value": 0.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "nol",
+      "label": "Net operating loss carried forward",
+      "group": "Other",
+      "unit": "usd_m",
+      "source": "Assumed none",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "cash",
+      "label": "Cash and marketable securities",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 300.0,
+      "value": 300.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "debt",
+      "label": "Total debt",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: borrowings + finance leases",
+      "default": 200.0,
+      "value": 200.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "minority_interests",
+      "label": "Minority interests",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: none reported",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "non_operating_assets",
+      "label": "Other non-operating assets",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "options_value",
+      "label": "Value of employee options",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "shares",
+      "label": "Shares outstanding (millions)",
+      "group": "Equity bridge",
+      "unit": "shares_m",
+      "source": "NVDA latest 10-K/10-Q cover page",
+      "default": 105.0,
+      "value": 105.0,
+      "linked": false,
+      "overridden": false
+     }
+    ],
+    "cost_of_capital": {
+     "debt_to_equity": 0.01587301587,
+     "equity_weight": 0.984375,
+     "levered_beta": 1.214285714,
+     "cost_of_equity": 0.09667857143,
+     "pre_tax_cost_of_debt": 0.0515,
+     "after_tax_cost_of_debt": 0.038625,
+     "wacc": 0.09577148437,
+     "equity_basis": "market"
+    },
+    "result": {
+     "valid": true,
+     "value_per_share": 76.78373179,
+     "equity_value": 8062.291838,
+     "value_of_operations": 7962.291838,
+     "pv_fcff": 2908.410641,
+     "pv_terminal": 5053.881197,
+     "terminal_value": 12346.97237,
+     "cash": 300.0,
+     "debt": 200.0,
+     "minority_interests": 0.0,
+     "non_operating_assets": 0.0,
+     "options_value": 0.0,
+     "shares": 105.0,
+     "upside": -0.3601355684
+    },
+    "projection": {
+     "years": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "growth": [
+      0.2,
+      0.15,
+      0.15,
+      0.15,
+      0.15,
+      0.1295,
+      0.109,
+      0.0885,
+      0.068,
+      0.0475
+     ],
+     "revenue": [
+      1728.0,
+      1987.2,
+      2285.28,
+      2628.072,
+      3022.2828,
+      3413.668423,
+      3785.758281,
+      4120.797889,
+      4401.012145,
+      4610.060222
+     ],
+     "margin": [
+      0.26,
+      0.27,
+      0.28,
+      0.29,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3
+     ],
+     "ebit": [
+      449.28,
+      536.544,
+      639.8784,
+      762.14088,
+      906.68484,
+      1024.100527,
+      1135.727484,
+      1236.239367,
+      1320.303643,
+      1383.018067
+     ],
+     "tax_rate": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25
+     ],
+     "nopat": [
+      359.424,
+      429.2352,
+      511.90272,
+      609.712704,
+      725.347872,
+      809.0394162,
+      885.8674377,
+      951.9043122,
+      1003.430769,
+      1037.26355
+     ],
+     "reinvestment": [
+      172.8,
+      198.72,
+      228.528,
+      262.8072,
+      260.9237484,
+      248.0599054,
+      223.3597386,
+      186.8095043,
+      139.3653846,
+      145.9852404
+     ],
+     "fcff": [
+      186.624,
+      230.5152,
+      283.37472,
+      346.905504,
+      464.4241236,
+      560.9795108,
+      662.5076991,
+      765.094808,
+      864.0653845,
+      891.2783095
+     ],
+     "wacc": [
+      0.09577148437,
+      0.09577148437,
+      0.09577148437,
+      0.09577148437,
+      0.09577148437,
+      0.0942171875,
+      0.09266289062,
+      0.09110859375,
+      0.08955429687,
+      0.088
+     ],
+     "pv_fcff": [
+      170.3128824,
+      191.9815876,
+      215.3778913,
+      240.6197175,
+      293.9779776,
+      324.5215151,
+      350.7528685,
+      371.2424074,
+      384.8044226,
+      364.8193707
+     ]
+    },
+    "history": {
+     "years": [
+      2022,
+      2023,
+      2024
+     ],
+     "labels": [
+      "FY2022",
+      "FY2023",
+      "FY2024"
+     ],
+     "revenue": [
+      1000.0,
+      1200.0,
+      1440.0
+     ],
+     "operating_margin": [
+      0.25,
+      0.25,
+      0.25
+     ],
+     "fcff": [
+      null,
+      240.0,
+      288.0
+     ]
+    },
+    "sensitivity": {
+     "wacc": [
+      0.08577148437,
+      0.09077148437,
+      0.09577148437,
+      0.1007714844,
+      0.1057714844
+     ],
+     "growth": [
+      0.0375,
+      0.0425,
+      0.0475,
+      0.0525,
+      0.0575
+     ],
+     "values": [
+      [
+       87.90471962,
+       88.85500386,
+       89.81873247,
+       90.79605449,
+       91.78712011
+      ],
+      [
+       81.18171535,
+       82.02495678,
+       82.88007739,
+       83.74720861,
+       84.62648289
+      ],
+      [
+       75.27147921,
+       76.02233919,
+       76.78373179,
+       77.55577331,
+       78.33858099
+      ],
+      [
+       70.04095457,
+       70.71159916,
+       71.39161092,
+       72.08109309,
+       72.78014974
+      ],
+      [
+       65.38433081,
+       65.98494729,
+       66.59391685,
+       67.2113314,
+       67.83728355
+      ]
+     ]
+    },
+    "monte_carlo": {
+     "runs": 20000,
+     "valid_share": 1.0,
+     "mean": 77.07630494,
+     "sd": 13.10876462,
+     "percentiles": {
+      "5": 56.58224366,
+      "10": 60.75327406,
+      "25": 67.96818998,
+      "50": 76.4716843,
+      "75": 85.52556984,
+      "90": 94.23043932,
+      "95": 99.83838003
+     },
+     "p_above_price": 0.00125,
+     "histogram": {
+      "edges": [
+       46.60063216,
+       48.84799312,
+       51.09535409,
+       53.34271506,
+       55.59007603,
+       57.837437,
+       60.08479796,
+       62.33215893,
+       64.5795199,
+       66.82688087,
+       69.07424184,
+       71.3216028,
+       73.56896377,
+       75.81632474,
+       78.06368571,
+       80.31104668,
+       82.55840764,
+       84.80576861,
+       87.05312958,
+       89.30049055,
+       91.54785152,
+       93.79521248,
+       96.04257345,
+       98.28993442,
+       100.5372954,
+       102.7846564,
+       105.0320173,
+       107.2793783,
+       109.5267393,
+       111.7741002,
+       114.0214612
+      ],
+      "counts": [
+       186,
+       120,
+       205,
+       300,
+       459,
+       542,
+       721,
+       857,
+       983,
+       1239,
+       1245,
+       1344,
+       1390,
+       1426,
+       1330,
+       1239,
+       1074,
+       983,
+       887,
+       754,
+       612,
+       473,
+       408,
+       303,
+       278,
+       183,
+       138,
+       95,
+       69,
+       157
+      ]
+     },
+     "specs": {
+      "growth_y1": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "growth_y2_5": {
+       "kind": "Triangular",
+       "params": [
+        0.1,
+        0.15,
+        0.2
+       ]
+      },
+      "terminal_growth": {
+       "kind": "Fixed",
+       "params": [
+        0.0475
+       ]
+      },
+      "target_margin": {
+       "kind": "Normal",
+       "params": [
+        0.3,
+        0.04
+       ]
+      },
+      "margin_convergence_year": {
+       "kind": "Fixed",
+       "params": [
+        5.0
+       ]
+      },
+      "sales_to_capital": {
+       "kind": "Uniform",
+       "params": [
+        1.125,
+        1.875
+       ]
+      },
+      "sales_to_capital_6_10": {
+       "kind": "Fixed",
+       "params": [
+        1.5
+       ]
+      },
+      "effective_tax": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "initial_wacc": {
+       "kind": "Normal",
+       "params": [
+        0.09577148437,
+        0.0075
+       ]
+      },
+      "terminal_wacc": {
+       "kind": "Fixed",
+       "params": [
+        0.088
+       ]
+      },
+      "failure_prob": {
+       "kind": "Fixed",
+       "params": [
+        0.0
+       ]
+      }
+     },
+     "kinds": {
+      "Fixed": [
+       "value"
+      ],
+      "Normal": [
+       "mean",
+       "sd"
+      ],
+      "Triangular": [
+       "low",
+       "mode",
+       "high"
+      ],
+      "Uniform": [
+       "low",
+       "high"
+      ],
+      "Lognormal": [
+       "mean",
+       "sd"
+      ]
+     },
+     "tornado": [
+      {
+       "input": "target_margin",
+       "low_input": 0.2487379374,
+       "high_input": 0.3512620626,
+       "low_value": 62.75897435,
+       "high_value": 90.80848923
+      },
+      {
+       "input": "growth_y2_5",
+       "low_input": 0.1223606798,
+       "high_input": 0.1776393202,
+       "low_value": 69.17601583,
+       "high_value": 85.32561959
+      },
+      {
+       "input": "initial_wacc",
+       "low_input": 0.08615984763,
+       "high_input": 0.1053831211,
+       "low_value": 81.1851429,
+       "high_value": 72.66625153
+      },
+      {
+       "input": "sales_to_capital",
+       "low_input": 1.2,
+       "high_input": 1.8,
+       "low_value": 74.7733953,
+       "high_value": 78.12395612
+      }
+     ]
+    },
+    "notes": []
+   }
+  },
+  {
+   "request": {
+    "price": 120.0,
+    "market_inputs": "damodaran"
+   },
+   "expected": {
+    "ticker": "NVDA",
+    "name": "NVIDIA",
+    "currency": "USD",
+    "base_year": "FY2024",
+    "industry": "Semiconductor",
+    "suggested_industry": "Semiconductor",
+    "suggested_from": "SIC code",
+    "industries": [
+     "Banks (Regional)",
+     "Semiconductor",
+     "Total Market (without financials)"
+    ],
+    "damodaran": {
+     "as_of": "start of 2026",
+     "dataset": "Jan 2026",
+     "downloaded": null
+    },
+    "market_inputs": {
+     "mode": "damodaran",
+     "requested": "damodaran",
+     "live_available": true,
+     "used": {}
     },
     "price": 120.0,
     "include_operating_leases": false,
@@ -1843,6 +2682,801 @@
   {
    "request": {
     "overrides": {
+     "risk_free": 0.03
+    }
+   },
+   "expected": {
+    "ticker": "NVDA",
+    "name": "NVIDIA",
+    "currency": "USD",
+    "base_year": "FY2024",
+    "industry": "Semiconductor",
+    "suggested_industry": "Semiconductor",
+    "suggested_from": "SIC code",
+    "industries": [
+     "Banks (Regional)",
+     "Semiconductor",
+     "Total Market (without financials)"
+    ],
+    "damodaran": {
+     "as_of": "start of 2026",
+     "dataset": "Jan 2026",
+     "downloaded": null
+    },
+    "market_inputs": {
+     "mode": "live",
+     "requested": "live",
+     "live_available": true,
+     "used": {
+      "risk_free": {
+       "date": "2025-06-02",
+       "value": 0.0475,
+       "damodaran": 0.04
+      },
+      "erp": {
+       "date": "2025-06-01",
+       "value": 0.0405,
+       "damodaran": 0.05
+      }
+     }
+    },
+    "price": null,
+    "include_operating_leases": false,
+    "inputs": [
+     {
+      "key": "revenue",
+      "label": "Base-year revenue",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 1440.0,
+      "value": 1440.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "operating_income",
+      "label": "Base-year operating income (EBIT)",
+      "group": "Base year",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024 (margin 25.0%)",
+      "default": 360.0,
+      "value": 360.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y1",
+      "label": "Revenue growth, year 1",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: revenue growth FY2023 to FY2024",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "growth_y2_5",
+      "label": "Revenue growth, years 2-5",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Year-1 growth 20.0% limited to 0%-15%",
+      "default": 0.15,
+      "value": 0.15,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "terminal_growth",
+      "label": "Terminal growth",
+      "group": "Growth",
+      "unit": "pct",
+      "source": "Risk-free rate (growth can't exceed the economy's)",
+      "default": 0.03,
+      "value": 0.03,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "target_margin",
+      "label": "Target pre-tax operating margin",
+      "group": "Profitability",
+      "unit": "pct",
+      "source": "Damodaran, Semiconductor, Jan 2026: 30.0% (above NVDA's 25.0%, FY2022-FY2024)",
+      "default": 0.3,
+      "value": 0.3,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "margin_convergence_year",
+      "label": "Year margin reaches target",
+      "group": "Profitability",
+      "unit": "year",
+      "source": "Damodaran default",
+      "default": 5.0,
+      "value": 5.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital",
+      "label": "Sales-to-capital, years 1-5",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "sales_to_capital_6_10",
+      "label": "Sales-to-capital, years 6-10",
+      "group": "Reinvestment",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.50",
+      "default": 1.5,
+      "value": 1.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "effective_tax",
+      "label": "Effective tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "NVDA 10-K FY2024: income tax / pre-tax income",
+      "default": 0.2,
+      "value": 0.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "marginal_tax",
+      "label": "Marginal tax rate",
+      "group": "Taxes",
+      "unit": "pct",
+      "source": "US federal 21% + state (Damodaran uses 25%)",
+      "default": 0.25,
+      "value": 0.25,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "risk_free",
+      "label": "Risk-free rate",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+      "default": 0.0475,
+      "value": 0.03,
+      "linked": false,
+      "overridden": true
+     },
+     {
+      "key": "erp",
+      "label": "Equity risk premium",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+      "default": 0.0405,
+      "value": 0.0405,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "unlevered_beta",
+      "label": "Unlevered beta",
+      "group": "Cost of capital",
+      "unit": "x",
+      "source": "Damodaran, Semiconductor, Jan 2026: 1.20 (corrected for cash)",
+      "default": 1.2,
+      "value": 1.2,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "default_spread",
+      "label": "Default spread on debt",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Synthetic rating Aaa/AAA from interest coverage 36.0x (FY2024), Damodaran large-firm table",
+      "default": 0.004,
+      "value": 0.004,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "initial_wacc",
+      "label": "Initial cost of capital (years 1-5)",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
+      "default": 0.07557272727,
+      "value": 0.07557272727,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_wacc",
+      "label": "Terminal cost of capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+      "default": 0.0705,
+      "value": 0.0705,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "terminal_roic",
+      "label": "Terminal return on capital",
+      "group": "Cost of capital",
+      "unit": "pct",
+      "source": "Equal to terminal cost of capital (no excess returns forever)",
+      "default": 0.0705,
+      "value": 0.0705,
+      "linked": true,
+      "overridden": false
+     },
+     {
+      "key": "failure_prob",
+      "label": "Probability of failure",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default for a healthy firm",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "distress_proceeds",
+      "label": "Proceeds on failure, share of value",
+      "group": "Other",
+      "unit": "pct",
+      "source": "Damodaran default",
+      "default": 0.5,
+      "value": 0.5,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "nol",
+      "label": "Net operating loss carried forward",
+      "group": "Other",
+      "unit": "usd_m",
+      "source": "Assumed none",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "cash",
+      "label": "Cash and marketable securities",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024",
+      "default": 300.0,
+      "value": 300.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "debt",
+      "label": "Total debt",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: borrowings + finance leases",
+      "default": 200.0,
+      "value": 200.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "minority_interests",
+      "label": "Minority interests",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "NVDA 10-K FY2024: none reported",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "non_operating_assets",
+      "label": "Other non-operating assets",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "options_value",
+      "label": "Value of employee options",
+      "group": "Equity bridge",
+      "unit": "usd_m",
+      "source": "Not estimated in v1; enter if known",
+      "default": 0.0,
+      "value": 0.0,
+      "linked": false,
+      "overridden": false
+     },
+     {
+      "key": "shares",
+      "label": "Shares outstanding (millions)",
+      "group": "Equity bridge",
+      "unit": "shares_m",
+      "source": "NVDA latest 10-K/10-Q cover page",
+      "default": 105.0,
+      "value": 105.0,
+      "linked": false,
+      "overridden": false
+     }
+    ],
+    "cost_of_capital": {
+     "debt_to_equity": 0.2222222222,
+     "equity_weight": 0.8181818182,
+     "levered_beta": 1.4,
+     "cost_of_equity": 0.0867,
+     "pre_tax_cost_of_debt": 0.034,
+     "after_tax_cost_of_debt": 0.0255,
+     "wacc": 0.07557272727,
+     "equity_basis": "book"
+    },
+    "result": {
+     "valid": true,
+     "value_per_share": 99.80761916,
+     "equity_value": 10479.80001,
+     "value_of_operations": 10379.80001,
+     "pv_fcff": 3317.601209,
+     "pv_terminal": 7062.198803,
+     "terminal_value": 14427.20845,
+     "cash": 300.0,
+     "debt": 200.0,
+     "minority_interests": 0.0,
+     "non_operating_assets": 0.0,
+     "options_value": 0.0,
+     "shares": 105.0,
+     "upside": null
+    },
+    "projection": {
+     "years": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "growth": [
+      0.2,
+      0.15,
+      0.15,
+      0.15,
+      0.15,
+      0.126,
+      0.102,
+      0.078,
+      0.054,
+      0.03
+     ],
+     "revenue": [
+      1728.0,
+      1987.2,
+      2285.28,
+      2628.072,
+      3022.2828,
+      3403.090433,
+      3750.205657,
+      4042.721698,
+      4261.02867,
+      4388.85953
+     ],
+     "margin": [
+      0.26,
+      0.27,
+      0.28,
+      0.29,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3
+     ],
+     "ebit": [
+      449.28,
+      536.544,
+      639.8784,
+      762.14088,
+      906.68484,
+      1020.92713,
+      1125.061697,
+      1212.816509,
+      1278.308601,
+      1316.657859
+     ],
+     "tax_rate": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25
+     ],
+     "nopat": [
+      359.424,
+      429.2352,
+      511.90272,
+      609.712704,
+      725.347872,
+      806.5324326,
+      877.5481237,
+      933.8687123,
+      971.5145367,
+      987.4933942
+     ],
+     "reinvestment": [
+      172.8,
+      198.72,
+      228.528,
+      262.8072,
+      253.8717552,
+      231.4101494,
+      195.0106942,
+      145.5379811,
+      85.2205734,
+      87.7771906
+     ],
+     "fcff": [
+      186.624,
+      230.5152,
+      283.37472,
+      346.905504,
+      471.4761168,
+      575.1222831,
+      682.5374296,
+      788.3307311,
+      886.2939633,
+      899.7162036
+     ],
+     "wacc": [
+      0.07557272727,
+      0.07557272727,
+      0.07557272727,
+      0.07557272727,
+      0.07557272727,
+      0.07455818182,
+      0.07354363636,
+      0.07252909091,
+      0.07151454545,
+      0.0705
+     ],
+     "pv_fcff": [
+      173.5112794,
+      199.2599444,
+      227.7412812,
+      259.2101864,
+      327.5373194,
+      371.8188059,
+      411.0341707,
+      442.6401775,
+      464.4319566,
+      440.4160872
+     ]
+    },
+    "history": {
+     "years": [
+      2022,
+      2023,
+      2024
+     ],
+     "labels": [
+      "FY2022",
+      "FY2023",
+      "FY2024"
+     ],
+     "revenue": [
+      1000.0,
+      1200.0,
+      1440.0
+     ],
+     "operating_margin": [
+      0.25,
+      0.25,
+      0.25
+     ],
+     "fcff": [
+      null,
+      240.0,
+      288.0
+     ]
+    },
+    "sensitivity": {
+     "wacc": [
+      0.06557272727,
+      0.07057272727,
+      0.07557272727,
+      0.08057272727,
+      0.08557272727
+     ],
+     "growth": [
+      0.02,
+      0.025,
+      0.03,
+      0.035,
+      0.04
+     ],
+     "values": [
+      [
+       117.6441149,
+       119.0925152,
+       120.5619442,
+       122.0526394,
+       123.5648398
+      ],
+      [
+       106.810156,
+       108.0741382,
+       109.3563914,
+       110.6571214,
+       111.9765356
+      ],
+      [
+       97.57286757,
+       98.68226035,
+       99.80761916,
+       100.9491235,
+       102.1069543
+      ],
+      [
+       89.61273579,
+       90.59125014,
+       91.58378506,
+       92.59049787,
+       93.61154713
+      ],
+      [
+       82.68973142,
+       83.55649135,
+       84.43561585,
+       85.3272434,
+       86.23151357
+      ]
+     ]
+    },
+    "monte_carlo": {
+     "runs": 20000,
+     "valid_share": 1.0,
+     "mean": 100.2649655,
+     "sd": 17.12874178,
+     "percentiles": {
+      "5": 73.60107062,
+      "10": 78.89331948,
+      "25": 88.33156431,
+      "50": 99.41414419,
+      "75": 111.3325009,
+      "90": 122.7019823,
+      "95": 129.9194872
+     },
+     "p_above_price": null,
+     "histogram": {
+      "edges": [
+       60.73266692,
+       63.6656208,
+       66.59857468,
+       69.53152855,
+       72.46448243,
+       75.39743631,
+       78.33039019,
+       81.26334407,
+       84.19629795,
+       87.12925183,
+       90.06220571,
+       92.99515959,
+       95.92811346,
+       98.86106734,
+       101.7940212,
+       104.7269751,
+       107.659929,
+       110.5928829,
+       113.5258367,
+       116.4587906,
+       119.3917445,
+       122.3246984,
+       125.2576523,
+       128.1906061,
+       131.12356,
+       134.0565139,
+       136.9894678,
+       139.9224216,
+       142.8553755,
+       145.7883294,
+       148.7212833
+      ],
+      "counts": [
+       188,
+       130,
+       215,
+       292,
+       455,
+       579,
+       745,
+       847,
+       1059,
+       1241,
+       1235,
+       1323,
+       1428,
+       1436,
+       1263,
+       1231,
+       1083,
+       986,
+       868,
+       722,
+       604,
+       460,
+       393,
+       317,
+       258,
+       188,
+       130,
+       97,
+       74,
+       153
+      ]
+     },
+     "specs": {
+      "growth_y1": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "growth_y2_5": {
+       "kind": "Triangular",
+       "params": [
+        0.1,
+        0.15,
+        0.2
+       ]
+      },
+      "terminal_growth": {
+       "kind": "Fixed",
+       "params": [
+        0.03
+       ]
+      },
+      "target_margin": {
+       "kind": "Normal",
+       "params": [
+        0.3,
+        0.04
+       ]
+      },
+      "margin_convergence_year": {
+       "kind": "Fixed",
+       "params": [
+        5.0
+       ]
+      },
+      "sales_to_capital": {
+       "kind": "Uniform",
+       "params": [
+        1.125,
+        1.875
+       ]
+      },
+      "sales_to_capital_6_10": {
+       "kind": "Fixed",
+       "params": [
+        1.5
+       ]
+      },
+      "effective_tax": {
+       "kind": "Fixed",
+       "params": [
+        0.2
+       ]
+      },
+      "initial_wacc": {
+       "kind": "Normal",
+       "params": [
+        0.07557272727,
+        0.0075
+       ]
+      },
+      "terminal_wacc": {
+       "kind": "Fixed",
+       "params": [
+        0.0705
+       ]
+      },
+      "failure_prob": {
+       "kind": "Fixed",
+       "params": [
+        0.0
+       ]
+      }
+     },
+     "kinds": {
+      "Fixed": [
+       "value"
+      ],
+      "Normal": [
+       "mean",
+       "sd"
+      ],
+      "Triangular": [
+       "low",
+       "mode",
+       "high"
+      ],
+      "Uniform": [
+       "low",
+       "high"
+      ],
+      "Lognormal": [
+       "mean",
+       "sd"
+      ]
+     },
+     "tornado": [
+      {
+       "input": "target_margin",
+       "low_input": 0.2487379374,
+       "high_input": 0.3512620626,
+       "low_value": 81.87995827,
+       "high_value": 117.7352801
+      },
+      {
+       "input": "growth_y2_5",
+       "low_input": 0.1223606798,
+       "high_input": 0.1776393202,
+       "low_value": 89.2140549,
+       "high_value": 111.7226712
+      },
+      {
+       "input": "initial_wacc",
+       "low_input": 0.06596109053,
+       "high_input": 0.08518436401,
+       "low_value": 105.756462,
+       "high_value": 94.25193291
+      },
+      {
+       "input": "sales_to_capital",
+       "low_input": 1.2,
+       "high_input": 1.8,
+       "low_value": 97.69134694,
+       "high_value": 101.2184673
+      }
+     ]
+    },
+    "notes": [
+     "No price typed: debt-to-equity uses book equity. Type a price for market weights."
+    ]
+   }
+  },
+  {
+   "request": {
+    "overrides": {
      "growth_y1": 0.3,
      "target_margin": 0.25,
      "terminal_roic": 0.15,
@@ -1867,6 +3501,23 @@
      "as_of": "start of 2026",
      "dataset": "Jan 2026",
      "downloaded": null
+    },
+    "market_inputs": {
+     "mode": "live",
+     "requested": "live",
+     "live_available": true,
+     "used": {
+      "risk_free": {
+       "date": "2025-06-02",
+       "value": 0.0475,
+       "damodaran": 0.04
+      },
+      "erp": {
+       "date": "2025-06-01",
+       "value": 0.0405,
+       "damodaran": 0.05
+      }
+     }
     },
     "price": null,
     "include_operating_leases": false,
@@ -1921,8 +3572,8 @@
       "group": "Growth",
       "unit": "pct",
       "source": "Risk-free rate (growth can't exceed the economy's)",
-      "default": 0.04,
-      "value": 0.04,
+      "default": 0.0475,
+      "value": 0.0475,
       "linked": true,
       "overridden": false
      },
@@ -1997,9 +3648,9 @@
       "label": "Risk-free rate",
       "group": "Cost of capital",
       "unit": "pct",
-      "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
-      "default": 0.04,
-      "value": 0.04,
+      "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+      "default": 0.0475,
+      "value": 0.0475,
       "linked": false,
       "overridden": false
      },
@@ -2008,9 +3659,9 @@
       "label": "Equity risk premium",
       "group": "Cost of capital",
       "unit": "pct",
-      "source": "Damodaran, start of 2026: implied ERP 5.00%",
-      "default": 0.05,
-      "value": 0.05,
+      "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+      "default": 0.0405,
+      "value": 0.0405,
       "linked": false,
       "overridden": false
      },
@@ -2042,8 +3693,8 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
-      "default": 0.096,
-      "value": 0.096,
+      "default": 0.09227727273,
+      "value": 0.09227727273,
       "linked": true,
       "overridden": false
      },
@@ -2053,8 +3704,8 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
-      "default": 0.09,
-      "value": 0.09,
+      "default": 0.088,
+      "value": 0.088,
       "linked": true,
       "overridden": false
      },
@@ -2064,7 +3715,7 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Equal to terminal cost of capital (no excess returns forever)",
-      "default": 0.09,
+      "default": 0.088,
       "value": 0.15,
       "linked": true,
       "overridden": true
@@ -2173,20 +3824,20 @@
      "debt_to_equity": 0.2222222222,
      "equity_weight": 0.8181818182,
      "levered_beta": 1.4,
-     "cost_of_equity": 0.11,
-     "pre_tax_cost_of_debt": 0.044,
-     "after_tax_cost_of_debt": 0.033,
-     "wacc": 0.096,
+     "cost_of_equity": 0.1042,
+     "pre_tax_cost_of_debt": 0.0515,
+     "after_tax_cost_of_debt": 0.038625,
+     "wacc": 0.09227727273,
      "equity_basis": "book"
     },
     "result": {
      "valid": true,
-     "value_per_share": 75.41798713,
-     "equity_value": 7918.888649,
-     "value_of_operations": 7818.888649,
-     "pv_fcff": 2545.074941,
-     "pv_terminal": 5685.334164,
-     "terminal_value": 13986.67887,
+     "value_per_share": 86.86757797,
+     "equity_value": 9121.095687,
+     "value_of_operations": 9021.095687,
+     "pv_fcff": 2568.303806,
+     "pv_terminal": 6927.586391,
+     "terminal_value": 16550.13695,
      "cash": 300.0,
      "debt": 200.0,
      "minority_interests": 0.0,
@@ -2214,11 +3865,11 @@
       0.15,
       0.15,
       0.15,
-      0.128,
-      0.106,
-      0.084,
-      0.062,
-      0.04
+      0.1295,
+      0.109,
+      0.0885,
+      0.068,
+      0.0475
      ],
      "revenue": [
       1872.0,
@@ -2226,11 +3877,11 @@
       2475.72,
       2847.078,
       3274.1397,
-      3693.229582,
-      4084.711917,
-      4427.827718,
-      4702.353037,
-      4890.447158
+      3698.140791,
+      4101.238137,
+      4464.197713,
+      4767.763157,
+      4994.231907
      ],
      "margin": [
       0.25,
@@ -2250,11 +3901,11 @@
       618.93,
       711.7695,
       818.534925,
-      923.3073954,
-      1021.177979,
-      1106.95693,
-      1175.588259,
-      1222.61179
+      924.5351978,
+      1025.309534,
+      1116.049428,
+      1191.940789,
+      1248.557977
      ],
      "tax_rate": [
       0.2,
@@ -2274,59 +3925,59 @@
       495.144,
       569.4156,
       654.82794,
-      729.4128424,
-      796.5188239,
-      852.3568358,
-      893.447077,
-      916.9588422
+      730.3828063,
+      799.7414368,
+      859.3580597,
+      905.8749998,
+      936.4184826
      ],
      "reinvestment": [
       187.2,
       215.28,
       247.572,
       284.7078,
-      279.3932544,
-      260.9882238,
-      228.7438674,
-      183.016879,
-      125.396081,
-      130.4119242
+      282.6673941,
+      268.7315642,
+      241.9730501,
+      202.376963,
+      150.9791666,
+      158.1506771
      ],
      "fcff": [
       207.2,
       215.28,
       247.572,
       284.7078,
-      375.4346856,
-      468.4246186,
-      567.7749565,
-      669.3399567,
-      768.050996,
-      786.546918
+      372.1605459,
+      461.6512421,
+      557.7683867,
+      656.9810967,
+      754.8958332,
+      778.2678055
      ],
      "wacc": [
-      0.096,
-      0.096,
-      0.096,
-      0.096,
-      0.096,
-      0.0948,
-      0.0936,
-      0.0924,
-      0.0912,
-      0.09
+      0.09227727273,
+      0.09227727273,
+      0.09227727273,
+      0.09227727273,
+      0.09227727273,
+      0.09142181818,
+      0.09056636364,
+      0.08971090909,
+      0.08885545455,
+      0.088
      ],
      "pv_fcff": [
-      189.0510949,
-      179.218392,
-      188.0484953,
-      197.3136584,
-      237.4004965,
-      270.5528744,
-      299.8680335,
-      323.6078133,
-      340.296864,
-      319.7172184
+      189.6954237,
+      180.4421072,
+      189.9777909,
+      200.0173994,
+      239.3678636,
+      272.0551119,
+      301.4009933,
+      325.785956,
+      343.7924082,
+      325.768752
      ]
     },
     "history": {
@@ -2358,137 +4009,137 @@
     },
     "sensitivity": {
      "wacc": [
-      0.086,
-      0.091,
-      0.096,
-      0.101,
-      0.106
+      0.08227727273,
+      0.08727727273,
+      0.09227727273,
+      0.09727727273,
+      0.1022772727
      ],
      "growth": [
-      0.03,
-      0.035,
-      0.04,
-      0.045,
-      0.05
+      0.0375,
+      0.0425,
+      0.0475,
+      0.0525,
+      0.0575
      ],
      "values": [
       [
-       84.88259994,
-       89.76416435,
-       95.80556507,
-       103.502384,
-       113.6805648
+       98.54584227,
+       106.4275146,
+       116.8088313,
+       131.1580159,
+       152.375665
       ],
       [
-       76.3799501,
-       80.04425024,
-       84.47145044,
-       89.94639247,
-       96.91666346
+       86.93971365,
+       92.57355803,
+       99.72508939,
+       109.1389903,
+       122.1439774
       ],
       [
-       69.31406779,
-       72.10865116,
-       75.41798713,
-       79.41260221,
-       84.34826827
+       77.6485878,
+       81.77736164,
+       86.86757797,
+       93.32406804,
+       101.8171017
       ],
       [
-       63.35293001,
-       65.51097741,
-       68.02305129,
-       70.99445013,
-       74.57725658
+       70.04654437,
+       73.13065329,
+       76.84327967,
+       81.41602543,
+       87.21095229
       ],
       [
-       58.25938608,
-       59.94219003,
-       61.87188347,
-       64.11500983,
-       66.76471689
+       63.71457378,
+       66.05244891,
+       68.81083506,
+       72.12735669,
+       76.20758413
       ]
      ]
     },
     "monte_carlo": {
      "runs": 20000,
      "valid_share": 1.0,
-     "mean": 75.72651311,
-     "sd": 14.76155723,
+     "mean": 87.26570371,
+     "sd": 17.10841465,
      "percentiles": {
-      "5": 52.54768014,
-      "10": 57.29794409,
-      "25": 65.55843913,
-      "50": 75.15555177,
-      "75": 85.26850995,
-      "90": 95.0003896,
-      "95": 101.2762357
+      "5": 60.4324065,
+      "10": 65.88129522,
+      "25": 75.40621951,
+      "50": 86.53949566,
+      "75": 98.2544843,
+      "90": 109.6306393,
+      "95": 116.8944992
      },
      "p_above_price": null,
      "histogram": {
       "edges": [
-       40.97337826,
-       43.50672946,
-       46.04008066,
-       48.57343186,
-       51.10678306,
-       53.64013427,
-       56.17348547,
-       58.70683667,
-       61.24018787,
-       63.77353907,
-       66.30689027,
-       68.84024147,
-       71.37359267,
-       73.90694388,
-       76.44029508,
-       78.97364628,
-       81.50699748,
-       84.04034868,
-       86.57369988,
-       89.10705108,
-       91.64040228,
-       94.17375348,
-       96.70710469,
-       99.24045589,
-       101.7738071,
-       104.3071583,
-       106.8405095,
-       109.3738607,
-       111.9072119,
-       114.4405631,
-       116.9739143
+       47.17587682,
+       50.10605863,
+       53.03624044,
+       55.96642225,
+       58.89660406,
+       61.82678587,
+       64.75696769,
+       67.6871495,
+       70.61733131,
+       73.54751312,
+       76.47769493,
+       79.40787674,
+       82.33805855,
+       85.26824036,
+       88.19842217,
+       91.12860398,
+       94.05878579,
+       96.9889676,
+       99.91914941,
+       102.8493312,
+       105.779513,
+       108.7096948,
+       111.6398767,
+       114.5700585,
+       117.5002403,
+       120.4304221,
+       123.3606039,
+       126.2907857,
+       129.2209675,
+       132.1511493,
+       135.0813311
       ],
       "counts": [
-       181,
-       125,
-       168,
-       312,
-       413,
-       509,
-       702,
-       820,
-       986,
-       1164,
-       1218,
-       1396,
-       1355,
-       1384,
-       1431,
-       1217,
-       1109,
-       1023,
-       898,
-       784,
-       608,
-       528,
-       407,
-       330,
-       262,
-       189,
-       142,
-       104,
-       71,
-       164
+       182,
+       123,
+       185,
+       308,
+       417,
+       534,
+       683,
+       844,
+       994,
+       1182,
+       1225,
+       1336,
+       1411,
+       1364,
+       1437,
+       1206,
+       1099,
+       1015,
+       896,
+       768,
+       606,
+       519,
+       399,
+       336,
+       258,
+       186,
+       150,
+       99,
+       70,
+       168
       ]
      },
      "specs": {
@@ -2509,7 +4160,7 @@
       "terminal_growth": {
        "kind": "Fixed",
        "params": [
-        0.04
+        0.0475
        ]
       },
       "target_margin": {
@@ -2547,14 +4198,14 @@
       "initial_wacc": {
        "kind": "Normal",
        "params": [
-        0.096,
+        0.09227727273,
         0.0075
        ]
       },
       "terminal_wacc": {
        "kind": "Fixed",
        "params": [
-        0.09
+        0.088
        ]
       },
       "failure_prob": {
@@ -2591,29 +4242,29 @@
        "input": "target_margin",
        "low_input": 0.1987379374,
        "high_input": 0.3012620626,
-       "low_value": 58.95290073,
-       "high_value": 91.88307354
+       "low_value": 67.93916033,
+       "high_value": 105.7959956
       },
       {
        "input": "growth_y2_5",
        "low_input": 0.1223606798,
        "high_input": 0.1776393202,
-       "low_value": 67.90480518,
-       "high_value": 83.86756489
+       "low_value": 77.82206709,
+       "high_value": 97.05047949
       },
       {
        "input": "initial_wacc",
-       "low_input": 0.08638836326,
-       "high_input": 0.1056116367,
-       "low_value": 79.78638059,
-       "high_value": 71.33305789
+       "low_input": 0.08266563599,
+       "high_input": 0.1018889095,
+       "low_value": 91.97860657,
+       "high_value": 82.09061221
       },
       {
        "input": "sales_to_capital",
        "low_input": 1.2,
        "high_input": 1.8,
-       "low_value": 73.35500875,
-       "high_value": 76.79330606
+       "low_value": 84.77841575,
+       "high_value": 88.26035279
       }
      ]
     },
@@ -2648,6 +4299,23 @@
      "as_of": "start of 2026",
      "dataset": "Jan 2026",
      "downloaded": null
+    },
+    "market_inputs": {
+     "mode": "live",
+     "requested": "live",
+     "live_available": true,
+     "used": {
+      "risk_free": {
+       "date": "2025-06-02",
+       "value": 0.0475,
+       "damodaran": 0.04
+      },
+      "erp": {
+       "date": "2025-06-01",
+       "value": 0.0405,
+       "damodaran": 0.05
+      }
+     }
     },
     "price": 50.0,
     "include_operating_leases": false,
@@ -2702,8 +4370,8 @@
       "group": "Growth",
       "unit": "pct",
       "source": "Risk-free rate (growth can't exceed the economy's)",
-      "default": 0.04,
-      "value": 0.04,
+      "default": 0.0475,
+      "value": 0.0475,
       "linked": true,
       "overridden": false
      },
@@ -2778,9 +4446,9 @@
       "label": "Risk-free rate",
       "group": "Cost of capital",
       "unit": "pct",
-      "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
-      "default": 0.04,
-      "value": 0.04,
+      "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+      "default": 0.0475,
+      "value": 0.0475,
       "linked": false,
       "overridden": false
      },
@@ -2789,9 +4457,9 @@
       "label": "Equity risk premium",
       "group": "Cost of capital",
       "unit": "pct",
-      "source": "Damodaran, start of 2026: implied ERP 5.00%",
-      "default": 0.05,
-      "value": 0.05,
+      "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+      "default": 0.0405,
+      "value": 0.0405,
       "linked": false,
       "overridden": false
      },
@@ -2823,7 +4491,7 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
-      "default": 0.09919266055,
+      "default": 0.09532844037,
       "value": 0.12,
       "linked": true,
       "overridden": true
@@ -2834,7 +4502,7 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
-      "default": 0.09,
+      "default": 0.088,
       "value": 0.1,
       "linked": true,
       "overridden": true
@@ -2845,7 +4513,7 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Equal to terminal cost of capital (no excess returns forever)",
-      "default": 0.09,
+      "default": 0.088,
       "value": 0.1,
       "linked": true,
       "overridden": false
@@ -2954,27 +4622,27 @@
      "debt_to_equity": 0.0380952381,
      "equity_weight": 0.9633027523,
      "levered_beta": 1.234285714,
-     "cost_of_equity": 0.1017142857,
-     "pre_tax_cost_of_debt": 0.044,
-     "after_tax_cost_of_debt": 0.033,
-     "wacc": 0.09919266055,
+     "cost_of_equity": 0.09748857143,
+     "pre_tax_cost_of_debt": 0.0515,
+     "after_tax_cost_of_debt": 0.038625,
+     "wacc": 0.09532844037,
      "equity_basis": "market"
     },
     "result": {
      "valid": true,
-     "value_per_share": 61.16702214,
-     "equity_value": 6422.537325,
-     "value_of_operations": 6322.537325,
-     "pv_fcff": 2732.973269,
-     "pv_terminal": 3589.564055,
-     "terminal_value": 10563.36586,
+     "value_per_share": 62.10297589,
+     "equity_value": 6520.812469,
+     "value_of_operations": 6420.812469,
+     "pv_fcff": 2728.635284,
+     "pv_terminal": 3692.177184,
+     "terminal_value": 10865.33569,
      "cash": 300.0,
      "debt": 200.0,
      "minority_interests": 0.0,
      "non_operating_assets": 0.0,
      "options_value": 0.0,
      "shares": 105.0,
-     "upside": 0.2233404428
+     "upside": 0.2420595178
     },
     "projection": {
      "years": [
@@ -2995,11 +4663,11 @@
       0.15,
       0.15,
       0.15,
-      0.128,
-      0.106,
-      0.084,
-      0.062,
-      0.04
+      0.1295,
+      0.109,
+      0.0885,
+      0.068,
+      0.0475
      ],
      "revenue": [
       1728.0,
@@ -3007,11 +4675,11 @@
       2285.28,
       2628.072,
       3022.2828,
-      3409.134998,
-      3770.503308,
-      4087.225586,
-      4340.633572,
-      4514.258915
+      3413.668423,
+      3785.758281,
+      4120.797889,
+      4401.012145,
+      4610.060222
      ],
      "margin": [
       0.26,
@@ -3031,11 +4699,11 @@
       639.8784,
       762.14088,
       906.68484,
-      1022.7405,
-      1131.150992,
-      1226.167676,
-      1302.190072,
-      1354.277675
+      1024.100527,
+      1135.727484,
+      1236.239367,
+      1320.303643,
+      1383.018067
      ],
      "tax_rate": [
       0.2,
@@ -3055,35 +4723,35 @@
       511.90272,
       609.712704,
       725.347872,
-      807.9649946,
-      882.2977741,
-      944.1491104,
-      989.6644545,
-      1015.708256
+      809.0394162,
+      885.8674377,
+      951.9043122,
+      1003.430769,
+      1037.26355
      ],
      "reinvestment": [
       172.8,
       198.72,
       228.528,
       262.8072,
-      257.9014656,
-      144.5473239,
-      126.6889112,
-      101.3631945,
-      69.45013716,
-      72.22814265
+      260.9237484,
+      148.8359432,
+      134.0158431,
+      112.0857026,
+      83.61923075,
+      87.59114421
      ],
      "fcff": [
       186.624,
       230.5152,
       283.37472,
       346.905504,
-      467.4464064,
-      663.4176707,
-      755.608863,
-      842.7859159,
-      920.2143174,
-      943.4801133
+      464.4241236,
+      660.2034729,
+      751.8515945,
+      839.8186097,
+      919.8115383,
+      949.6724057
      ],
      "wacc": [
       0.12,
@@ -3102,12 +4770,12 @@
       183.7653061,
       201.7005284,
       220.4647193,
-      265.2416446,
-      337.3127266,
-      345.4919623,
-      347.7910596,
-      343.9703886,
-      320.6063622
+      263.5267202,
+      335.6784774,
+      343.774002,
+      346.5665463,
+      343.8198323,
+      322.7105807
      ]
     },
     "history": {
@@ -3146,130 +4814,130 @@
       0.13
      ],
      "growth": [
-      0.03,
-      0.035,
-      0.04,
-      0.045,
-      0.05
+      0.0375,
+      0.0425,
+      0.0475,
+      0.0525,
+      0.0575
      ],
      "values": [
       [
-       68.55393827,
-       69.29369684,
-       70.04392755,
-       70.80474653,
-       71.57627082
+       69.66749594,
+       70.42300622,
+       71.18916316,
+       71.96608428,
+       72.75388799
       ],
       [
-       64.0098182,
-       64.67770393,
-       65.35500845,
-       66.041836,
-       66.73829165
+       65.01517235,
+       65.6972253,
+       66.38885372,
+       67.09016308,
+       67.80125968
       ],
       [
-       59.94909272,
-       60.55380959,
-       61.16702214,
-       61.78882424,
-       62.41931046
+       60.85934805,
+       61.4768436,
+       62.10297589,
+       62.73783989,
+       63.38153129
       ],
       [
-       56.30164524,
-       56.85057891,
-       57.40719552,
-       57.97157977,
-       58.54381705
+       57.12792157,
+       57.68841137,
+       58.25671142,
+       58.83290744,
+       59.4170858
       ],
       [
-       53.01015329,
-       53.50961482,
-       54.01604064,
-       54.52950741,
-       55.05009236
+       53.76195242,
+       54.27188909,
+       54.78890526,
+       55.31307845,
+       55.84448684
       ]
      ]
     },
     "monte_carlo": {
      "runs": 20000,
      "valid_share": 1.0,
-     "mean": 61.36309172,
-     "sd": 10.15022143,
+     "mean": 62.30587172,
+     "sd": 10.33777753,
      "percentiles": {
-      "5": 45.45651767,
-      "10": 48.69781134,
-      "25": 54.34238558,
-      "50": 60.90593954,
-      "75": 67.9168832,
-      "90": 74.63943364,
-      "95": 78.95130566
+      "5": 46.10573632,
+      "10": 49.41407879,
+      "25": 55.15471223,
+      "50": 61.844173,
+      "75": 68.98126706,
+      "90": 75.82144983,
+      "95": 80.24007197
      },
-     "p_above_price": 0.87185,
+     "p_above_price": 0.8882,
      "histogram": {
       "edges": [
-       37.68706542,
-       39.42426977,
-       41.16147413,
-       42.89867849,
-       44.63588285,
-       46.37308721,
-       48.11029157,
-       49.84749593,
-       51.58470029,
-       53.32190465,
-       55.05910901,
-       56.79631336,
-       58.53351772,
-       60.27072208,
-       62.00792644,
-       63.7451308,
-       65.48233516,
-       67.21953952,
-       68.95674388,
-       70.69394824,
-       72.4311526,
-       74.16835695,
-       75.90556131,
-       77.64276567,
-       79.37997003,
-       81.11717439,
-       82.85437875,
-       84.59158311,
-       86.32878747,
-       88.06599183,
-       89.80319619
+       38.17894078,
+       39.94790946,
+       41.71687814,
+       43.48584682,
+       45.2548155,
+       47.02378417,
+       48.79275285,
+       50.56172153,
+       52.33069021,
+       54.09965889,
+       55.86862757,
+       57.63759625,
+       59.40656493,
+       61.1755336,
+       62.94450228,
+       64.71347096,
+       66.48243964,
+       68.25140832,
+       70.020377,
+       71.78934568,
+       73.55831436,
+       75.32728303,
+       77.09625171,
+       78.86522039,
+       80.63418907,
+       82.40315775,
+       84.17212643,
+       85.94109511,
+       87.71006379,
+       89.47903246,
+       91.24800114
       ],
       "counts": [
-       185,
-       123,
-       195,
-       305,
-       452,
-       527,
-       709,
-       855,
-       953,
-       1216,
-       1240,
-       1343,
-       1366,
-       1426,
+       182,
+       124,
+       196,
+       299,
+       456,
+       519,
+       713,
+       851,
+       955,
+       1215,
+       1241,
+       1346,
+       1363,
+       1423,
        1362,
-       1225,
-       1088,
-       1010,
-       873,
-       764,
-       633,
-       488,
-       404,
-       325,
-       278,
-       179,
-       145,
-       94,
-       72,
-       165
+       1231,
+       1082,
+       1011,
+       876,
+       765,
+       635,
+       483,
+       414,
+       322,
+       279,
+       181,
+       144,
+       95,
+       71,
+       166
       ]
      },
      "specs": {
@@ -3290,7 +4958,7 @@
       "terminal_growth": {
        "kind": "Fixed",
        "params": [
-        0.04
+        0.0475
        ]
       },
       "target_margin": {
@@ -3372,29 +5040,29 @@
        "input": "target_margin",
        "low_input": 0.2487379374,
        "high_input": 0.3512620626,
-       "low_value": 50.26183866,
-       "high_value": 72.07220562
+       "low_value": 51.0017558,
+       "high_value": 73.20419598
       },
       {
        "input": "growth_y2_5",
        "low_input": 0.1223606798,
        "high_input": 0.1776393202,
-       "low_value": 55.38335628,
-       "high_value": 67.67292747
+       "low_value": 56.19562799,
+       "high_value": 68.74823666
       },
       {
        "input": "initial_wacc",
        "low_input": 0.1103883633,
        "high_input": 0.1296116367,
-       "low_value": 64.52178903,
-       "high_value": 58.02262644
+       "low_value": 65.51662442,
+       "high_value": 58.90358204
       },
       {
        "input": "sales_to_capital",
        "low_input": 1.2,
        "high_input": 1.8,
-       "low_value": 59.28910609,
-       "high_value": 62.41896618
+       "low_value": 60.22097668,
+       "high_value": 63.35764203
       }
      ]
     },
@@ -3423,6 +5091,23 @@
      "as_of": "start of 2026",
      "dataset": "Jan 2026",
      "downloaded": null
+    },
+    "market_inputs": {
+     "mode": "live",
+     "requested": "live",
+     "live_available": true,
+     "used": {
+      "risk_free": {
+       "date": "2025-06-02",
+       "value": 0.0475,
+       "damodaran": 0.04
+      },
+      "erp": {
+       "date": "2025-06-01",
+       "value": 0.0405,
+       "damodaran": 0.05
+      }
+     }
     },
     "price": 80.0,
     "include_operating_leases": true,
@@ -3477,8 +5162,8 @@
       "group": "Growth",
       "unit": "pct",
       "source": "Risk-free rate (growth can't exceed the economy's)",
-      "default": 0.04,
-      "value": 0.04,
+      "default": 0.0475,
+      "value": 0.0475,
       "linked": true,
       "overridden": false
      },
@@ -3553,9 +5238,9 @@
       "label": "Risk-free rate",
       "group": "Cost of capital",
       "unit": "pct",
-      "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
-      "default": 0.04,
-      "value": 0.04,
+      "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+      "default": 0.0475,
+      "value": 0.0475,
       "linked": false,
       "overridden": false
      },
@@ -3564,9 +5249,9 @@
       "label": "Equity risk premium",
       "group": "Cost of capital",
       "unit": "pct",
-      "source": "Damodaran, start of 2026: implied ERP 5.00%",
-      "default": 0.05,
-      "value": 0.05,
+      "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+      "default": 0.0405,
+      "value": 0.0405,
       "linked": false,
       "overridden": false
      },
@@ -3598,8 +5283,8 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
-      "default": 0.09936416185,
-      "value": 0.09936416185,
+      "default": 0.09549234104,
+      "value": 0.09549234104,
       "linked": true,
       "overridden": false
      },
@@ -3609,8 +5294,8 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
-      "default": 0.09,
-      "value": 0.09,
+      "default": 0.088,
+      "value": 0.088,
       "linked": true,
       "overridden": false
      },
@@ -3620,8 +5305,8 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Equal to terminal cost of capital (no excess returns forever)",
-      "default": 0.09,
-      "value": 0.09,
+      "default": 0.088,
+      "value": 0.088,
       "linked": true,
       "overridden": false
      },
@@ -3729,27 +5414,27 @@
      "debt_to_equity": 0.02976190476,
      "equity_weight": 0.9710982659,
      "levered_beta": 1.226785714,
-     "cost_of_equity": 0.1013392857,
-     "pre_tax_cost_of_debt": 0.044,
-     "after_tax_cost_of_debt": 0.033,
-     "wacc": 0.09936416185,
+     "cost_of_equity": 0.09718482143,
+     "pre_tax_cost_of_debt": 0.0515,
+     "after_tax_cost_of_debt": 0.038625,
+     "wacc": 0.09549234104,
      "equity_basis": "market"
     },
     "result": {
      "valid": true,
-     "value_per_share": 72.31871652,
-     "equity_value": 7593.465235,
-     "value_of_operations": 7543.465235,
-     "pv_fcff": 2873.898575,
-     "pv_terminal": 4669.56666,
-     "terminal_value": 11737.07318,
+     "value_per_share": 76.43126115,
+     "equity_value": 8025.282421,
+     "value_of_operations": 7975.282421,
+     "pv_fcff": 2912.372631,
+     "pv_terminal": 5062.909791,
+     "terminal_value": 12346.97237,
      "cash": 300.0,
      "debt": 250.0,
      "minority_interests": 0.0,
      "non_operating_assets": 0.0,
      "options_value": 0.0,
      "shares": 105.0,
-     "upside": -0.09601604344
+     "upside": -0.04460923558
     },
     "projection": {
      "years": [
@@ -3770,11 +5455,11 @@
       0.15,
       0.15,
       0.15,
-      0.128,
-      0.106,
-      0.084,
-      0.062,
-      0.04
+      0.1295,
+      0.109,
+      0.0885,
+      0.068,
+      0.0475
      ],
      "revenue": [
       1728.0,
@@ -3782,11 +5467,11 @@
       2285.28,
       2628.072,
       3022.2828,
-      3409.134998,
-      3770.503308,
-      4087.225586,
-      4340.633572,
-      4514.258915
+      3413.668423,
+      3785.758281,
+      4120.797889,
+      4401.012145,
+      4610.060222
      ],
      "margin": [
       0.26,
@@ -3806,11 +5491,11 @@
       639.8784,
       762.14088,
       906.68484,
-      1022.7405,
-      1131.150992,
-      1226.167676,
-      1302.190072,
-      1354.277675
+      1024.100527,
+      1135.727484,
+      1236.239367,
+      1320.303643,
+      1383.018067
      ],
      "tax_rate": [
       0.2,
@@ -3830,59 +5515,59 @@
       511.90272,
       609.712704,
       725.347872,
-      807.9649946,
-      882.2977741,
-      944.1491104,
-      989.6644545,
-      1015.708256
+      809.0394162,
+      885.8674377,
+      951.9043122,
+      1003.430769,
+      1037.26355
      ],
      "reinvestment": [
       172.8,
       198.72,
       228.528,
       262.8072,
-      257.9014656,
-      240.9122066,
-      211.1481853,
-      168.9386576,
-      115.7502286,
-      120.3802377
+      260.9237484,
+      248.0599054,
+      223.3597386,
+      186.8095043,
+      139.3653846,
+      145.9852404
      ],
      "fcff": [
       186.624,
       230.5152,
       283.37472,
       346.905504,
-      467.4464064,
-      567.0527881,
-      671.1495889,
-      775.2104528,
-      873.9142259,
-      895.3280182
+      464.4241236,
+      560.9795108,
+      662.5076991,
+      765.094808,
+      864.0653845,
+      891.2783095
      ],
      "wacc": [
-      0.09936416185,
-      0.09936416185,
-      0.09936416185,
-      0.09936416185,
-      0.09936416185,
-      0.09749132948,
-      0.09561849711,
-      0.09374566474,
-      0.09187283237,
-      0.09
+      0.09549234104,
+      0.09549234104,
+      0.09549234104,
+      0.09549234104,
+      0.09549234104,
+      0.09399387283,
+      0.09249540462,
+      0.09099693642,
+      0.08949846821,
+      0.088
      ],
      "pv_fcff": [
-      169.7563069,
-      190.7288618,
-      213.2732456,
-      237.4897603,
-      291.0877632,
-      321.7470071,
-      347.5769743,
-      367.0582124,
-      378.9763198,
-      356.2041234
+      170.35628,
+      192.0794381,
+      215.5425751,
+      240.8650613,
+      294.3527125,
+      325.0015122,
+      351.3255163,
+      371.8865634,
+      385.4918631,
+      365.4711086
      ]
     },
     "history": {
@@ -3914,137 +5599,137 @@
     },
     "sensitivity": {
      "wacc": [
-      0.08936416185,
-      0.09436416185,
-      0.09936416185,
-      0.1043641618,
-      0.1093641618
+      0.08549234104,
+      0.09049234104,
+      0.09549234104,
+      0.100492341,
+      0.105492341
      ],
      "growth": [
-      0.03,
-      0.035,
-      0.04,
-      0.045,
-      0.05
+      0.0375,
+      0.0425,
+      0.0475,
+      0.0525,
+      0.0575
      ],
      "values": [
       [
-       82.52155401,
-       83.39900018,
-       84.28889649,
-       85.19138153,
-       86.10659495
+       87.57303782,
+       88.52505575,
+       89.49054236,
+       90.46964696,
+       91.46252002
       ],
       [
-       76.3560128,
-       77.13584443,
-       77.92669344,
-       78.72868223,
-       79.54193414
+       80.83748808,
+       81.68226258,
+       82.53893764,
+       83.40764493,
+       84.28851716
       ],
       [
-       70.91820505,
-       71.61356999,
-       72.31871652,
-       73.03375311,
-       73.75878906
+       74.91626873,
+       75.6684892,
+       76.43126115,
+       77.20470113,
+       77.98892657
       ],
       [
-       66.09155265,
-       66.71340277,
-       67.34396248,
-       67.98332818,
-       68.631597
+       69.67606533,
+       70.34792104,
+       71.02916064,
+       71.71988756,
+       72.42020605
       ],
       [
-       61.78286929,
-       62.34040634,
-       62.90571833,
-       63.47889112,
-       64.06001129
+       65.01086234,
+       65.61255998,
+       66.22262556,
+       66.84115113,
+       67.46822949
       ]
      ]
     },
     "monte_carlo": {
      "runs": 20000,
      "valid_share": 1.0,
-     "mean": 72.58330693,
-     "sd": 12.35373271,
+     "mean": 76.72457556,
+     "sd": 13.13111066,
      "percentiles": {
-      "5": 53.26035827,
-      "10": 57.21668052,
-      "25": 64.0146558,
-      "50": 72.0140941,
-      "75": 80.55584286,
-      "90": 88.71769313,
-      "95": 94.05479994
+      "5": 56.19581516,
+      "10": 60.3725497,
+      "25": 67.6019501,
+      "50": 76.11911509,
+      "75": 85.1896229,
+      "90": 93.9073992,
+      "95": 99.52306441
      },
-     "p_above_price": 0.2635,
+     "p_above_price": 0.382,
      "histogram": {
       "edges": [
-       43.836437,
-       45.95472593,
-       48.07301487,
-       50.1913038,
-       52.30959273,
-       54.42788167,
-       56.5461706,
-       58.66445954,
-       60.78274847,
-       62.90103741,
-       65.01932634,
-       67.13761527,
-       69.25590421,
-       71.37419314,
-       73.49248208,
-       75.61077101,
-       77.72905995,
-       79.84734888,
-       81.96563781,
-       84.08392675,
-       86.20221568,
-       88.32050462,
-       90.43879355,
-       92.55708249,
-       94.67537142,
-       96.79366035,
-       98.91194929,
-       101.0302382,
-       103.1485272,
-       105.2668161,
-       107.385105
+       46.19771263,
+       48.44883084,
+       50.69994904,
+       52.95106725,
+       55.20218546,
+       57.45330367,
+       59.70442188,
+       61.95554009,
+       64.2066583,
+       66.45777651,
+       68.70889471,
+       70.96001292,
+       73.21113113,
+       75.46224934,
+       77.71336755,
+       79.96448576,
+       82.21560397,
+       84.46672217,
+       86.71784038,
+       88.96895859,
+       91.2200768,
+       93.47119501,
+       95.72231322,
+       97.97343143,
+       100.2245496,
+       102.4756678,
+       104.7267861,
+       106.9779043,
+       109.2290225,
+       111.4801407,
+       113.7312589
       ],
       "counts": [
-       185,
-       122,
-       199,
-       304,
+       186,
+       120,
+       205,
+       300,
        459,
-       532,
-       719,
-       870,
-       968,
-       1237,
-       1245,
-       1336,
-       1401,
-       1431,
-       1329,
+       542,
+       722,
+       856,
+       983,
        1239,
-       1070,
-       991,
-       887,
-       755,
-       608,
-       480,
-       405,
-       305,
-       284,
-       180,
+       1245,
+       1343,
+       1391,
+       1427,
+       1328,
+       1240,
+       1074,
+       982,
+       888,
+       753,
+       613,
+       473,
+       409,
+       302,
+       277,
+       184,
        138,
-       94,
-       67,
-       160
+       95,
+       69,
+       157
       ]
      },
      "specs": {
@@ -4065,7 +5750,7 @@
       "terminal_growth": {
        "kind": "Fixed",
        "params": [
-        0.04
+        0.0475
        ]
       },
       "target_margin": {
@@ -4103,14 +5788,14 @@
       "initial_wacc": {
        "kind": "Normal",
        "params": [
-        0.09936416185,
+        0.09549234104,
         0.0075
        ]
       },
       "terminal_wacc": {
        "kind": "Fixed",
        "params": [
-        0.09
+        0.088
        ]
       },
       "failure_prob": {
@@ -4147,29 +5832,29 @@
        "input": "target_margin",
        "low_input": 0.2487379374,
        "high_input": 0.3512620626,
-       "low_value": 59.06650482,
-       "high_value": 85.57092823
+       "low_value": 62.38359292,
+       "high_value": 90.47892939
       },
       {
        "input": "growth_y2_5",
        "low_input": 0.1223606798,
        "high_input": 0.1776393202,
-       "low_value": 65.22063918,
-       "high_value": 80.28624652
+       "low_value": 68.80904498,
+       "high_value": 84.98941018
       },
       {
        "input": "initial_wacc",
-       "low_input": 0.08975252511,
-       "high_input": 0.1089757986,
-       "low_value": 76.4563442,
-       "high_value": 68.44670145
+       "low_input": 0.0858807043,
+       "high_input": 0.1051039778,
+       "low_value": 80.84124324,
+       "high_value": 72.30583311
       },
       {
        "input": "sales_to_capital",
        "low_input": 1.2,
        "high_input": 1.8,
-       "low_value": 70.3327299,
-       "high_value": 73.64270761
+       "low_value": 74.41936812,
+       "high_value": 77.77252318
       }
      ]
     },
@@ -4200,6 +5885,23 @@
      "as_of": "start of 2026",
      "dataset": "Jan 2026",
      "downloaded": null
+    },
+    "market_inputs": {
+     "mode": "live",
+     "requested": "live",
+     "live_available": true,
+     "used": {
+      "risk_free": {
+       "date": "2025-06-02",
+       "value": 0.0475,
+       "damodaran": 0.04
+      },
+      "erp": {
+       "date": "2025-06-01",
+       "value": 0.0405,
+       "damodaran": 0.05
+      }
+     }
     },
     "price": null,
     "include_operating_leases": false,
@@ -4254,7 +5956,7 @@
       "group": "Growth",
       "unit": "pct",
       "source": "Risk-free rate (growth can't exceed the economy's)",
-      "default": 0.04,
+      "default": 0.0475,
       "value": 0.1,
       "linked": true,
       "overridden": true
@@ -4330,9 +6032,9 @@
       "label": "Risk-free rate",
       "group": "Cost of capital",
       "unit": "pct",
-      "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
-      "default": 0.04,
-      "value": 0.04,
+      "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+      "default": 0.0475,
+      "value": 0.0475,
       "linked": false,
       "overridden": false
      },
@@ -4341,9 +6043,9 @@
       "label": "Equity risk premium",
       "group": "Cost of capital",
       "unit": "pct",
-      "source": "Damodaran, start of 2026: implied ERP 5.00%",
-      "default": 0.05,
-      "value": 0.05,
+      "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+      "default": 0.0405,
+      "value": 0.0405,
       "linked": false,
       "overridden": false
      },
@@ -4375,8 +6077,8 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
-      "default": 0.096,
-      "value": 0.096,
+      "default": 0.09227727273,
+      "value": 0.09227727273,
       "linked": true,
       "overridden": false
      },
@@ -4386,7 +6088,7 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
-      "default": 0.09,
+      "default": 0.088,
       "value": 0.08,
       "linked": true,
       "overridden": true
@@ -4397,7 +6099,7 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Equal to terminal cost of capital (no excess returns forever)",
-      "default": 0.09,
+      "default": 0.088,
       "value": 0.08,
       "linked": true,
       "overridden": false
@@ -4506,10 +6208,10 @@
      "debt_to_equity": 0.2222222222,
      "equity_weight": 0.8181818182,
      "levered_beta": 1.4,
-     "cost_of_equity": 0.11,
-     "pre_tax_cost_of_debt": 0.044,
-     "after_tax_cost_of_debt": 0.033,
-     "wacc": 0.096,
+     "cost_of_equity": 0.1042,
+     "pre_tax_cost_of_debt": 0.0515,
+     "after_tax_cost_of_debt": 0.038625,
+     "wacc": 0.09227727273,
      "equity_basis": "book"
     },
     "result": {
@@ -4638,28 +6340,28 @@
       842.9939075
      ],
      "wacc": [
-      0.096,
-      0.096,
-      0.096,
-      0.096,
-      0.096,
-      0.0928,
-      0.0896,
-      0.0864,
-      0.0832,
+      0.09227727273,
+      0.09227727273,
+      0.09227727273,
+      0.09227727273,
+      0.09227727273,
+      0.08982181818,
+      0.08736636364,
+      0.08491090909,
+      0.08245545455,
       0.08
      ],
      "pv_fcff": [
-      170.2773723,
-      191.9015398,
-      215.2432008,
-      240.4191037,
-      280.2939673,
-      299.7103777,
-      318.4040356,
-      336.067097,
-      352.3907848,
-      352.2424722
+      170.8577159,
+      193.2118564,
+      217.4515022,
+      243.7135082,
+      285.1031626,
+      305.6857919,
+      325.4192472,
+      343.9428992,
+      360.8972014,
+      360.7453086
      ]
     },
     "history": {
@@ -4723,6 +6425,23 @@
      "dataset": "Jan 2026",
      "downloaded": null
     },
+    "market_inputs": {
+     "mode": "live",
+     "requested": "live",
+     "live_available": true,
+     "used": {
+      "risk_free": {
+       "date": "2025-06-02",
+       "value": 0.0475,
+       "damodaran": 0.04
+      },
+      "erp": {
+       "date": "2025-06-01",
+       "value": 0.0405,
+       "damodaran": 0.05
+      }
+     }
+    },
     "price": null,
     "include_operating_leases": false,
     "inputs": [
@@ -4776,8 +6495,8 @@
       "group": "Growth",
       "unit": "pct",
       "source": "Risk-free rate (growth can't exceed the economy's)",
-      "default": 0.04,
-      "value": 0.04,
+      "default": 0.0475,
+      "value": 0.0475,
       "linked": true,
       "overridden": false
      },
@@ -4852,9 +6571,9 @@
       "label": "Risk-free rate",
       "group": "Cost of capital",
       "unit": "pct",
-      "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
-      "default": 0.04,
-      "value": 0.04,
+      "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+      "default": 0.0475,
+      "value": 0.0475,
       "linked": false,
       "overridden": false
      },
@@ -4863,9 +6582,9 @@
       "label": "Equity risk premium",
       "group": "Cost of capital",
       "unit": "pct",
-      "source": "Damodaran, start of 2026: implied ERP 5.00%",
-      "default": 0.05,
-      "value": 0.05,
+      "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+      "default": 0.0405,
+      "value": 0.0405,
       "linked": false,
       "overridden": false
      },
@@ -4897,8 +6616,8 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
-      "default": 0.096,
-      "value": 0.096,
+      "default": 0.09227727273,
+      "value": 0.09227727273,
       "linked": true,
       "overridden": false
      },
@@ -4908,8 +6627,8 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
-      "default": 0.09,
-      "value": 0.09,
+      "default": 0.088,
+      "value": 0.088,
       "linked": true,
       "overridden": false
      },
@@ -4919,8 +6638,8 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Equal to terminal cost of capital (no excess returns forever)",
-      "default": 0.09,
-      "value": 0.09,
+      "default": 0.088,
+      "value": 0.088,
       "linked": true,
       "overridden": false
      },
@@ -5028,20 +6747,20 @@
      "debt_to_equity": 0.2222222222,
      "equity_weight": 0.8181818182,
      "levered_beta": 1.4,
-     "cost_of_equity": 0.11,
-     "pre_tax_cost_of_debt": 0.044,
-     "after_tax_cost_of_debt": 0.033,
-     "wacc": 0.096,
+     "cost_of_equity": 0.1042,
+     "pre_tax_cost_of_debt": 0.0515,
+     "after_tax_cost_of_debt": 0.038625,
+     "wacc": 0.09227727273,
      "equity_basis": "book"
     },
     "result": {
      "valid": true,
-     "value_per_share": 58.47917409,
-     "equity_value": 6140.313279,
-     "value_of_operations": 6040.313279,
-     "pv_fcff": 1269.403492,
-     "pv_terminal": 4770.909788,
-     "terminal_value": 11737.07318,
+     "value_per_share": 62.44046173,
+     "equity_value": 6556.248481,
+     "value_of_operations": 6456.248481,
+     "pv_fcff": 1288.030355,
+     "pv_terminal": 5168.218126,
+     "terminal_value": 12346.97237,
      "cash": 300.0,
      "debt": 200.0,
      "minority_interests": 0.0,
@@ -5069,11 +6788,11 @@
       0.15,
       0.15,
       0.15,
-      0.128,
-      0.106,
-      0.084,
-      0.062,
-      0.04
+      0.1295,
+      0.109,
+      0.0885,
+      0.068,
+      0.0475
      ],
      "revenue": [
       1728.0,
@@ -5081,11 +6800,11 @@
       2285.28,
       2628.072,
       3022.2828,
-      3409.134998,
-      3770.503308,
-      4087.225586,
-      4340.633572,
-      4514.258915
+      3413.668423,
+      3785.758281,
+      4120.797889,
+      4401.012145,
+      4610.060222
      ],
      "margin": [
       -0.02326388889,
@@ -5105,11 +6824,11 @@
       157.9065,
       302.9583,
       487.9727437,
-      707.8690031,
-      957.027055,
-      1226.167676,
-      1302.190072,
-      1354.277675
+      708.8103183,
+      960.8990636,
+      1236.239367,
+      1320.303643,
+      1383.018067
      ],
      "tax_rate": [
       0.2,
@@ -5129,59 +6848,59 @@
       135.2572,
       242.36664,
       390.378195,
-      559.2165125,
-      746.4811029,
-      944.1491104,
-      989.6644545,
-      1015.708256
+      559.9601515,
+      749.5012696,
+      951.9043122,
+      1003.430769,
+      1037.26355
      ],
      "reinvestment": [
       172.8,
       198.72,
       228.528,
       262.8072,
-      257.9014656,
-      240.9122066,
-      211.1481853,
-      168.9386576,
-      115.7502286,
-      120.3802377
+      260.9237484,
+      248.0599054,
+      223.3597386,
+      186.8095043,
+      139.3653846,
+      145.9852404
      ],
      "fcff": [
       -213.0,
       -153.18,
       -93.2708,
       -20.44056,
-      132.4767294,
-      318.3043059,
-      535.3329176,
-      775.2104528,
-      873.9142259,
-      895.3280182
+      129.4544466,
+      311.9002461,
+      526.141531,
+      765.094808,
+      864.0653845,
+      891.2783095
      ],
      "wacc": [
-      0.096,
-      0.096,
-      0.096,
-      0.096,
-      0.096,
-      0.0948,
-      0.0936,
-      0.0924,
-      0.0912,
-      0.09
+      0.09227727273,
+      0.09227727273,
+      0.09227727273,
+      0.09227727273,
+      0.09227727273,
+      0.09142181818,
+      0.09056636364,
+      0.08971090909,
+      0.08885545455,
+      0.088
      ],
      "pv_fcff": [
-      -194.3430657,
-      -127.5207789,
-      -70.84578868,
-      -14.16610881,
-      83.76967431,
-      183.8463255,
-      282.7339027,
-      374.7933422,
-      387.2012041,
-      363.9347851
+      -195.0054307,
+      -128.3914994,
+      -71.57263559,
+      -14.36022355,
+      83.26308272,
+      183.8055411,
+      284.3108069,
+      379.3977402,
+      393.5100796,
+      373.0728941
      ]
     },
     "history": {
@@ -5213,137 +6932,137 @@
     },
     "sensitivity": {
      "wacc": [
-      0.086,
-      0.091,
-      0.096,
-      0.101,
-      0.106
+      0.08227727273,
+      0.08727727273,
+      0.09227727273,
+      0.09727727273,
+      0.1022772727
      ],
      "growth": [
-      0.03,
-      0.035,
-      0.04,
-      0.045,
-      0.05
+      0.0375,
+      0.0425,
+      0.0475,
+      0.0525,
+      0.0575
      ],
      "values": [
       [
-       68.44826637,
-       69.34193498,
-       70.248325,
-       71.16757804,
-       72.09983683
+       73.35076318,
+       74.31969022,
+       75.30236719,
+       76.29894651,
+       77.30958182
       ],
       [
-       62.38152534,
-       63.1754512,
-       63.98063325,
-       64.79719655,
-       65.62526715
+       66.71185763,
+       67.57129923,
+       68.44288859,
+       69.32676015,
+       70.22304936
       ],
       [
-       57.05391417,
-       57.76154787,
-       58.47917409,
-       59.20690363,
-       59.94484819
+       60.89975316,
+       61.66472268,
+       62.44046173,
+       63.22708926,
+       64.02472515
       ],
       [
-       52.34627524,
-       52.97881987,
-       53.6202609,
-       54.27069682,
-       54.93022688
+       55.77830171,
+       56.46125623,
+       57.15378753,
+       57.85600119,
+       58.56800361
       ],
       [
-       48.16338973,
-       48.73025722,
-       49.30506553,
-       49.88790241,
-       50.47885628
+       51.23926532,
+       51.85063487,
+       52.47054345,
+       53.09908504,
+       53.73635432
       ]
      ]
     },
     "monte_carlo": {
      "runs": 20000,
      "valid_share": 1.0,
-     "mean": 58.72272134,
-     "sd": 11.53458663,
+     "mean": 62.71248643,
+     "sd": 12.29876254,
      "percentiles": {
-      "5": 40.71085922,
-      "10": 44.38642891,
-      "25": 50.73892097,
-      "50": 58.19898066,
-      "75": 66.16112661,
-      "90": 73.81391908,
-      "95": 78.81197219
+      "5": 43.49838685,
+      "10": 47.43622451,
+      "25": 54.17960212,
+      "50": 62.14282673,
+      "75": 70.63843985,
+      "90": 78.79012915,
+      "95": 84.1313831
      },
      "p_above_price": null,
      "histogram": {
       "edges": [
-       31.89402569,
-       33.87256292,
-       35.85110016,
-       37.82963739,
-       39.80817462,
-       41.78671186,
-       43.76524909,
-       45.74378632,
-       47.72232356,
-       49.70086079,
-       51.67939802,
-       53.65793526,
-       55.63647249,
-       57.61500972,
-       59.59354695,
-       61.57208419,
-       63.55062142,
-       65.52915865,
-       67.50769589,
-       69.48623312,
-       71.46477035,
-       73.44330759,
-       75.42184482,
-       77.40038205,
-       79.37891929,
-       81.35745652,
-       83.33599375,
-       85.31453098,
-       87.29306822,
-       89.27160545,
-       91.25014268
+       34.17337512,
+       36.28346658,
+       38.39355803,
+       40.50364949,
+       42.61374094,
+       44.72383239,
+       46.83392385,
+       48.9440153,
+       51.05410676,
+       53.16419821,
+       55.27428966,
+       57.38438112,
+       59.49447257,
+       61.60456403,
+       63.71465548,
+       65.82474693,
+       67.93483839,
+       70.04492984,
+       72.15502129,
+       74.26511275,
+       76.3752042,
+       78.48529566,
+       80.59538711,
+       82.70547856,
+       84.81557002,
+       86.92566147,
+       89.03575293,
+       91.14584438,
+       93.25593583,
+       95.36602729,
+       97.47611874
       ],
       "counts": [
-       185,
+       186,
        123,
-       193,
-       326,
-       449,
-       526,
-       723,
-       865,
-       981,
-       1222,
-       1252,
-       1359,
-       1379,
-       1444,
-       1332,
-       1248,
-       1048,
-       1004,
-       886,
-       741,
-       612,
-       479,
-       393,
-       313,
+       206,
+       318,
+       455,
+       533,
+       726,
+       877,
+       990,
+       1239,
+       1243,
+       1357,
+       1395,
+       1434,
+       1318,
+       1235,
+       1075,
+       976,
+       887,
+       731,
+       611,
+       476,
+       390,
+       311,
        276,
-       176,
-       141,
-       93,
-       69,
-       162
+       174,
+       138,
+       94,
+       67,
+       159
       ]
      },
      "specs": {
@@ -5364,7 +7083,7 @@
       "terminal_growth": {
        "kind": "Fixed",
        "params": [
-        0.04
+        0.0475
        ]
       },
       "target_margin": {
@@ -5402,14 +7121,14 @@
       "initial_wacc": {
        "kind": "Normal",
        "params": [
-        0.096,
+        0.09227727273,
         0.0075
        ]
       },
       "terminal_wacc": {
        "kind": "Fixed",
        "params": [
-        0.09
+        0.088
        ]
       },
       "failure_prob": {
@@ -5446,29 +7165,29 @@
        "input": "target_margin",
        "low_input": 0.2487379374,
        "high_input": 0.3512620626,
-       "low_value": 46.03204297,
-       "high_value": 70.92630521
+       "low_value": 49.2095662,
+       "high_value": 75.67135726
       },
       {
        "input": "growth_y2_5",
        "low_input": 0.1223606798,
        "high_input": 0.1776393202,
-       "low_value": 52.01675996,
-       "high_value": 65.78107639
+       "low_value": 55.462714,
+       "high_value": 70.32379438
       },
       {
        "input": "initial_wacc",
-       "low_input": 0.08638836326,
-       "high_input": 0.1056116367,
-       "low_value": 62.26772226,
-       "high_value": 54.94388297
+       "low_input": 0.08266563599,
+       "high_input": 0.1018889095,
+       "low_value": 66.49547832,
+       "high_value": 58.65738163
       },
       {
        "input": "sales_to_capital",
        "low_input": 1.2,
        "high_input": 1.8,
-       "low_value": 56.47466068,
-       "high_value": 59.81551636
+       "low_value": 60.41050653,
+       "high_value": 63.79376519
       }
      ]
     },
@@ -5520,6 +7239,23 @@
      "as_of": "start of 2026",
      "dataset": "Jan 2026",
      "downloaded": null
+    },
+    "market_inputs": {
+     "mode": "live",
+     "requested": "live",
+     "live_available": true,
+     "used": {
+      "risk_free": {
+       "date": "2025-06-02",
+       "value": 0.0475,
+       "damodaran": 0.04
+      },
+      "erp": {
+       "date": "2025-06-01",
+       "value": 0.0405,
+       "damodaran": 0.05
+      }
+     }
     },
     "price": null,
     "include_operating_leases": false,
@@ -5574,8 +7310,8 @@
       "group": "Growth",
       "unit": "pct",
       "source": "Risk-free rate (growth can't exceed the economy's)",
-      "default": 0.04,
-      "value": 0.04,
+      "default": 0.0475,
+      "value": 0.0475,
       "linked": true,
       "overridden": false
      },
@@ -5650,9 +7386,9 @@
       "label": "Risk-free rate",
       "group": "Cost of capital",
       "unit": "pct",
-      "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
-      "default": 0.04,
-      "value": 0.04,
+      "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+      "default": 0.0475,
+      "value": 0.0475,
       "linked": false,
       "overridden": false
      },
@@ -5661,9 +7397,9 @@
       "label": "Equity risk premium",
       "group": "Cost of capital",
       "unit": "pct",
-      "source": "Damodaran, start of 2026: implied ERP 5.00%",
-      "default": 0.05,
-      "value": 0.05,
+      "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+      "default": 0.0405,
+      "value": 0.0405,
       "linked": false,
       "overridden": false
      },
@@ -5695,8 +7431,8 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Bottom-up: relevered beta, CAPM, synthetic-rating cost of debt, market weights",
-      "default": 0.096,
-      "value": 0.096,
+      "default": 0.09227727273,
+      "value": 0.09227727273,
       "linked": true,
       "overridden": false
      },
@@ -5706,8 +7442,8 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
-      "default": 0.09,
-      "value": 0.09,
+      "default": 0.088,
+      "value": 0.088,
       "linked": true,
       "overridden": false
      },
@@ -5717,8 +7453,8 @@
       "group": "Cost of capital",
       "unit": "pct",
       "source": "Equal to terminal cost of capital (no excess returns forever)",
-      "default": 0.09,
-      "value": 0.09,
+      "default": 0.088,
+      "value": 0.088,
       "linked": true,
       "overridden": false
      },
@@ -5826,20 +7562,20 @@
      "debt_to_equity": 0.2222222222,
      "equity_weight": 0.8181818182,
      "levered_beta": 1.4,
-     "cost_of_equity": 0.11,
-     "pre_tax_cost_of_debt": 0.044,
-     "after_tax_cost_of_debt": 0.033,
-     "wacc": 0.096,
+     "cost_of_equity": 0.1042,
+     "pre_tax_cost_of_debt": 0.0515,
+     "after_tax_cost_of_debt": 0.038625,
+     "wacc": 0.09227727273,
      "equity_basis": "book"
     },
     "result": {
      "valid": true,
-     "value_per_share": 74.21187201,
-     "equity_value": 7792.246561,
-     "value_of_operations": 7692.246561,
-     "pv_fcff": 2921.336773,
-     "pv_terminal": 4770.909788,
-     "terminal_value": 11737.07318,
+     "value_per_share": 78.34983646,
+     "equity_value": 8226.732828,
+     "value_of_operations": 8126.732828,
+     "pv_fcff": 2958.514702,
+     "pv_terminal": 5168.218126,
+     "terminal_value": 12346.97237,
      "cash": 300.0,
      "debt": 200.0,
      "minority_interests": 0.0,
@@ -5867,11 +7603,11 @@
       0.15,
       0.15,
       0.15,
-      0.128,
-      0.106,
-      0.084,
-      0.062,
-      0.04
+      0.1295,
+      0.109,
+      0.0885,
+      0.068,
+      0.0475
      ],
      "revenue": [
       1728.0,
@@ -5879,11 +7615,11 @@
       2285.28,
       2628.072,
       3022.2828,
-      3409.134998,
-      3770.503308,
-      4087.225586,
-      4340.633572,
-      4514.258915
+      3413.668423,
+      3785.758281,
+      4120.797889,
+      4401.012145,
+      4610.060222
      ],
      "margin": [
       0.26,
@@ -5903,11 +7639,11 @@
       639.8784,
       762.14088,
       906.68484,
-      1022.7405,
-      1131.150992,
-      1226.167676,
-      1302.190072,
-      1354.277675
+      1024.100527,
+      1135.727484,
+      1236.239367,
+      1320.303643,
+      1383.018067
      ],
      "tax_rate": [
       0.2,
@@ -5927,59 +7663,59 @@
       511.90272,
       609.712704,
       725.347872,
-      807.9649946,
-      882.2977741,
-      944.1491104,
-      989.6644545,
-      1015.708256
+      809.0394162,
+      885.8674377,
+      951.9043122,
+      1003.430769,
+      1037.26355
      ],
      "reinvestment": [
       172.8,
       198.72,
       228.528,
       262.8072,
-      257.9014656,
-      240.9122066,
-      211.1481853,
-      168.9386576,
-      115.7502286,
-      120.3802377
+      260.9237484,
+      248.0599054,
+      223.3597386,
+      186.8095043,
+      139.3653846,
+      145.9852404
      ],
      "fcff": [
       186.624,
       230.5152,
       283.37472,
       346.905504,
-      467.4464064,
-      567.0527881,
-      671.1495889,
-      775.2104528,
-      873.9142259,
-      895.3280182
+      464.4241236,
+      560.9795108,
+      662.5076991,
+      765.094808,
+      864.0653845,
+      891.2783095
      ],
      "wacc": [
-      0.096,
-      0.096,
-      0.096,
-      0.096,
-      0.096,
-      0.0948,
-      0.0936,
-      0.0924,
-      0.0912,
-      0.09
+      0.09227727273,
+      0.09227727273,
+      0.09227727273,
+      0.09227727273,
+      0.09227727273,
+      0.09142181818,
+      0.09056636364,
+      0.08971090909,
+      0.08885545455,
+      0.088
      ],
      "pv_fcff": [
-      170.2773723,
-      191.9015398,
-      215.2432008,
-      240.4191037,
-      295.5827291,
-      327.5185711,
-      354.4649251,
-      374.7933422,
-      387.2012041,
-      363.9347851
+      170.8577159,
+      193.2118564,
+      217.4515022,
+      243.7135082,
+      298.710359,
+      330.5901288,
+      357.9989174,
+      379.3977402,
+      393.5100796,
+      373.0728941
      ]
     },
     "history": {
@@ -6011,134 +7747,134 @@
     },
     "sensitivity": {
      "wacc": [
-      0.086,
-      0.091,
-      0.096,
-      0.101,
-      0.106
+      0.08227727273,
+      0.08727727273,
+      0.09227727273,
+      0.09727727273,
+      0.1022772727
      ],
      "growth": [
-      0.03,
-      0.035,
-      0.04,
-      0.045,
-      0.05
+      0.0375,
+      0.0425,
+      0.0475,
+      0.0525,
+      0.0575
      ],
      "values": [
       [
-       84.64651214,
-       85.54342192,
-       86.45305544,
-       87.37555432,
-       88.31106129
+       89.73424449,
+       90.70648833,
+       91.69248448,
+       92.69238538,
+       93.70634466
       ],
       [
-       78.34112892,
-       79.13819908,
-       79.94652768,
-       80.76623979,
-       81.59746146
+       82.85227905,
+       83.71493797,
+       84.58974696,
+       85.47684046,
+       86.37635393
       ],
       [
-       72.78050841,
-       73.49119286,
-       74.21187201,
-       74.94265667,
-       75.68365854
+       76.80288311,
+       77.5709739,
+       78.34983646,
+       79.13958974,
+       79.94035362
       ],
       [
-       67.84532135,
-       68.48082638,
-       69.12522993,
-       69.7786305,
-       70.44112732
+       71.449732,
+       72.13571505,
+       72.83127704,
+       73.53652357,
+       74.25156102
       ],
       [
-       63.44018353,
-       64.00992415,
-       64.58760766,
-       65.17332179,
-       65.76715497
+       66.68441764,
+       67.29872614,
+       67.92157578,
+       68.55306052,
+       69.19327506
       ]
      ]
     },
     "monte_carlo": {
      "runs": 20000,
      "valid_share": 1.0,
-     "mean": 66.08846756,
-     "sd": 9.732244796,
+     "mean": 68.65133875,
+     "sd": 10.11207854,
      "percentiles": {
-      "5": 50.15865575,
-      "10": 53.6834444,
-      "25": 59.53133442,
-      "50": 65.97412864,
-      "75": 72.53616135,
-      "90": 78.69484048,
-      "95": 82.27166547
+      "5": 52.10741657,
+      "10": 55.74998241,
+      "25": 61.83433855,
+      "50": 68.5338299,
+      "75": 75.35101829,
+      "90": 81.74461792,
+      "95": 85.45735722
      },
      "p_above_price": null,
      "histogram": {
       "edges": [
-       41.8647867,
-       43.52784534,
-       45.19090398,
-       46.85396262,
-       48.51702126,
-       50.18007991,
-       51.84313855,
-       53.50619719,
-       55.16925583,
-       56.83231447,
-       58.49537311,
-       60.15843175,
-       61.82149039,
-       63.48454903,
-       65.14760767,
-       66.81066631,
-       68.47372495,
-       70.13678359,
-       71.79984223,
-       73.46290087,
-       75.12595952,
-       76.78901816,
-       78.4520768,
-       80.11513544,
-       81.77819408,
-       83.44125272,
-       85.10431136,
-       86.76737,
-       88.43042864,
-       90.09348728,
-       91.75654592
+       43.46575414,
+       45.19481046,
+       46.92386677,
+       48.65292308,
+       50.38197939,
+       52.1110357,
+       53.84009201,
+       55.56914832,
+       57.29820463,
+       59.02726094,
+       60.75631725,
+       62.48537357,
+       64.21442988,
+       65.94348619,
+       67.6725425,
+       69.40159881,
+       71.13065512,
+       72.85971143,
+       74.58876774,
+       76.31782405,
+       78.04688037,
+       79.77593668,
+       81.50499299,
+       83.2340493,
+       84.96310561,
+       86.69216192,
+       88.42121823,
+       90.15027454,
+       91.87933085,
+       93.60838717,
+       95.33744348
       ],
       "counts": [
-       169,
+       168,
        117,
-       161,
-       230,
-       328,
+       160,
+       231,
+       325,
        425,
-       506,
-       694,
-       777,
-       948,
-       1066,
-       1216,
-       1326,
-       1366,
-       1375,
-       1353,
-       1250,
-       1227,
+       511,
+       691,
+       779,
+       945,
+       1062,
+       1226,
+       1311,
+       1384,
+       1367,
+       1356,
+       1244,
+       1234,
        1018,
-       933,
-       758,
-       659,
-       555,
-       435,
-       319,
+       928,
+       770,
+       655,
+       549,
+       441,
+       313,
        246,
-       173,
+       174,
        129,
        76,
        165
@@ -6200,14 +7936,14 @@
       "initial_wacc": {
        "kind": "Normal",
        "params": [
-        0.096,
+        0.09227727273,
         0.0075
        ]
       },
       "terminal_wacc": {
        "kind": "Fixed",
        "params": [
-        0.09
+        0.088
        ]
       },
       "failure_prob": {
@@ -6244,29 +7980,29 @@
        "input": "target_margin",
        "low_input": 0.2487379374,
        "high_input": 0.3512620626,
-       "low_value": 54.65386326,
-       "high_value": 78.07987298
+       "low_value": 57.535092,
+       "high_value": 82.33359399
       },
       {
        "input": "initial_wacc",
-       "low_input": 0.08638836326,
-       "high_input": 0.1056116367,
-       "low_value": 70.06822087,
-       "high_value": 62.902109
+       "low_input": 0.08266563599,
+       "high_input": 0.1018889095,
+       "low_value": 73.87184953,
+       "high_value": 66.24986615
       },
       {
        "input": "sales_to_capital",
        "low_input": 1.141169324,
        "high_input": 1.895828685,
-       "low_value": 64.44863073,
-       "high_value": 67.64057956
+       "low_value": 67.99125009,
+       "high_value": 71.22455853
       },
       {
        "input": "terminal_growth",
        "low_input": 0.03387298335,
        "high_input": 0.04226138721,
-       "low_value": 65.61088594,
-       "high_value": 66.64918629
+       "low_value": 68.13597103,
+       "high_value": 69.23485655
       }
      ]
     },

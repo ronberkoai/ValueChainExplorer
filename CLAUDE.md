@@ -7,7 +7,8 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 - Backend (from `backend/`): `uv sync` · tests `uv run pytest -q` · lint `uv run ruff check . && uv run ruff format .`
 - Data: `uv run vce load` (chain YAML + sample values) · `SEC_USER_AGENT="Name you@domain" uv run vce ingest` (then
   `vce segments`) · `uv run vce damodaran` (Damodaran datasets for valuations) ·
-  `MASSIVE_API_KEY=... uv run vce prices` (closes, splits, market cap, EV, multiples) · `uv run vce check` (data check)
+  `MASSIVE_API_KEY=... uv run vce prices` (closes, splits, market cap, EV, multiples) · `uv run vce check` (data check) ·
+  `uv run vce macro` (FRED and Damodaran monthly ERP series; `backend/data/macro.yaml` lists them)
 - Serve: `uv run vce serve` (API on :8000, plus `web/dist` when built)
 - Web (from `web/`): `npm install` · dev `npm run dev` (proxies /api to :8000) · `npm test` · `npm run typecheck`
 
@@ -31,6 +32,11 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
   DCF and Monte Carlo through `finkit.valuation` / `finkit.montecarlo`. Valuation logic changes go in finkit, then
   in `web/src/engine.ts` (the browser copy static snapshots use) with `tests/engine_cases.py` regenerated.
 - `backend/src/vce/market.py` - share prices (`vce prices`) and market cap, net debt, EV and multiples.
+- `backend/src/vce/macro.py` - macro series: fetch (FRED CSV, Damodaran ERP), `macro_observation` table, transformed and
+  derived series (`Reader`), Macro page read side, the grid for correlations (`aligned`), live valuation inputs (10Y,
+  monthly ERP, rating-bucket spread scaling). New series = a line in `backend/data/macro.yaml`.
+- `web/src/Macro.tsx` (dashboard, sector strip), `MacroCorr.tsx` (correlations), `MacroChart.tsx`, `macro.ts` (formats,
+  readings), `correlate.ts` (the correlation maths: always on changes, never levels).
 - `web/src/shell.tsx` - top bar, trail, settings; `MarketMap.tsx`, `Explorer.tsx` (chain view), `Tree.tsx`.
   `flows.ts` (roll-up, routes, layout of the network), `FlowStrip.tsx` (before/after strip), `Network.tsx`, `Hex.tsx`.
   `Company.tsx` (company page tabs), `Valuation.tsx` + `valuation.ts` (Valuation tab), `Saved.tsx`.
@@ -43,6 +49,7 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
   to more than 1 (`chains.parse` enforces it). Quote tickers YAML reads as booleans (ON).
 - Sample values are marked `source = 'sample'` and the UI says so; never present them as filed figures.
 - Every logic change gets an offline test; tests never call EDGAR (mark live ones `live`).
+- Valuations use today's market inputs by default when macro series are stored (`market_inputs`); `engine.ts` mirrors it.
 - Never read, print or commit `.env`, `SEC_USER_AGENT` or `MASSIVE_API_KEY` values.
 
 ## Working rules (cost)

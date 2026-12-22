@@ -4,6 +4,7 @@ import { BrowserRouter, HashRouter, Navigate, Route, Routes } from "react-router
 import Company from "./Company";
 import DataHealth from "./DataHealth";
 import Explorer from "./Explorer";
+import Macro from "./Macro";
 import MarketMap from "./MarketMap";
 import Network from "./Network";
 import Saved from "./Saved";
@@ -26,6 +27,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/chain/:chainId/network" element={<Network />} />
           <Route path="/chain/:chainId/tree" element={<Tree />} />
           <Route path="/company/:ticker" element={<Company />} />
+          <Route path="/macro" element={<Macro />} />
           <Route path="/saved" element={<Saved />} />
           <Route path="/health" element={<DataHealth />} />
           <Route path="*" element={<Navigate to="/" replace />} />

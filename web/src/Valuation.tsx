@@ -1,8 +1,9 @@
 // Valuation tab: quickval's FCFF DCF and Monte Carlo for one company, run by the backend through finkit.
 // Everything the person changes (price, overrides, industry, leases, distributions) lives in the URL.
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { api, ApiError, type McSpec, type ValInput, type Valuation as V, type ValuationRequest } from "./api";
+import { showDate } from "./macro";
 import { pct } from "./format";
 import { STATIC_INDUSTRY } from "./engine";
 import { STATIC } from "./static";
@@ -49,10 +50,20 @@ export default function Valuation({ ticker, close }: { ticker: string; close?: {
   const specs = useMemo(() => decodeSpecs(params.get("mc")), [params]);
   const industry = params.get("ind");
   const leases = params.get("leases") === "1";
+  const jan = params.get("mkt") === "jan";
 
   const req: ValuationRequest = useMemo(
-    () => ({ price, industry, include_operating_leases: leases, overrides, monte_carlo: true, runs: RUNS, specs }),
-    [price, industry, leases, overrides, specs],
+    () => ({
+      price,
+      industry,
+      include_operating_leases: leases,
+      overrides,
+      monte_carlo: true,
+      runs: RUNS,
+      specs,
+      ...(jan ? { market_inputs: "damodaran" as const } : {}),
+    }),
+    [price, industry, leases, overrides, specs, jan],
   );
   const key = JSON.stringify([ticker, req]);
   const [state, setState] = useState<{ key: string; data?: V; error?: ApiError | Error }>({ key: "" });
@@ -98,10 +109,11 @@ export default function Valuation({ ticker, close }: { ticker: string; close?: {
   return (
     <div className={`vgrid${busy ? " busy" : ""}`}>
       <Story v={v} overrides={overrides} onOverride={setOverride} onIndustry={(i) => set({ ind: i === v.suggested_industry ? null : i })}
-        onLeases={(on) => set({ leases: on ? "1" : null })} onReset={() => set({ o: null, ind: null, leases: null, mc: null })} />
+        onLeases={(on) => set({ leases: on ? "1" : null })} onReset={() => set({ o: null, ind: null, leases: null, mc: null, mkt: null })} />
       <div className="vres">
         {err && <p className="note warn">{err.message}</p>}
         <Headline v={v} price={price} close={fromClose} onPrice={(p) => set({ price: p ? String(p) : null })} />
+        <MarketInputsBar v={v} onMode={(m) => set({ mkt: m === "damodaran" ? "jan" : null })} />
         <div className="vactions">
           <button className="chip jump" onClick={() => document.getElementById("story")?.scrollIntoView({ behavior: "smooth" })}>
             Change the inputs
@@ -126,10 +138,48 @@ export default function Valuation({ ticker, close }: { ticker: string; close?: {
         <p className="note">
           Damodaran-style FCFF DCF from QuickVal, through finkit: 10 explicit years, margin converging to its target, reinvestment
           from sales-to-capital, terminal return on capital equal to the terminal cost of capital. Base year {v.base_year} from SEC
-          filings; industry data {v.damodaran.dataset} ({v.damodaran.as_of} market data). Figures in millions of {v.currency} unless
+          filings; industry data {v.damodaran.dataset}; market-wide inputs{" "}
+          {v.market_inputs?.mode === "live" ? "from today's markets (see above)" : `from Damodaran (${v.damodaran.as_of})`}. Figures in millions of {v.currency} unless
           stated.{STATIC && " This snapshot runs the model in your browser; changing the industry needs the app's server."}
         </p>
       </div>
+    </div>
+  );
+}
+
+/** Which market-wide inputs the valuation used: today's markets (FRED, Damodaran's monthly ERP) or his January data. */
+function MarketInputsBar({ v, onMode }: { v: V; onMode: (m: "live" | "damodaran") => void }) {
+  const m = v.market_inputs;
+  if (!m) return null;
+  const u = m.used;
+  const bits = [
+    u.risk_free && `10Y Treasury ${pct(u.risk_free.value, 2)} (${showDate(u.risk_free.date)})`,
+    u.erp && `ERP ${pct(u.erp.value, 2)} (${showDate(u.erp.date)})`,
+    u.default_spread && `${u.default_spread.bucket} spread ×${u.default_spread.scale?.toFixed(2)} since January`,
+  ].filter(Boolean);
+  return (
+    <div className="mkt-in">
+      <span>
+        Market inputs:{" "}
+        {m.mode === "live" ? (
+          <>
+            <b>today's markets</b> · {bits.join(" · ")}
+          </>
+        ) : (
+          <b>Damodaran, {v.damodaran.dataset}</b>
+        )}
+      </span>
+      {m.live_available && (
+        <span className="seg2" role="group" aria-label="Market inputs">
+          <button aria-pressed={m.requested === "live"} onClick={() => onMode("live")}>
+            Live
+          </button>
+          <button aria-pressed={m.requested === "damodaran"} onClick={() => onMode("damodaran")}>
+            {v.damodaran.dataset}
+          </button>
+        </span>
+      )}
+      <Link to={`/macro?focus=${m.mode === "live" ? "DGS10" : "ERP"}`}>Macro ›</Link>
     </div>
   );
 }
