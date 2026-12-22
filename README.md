@@ -59,8 +59,7 @@ are computed from SEC filings through [finkit](https://github.com/ronberkoai/fin
   default, or its segment, its sector or all companies; a group with fewer than 5 others reporting the figure gives way
   to the next wider one. A company's place is its whole-market segment, else the segment with most of its revenue.
   Segments are ranked among those of their chain at the same resolution. High is not always good, so nothing is scored.
-- **Only current figures count**: multiples at the latest close, filing figures within 400 days of the latest revenue. The
-  figures of companies with an error on the Data health page are marked and left out of the percentiles.
+- **Doubtful figures**: the figures of companies with an error on the Data health page are marked and left out of the percentiles.
 - **API**: `GET /api/screener` is one table of every company; the browser does the rest (`web/src/screen.ts`), so a static
   snapshot screens the same way.
 
@@ -205,6 +204,10 @@ with an error when there are errors). When a finding turns out to be right as fi
   for banks that tag no total it is net interest income + noninterest income, for utilities regulated operating
   revenue, and for IFRS filers with no total (Novartis, Sanofi) net sales. Pre-revenue companies (Lithium Americas)
   are stored with the figures they do have, dated by their net income years.
+- **Current figures only.** When a company stops having a figure (no P/E after a loss, an input it no longer reports), its
+  last value stays in its history but no longer counts as its latest: medians, averages, tables and the screener use
+  multiples at the latest close only, and figures from filings only within 400 days of the company's latest revenue
+  (`queries.current`).
 - **Freshness and outliers.** Every figure carries its fiscal year (or LTM); a latest filing more than 18 months old is
   flagged. Values far outside a metric's usual range (capex at 3x revenue) are underlined.
 - **Currency.** Revenue in EUR, CAD, TWD and others is converted at annual average rates from `data/fx.yaml`.

@@ -4,24 +4,19 @@ The browser does the filtering and works out the percentiles among peers (`web/s
 screens exactly like the server does. The rules that need the database are here:
 
 - Amounts are in US dollars: revenue at the annual average rate, market cap and EV from US closes.
-- A figure is only used while it is current. A metric a company stopped reporting keeps its last value in the
-  database (a multiple from a profitable year two years ago, say), which would be wrong next to today's figures. So
-  multiples count only at the latest close, and figures from filings only within MAX_LAG_DAYS of the company's
-  latest revenue; `older` gives the period of those that are not from the latest one.
+- Only current figures count (`queries.current`); `older` gives the period of those from the last annual report when
+  the company has a newer last-twelve-months period.
 - Companies with an error in the stored data check carry it as `issue`; the percentiles leave them out.
 """
 
 from __future__ import annotations
 
 import sqlite3
-from datetime import date
 from typing import Any
 
 from . import health, queries
 
 SIZE = ("revenue", "market_cap", "enterprise_value")
-MULTIPLES = ("ev_revenue", "ev_ebitda", "ev_ebit", "pe", "pb")
-MAX_LAG_DAYS = 400  # the last annual report next to a newer LTM period
 
 
 def metric_keys(defs: list[dict[str, Any]]) -> list[str]:
@@ -29,31 +24,16 @@ def metric_keys(defs: list[dict[str, Any]]) -> list[str]:
     return [*SIZE, *(d["key"] for d in defs if d["aggregation"] == "median" and d["visible"])]
 
 
-def _days(earlier: str, later: str) -> int:
-    return (date.fromisoformat(later) - date.fromisoformat(earlier)).days
-
-
 def figures(data: queries.Data, ticker: str, keys: list[str]) -> tuple[list[float | None], dict[str, str]]:
     """The company's current value of each key, in the order of `keys`, and {key: period} for the older ones."""
     ms = data.values.get(ticker, {})
     latest = (ms.get("revenue") or {}).get("period")
-    close = (ms.get("market_cap") or {}).get("period")
     values: list[float | None] = []
     older: dict[str, str] = {}
     for k in keys:
         v = ms.get(k)
-        if k == "revenue":
-            values.append(data.revenue_usd.get(ticker))
-            continue
-        if not v or v["value"] is None:
-            values.append(None)
-            continue
-        if k in SIZE or k in MULTIPLES:
-            values.append(v["value"] if v["period"] == close else None)
-            continue
-        lag = _days(v["period"], latest) if latest else 0
-        values.append(v["value"] if lag <= MAX_LAG_DAYS else None)
-        if 0 < lag <= MAX_LAG_DAYS:
+        values.append(data.revenue_usd.get(ticker) if k == "revenue" else v["value"] if v else None)
+        if v and latest and k not in SIZE and k not in queries.AT_CLOSE and v["period"] < latest:
             older[k] = v["period"]
     return values, older
 
