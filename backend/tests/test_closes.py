@@ -73,6 +73,7 @@ def test_splits_and_spin_offs_are_adjusted(con):
     fill(con, "AMD", lambda i: 80.0 if i < 30 else 100.0)
     con.execute("INSERT INTO attribute VALUES ('company','AMD','spin_offs',?)", (json.dumps([[split, 1.25]]),))
     assert closes.company_view(con, "AMD")["returns"]["3"] == pytest.approx(0)
+    assert closes.company_view(con, "AMD")["spin_offs"] == [split] and closes.company_view(con, "AMD")["adjusted"] == []
 
 
 def test_returns_need_the_whole_window_and_a_live_share(con):

@@ -116,11 +116,14 @@ def months_before(d: date, months: int) -> date:
     return date(y, m + 1, min(d.day, 28))
 
 
-def _factors(con: sqlite3.Connection) -> dict[str, list[tuple[str, float]]]:
+def _factors(
+    con: sqlite3.Connection, keys: tuple[str, ...] = ("splits", "spin_offs")
+) -> dict[str, list[tuple[str, float]]]:
     """{ticker: [(day, new shares per old, or the price factor of a spin-off)]}"""
     out: dict[str, list[tuple[str, float]]] = {}
     for t, v in con.execute(
-        "SELECT entity_id, value FROM attribute WHERE entity_type='company' AND key IN ('splits','spin_offs')"
+        f"SELECT entity_id, value FROM attribute WHERE entity_type='company' AND key IN ({','.join('?' * len(keys))})",
+        keys,
     ):
         out.setdefault(t, []).extend((d, f) for d, f in json.loads(v))
     return out
@@ -251,7 +254,8 @@ def company_view(con: sqlite3.Connection, ticker: str, ctx: dict[str, Any] | Non
         "high": max(year),
         "low": min(year),
         "volatility": volatility(closes),
-        "adjusted": sorted([d, f] for d, f in _factors(con).get(t, []) if d > days[0]),
+        "adjusted": sorted([d, f] for d, f in _factors(con, ("splits",)).get(t, []) if d > days[0]),
+        "spin_offs": sorted(d for d, _ in _factors(con, ("spin_offs",)).get(t, []) if d > days[0]),
     }
 
 

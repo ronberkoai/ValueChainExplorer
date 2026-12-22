@@ -263,6 +263,8 @@ export type CompanyCloses = {
   low?: number;
   volatility?: number | null;
   adjusted?: [string, number][];
+  /** days of spin-offs taken out of the earlier prices */
+  spin_offs?: string[];
 };
 export type CloseWindow = { n: number; days: string[]; median: (number | null)[]; p25: (number | null)[]; p75: (number | null)[]; market?: (number | null)[] };
 export type LinkCloses = { link_id: string; as_of: string | null; windows: Record<string, CloseWindow> };
