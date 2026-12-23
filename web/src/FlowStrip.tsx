@@ -6,7 +6,7 @@ import type { MetricDef, Model } from "./api";
 import { companyUrl } from "./Company";
 import { FiledList, share } from "./Customers";
 import { around, filedEdges, graph, hexHeight, honeycomb, routes, type Edge, type Graph, type Point } from "./flows";
-import { aggValue, fmt, usd } from "./format";
+import { earns, fmt, usd } from "./format";
 import { curve, Hex } from "./Hex";
 import { chainUrl, useShell } from "./shell";
 
@@ -98,7 +98,11 @@ export default function FlowStrip(p: {
   const abs = (q: Point): Point => ({ x: q.x + half, y: q.y + top });
   const mid = abs({ x: 0, y: 0 });
   const margin = p.defs.find((d) => d.key === "operating_margin");
-  const marginOf = (id: string) => (margin ? aggValue(g.nodes.get(id)?.metrics[margin.key], avg) : null);
+  /** Operating margin, or the return on equity for banks and insurers. */
+  const earned = (id: string): string => {
+    const { roe, value } = earns(g.nodes.get(id)?.metrics, avg);
+    return margin && value != null ? `${fmt(margin, value)} ${roe ? "ROE" : "margin"}` : "";
+  };
   const info = around(g, center);
   const name = (id: string) => g.nodes.get(id)?.name ?? id;
 
@@ -153,12 +157,12 @@ export default function FlowStrip(p: {
               <Hex key={s.key} at={abs(s.at)} s={S} name={name(s.id)} onClick={() => p.onCenter(s.id!)} onHover={(on) => setHover(on ? s.key : null)}
                 cls={`${s.mediator ? "med" : s.edge!.kind === "enable" ? "sup" : ""}${hover === s.key ? " hot" : ""}${co?.holds.has(s.id) ? " own" : ""}`}
                 label={`${name(s.id)}, ${s.mediator ? "optional step" : s.side === "up" ? "before" : "after"}: ${s.edge!.what.join(", ")}`}>
-                {s.mediator ? "optional" : s.edge!.kind === "enable" ? "supports" : marginOf(s.id) != null ? `${fmt(margin!, marginOf(s.id))} margin` : ""}
+                {s.mediator ? "optional" : s.edge!.kind === "enable" ? "supports" : earned(s.id)}
               </Hex>
             ),
           )}
           <Hex at={mid} s={S} name={me.name} cls={`mid${info.optional ? " med" : ""}`}>
-            {co?.holds.has(center) ? co.ticker : marginOf(center) != null ? `${fmt(margin!, marginOf(center))} margin` : ""}
+            {co?.holds.has(center) ? co.ticker : earned(center)}
           </Hex>
         </div>
       </div>

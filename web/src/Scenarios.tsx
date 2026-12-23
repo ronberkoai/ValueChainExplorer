@@ -8,8 +8,8 @@ import { api } from "./api";
 import { LEVEL_NAMES, pct } from "./format";
 import { showDate } from "./macro";
 import {
-  Book, companyOverrides, decodeScenario, describe, encodeScenario, implied, impliedBy, isBase, membersOf, PRESETS, REASONS, rowsOf, scenarioCsv, SHIFTS,
-  showShift, total, valueParts, type Implied, type Left, type Members, type Row, type Rules, type Scenario, type ScenarioTable, type SkipReason, type Split, type Start,
+  Book, companyOverrides, decodeScenario, describe, encodeScenario, impliedBy, isBase, membersOf, PRESETS, REASONS, rowsOf, scenarioCsv, SHIFTS,
+  showShift, speaking, total, valueParts, type Implied, type Left, type Members, type Row, type Rules, type Scenario, type ScenarioTable, type SkipReason, type Split, type Start,
 } from "./scenario";
 import type { Screen, ScreenLink } from "./screen";
 import { useScreen } from "./Screener";
@@ -215,6 +215,10 @@ function Controls({ s, t, onChange }: { s: Scenario; t: ScenarioTable; onChange:
   );
 }
 
+/** A company's or segment's implied figure in a table that mixes growth with the return on equity of financials. */
+const mixed = (i: Implied | null) => (i?.of === "roe" ? `${level(i)} ROE` : level(i));
+const mixedModel = (i: Implied | null) => pct(i?.model) + (i?.of === "roe" ? " ROE" : "");
+
 /** Growth or margin in words when a shift explains the price, else why none does. */
 function level(i: Implied | null, d = 0): string {
   if (!i) return "–";
@@ -228,10 +232,16 @@ function Segment(p: { link: ScreenLink; screen: Screen; book: Book; s: Scenario;
   const now = useMemo(() => valueParts(m.parts, s, from), [m, s, from]);
   // what the price implies is always measured from the model's defaults
   const read = useMemo(() => {
-    const parts = valueParts(m.parts, {}, "model");
-    return { growth: impliedBy("growth", parts), margin: impliedBy("margin", parts), model: total(parts) };
+    const parts = speaking(valueParts(m.parts, {}, "model"));
+    return { growth: impliedBy("growth", parts), margin: impliedBy("margin", parts), n: parts.length };
   }, [m]);
-  const then = useMemo(() => (isBase(s) ? null : impliedBy("growth", valueParts(m.parts, { ...s, growth1: 0, growth: 0 }, "model"))), [m, s]);
+  // a segment of banks, insurers or property companies only: its price speaks of the return on equity first
+  const own = read.margin?.of === "roe";
+  const [lead, other] = own ? [read.margin, read.growth] : [read.growth, read.margin];
+  const then = useMemo(
+    () => (isBase(s) ? null : impliedBy(own ? "margin" : "growth", speaking(valueParts(m.parts, own ? { ...s, margin: 0, tax: 0 } : { ...s, growth1: 0, growth: 0 }, "model")))),
+    [m, s, own],
+  );
   const rows = useMemo(() => rowsOf(screen, base, now), [screen, base, now]);
   if (!m.parts.length)
     return (
@@ -258,19 +268,26 @@ function Segment(p: { link: ScreenLink; screen: Screen; book: Book; s: Scenario;
           </div>
         </div>
         <div className="vcard">
-          <div>Growth today's prices imply</div>
-          <div className="mid big2">{level(read.growth, 1)}</div>
+          <div>{own ? "Return on equity" : "Growth"} today's prices imply</div>
+          <div className="mid big2">{level(lead, 1)}</div>
           <div className="small">
-            {read.growth?.kind === "found" ? "revenue growth a year for five years" : "a year: growth alone can't explain the price"}, against {pct(read.growth?.model, 1)} in the model.
-            {then && then.kind === "found" && read.growth?.kind === "found" && Math.abs(then.level - read.growth.level) > 5e-4 && ` In this scenario the same prices would need ${pct(then.level, 1)}.`}
+            {own
+              ? `${lead?.kind === "found" ? "in the long run" : "no return alone explains the price"}, after tax${read.n < m.parts.length ? `, for the ${read.n} of ${m.parts.length} companies valued on it` : ""}`
+              : lead?.kind === "found"
+                ? "revenue growth a year for five years"
+                : "a year: growth alone can't explain the price"}
+            , against {pct(lead?.model, 1)} in the model.
+            {then && then.kind === "found" && lead?.kind === "found" && Math.abs(then.level - lead.level) > 5e-4 && ` In this scenario the same prices would need ${pct(then.level, 1)}.`}
           </div>
         </div>
         <div className="vcard">
-          <div>{from === "price" ? "Or the margin they imply" : "Value against market value"}</div>
+          <div>{from === "price" ? `Or the ${own ? "growth" : "margin"} they imply` : "Value against market value"}</div>
           {from === "price" ? (
             <>
-              <div className="mid big2">{level(read.margin, 1)}</div>
-              <div className="small">long-run operating margin at the model's growth, against {pct(read.margin?.model, 1)} in the model</div>
+              <div className="mid big2">{level(other, 1)}</div>
+              <div className="small">
+                {own ? "growth of equity a year for five years at the model's return" : "long-run operating margin at the model's growth"}, against {pct(other?.model, 1)} in the model
+              </div>
             </>
           ) : (
             <>
@@ -282,7 +299,7 @@ function Segment(p: { link: ScreenLink; screen: Screen; book: Book; s: Scenario;
           )}
         </div>
       </div>
-      {read.growth && read.growth.kind !== "found" && (
+      {!own && read.growth && read.growth.kind !== "found" && (
         <p className="note warn">
           {read.growth.kind === "above"
             ? "Even very fast growth does not explain these prices. At the model's margins and capital needs, growing adds little or no value here, which is common for regulated, property and other asset-heavy businesses. Read the scenario's effect, not the level."
@@ -492,8 +509,8 @@ function Companies({ rows, m, s, from, book, segment }: { rows: Row[]; m: Member
               {th("cap", "Market value", "Market cap x the part of the company in the segment")}
               {th("value", "In the scenario", "Value under the scenario x the part of the company in the segment")}
               {from === "model" && th("gap", "Against price", "Value under the scenario against the market cap")}
-              {th("implied", "Implied growth", "Revenue growth a year for five years that makes the model's value equal today's price")}
-              {th("model", "Model growth", "The same growth at the model's default inputs")}
+              {th("implied", "Prices imply", "Revenue growth a year for five years that makes the model's value equal today's price; for banks, insurers and property companies, the long-run return on equity that does")}
+              {th("model", "In the model", "The same figure at the model's default inputs")}
             </tr>
           </thead>
           <tbody>
@@ -516,8 +533,8 @@ function Companies({ rows, m, s, from, book, segment }: { rows: Row[]; m: Member
                 <td>{money(r.cap * r.weight)}</td>
                 <td>{money(r.value * r.weight)}</td>
                 {from === "model" && <td className={tone(r.gap)}>{r.gap > 9.99 ? "over 10x" : signed(r.gap)}</td>}
-                <td>{level(r.implied)}</td>
-                <td>{pct(r.implied?.model)}</td>
+                <td>{mixed(r.implied)}</td>
+                <td>{mixedModel(r.implied)}</td>
               </tr>
             ))}
           </tbody>
@@ -546,9 +563,10 @@ function Ranking(p: { screen: Screen; book: Book; chain: string; level: number; 
           const m = membersOf(book, screen, l.id, from, rules, split);
           const plain = valueParts(m.parts, {}, "model");
           const model = total(plain);
+          const say = speaking(plain);
           return {
             l, m, path: screen.path(l.id).slice(0, -1).map((x) => x.name).join(" › "), base: total(valueParts(m.parts, {}, from)).value, cap: model.cap, gap: model.median,
-            growth: implied("growth", plain.map((x) => ({ inputs: x.inputs, weight: x.weight * x.c.fx })), model.cap),
+            growth: impliedBy(say.every((x) => x.c.size) ? "margin" : "growth", say),
           };
         }),
     [screen, book, chain, p.level, from, rules, split],
@@ -585,8 +603,8 @@ function Ranking(p: { screen: Screen; book: Book; chain: string; level: number; 
               {th("name", "Segment", "Sort by name")}
               {th("change", "Change in value", from === "price" ? "Against today's market value" : "Against the value at the model's defaults")}
               {th("cap", "Market value", "Each company's market cap x the part of it in the segment")}
-              {th("implied", "Implied growth", "Revenue growth a year for five years that makes the model's value equal today's prices")}
-              {th("model", "Model growth", "The same growth at the model's default inputs")}
+              {th("implied", "Prices imply", "Revenue growth a year for five years that makes the model's value equal today's prices; where nearly all the value is in banks, insurers or property companies, the long-run return on equity that does")}
+              {th("model", "In the model", "The same figure at the model's default inputs")}
               {th("gap", "Model gap", "The median company's value at the model's defaults against its market cap, with at least 5 companies")}
             </tr>
           </thead>
@@ -606,8 +624,8 @@ function Ranking(p: { screen: Screen; book: Book; chain: string; level: number; 
                   <Bar v={r.change} max={max} /> <span className="sn-v">{signed(r.change)}</span>
                 </td>
                 <td>{money(r.cap)}</td>
-                <td>{level(r.growth)}</td>
-                <td>{pct(r.growth?.model)}</td>
+                <td>{mixed(r.growth)}</td>
+                <td>{mixedModel(r.growth)}</td>
                 <td className={tone(r.gap)}>{signed(r.gap)}</td>
               </tr>
             ))}
@@ -621,7 +639,7 @@ function Ranking(p: { screen: Screen; book: Book; chain: string; level: number; 
       )}
       {empty.length > 0 && (
         <p className="note">
-          Not valued, because their companies are financials or lack the figures or a price: {empty.map((r) => r.l.name).join(", ")}.
+          Not valued, because their companies lack the figures or a price: {empty.map((r) => r.l.name).join(", ")}.
         </p>
       )}
     </section>
@@ -635,7 +653,7 @@ function Method({ t, from }: { t: ScenarioTable; from: Start }) {
       {from === "price"
         ? "Each company starts at today's market cap: its growth in years 1-5 (or its margin, or both, where growth alone can't) is set so that the model agrees with the price, and the scenario is applied to that."
         : "Each company starts from the default inputs of its Valuation tab. These are mechanical, so read a single company's level with care."}{" "}
-      The model is the app's 10-year cash-flow valuation. Prices as of {t.as_of ?? "the latest close"}; 10-year Treasury {pct(rf.value, 2)}
+      The model is the app's 10-year cash-flow valuation; banks, insurers and property companies are valued from their return on equity (ROE) instead, property companies with funds from operations as the income. What rates do to a bank's own lending margin is not guessed. Prices as of {t.as_of ?? "the latest close"}; 10-year Treasury {pct(rf.value, 2)}
       {rf.date ? ` (${showDate(rf.date)})` : ` (${t.dataset})`}, equity risk premium {pct(erp.value, 2)}
       {erp.date ? ` (${showDate(erp.date)})` : ` (${t.dataset})`}. The implied growth is an even rate over five years, with the same number of points added to every company's growth. An equity value below zero counts as zero.
       {STATIC && " This snapshot runs the model in your browser."}

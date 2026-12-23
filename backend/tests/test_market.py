@@ -290,3 +290,12 @@ def test_cover_page_shares_stand_in_when_no_balance_sheet_count(con):
     market.store_prices(con, date(2023, 12, 29), {"NVDA": 40.0})
     market.compute(con, "NVDA")
     assert values(con, "NVDA")[("market_cap", "2023-12-31")] == pytest.approx(40.0 * 105e6)
+
+
+def test_multiples_of_banks_and_property_companies():
+    """No net debt needed; earnings and equity are the common shareholders'."""
+    bank = {"net_income": 12.0, "common_income": 10.0, "book_equity": 120.0, "common_equity": 100.0}
+    got = market._row_values(bank, 2.0, 60.0)
+    assert (got["pe"], got["pb"]) == (12, pytest.approx(1.2)) and "enterprise_value" not in got and "p_ffo" not in got
+    assert market._row_values({"ffo_common": 8.0}, 2.0, 60.0)["p_ffo"] == 15
+    assert "p_ffo" not in market._row_values({"ffo_common": -8.0}, 2.0, 60.0)

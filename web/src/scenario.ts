@@ -1,7 +1,8 @@
 // Scenarios: every company of a segment valued under the same shift in rates, growth, margins and so on, added up and
-// compared with what the market pays; and the growth or margin that today's prices already assume. The DCF is
-// engine.ts's, on the inputs in the table backend scenario.py makes, so a company here and on its Valuation tab
-// gives the same value. No React in here.
+// compared with what the market pays; and the growth or margin that today's prices already assume. The models are
+// engine.ts's DCF and, for banks, insurers and property companies, equity.ts's, on the inputs in the table backend
+// scenario.py makes, so a company here and on its Valuation tab gives the same value. No React in here.
+import { resolveEquity, runEquity, toEquityInputs, type EquityInputs, type Method } from "./equity";
 import { resolve, runDcf, toInputs, type DcfInputs, type Values } from "./engine";
 import { MIN_PEERS, type Screen, type ScreenCompany } from "./screen";
 
@@ -14,6 +15,8 @@ export type ScenarioTable = {
   fields: string[];
   common: Record<string, number>;
   companies: Record<string, { cur: string; base: string; v: number[] }>;
+  /** companies valued on equity.ts's model; `fields`: cap, fx, revenue, tax rate, then its inputs. Absent in older snapshots */
+  equity?: { fields: string[]; companies: Record<string, { cur: string; base: string; m: "equity" | "ffo"; v: number[] }> };
   skipped: Record<string, SkipReason>;
 };
 
@@ -26,12 +29,12 @@ export type ShiftDef = { key: ShiftKey; label: string; about: string; min: numbe
 export const SHIFTS: ShiftDef[] = [
   { key: "rates", group: "Markets", label: "Interest rates", about: "10-year Treasury yield: raises every cost of capital", min: -0.03, max: 0.05, step: 0.0025 },
   { key: "erp", group: "Markets", label: "Equity risk premium", about: "The extra return investors ask of shares", min: -0.02, max: 0.04, step: 0.0025 },
-  { key: "spread", group: "Markets", label: "Credit spreads", about: "What each company pays over Treasuries to borrow", min: -0.02, max: 0.06, step: 0.0025 },
-  { key: "growth1", group: "Business", label: "Growth next year", about: "Each company's revenue growth in year 1", min: -0.3, max: 0.3, step: 0.01 },
+  { key: "spread", group: "Markets", label: "Credit spreads", about: "What each company pays over Treasuries to borrow; no effect on banks, insurers and REITs", min: -0.02, max: 0.06, step: 0.0025 },
+  { key: "growth1", group: "Business", label: "Growth next year", about: "Each company's revenue growth in year 1; for banks, insurers and REITs, growth of their equity", min: -0.3, max: 0.3, step: 0.01 },
   { key: "growth", group: "Business", label: "Growth, years 2-5", about: "Fades to long-run growth by year 10", min: -0.1, max: 0.1, step: 0.005 },
-  { key: "margin", group: "Business", label: "Long-run margin", about: "Operating margin reached in year 5", min: -0.1, max: 0.1, step: 0.005 },
-  { key: "capital", group: "Business", label: "Revenue per $ invested", about: "Lower means growth takes more capital", min: -0.5, max: 0.5, step: 0.05, relative: true },
-  { key: "tax", group: "Business", label: "Tax rate", about: "Effective and long-run rate", min: -0.1, max: 0.15, step: 0.01 },
+  { key: "margin", group: "Business", label: "Long-run margin", about: "Operating margin reached in year 5; banks, insurers and REITs earn the same points of revenue more on their equity", min: -0.1, max: 0.1, step: 0.005 },
+  { key: "capital", group: "Business", label: "Revenue per $ invested", about: "Lower means growth takes more capital; no effect on banks, insurers and REITs", min: -0.5, max: 0.5, step: 0.05, relative: true },
+  { key: "tax", group: "Business", label: "Tax rate", about: "Effective and long-run rate; REITs pay none", min: -0.1, max: 0.15, step: 0.01 },
 ];
 const DEF = new Map(SHIFTS.map((d) => [d.key, d]));
 
@@ -68,10 +71,16 @@ export function decodeScenario(text: string | null): Scenario {
   return out;
 }
 
+/** What turns a point of margin or tax into return on equity: revenue (millions) and the tax rate; REITs aren't `taxed`. */
+type Size = { revenue: number; tax: number; taxed: boolean };
+/** Net income on equity from a margin on revenue. */
+const perMargin = (z: Size, book: number) => (Math.max(0, z.revenue) * (1 - z.tax)) / book;
+const ROE_LIMITS = [-1, 2] as const;
+
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 /** The inputs a scenario changes for a company, as overrides of its defaults (they open its Valuation tab as well).
  *  Long-run growth stays where it is unless `follow`, but never above the risk-free rate (Damodaran's ceiling). */
-export function overridesFor(v: Values, s: Scenario): Record<string, number> {
+export function overridesFor(v: Values, s: Scenario, size?: Size): Record<string, number> {
   const out: Record<string, number> = {};
   const n = (k: string) => v[k] as number;
   if (s.rates) {
@@ -79,9 +88,18 @@ export function overridesFor(v: Values, s: Scenario): Record<string, number> {
     out.terminal_growth = s.follow ? out.risk_free : Math.min(n("risk_free"), out.risk_free);
   }
   if (s.erp) out.erp = Math.max(0.005, n("erp") + s.erp);
-  if (s.spread) out.default_spread = Math.max(0, n("default_spread") + s.spread);
   if (s.growth1) out.growth_y1 = Math.max(-0.9, n("growth_y1") + s.growth1);
   if (s.growth) out.growth_y2_5 = Math.max(-0.9, n("growth_y2_5") + s.growth);
+  if (size) {
+    if (s.margin) out.target_roe = clamp(n("target_roe") + s.margin * perMargin(size, n("book")), ...ROE_LIMITS);
+    if (s.tax && size.taxed && size.tax < 1)
+      for (const k of ["base_roe", "target_roe"]) {
+        const r = out[k] ?? n(k);
+        if (r > 0) out[k] = (r * (1 - clamp(size.tax + s.tax, 0, 0.6))) / (1 - size.tax);
+      }
+    return out;
+  }
+  if (s.spread) out.default_spread = Math.max(0, n("default_spread") + s.spread);
   if (s.margin) out.target_margin = clamp(n("target_margin") + s.margin, -1, 0.95);
   if (s.capital) for (const k of ["sales_to_capital", "sales_to_capital_6_10"]) out[k] = n(k) * (1 + s.capital);
   if (s.tax) for (const k of ["effective_tax", "marginal_tax"]) out[k] = clamp(n(k) + s.tax, 0, 0.6);
@@ -98,6 +116,9 @@ export type Company = {
   cap: number;
   fx: number;
   book: number;
+  method: Method;
+  /** set for the companies on equity.ts's model */
+  size?: Size;
   /** close in the reporting currency, per listed share: what the DCF's market weights use */
   price: number;
   v: Values;
@@ -111,7 +132,15 @@ export class Book {
       table.fields.forEach((k, i) => (v[k] = c.v[i]));
       const { cap, fx, book } = v as Record<string, number>;
       for (const k of ["cap", "fx", "book"]) delete v[k];
-      this.companies.set(ticker, { ticker, cur: c.cur, base: c.base, cap, fx, book, price: cap / fx / (v.shares as number), v });
+      this.companies.set(ticker, { ticker, cur: c.cur, base: c.base, method: "fcff", cap, fx, book, price: cap / fx / (v.shares as number), v });
+    }
+    for (const [ticker, c] of Object.entries(table.equity?.companies ?? {})) {
+      const v: Values = { terminal_growth: null, terminal_roe: null, cost_of_equity: null, terminal_cost_of_equity: null };
+      table.equity!.fields.forEach((k, i) => (v[k] = c.v[i]));
+      const { cap, fx, revenue, tax, book } = v as Record<string, number>;
+      for (const k of ["cap", "fx", "revenue", "tax"]) delete v[k];
+      const size = { revenue, tax, taxed: c.m === "equity" };
+      this.companies.set(ticker, { ticker, cur: c.cur, base: c.base, method: c.m, size, cap, fx, book, price: cap / fx / (v.shares as number), v });
     }
   }
 }
@@ -120,6 +149,7 @@ export class Book {
  *  exactly today's market cap, so a scenario shows what it does to today's price. `model`: the default inputs. */
 export type Start = "price" | "model";
 
+const FAST = 0.15; // the most growth the models assume by themselves (finkit GROWTH_CAP)
 const solved = new WeakMap<Company, Record<string, number> | null>();
 /** The inputs that make the model agree with the company's price; null when neither growth nor margin can. */
 export function priced(c: Company): Record<string, number> | null {
@@ -127,6 +157,21 @@ export function priced(c: Company): Record<string, number> | null {
   if (known !== undefined) return known;
   const one = [{ inputs: inputsFor(c, {}, "model"), weight: c.fx }];
   let out: Record<string, number> | null = null;
+  if (c.size) {
+    // a bank's price speaks of the return on its equity; only where no return explains it, of growth
+    const r = implied("margin", one, c.cap);
+    const g = r?.kind === "found" ? null : implied("growth", one, c.cap);
+    if (r?.kind === "found") out = { target_roe: r.level };
+    else if (g?.kind === "found") out = { growth_y1: g.level, growth_y2_5: g.level };
+    else {
+      // a very high price (Welltower): fast growth, and the return that does the rest
+      const grown = { growth_y1: FAST, growth_y2_5: FAST };
+      const both = implied("margin", [{ ...one[0], inputs: { ...one[0].inputs, ...grown } }], c.cap);
+      if (both?.kind === "found") out = { ...grown, target_roe: both.level };
+    }
+    solved.set(c, out);
+    return out;
+  }
   const g = implied("growth", one, c.cap);
   const m = g?.kind === "found" ? null : implied("margin", one, c.cap);
   if (g?.kind === "found") out = { growth_y1: g.level, growth_y2_5: g.level };
@@ -135,7 +180,7 @@ export function priced(c: Company): Record<string, number> | null {
     // a price that neither explains alone (Tesla): growth at its limit, and the margin that does the rest. Not where
     // growing that fast costs more than it earns (most property companies): the result would hang on a thread
     const growth_y1 = g.level;
-    const inputs = { ...one[0].inputs, growth_y1, growth_y2_5: growth_y1 };
+    const inputs = { ...(one[0].inputs as DcfInputs), growth_y1, growth_y2_5: growth_y1 };
     const both = (equity(inputs) ?? 0) > Math.max(0, equity(one[0].inputs) ?? 0) ? implied("margin", [{ ...one[0], inputs }], c.cap) : null;
     if (both?.kind === "found") out = { growth_y1, growth_y2_5: growth_y1, target_margin: both.level };
   }
@@ -146,16 +191,20 @@ export function priced(c: Company): Record<string, number> | null {
 /** The overrides of a company's default inputs under a scenario: what its Valuation tab needs to show the same value. */
 export function companyOverrides(c: Company, s: Scenario, from: Start): Record<string, number> {
   const start = from === "price" ? (priced(c) ?? {}) : {};
-  return { ...start, ...overridesFor({ ...c.v, ...start }, s) };
+  return { ...start, ...overridesFor({ ...c.v, ...start }, s, c.size) };
 }
+/** Inputs of either model. `size` says what a point of margin is worth to a bank, where it stands next to other companies. */
+export type ModelInputs = DcfInputs | (EquityInputs & { size?: Size });
+const onEquity = (i: ModelInputs): i is EquityInputs & { size?: Size } => "book" in i;
 /** Engine inputs of a company under a scenario. */
-export function inputsFor(c: Company, s: Scenario, from: Start): DcfInputs {
+export function inputsFor(c: Company, s: Scenario, from: Start): ModelInputs {
+  if (c.size) return { ...toEquityInputs(resolveEquity({ ...c.v, ...companyOverrides(c, s, from) })), size: c.size };
   return toInputs(resolve({ ...c.v, ...companyOverrides(c, s, from) }, c.price, c.book)[0]);
 }
 
 /** Equity value in the inputs' own currency (millions), or null when the model has no answer. */
-const equity = (i: DcfInputs): number | null => {
-  const r = runDcf(i);
+const equity = (i: ModelInputs): number | null => {
+  const r = onEquity(i) ? runEquity(i) : runDcf(i);
   return r.valid ? r.equity_value : null;
 };
 
@@ -164,7 +213,7 @@ const equity = (i: DcfInputs): number | null => {
 /** How a company's value is split over its segments: by the profit it reports for them, else by revenue; or all by revenue. */
 export type Split = "profit" | "revenue";
 /** `share`: of the company's revenue in the segment; `weight`: of its value */
-export type Part = { c: Company; share: number; weight: number; inputs: DcfInputs; value: number };
+export type Part = { c: Company; share: number; weight: number; inputs: ModelInputs; value: number };
 type Member = { c: Company; share: number; weight: number };
 export type Left = { ticker: string; name: string; reason: SkipReason; cap: number | null; weight: number };
 export type Members = { parts: Member[]; left: Left[] };
@@ -221,49 +270,69 @@ export function total(parts: Part[]): Total {
 
 /** `found`: the points added to every company that make value equal price. Otherwise nothing within the limits does: the
  *  price asks for more than the highest (`above`) or less than the lowest (`below`). `level` is the group's resulting
- *  growth or margin (the limit when not found), `model` the one at the inputs given. */
-export type Implied = { kind: "found" | "above" | "below"; shift: number; level: number; model: number };
-type Weighted = { inputs: DcfInputs; weight: number }; // weight: part of the company x fx, so that values add up in US$
+ *  growth or margin (the limit when not found), `model` the one at the inputs given. `of`: where every company is on
+ *  equity.ts's model, growth is that of its equity, and its return on equity takes the place of the margin. */
+export type Implied = { kind: "found" | "above" | "below"; shift: number; level: number; model: number; of: "growth" | "margin" | "roe" };
+type Weighted = { inputs: ModelInputs; weight: number }; // weight: part of the company x fx, so that values add up in US$
 
 const STEP = 0.02;
 /** The group's growth a year: outside this, margins are the likelier reason. And points of margin added. */
 export const GROWTH_RANGE = [-0.1, 0.6] as const;
 const MARGIN_SHIFT = 0.6;
 
-const fiveYears = (i: DcfInputs) => (1 + i.growth_y1) * (1 + i.growth_y2_5) ** 4;
+const fiveYears = (i: ModelInputs) => (1 + i.growth_y1) * (1 + i.growth_y2_5) ** 4;
 /** Growth is an even rate over the first five years, so that one freak year (a memory maker's 300%) doesn't carry it. */
 const shifted = {
-  growth: (i: DcfInputs, d: number): DcfInputs => {
+  growth: (i: ModelInputs, d: number): ModelInputs => {
     const g = Math.max(-0.9, fiveYears(i) ** 0.2 - 1 + d);
     return { ...i, growth_y1: g, growth_y2_5: g };
   },
-  margin: (i: DcfInputs, d: number): DcfInputs => ({ ...i, target_margin: clamp(i.target_margin + d, -1, 0.95) }),
+  margin: (i: ModelInputs, d: number): ModelInputs =>
+    onEquity(i)
+      ? { ...i, target_roe: clamp(i.target_roe + d * (i.size ? perMargin(i.size, i.book) : 0), ...ROE_LIMITS) }
+      : { ...i, target_margin: clamp(i.target_margin + d, -1, 0.95) },
+  roe: (i: ModelInputs, d: number): ModelInputs => (onEquity(i) ? { ...i, target_roe: clamp(i.target_roe + d, ...ROE_LIMITS) } : i),
 };
-/** The group's revenue growth a year over the first five years, or its margin on year-5 revenue. */
+const sales = (i: ModelInputs) => (onEquity(i) ? Math.max(0, i.size?.revenue ?? 0) : i.revenue);
+/** Long-run operating margin; for a bank, the one that earns its return on equity. */
+const margin = (i: ModelInputs) => {
+  if (!onEquity(i)) return i.target_margin;
+  const per = i.size ? perMargin(i.size, i.book) : 0;
+  return per > 0 ? i.target_roe / per : 0;
+};
+/** The group's revenue growth a year over the first five years, its margin on year-5 revenue, or its return on equity. */
 const level = {
   growth: (ps: Weighted[]) => {
-    const now = ps.reduce((t, p) => t + p.weight * p.inputs.revenue, 0);
-    const then = ps.reduce((t, p) => t + p.weight * p.inputs.revenue * fiveYears(p.inputs), 0);
+    const size = (i: ModelInputs) => (alone(ps) && onEquity(i) ? i.book : sales(i));
+    const now = ps.reduce((t, p) => t + p.weight * size(p.inputs), 0);
+    const then = ps.reduce((t, p) => t + p.weight * size(p.inputs) * fiveYears(p.inputs), 0);
     return now > 0 ? (then / now) ** 0.2 - 1 : 0;
   },
   margin: (ps: Weighted[]) => {
-    const rev = ps.reduce((t, p) => t + p.weight * p.inputs.revenue * fiveYears(p.inputs), 0);
-    return rev > 0 ? ps.reduce((t, p) => t + p.weight * p.inputs.revenue * fiveYears(p.inputs) * p.inputs.target_margin, 0) / rev : 0;
+    const rev = ps.reduce((t, p) => t + p.weight * sales(p.inputs) * fiveYears(p.inputs), 0);
+    return rev > 0 ? ps.reduce((t, p) => t + p.weight * sales(p.inputs) * fiveYears(p.inputs) * margin(p.inputs), 0) / rev : 0;
+  },
+  roe: (ps: Weighted[]) => {
+    const own = ps.flatMap((p) => (onEquity(p.inputs) ? [{ book: p.weight * p.inputs.book * fiveYears(p.inputs), roe: p.inputs.target_roe }] : []));
+    const book = own.reduce((t, p) => t + p.book, 0);
+    return book > 0 ? own.reduce((t, p) => t + p.book * p.roe, 0) / book : 0;
   },
 };
+const alone = (ps: Weighted[]) => ps.every((p) => onEquity(p.inputs));
 
 /** The same number of points added to every company's growth (years 1-5) or long-run margin so that the group is worth
  *  `target` (US$m). It looks up from the model's own figure when the price is above the value, down when below, and
  *  takes the nearest answer: past some point, growth that needs much capital adds no more value. */
-export function implied(what: "growth" | "margin", ps: Weighted[], target: number): Implied | null {
+export function implied(ask: "growth" | "margin", ps: Weighted[], target: number): Implied | null {
   if (!ps.length || !(target > 0)) return null;
+  const what = ask === "margin" && alone(ps) ? "roe" : ask;
   const at = (d: number) => ps.map((p) => ({ ...p, inputs: shifted[what](p.inputs, d) }));
   const gap = (d: number) => at(d).reduce((t, p) => t + p.weight * Math.max(0, equity(p.inputs) ?? 0), 0) - target;
   const model = level[what](ps);
   const start = gap(0);
   const up = start < 0;
-  const end = what === "margin" ? (up ? MARGIN_SHIFT : -MARGIN_SHIFT) : GROWTH_RANGE[up ? 1 : 0] - model;
-  const none = (): Implied => ({ kind: up ? "above" : "below", shift: end, level: what === "margin" ? level.margin(at(end)) : GROWTH_RANGE[up ? 1 : 0], model });
+  const end = what !== "growth" ? (up ? MARGIN_SHIFT : -MARGIN_SHIFT) : GROWTH_RANGE[up ? 1 : 0] - model;
+  const none = (): Implied => ({ kind: up ? "above" : "below", shift: end, level: what === "growth" ? GROWTH_RANGE[up ? 1 : 0] : level[what](at(end)), model, of: what });
   if (up ? end <= 0 : end >= 0) return none();
   const n = Math.ceil(Math.abs(end) / STEP);
   let near = 0;
@@ -276,21 +345,29 @@ export function implied(what: "growth" | "margin", ps: Weighted[], target: numbe
         if (gap(mid) >= 0 === up) hi = mid;
         else lo = mid;
       }
-      return { kind: "found", shift: hi, level: level[what](at(hi)), model };
+      return { kind: "found", shift: hi, level: level[what](at(hi)), model, of: what };
     }
     near = far;
   }
   return none();
 }
 /** What one company's price implies, from the inputs of its Valuation tab; `cap` in millions of the inputs' currency. */
-export const impliedOne = (what: "growth" | "margin", inputs: DcfInputs, cap: number) => implied(what, [{ inputs, weight: 1 }], cap);
+export const impliedOne = (what: "growth" | "margin", inputs: ModelInputs, cap: number) => implied(what, [{ inputs, weight: 1 }], cap);
 export const impliedBy = (what: "growth" | "margin", parts: Part[]): Implied | null =>
   implied(what, parts.map((p) => ({ inputs: p.inputs, weight: p.weight * p.c.fx })), total(parts).cap);
+
+const MOSTLY = 0.75;
+/** The companies a segment's implied figures are read from: where at least three quarters of its market value is in banks,
+ *  insurers or property companies, those alone, so that the answer is the return on equity their prices need. */
+export function speaking(parts: Part[]): Part[] {
+  const own = parts.filter((p) => p.c.size);
+  return own.length && total(own).cap >= MOSTLY * total(parts).cap ? own : parts;
+}
 
 // ---- the page's words and tables
 
 export const REASONS: Record<SkipReason, string> = {
-  financial: "banks, insurers and other financials, which a cash-flow model does not fit",
+  financial: "banks and insurers whose equity is negative or not reported",
   inputs: "no operating income, debt, cash or equity figure in the latest report",
   price: "no recent share price",
   fx: "no exchange rate",
@@ -327,20 +404,22 @@ export function rowsOf(screen: Screen, base: Part[], now: Part[]): Row[] {
   }));
 }
 const growth = new WeakMap<Company, Implied | null>();
-/** The growth a company's price implies, everything else at the model's defaults. */
+/** The growth a company's price implies, or the return on equity for a bank, insurer or REIT, everything else at the
+ *  model's defaults. */
 export function impliedOf(c: Company): Implied | null {
   let g = growth.get(c);
-  if (g === undefined) growth.set(c, (g = implied("growth", [{ inputs: inputsFor(c, {}, "model"), weight: c.fx }], c.cap)));
+  if (g === undefined) growth.set(c, (g = implied(c.size ? "margin" : "growth", [{ inputs: inputsFor(c, {}, "model"), weight: c.fx }], c.cap)));
   return g;
 }
 
 export function scenarioCsv(rows: Row[], s: Scenario, from: Start): string {
   const q = (v: unknown) => (v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
   const n = (v: number | null | undefined, d = 4) => (v == null ? null : Number(v.toFixed(d)));
-  const head = ["ticker", "name", "share_in_segment", "share_of_value", "market_cap_usd_m", "value_before_usd_m", "value_in_scenario_usd_m", "change", "value_vs_price", "implied_growth_5y", "model_growth_5y", "scenario", "start"];
+  const head = ["ticker", "name", "share_in_segment", "share_of_value", "market_cap_usd_m", "value_before_usd_m", "value_in_scenario_usd_m", "change", "value_vs_price", "implied_growth_5y", "model_growth_5y", "implied_roe", "model_roe", "scenario", "start"];
   const body = rows.map((r) => [
     r.ticker, r.name, n(r.share), n(r.weight), n(r.cap, 1), n(r.base, 1), n(r.value, 1), n(r.change), n(r.gap),
-    r.implied?.kind === "found" ? n(r.implied.level) : null, n(r.implied?.model), encodeScenario(s) || "base", from,
+    ...(["growth", "roe"] as const).flatMap((of) => (r.implied?.of === of ? [r.implied.kind === "found" ? n(r.implied.level) : null, n(r.implied.model)] : [null, null])),
+    encodeScenario(s) || "base", from,
   ]);
   return [head, ...body].map((r) => r.map(q).join(",")).join("\n") + "\n";
 }

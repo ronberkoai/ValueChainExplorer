@@ -18,7 +18,7 @@ from finkit import instance, xbrl
 from finkit import shares as sh
 from finkit.edgar import EdgarClient, EdgarError
 
-from . import segments
+from . import sectors, segments
 from .corrections import Correction
 
 DOMESTIC = (None, "US", "United States")
@@ -106,6 +106,15 @@ def read(client: EdgarClient, cik: int, facts: dict[str, Any], country: str | No
                 facts = xbrl.merge_facts(facts, own)
     facts, fixes = xbrl.fix_scale(xbrl.one_currency(facts))
     facts = fix.apply(facts)
+
+    if fix.property_gains:
+        for f in {x["accession"]: x for x in (segments.latest_annual(subs), latest) if x}.values():
+            accn = f["accession"]
+            if accn not in docs:
+                docs[accn] = xml(f)
+            if doc := docs[accn]:
+                own = sectors.own_gains(doc, fix.property_gains, form=f["form"], filed=f["filed"], accn=accn)
+                facts = xbrl.merge_facts(facts, own)
 
     cover: list[instance.CoverClass] = []
     if latest and _needs_cover(facts, latest, country):

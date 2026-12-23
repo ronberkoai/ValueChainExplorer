@@ -11,6 +11,9 @@
 # revenue: the one XBRL concept that holds total revenue
 # facts: values to add or put right, in the shape of EDGAR's company facts
 # common: false, when the listed securities are preferred stock or notes: no market cap
+# property_gains: a property company's own XBRL concepts for gains on sales, which funds from operations leave out;
+#   only needed when it uses no standard one. Read from its latest annual and quarterly report, and added up.
+# without: [metrics the company's figures would get wrong]
 # reviewed: {check: why the data-health finding is no error}
 # note: something unusual that is right as filed
 # reason, source: why, and the filing (accession number)
@@ -116,3 +119,66 @@ GEVO: {reviewed: {revenue_jump: "It bought an ethanol plant in 2025."}}
 NRGV: {reviewed: {revenue_jump: "Revenue comes from a few large projects."}}
 UEC: {reviewed: {revenue_jump: "Revenue is sales from its uranium stock, which vary by year."}}
 UROY: {reviewed: {revenue_jump: "Revenue is sales from its uranium stock, which vary by year."}}
+
+# ---- property companies that tag gains on sales with their own concepts: funds from operations leave them out
+WELL:
+  property_gains: [GainLossOnDispositionOfRealEstateAndAssetAcquisitionsNet]
+  reason: "Gains on sales of buildings are tagged with the company's own concept"
+  source: "10-K for 2025"
+SPG:
+  property_gains: [AcquisitionOfControllingInterestSaleOrDisposalOfOrRecoveryOnAssetsAndInterestsInUnconsolidatedEntitiesGainOrLossAndImpairmentNet]
+  reason: "Gains on sales and on taking control of properties are tagged with the company's own concept"
+  source: "10-K for 2025"
+PLD:
+  property_gains: [GainsOnDispositionsOfDevelopmentPropertiesAndLandNet, GainsOnOtherDispositionsOfInvestmentsInRealEstateNet]
+  reason: "Gains on sales are tagged with the company's own concepts, developments apart from other properties"
+  source: "10-K for 2025"
+FRT:
+  property_gains: [GainOnSaleOfRealEstate]
+  reason: "Gains on sales of buildings are tagged with the company's own concept"
+  source: "10-K for 2025"
+VTR:
+  property_gains: [GainLossOnDispositionOfRealEstate]
+  reason: "Gains on sales of buildings are tagged with the company's own concept"
+  source: "10-K for 2025"
+KIM:
+  property_gains: [GainOnSaleTransferOfOperatingProperties]
+  reason: "Gains on sales of buildings are tagged with the company's own concept"
+  source: "10-K for 2025"
+EXR:
+  property_gains:
+    - GainsLossesOnRealEstateTransactionsAndEarnOutFromPriorAcquisitionAndSaleOfOtherAssets
+    - EquityMethodInvestmentsGainLossOnSaleOfRealEstateAssetsAndPurchaseOfJointVenturePartnerInterest
+  reason: "Gains on sales, its own and in joint ventures, are tagged with the company's own concepts"
+  source: "10-K for 2025"
+VNO:
+  property_gains: [SalesTypeLeaseGainLoss]
+  reason: "The $803M gain on a long lease of a building in 2025 is tagged with the company's own concept"
+  source: "10-K for 2025"
+
+# ---- companies whose figures a sector metric would get wrong
+EQIX:
+  without: [ffo_margin]
+  reason: "Its depreciation is mostly of equipment, which funds from operations don't add back: tags would give 30% more than the company reports"
+  source: "10-K for 2025"
+IRM:
+  without: [ffo_margin]
+  reason: "Its depreciation is mostly of racks, equipment and customer contracts, which funds from operations don't add back: tags would give twice what the company reports"
+  source: "10-K for 2025"
+DEI:
+  without: [ffo_margin]
+  reason: "Outside investors hold much of its consolidated buildings and no tag gives their part: tags would give 31% more than the company reports"
+  source: "10-K for 2025"
+FOR:
+  without: [ffo_margin]
+  reason: "It develops lots for sale: it is no landlord"
+SYF:
+  without: [efficiency_ratio]
+  reason: "It counts the payments to retail partners against income, and they are not in the tags: 27% against the 34% it reports for 2025"
+  source: "10-K for 2025"
+SNEX:
+  without: [efficiency_ratio]
+  reason: "Its revenue includes the full price of the metals and grain it trades"
+BNT:
+  without: [loss_ratio]
+  reason: "Mostly annuities, whose premiums and benefits are deposits and repayments"

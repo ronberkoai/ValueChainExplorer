@@ -25,7 +25,7 @@ type Col = {
 type Cell = { value: number | null; rank: Rank | null; note: string };
 
 const COLORS = ["var(--k1)", "var(--k2)", "var(--k3)", "var(--k4)", "var(--k5)"];
-const CHART_METRICS = ["revenue", "revenue_growth", "gross_margin", "operating_margin", "roic", "fcf_margin", "capex_pct_revenue", "rd_pct_revenue"];
+const CHART_METRICS = ["revenue", "revenue_growth", "gross_margin", "operating_margin", "roic", "roe", "nim", "efficiency_ratio", "combined_ratio", "ffo_margin", "fcf_margin", "capex_pct_revenue", "rd_pct_revenue"];
 
 export default function Compare() {
   const [params, setParams] = useSearchParams();
@@ -294,11 +294,13 @@ function Trend({ cols, defs, avg, metric, onMetric }: { cols: Col[]; defs: Metri
   const { data, error } = useData(`trend:${cols.map((c) => c.key).join()}:${rq}`, () =>
     Promise.all(cols.map(async (c) => (c.company ? { co: await api.company(c.company.ticker, rules) } : { seg: await api.linkHistory(c.segment!.id, rules) }))),
   );
-  const options = CHART_METRICS.map((k) => defs.find((d) => d.key === k)).filter((d): d is MetricDef => !!d);
-  const d = options.find((x) => x.key === metric) ?? options[0];
   if (error) return <p className="note">The history could not be loaded: {error}</p>;
   if (!data) return <div className="panel skeleton" style={{ height: 360, marginTop: 18 }} />;
-  const raw = data.map((x) => ("co" in x ? companyLine(x.co!, d.key) : segmentLine(x.seg!, d.key, avg)));
+  const lineOf = (x: (typeof data)[number], key: string) => ("co" in x ? companyLine(x.co!, key) : segmentLine(x.seg!, key, avg));
+  const any = (key: string) => data.some((x) => { const l = lineOf(x, key); return l.years.size > 0 || l.latest != null; });
+  const options = CHART_METRICS.map((k) => defs.find((d) => d.key === k)).filter((d): d is MetricDef => !!d && (d.key === "revenue" || any(d.key)));
+  const d = options.find((x) => x.key === metric) ?? options[0];
+  const raw = data.map((x) => lineOf(x, d.key));
   const isRevenue = d.key === "revenue";
   const start = isRevenue ? commonStart(raw) : null;
   const lines = isRevenue ? (start == null ? [] : raw.map((l) => indexed(l, start))) : raw;

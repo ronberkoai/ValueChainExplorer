@@ -3,7 +3,7 @@ import type { CompanyView, LinkHistory, Model } from "./api";
 import { companyLine, segmentLine } from "./Compare";
 import {
   applyFilters, commonStart, compareUrl, filtersParam, indexed, metricGroups, ordinal, parseFilters, parseItems, percentile, PRESETS, rankText, readBound,
-  Screen, screenCsv, segmentRank, showBound, sortRows, type ScreenCompany, type ScreenTable,
+  Screen, screenCsv, segmentRank, sectorKeys, showBound, sortRows, type ScreenCompany, type ScreenTable,
 } from "./screen";
 
 const co = (ticker: string, at: [string, number][], om: number | null, pe: number | null = null, more: Partial<ScreenCompany> = {}): ScreenCompany => ({
@@ -147,3 +147,18 @@ describe("comparison", () => {
   });
 });
 
+describe("the figures that fit a sector", () => {
+  const of = (n: Record<string, number>) => sectorKeys((k) => n[k] ?? 0);
+  it("picks them by what most of the companies report", () => {
+    expect(of({ revenue_growth: 9, roe: 9, nim: 8, efficiency_ratio: 9 })).toEqual(["revenue_growth", "roe", "nim", "efficiency_ratio"]);
+    expect(of({ revenue_growth: 5, roe: 5, combined_ratio: 4, loss_ratio: 5 })).toEqual(["revenue_growth", "roe", "combined_ratio", "loss_ratio"]);
+    expect(of({ revenue_growth: 6, roe: 6, ffo_margin: 5, operating_margin: 6 })).toEqual(["revenue_growth", "ffo_margin", "operating_margin", "roe"]);
+    expect(of({ revenue_growth: 6, roe: 6, loss_ratio: 5, operating_margin: 6 })).toEqual(["revenue_growth", "loss_ratio", "operating_margin", "roe"]);
+    expect(of({ revenue_growth: 6, roe: 6 })).toEqual(["revenue_growth", "roe"]);
+  });
+  it("leaves other sectors as they are", () => {
+    expect(of({ revenue_growth: 9, roe: 9, operating_margin: 9 })).toBeNull();
+    expect(of({ revenue_growth: 9, roe: 9, operating_margin: 9, nim: 1, efficiency_ratio: 2 })).toBeNull(); // one bank among fintechs
+    expect(of({})).toBeNull();
+  });
+});
