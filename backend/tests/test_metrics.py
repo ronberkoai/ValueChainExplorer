@@ -209,7 +209,7 @@ def test_operating_margin_derived_when_not_reported():
     assert "derived as pre-tax income + interest expense" in detail and "us-gaap:InterestExpense" in detail
     assert out["gross_margin"][end].value == Decimal("0.4")  # 1000 - 550 - 50
     # banks, insurers and REITs get no derived EBIT
-    assert "operating_margin" not in metrics.compute(items_for(cf), financial=True)
+    assert "operating_margin" not in metrics.compute(items_for(cf), sic=6022)
 
 
 def test_ifrs_operating_margin_from_profit_before_tax():

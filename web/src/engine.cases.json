@@ -2,6 +2,7 @@
  "base": {
   "ticker": "NVDA",
   "name": "NVIDIA",
+  "method": "fcff",
   "currency": "USD",
   "base_year": "FY2024",
   "industry": "Semiconductor",
@@ -319,10 +320,11 @@
   {
    "request": {},
    "expected": {
+    "base_year": "FY2024",
     "ticker": "NVDA",
     "name": "NVIDIA",
+    "method": "fcff",
     "currency": "USD",
-    "base_year": "FY2024",
     "industry": "Semiconductor",
     "suggested_industry": "Semiconductor",
     "suggested_from": "SIC code",
@@ -1112,10 +1114,11 @@
     "price": 120.0
    },
    "expected": {
+    "base_year": "FY2024",
     "ticker": "NVDA",
     "name": "NVIDIA",
+    "method": "fcff",
     "currency": "USD",
-    "base_year": "FY2024",
     "industry": "Semiconductor",
     "suggested_industry": "Semiconductor",
     "suggested_from": "SIC code",
@@ -1904,10 +1907,11 @@
     "market_inputs": "damodaran"
    },
    "expected": {
+    "base_year": "FY2024",
     "ticker": "NVDA",
     "name": "NVIDIA",
+    "method": "fcff",
     "currency": "USD",
-    "base_year": "FY2024",
     "industry": "Semiconductor",
     "suggested_industry": "Semiconductor",
     "suggested_from": "SIC code",
@@ -2686,10 +2690,11 @@
     }
    },
    "expected": {
+    "base_year": "FY2024",
     "ticker": "NVDA",
     "name": "NVIDIA",
+    "method": "fcff",
     "currency": "USD",
-    "base_year": "FY2024",
     "industry": "Semiconductor",
     "suggested_industry": "Semiconductor",
     "suggested_from": "SIC code",
@@ -3485,10 +3490,11 @@
     }
    },
    "expected": {
+    "base_year": "FY2024",
     "ticker": "NVDA",
     "name": "NVIDIA",
+    "method": "fcff",
     "currency": "USD",
-    "base_year": "FY2024",
     "industry": "Semiconductor",
     "suggested_industry": "Semiconductor",
     "suggested_from": "SIC code",
@@ -4283,10 +4289,11 @@
     }
    },
    "expected": {
+    "base_year": "FY2024",
     "ticker": "NVDA",
     "name": "NVIDIA",
+    "method": "fcff",
     "currency": "USD",
-    "base_year": "FY2024",
     "industry": "Semiconductor",
     "suggested_industry": "Semiconductor",
     "suggested_from": "SIC code",
@@ -5075,10 +5082,11 @@
     "price": 80.0
    },
    "expected": {
+    "base_year": "FY2024",
     "ticker": "NVDA",
     "name": "NVIDIA",
+    "method": "fcff",
     "currency": "USD",
-    "base_year": "FY2024",
     "industry": "Semiconductor",
     "suggested_industry": "Semiconductor",
     "suggested_from": "SIC code",
@@ -5869,10 +5877,11 @@
     }
    },
    "expected": {
+    "base_year": "FY2024",
     "ticker": "NVDA",
     "name": "NVIDIA",
+    "method": "fcff",
     "currency": "USD",
-    "base_year": "FY2024",
     "industry": "Semiconductor",
     "suggested_industry": "Semiconductor",
     "suggested_from": "SIC code",
@@ -6408,10 +6417,11 @@
     }
    },
    "expected": {
+    "base_year": "FY2024",
     "ticker": "NVDA",
     "name": "NVIDIA",
+    "method": "fcff",
     "currency": "USD",
-    "base_year": "FY2024",
     "industry": "Semiconductor",
     "suggested_industry": "Semiconductor",
     "suggested_from": "SIC code",
@@ -7223,10 +7233,11 @@
     }
    },
    "expected": {
+    "base_year": "FY2024",
     "ticker": "NVDA",
     "name": "NVIDIA",
+    "method": "fcff",
     "currency": "USD",
-    "base_year": "FY2024",
     "industry": "Semiconductor",
     "suggested_industry": "Semiconductor",
     "suggested_from": "SIC code",
@@ -8011,5 +8022,7017 @@
     ]
    }
   }
- ]
+ ],
+ "equity": {
+  "base": {
+   "ticker": "BANK",
+   "name": "BANK Corp",
+   "method": "equity",
+   "currency": "USD",
+   "base_year": "FY2024",
+   "industry": "Banks (Regional)",
+   "suggested_industry": "Banks (Regional)",
+   "suggested_from": "SIC code",
+   "damodaran": {
+    "as_of": "start of 2026",
+    "dataset": "Jan 2026",
+    "downloaded": null
+   },
+   "inputs": [
+    {
+     "key": "book",
+     "label": "Common equity today",
+     "group": "Base year",
+     "unit": "usd_m",
+     "source": "BANK FY2024",
+     "default": 1162.47696,
+     "linked": false
+    },
+    {
+     "key": "base_roe",
+     "label": "Return on equity today",
+     "group": "Base year",
+     "unit": "pct",
+     "source": "BANK FY2024: net income to common shareholders / average common equity",
+     "default": 0.124251553,
+     "linked": false
+    },
+    {
+     "key": "shares",
+     "label": "Shares outstanding",
+     "group": "Base year",
+     "unit": "shares_m",
+     "source": "Latest 10-K or 10-Q cover page",
+     "default": 50.0,
+     "linked": false
+    },
+    {
+     "key": "growth_y1",
+     "label": "Equity growth, year 1",
+     "group": "Growth",
+     "unit": "pct",
+     "source": "Common equity grew 6.6% a year, FY2020-FY2024",
+     "default": 0.06606935931,
+     "linked": false
+    },
+    {
+     "key": "growth_y2_5",
+     "label": "Equity growth, years 2-5",
+     "group": "Growth",
+     "unit": "pct",
+     "source": "Same as year 1",
+     "default": 0.06606935931,
+     "linked": false
+    },
+    {
+     "key": "terminal_growth",
+     "label": "Terminal growth",
+     "group": "Growth",
+     "unit": "pct",
+     "source": "Risk-free rate (growth can't exceed the economy's)",
+     "default": 0.04,
+     "linked": true
+    },
+    {
+     "key": "target_roe",
+     "label": "Long-run return on equity",
+     "group": "Returns",
+     "unit": "pct",
+     "source": "BANK median FY2020-FY2024",
+     "default": 0.1230086711,
+     "linked": false
+    },
+    {
+     "key": "roe_convergence_year",
+     "label": "Year the return reaches it",
+     "group": "Returns",
+     "unit": "year",
+     "source": "As in the cash-flow model",
+     "default": 5.0,
+     "linked": false
+    },
+    {
+     "key": "terminal_roe",
+     "label": "Return on equity after year 10",
+     "group": "Returns",
+     "unit": "pct",
+     "source": "Equal to the terminal cost of equity (no excess returns forever)",
+     "default": 0.09,
+     "linked": true
+    },
+    {
+     "key": "risk_free",
+     "label": "Risk-free rate",
+     "group": "Cost of equity",
+     "unit": "pct",
+     "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
+     "default": 0.04,
+     "linked": false
+    },
+    {
+     "key": "erp",
+     "label": "Equity risk premium",
+     "group": "Cost of equity",
+     "unit": "pct",
+     "source": "Damodaran, start of 2026: implied ERP 5.00%",
+     "default": 0.05,
+     "linked": false
+    },
+    {
+     "key": "beta",
+     "label": "Beta",
+     "group": "Cost of equity",
+     "unit": "x",
+     "source": "Damodaran, Banks (Regional), Jan 2026: 0.60 (unlevered)",
+     "default": 0.6,
+     "linked": false
+    },
+    {
+     "key": "cost_of_equity",
+     "label": "Cost of equity, years 1-5",
+     "group": "Cost of equity",
+     "unit": "pct",
+     "source": "Risk-free rate + beta x ERP",
+     "default": 0.07,
+     "linked": true
+    },
+    {
+     "key": "terminal_cost_of_equity",
+     "label": "Terminal cost of equity",
+     "group": "Cost of equity",
+     "unit": "pct",
+     "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+     "default": 0.09,
+     "linked": true
+    }
+   ],
+   "history": {
+    "labels": [
+     "FY2020",
+     "FY2021",
+     "FY2022",
+     "FY2023",
+     "FY2024"
+    ],
+    "equity": [
+     900.0,
+     960.0,
+     1023.6,
+     1091.016,
+     1162.47696
+    ],
+    "income": [
+     104.0,
+     113.0,
+     122.0,
+     131.0,
+     140.0
+    ],
+    "roe": [
+     0.1155555556,
+     0.1215053763,
+     0.1230086711,
+     0.1238995638,
+     0.124251553
+    ]
+   },
+   "notes": [
+    "Valued from its return on equity, not from cash flows: for a bank, lender or insurer, debt is raw material rather than financing."
+   ],
+   "live": {
+    "inputs": {
+     "risk_free": {
+      "default": 0.0475,
+      "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%"
+     },
+     "erp": {
+      "default": 0.0405,
+      "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%"
+     }
+    },
+    "used": {
+     "risk_free": {
+      "date": "2025-06-02",
+      "value": 0.0475,
+      "damodaran": 0.04
+     },
+     "erp": {
+      "date": "2025-06-01",
+      "value": 0.0405,
+      "damodaran": 0.05
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "request": {},
+    "expected": {
+     "base_year": "FY2024",
+     "ticker": "BANK",
+     "name": "BANK Corp",
+     "method": "equity",
+     "currency": "USD",
+     "industry": "Banks (Regional)",
+     "suggested_industry": "Banks (Regional)",
+     "suggested_from": "SIC code",
+     "industries": [
+      "Banks (Regional)",
+      "Semiconductor",
+      "Total Market (without financials)"
+     ],
+     "damodaran": {
+      "as_of": "start of 2026",
+      "dataset": "Jan 2026",
+      "downloaded": null
+     },
+     "market_inputs": {
+      "mode": "live",
+      "requested": "live",
+      "live_available": true,
+      "used": {
+       "risk_free": {
+        "date": "2025-06-02",
+        "value": 0.0475,
+        "damodaran": 0.04
+       },
+       "erp": {
+        "date": "2025-06-01",
+        "value": 0.0405,
+        "damodaran": 0.05
+       }
+      }
+     },
+     "price": null,
+     "include_operating_leases": false,
+     "inputs": [
+      {
+       "key": "book",
+       "label": "Common equity today",
+       "group": "Base year",
+       "unit": "usd_m",
+       "source": "BANK FY2024",
+       "default": 1162.47696,
+       "value": 1162.47696,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "base_roe",
+       "label": "Return on equity today",
+       "group": "Base year",
+       "unit": "pct",
+       "source": "BANK FY2024: net income to common shareholders / average common equity",
+       "default": 0.124251553,
+       "value": 0.124251553,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "shares",
+       "label": "Shares outstanding",
+       "group": "Base year",
+       "unit": "shares_m",
+       "source": "Latest 10-K or 10-Q cover page",
+       "default": 50.0,
+       "value": 50.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y1",
+       "label": "Equity growth, year 1",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Common equity grew 6.6% a year, FY2020-FY2024",
+       "default": 0.06606935931,
+       "value": 0.06606935931,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y2_5",
+       "label": "Equity growth, years 2-5",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Same as year 1",
+       "default": 0.06606935931,
+       "value": 0.06606935931,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_growth",
+       "label": "Terminal growth",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Risk-free rate (growth can't exceed the economy's)",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "target_roe",
+       "label": "Long-run return on equity",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "BANK median FY2020-FY2024",
+       "default": 0.1230086711,
+       "value": 0.1230086711,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "roe_convergence_year",
+       "label": "Year the return reaches it",
+       "group": "Returns",
+       "unit": "year",
+       "source": "As in the cash-flow model",
+       "default": 5.0,
+       "value": 5.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_roe",
+       "label": "Return on equity after year 10",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "Equal to the terminal cost of equity (no excess returns forever)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "risk_free",
+       "label": "Risk-free rate",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "erp",
+       "label": "Equity risk premium",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+       "default": 0.0405,
+       "value": 0.0405,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "beta",
+       "label": "Beta",
+       "group": "Cost of equity",
+       "unit": "x",
+       "source": "Damodaran, Banks (Regional), Jan 2026: 0.60 (unlevered)",
+       "default": 0.6,
+       "value": 0.6,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "cost_of_equity",
+       "label": "Cost of equity, years 1-5",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + beta x ERP",
+       "default": 0.0718,
+       "value": 0.0718,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "terminal_cost_of_equity",
+       "label": "Terminal cost of equity",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      }
+     ],
+     "result": {
+      "valid": true,
+      "value_per_share": 30.91625539,
+      "equity_value": 1545.812769,
+      "shares": 50.0,
+      "upside": null
+     },
+     "equity": {
+      "book": 1162.47696,
+      "pv_excess": 383.3358093,
+      "pv_terminal": 0.0,
+      "projection": {
+       "years": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       "growth": [
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.06235548745,
+        0.05864161559,
+        0.05492774372,
+        0.05121387186,
+        0.0475
+       ],
+       "opening": [
+        1162.47696,
+        1239.281068,
+        1321.159574,
+        1408.447741,
+        1501.502981,
+        1600.706321,
+        1700.519143,
+        1800.240333,
+        1899.123473,
+        1996.384939
+       ],
+       "roe": [
+        0.1240029766,
+        0.1237544003,
+        0.1235058239,
+        0.1232572475,
+        0.1230086711,
+        0.1160069369,
+        0.1090052027,
+        0.1020034684,
+        0.09500173422,
+        0.088
+       ],
+       "income": [
+        144.1506033,
+        153.3664853,
+        163.1709017,
+        173.6013918,
+        184.6978863,
+        185.6930371,
+        185.3654339,
+        183.630758,
+        180.4200234,
+        175.6818746
+       ],
+       "paid_out": [
+        67.34649535,
+        71.48797914,
+        75.88273506,
+        80.5461519,
+        85.49454637,
+        85.88021421,
+        85.64424395,
+        84.74761835,
+        83.15855724,
+        80.85359004
+       ],
+       "cost": [
+        0.0718,
+        0.0718,
+        0.0718,
+        0.0718,
+        0.0718,
+        0.07504,
+        0.07828,
+        0.08152,
+        0.08476,
+        0.088
+       ],
+       "excess": [
+        60.68475758,
+        64.38610463,
+        68.31164424,
+        72.47484397,
+        76.88997229,
+        65.5760348,
+        52.24879531,
+        36.87516605,
+        19.45031786,
+        0.0
+       ],
+       "pv_excess": [
+        56.61947899,
+        56.04858406,
+        55.48217536,
+        54.92022125,
+        54.36269029,
+        43.12724989,
+        31.8677458,
+        20.79574543,
+        10.11191821,
+        0.0
+       ]
+      },
+      "history": {
+       "labels": [
+        "FY2020",
+        "FY2021",
+        "FY2022",
+        "FY2023",
+        "FY2024"
+       ],
+       "equity": [
+        900.0,
+        960.0,
+        1023.6,
+        1091.016,
+        1162.47696
+       ],
+       "income": [
+        104.0,
+        113.0,
+        122.0,
+        131.0,
+        140.0
+       ],
+       "roe": [
+        0.1155555556,
+        0.1215053763,
+        0.1230086711,
+        0.1238995638,
+        0.124251553
+       ]
+      },
+      "sensitivity": {
+       "cost": [
+        0.0618,
+        0.0668,
+        0.0718,
+        0.0768,
+        0.0818
+       ],
+       "roe": [
+        0.0830086711,
+        0.1030086711,
+        0.1230086711,
+        0.1430086711,
+        0.1630086711
+       ],
+       "values": [
+        [
+         28.34014413,
+         30.55118746,
+         32.76223078,
+         34.97327411,
+         37.18431743
+        ],
+        [
+         27.50242489,
+         29.66229869,
+         31.8221725,
+         33.9820463,
+         36.1419201
+        ],
+        [
+         26.69565211,
+         28.80595375,
+         30.91625539,
+         33.02655702,
+         35.13685866
+        ],
+        [
+         25.91850153,
+         27.98076794,
+         30.04303435,
+         32.10530076,
+         34.16756717
+        ],
+        [
+         25.16971266,
+         27.18542299,
+         29.20113332,
+         31.21684365,
+         33.23255398
+        ]
+       ]
+      }
+     },
+     "monte_carlo": {
+      "runs": 20000,
+      "valid_share": 1.0,
+      "mean": 31.00409058,
+      "sd": 3.459551826,
+      "percentiles": {
+       "5": 25.40226325,
+       "10": 26.6322767,
+       "25": 28.63766178,
+       "50": 30.94771026,
+       "75": 33.27225825,
+       "90": 35.50454743,
+       "95": 36.77359702
+      },
+      "p_above_price": null,
+      "histogram": {
+       "edges": [
+        22.38269304,
+        22.975665,
+        23.56863696,
+        24.16160893,
+        24.75458089,
+        25.34755285,
+        25.94052482,
+        26.53349678,
+        27.12646874,
+        27.71944071,
+        28.31241267,
+        28.90538463,
+        29.4983566,
+        30.09132856,
+        30.68430052,
+        31.27727249,
+        31.87024445,
+        32.46321641,
+        33.05618838,
+        33.64916034,
+        34.24213231,
+        34.83510427,
+        35.42807623,
+        36.0210482,
+        36.61402016,
+        37.20699212,
+        37.79996409,
+        38.39293605,
+        38.98590801,
+        39.57887998,
+        40.17185194
+       ],
+       "counts": [
+        168,
+        113,
+        143,
+        233,
+        308,
+        410,
+        520,
+        660,
+        874,
+        1003,
+        1098,
+        1163,
+        1331,
+        1332,
+        1394,
+        1337,
+        1295,
+        1199,
+        1089,
+        851,
+        754,
+        648,
+        554,
+        439,
+        299,
+        225,
+        182,
+        140,
+        80,
+        158
+       ]
+      },
+      "specs": {
+       "growth_y1": {
+        "kind": "Fixed",
+        "params": [
+         0.06606935931
+        ]
+       },
+       "growth_y2_5": {
+        "kind": "Triangular",
+        "params": [
+         0.03606935931,
+         0.06606935931,
+         0.09606935931
+        ]
+       },
+       "terminal_growth": {
+        "kind": "Fixed",
+        "params": [
+         0.0475
+        ]
+       },
+       "target_roe": {
+        "kind": "Normal",
+        "params": [
+         0.1230086711,
+         0.03
+        ]
+       },
+       "roe_convergence_year": {
+        "kind": "Fixed",
+        "params": [
+         5.0
+        ]
+       },
+       "cost_of_equity": {
+        "kind": "Normal",
+        "params": [
+         0.0718,
+         0.0075
+        ]
+       },
+       "terminal_cost_of_equity": {
+        "kind": "Fixed",
+        "params": [
+         0.088
+        ]
+       }
+      },
+      "kinds": {
+       "Fixed": [
+        "value"
+       ],
+       "Normal": [
+        "mean",
+        "sd"
+       ],
+       "Triangular": [
+        "low",
+        "mode",
+        "high"
+       ],
+       "Uniform": [
+        "low",
+        "high"
+       ],
+       "Lognormal": [
+        "mean",
+        "sd"
+       ]
+      },
+      "tornado": [
+       {
+        "input": "target_roe",
+        "low_input": 0.08456212414,
+        "high_input": 0.1614552181,
+        "low_value": 26.85956483,
+        "high_value": 34.97294594
+       },
+       {
+        "input": "cost_of_equity",
+        "low_input": 0.06218836326,
+        "high_input": 0.08141163674,
+        "low_value": 32.67137558,
+        "high_value": 29.27526471
+       },
+       {
+        "input": "growth_y2_5",
+        "low_input": 0.04948576718,
+        "high_input": 0.08265295145,
+        "low_value": 30.66510052,
+        "high_value": 31.17870536
+       }
+      ]
+     },
+     "notes": [
+      "Valued from its return on equity, not from cash flows: for a bank, lender or insurer, debt is raw material rather than financing."
+     ]
+    }
+   },
+   {
+    "request": {
+     "price": 40.0
+    },
+    "expected": {
+     "base_year": "FY2024",
+     "ticker": "BANK",
+     "name": "BANK Corp",
+     "method": "equity",
+     "currency": "USD",
+     "industry": "Banks (Regional)",
+     "suggested_industry": "Banks (Regional)",
+     "suggested_from": "SIC code",
+     "industries": [
+      "Banks (Regional)",
+      "Semiconductor",
+      "Total Market (without financials)"
+     ],
+     "damodaran": {
+      "as_of": "start of 2026",
+      "dataset": "Jan 2026",
+      "downloaded": null
+     },
+     "market_inputs": {
+      "mode": "live",
+      "requested": "live",
+      "live_available": true,
+      "used": {
+       "risk_free": {
+        "date": "2025-06-02",
+        "value": 0.0475,
+        "damodaran": 0.04
+       },
+       "erp": {
+        "date": "2025-06-01",
+        "value": 0.0405,
+        "damodaran": 0.05
+       }
+      }
+     },
+     "price": 40.0,
+     "include_operating_leases": false,
+     "inputs": [
+      {
+       "key": "book",
+       "label": "Common equity today",
+       "group": "Base year",
+       "unit": "usd_m",
+       "source": "BANK FY2024",
+       "default": 1162.47696,
+       "value": 1162.47696,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "base_roe",
+       "label": "Return on equity today",
+       "group": "Base year",
+       "unit": "pct",
+       "source": "BANK FY2024: net income to common shareholders / average common equity",
+       "default": 0.124251553,
+       "value": 0.124251553,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "shares",
+       "label": "Shares outstanding",
+       "group": "Base year",
+       "unit": "shares_m",
+       "source": "Latest 10-K or 10-Q cover page",
+       "default": 50.0,
+       "value": 50.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y1",
+       "label": "Equity growth, year 1",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Common equity grew 6.6% a year, FY2020-FY2024",
+       "default": 0.06606935931,
+       "value": 0.06606935931,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y2_5",
+       "label": "Equity growth, years 2-5",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Same as year 1",
+       "default": 0.06606935931,
+       "value": 0.06606935931,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_growth",
+       "label": "Terminal growth",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Risk-free rate (growth can't exceed the economy's)",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "target_roe",
+       "label": "Long-run return on equity",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "BANK median FY2020-FY2024",
+       "default": 0.1230086711,
+       "value": 0.1230086711,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "roe_convergence_year",
+       "label": "Year the return reaches it",
+       "group": "Returns",
+       "unit": "year",
+       "source": "As in the cash-flow model",
+       "default": 5.0,
+       "value": 5.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_roe",
+       "label": "Return on equity after year 10",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "Equal to the terminal cost of equity (no excess returns forever)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "risk_free",
+       "label": "Risk-free rate",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "erp",
+       "label": "Equity risk premium",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+       "default": 0.0405,
+       "value": 0.0405,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "beta",
+       "label": "Beta",
+       "group": "Cost of equity",
+       "unit": "x",
+       "source": "Damodaran, Banks (Regional), Jan 2026: 0.60 (unlevered)",
+       "default": 0.6,
+       "value": 0.6,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "cost_of_equity",
+       "label": "Cost of equity, years 1-5",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + beta x ERP",
+       "default": 0.0718,
+       "value": 0.0718,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "terminal_cost_of_equity",
+       "label": "Terminal cost of equity",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      }
+     ],
+     "result": {
+      "valid": true,
+      "value_per_share": 30.91625539,
+      "equity_value": 1545.812769,
+      "shares": 50.0,
+      "upside": -0.2270936154
+     },
+     "equity": {
+      "book": 1162.47696,
+      "pv_excess": 383.3358093,
+      "pv_terminal": 0.0,
+      "projection": {
+       "years": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       "growth": [
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.06235548745,
+        0.05864161559,
+        0.05492774372,
+        0.05121387186,
+        0.0475
+       ],
+       "opening": [
+        1162.47696,
+        1239.281068,
+        1321.159574,
+        1408.447741,
+        1501.502981,
+        1600.706321,
+        1700.519143,
+        1800.240333,
+        1899.123473,
+        1996.384939
+       ],
+       "roe": [
+        0.1240029766,
+        0.1237544003,
+        0.1235058239,
+        0.1232572475,
+        0.1230086711,
+        0.1160069369,
+        0.1090052027,
+        0.1020034684,
+        0.09500173422,
+        0.088
+       ],
+       "income": [
+        144.1506033,
+        153.3664853,
+        163.1709017,
+        173.6013918,
+        184.6978863,
+        185.6930371,
+        185.3654339,
+        183.630758,
+        180.4200234,
+        175.6818746
+       ],
+       "paid_out": [
+        67.34649535,
+        71.48797914,
+        75.88273506,
+        80.5461519,
+        85.49454637,
+        85.88021421,
+        85.64424395,
+        84.74761835,
+        83.15855724,
+        80.85359004
+       ],
+       "cost": [
+        0.0718,
+        0.0718,
+        0.0718,
+        0.0718,
+        0.0718,
+        0.07504,
+        0.07828,
+        0.08152,
+        0.08476,
+        0.088
+       ],
+       "excess": [
+        60.68475758,
+        64.38610463,
+        68.31164424,
+        72.47484397,
+        76.88997229,
+        65.5760348,
+        52.24879531,
+        36.87516605,
+        19.45031786,
+        0.0
+       ],
+       "pv_excess": [
+        56.61947899,
+        56.04858406,
+        55.48217536,
+        54.92022125,
+        54.36269029,
+        43.12724989,
+        31.8677458,
+        20.79574543,
+        10.11191821,
+        0.0
+       ]
+      },
+      "history": {
+       "labels": [
+        "FY2020",
+        "FY2021",
+        "FY2022",
+        "FY2023",
+        "FY2024"
+       ],
+       "equity": [
+        900.0,
+        960.0,
+        1023.6,
+        1091.016,
+        1162.47696
+       ],
+       "income": [
+        104.0,
+        113.0,
+        122.0,
+        131.0,
+        140.0
+       ],
+       "roe": [
+        0.1155555556,
+        0.1215053763,
+        0.1230086711,
+        0.1238995638,
+        0.124251553
+       ]
+      },
+      "sensitivity": {
+       "cost": [
+        0.0618,
+        0.0668,
+        0.0718,
+        0.0768,
+        0.0818
+       ],
+       "roe": [
+        0.0830086711,
+        0.1030086711,
+        0.1230086711,
+        0.1430086711,
+        0.1630086711
+       ],
+       "values": [
+        [
+         28.34014413,
+         30.55118746,
+         32.76223078,
+         34.97327411,
+         37.18431743
+        ],
+        [
+         27.50242489,
+         29.66229869,
+         31.8221725,
+         33.9820463,
+         36.1419201
+        ],
+        [
+         26.69565211,
+         28.80595375,
+         30.91625539,
+         33.02655702,
+         35.13685866
+        ],
+        [
+         25.91850153,
+         27.98076794,
+         30.04303435,
+         32.10530076,
+         34.16756717
+        ],
+        [
+         25.16971266,
+         27.18542299,
+         29.20113332,
+         31.21684365,
+         33.23255398
+        ]
+       ]
+      }
+     },
+     "monte_carlo": {
+      "runs": 20000,
+      "valid_share": 1.0,
+      "mean": 31.00409058,
+      "sd": 3.459551826,
+      "percentiles": {
+       "5": 25.40226325,
+       "10": 26.6322767,
+       "25": 28.63766178,
+       "50": 30.94771026,
+       "75": 33.27225825,
+       "90": 35.50454743,
+       "95": 36.77359702
+      },
+      "p_above_price": 0.0057,
+      "histogram": {
+       "edges": [
+        22.38269304,
+        22.975665,
+        23.56863696,
+        24.16160893,
+        24.75458089,
+        25.34755285,
+        25.94052482,
+        26.53349678,
+        27.12646874,
+        27.71944071,
+        28.31241267,
+        28.90538463,
+        29.4983566,
+        30.09132856,
+        30.68430052,
+        31.27727249,
+        31.87024445,
+        32.46321641,
+        33.05618838,
+        33.64916034,
+        34.24213231,
+        34.83510427,
+        35.42807623,
+        36.0210482,
+        36.61402016,
+        37.20699212,
+        37.79996409,
+        38.39293605,
+        38.98590801,
+        39.57887998,
+        40.17185194
+       ],
+       "counts": [
+        168,
+        113,
+        143,
+        233,
+        308,
+        410,
+        520,
+        660,
+        874,
+        1003,
+        1098,
+        1163,
+        1331,
+        1332,
+        1394,
+        1337,
+        1295,
+        1199,
+        1089,
+        851,
+        754,
+        648,
+        554,
+        439,
+        299,
+        225,
+        182,
+        140,
+        80,
+        158
+       ]
+      },
+      "specs": {
+       "growth_y1": {
+        "kind": "Fixed",
+        "params": [
+         0.06606935931
+        ]
+       },
+       "growth_y2_5": {
+        "kind": "Triangular",
+        "params": [
+         0.03606935931,
+         0.06606935931,
+         0.09606935931
+        ]
+       },
+       "terminal_growth": {
+        "kind": "Fixed",
+        "params": [
+         0.0475
+        ]
+       },
+       "target_roe": {
+        "kind": "Normal",
+        "params": [
+         0.1230086711,
+         0.03
+        ]
+       },
+       "roe_convergence_year": {
+        "kind": "Fixed",
+        "params": [
+         5.0
+        ]
+       },
+       "cost_of_equity": {
+        "kind": "Normal",
+        "params": [
+         0.0718,
+         0.0075
+        ]
+       },
+       "terminal_cost_of_equity": {
+        "kind": "Fixed",
+        "params": [
+         0.088
+        ]
+       }
+      },
+      "kinds": {
+       "Fixed": [
+        "value"
+       ],
+       "Normal": [
+        "mean",
+        "sd"
+       ],
+       "Triangular": [
+        "low",
+        "mode",
+        "high"
+       ],
+       "Uniform": [
+        "low",
+        "high"
+       ],
+       "Lognormal": [
+        "mean",
+        "sd"
+       ]
+      },
+      "tornado": [
+       {
+        "input": "target_roe",
+        "low_input": 0.08456212414,
+        "high_input": 0.1614552181,
+        "low_value": 26.85956483,
+        "high_value": 34.97294594
+       },
+       {
+        "input": "cost_of_equity",
+        "low_input": 0.06218836326,
+        "high_input": 0.08141163674,
+        "low_value": 32.67137558,
+        "high_value": 29.27526471
+       },
+       {
+        "input": "growth_y2_5",
+        "low_input": 0.04948576718,
+        "high_input": 0.08265295145,
+        "low_value": 30.66510052,
+        "high_value": 31.17870536
+       }
+      ]
+     },
+     "notes": [
+      "Valued from its return on equity, not from cash flows: for a bank, lender or insurer, debt is raw material rather than financing."
+     ]
+    }
+   },
+   {
+    "request": {
+     "price": 40.0,
+     "market_inputs": "damodaran",
+     "overrides": {
+      "growth_y1": 0.12,
+      "roe_convergence_year": 8.0
+     }
+    },
+    "expected": {
+     "base_year": "FY2024",
+     "ticker": "BANK",
+     "name": "BANK Corp",
+     "method": "equity",
+     "currency": "USD",
+     "industry": "Banks (Regional)",
+     "suggested_industry": "Banks (Regional)",
+     "suggested_from": "SIC code",
+     "industries": [
+      "Banks (Regional)",
+      "Semiconductor",
+      "Total Market (without financials)"
+     ],
+     "damodaran": {
+      "as_of": "start of 2026",
+      "dataset": "Jan 2026",
+      "downloaded": null
+     },
+     "market_inputs": {
+      "mode": "damodaran",
+      "requested": "damodaran",
+      "live_available": true,
+      "used": {}
+     },
+     "price": 40.0,
+     "include_operating_leases": false,
+     "inputs": [
+      {
+       "key": "book",
+       "label": "Common equity today",
+       "group": "Base year",
+       "unit": "usd_m",
+       "source": "BANK FY2024",
+       "default": 1162.47696,
+       "value": 1162.47696,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "base_roe",
+       "label": "Return on equity today",
+       "group": "Base year",
+       "unit": "pct",
+       "source": "BANK FY2024: net income to common shareholders / average common equity",
+       "default": 0.124251553,
+       "value": 0.124251553,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "shares",
+       "label": "Shares outstanding",
+       "group": "Base year",
+       "unit": "shares_m",
+       "source": "Latest 10-K or 10-Q cover page",
+       "default": 50.0,
+       "value": 50.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y1",
+       "label": "Equity growth, year 1",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Common equity grew 6.6% a year, FY2020-FY2024",
+       "default": 0.06606935931,
+       "value": 0.12,
+       "linked": false,
+       "overridden": true
+      },
+      {
+       "key": "growth_y2_5",
+       "label": "Equity growth, years 2-5",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Same as year 1",
+       "default": 0.06606935931,
+       "value": 0.06606935931,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_growth",
+       "label": "Terminal growth",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Risk-free rate (growth can't exceed the economy's)",
+       "default": 0.04,
+       "value": 0.04,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "target_roe",
+       "label": "Long-run return on equity",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "BANK median FY2020-FY2024",
+       "default": 0.1230086711,
+       "value": 0.1230086711,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "roe_convergence_year",
+       "label": "Year the return reaches it",
+       "group": "Returns",
+       "unit": "year",
+       "source": "As in the cash-flow model",
+       "default": 5.0,
+       "value": 8.0,
+       "linked": false,
+       "overridden": true
+      },
+      {
+       "key": "terminal_roe",
+       "label": "Return on equity after year 10",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "Equal to the terminal cost of equity (no excess returns forever)",
+       "default": 0.09,
+       "value": 0.09,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "risk_free",
+       "label": "Risk-free rate",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
+       "default": 0.04,
+       "value": 0.04,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "erp",
+       "label": "Equity risk premium",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Damodaran, start of 2026: implied ERP 5.00%",
+       "default": 0.05,
+       "value": 0.05,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "beta",
+       "label": "Beta",
+       "group": "Cost of equity",
+       "unit": "x",
+       "source": "Damodaran, Banks (Regional), Jan 2026: 0.60 (unlevered)",
+       "default": 0.6,
+       "value": 0.6,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "cost_of_equity",
+       "label": "Cost of equity, years 1-5",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + beta x ERP",
+       "default": 0.07,
+       "value": 0.07,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "terminal_cost_of_equity",
+       "label": "Terminal cost of equity",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+       "default": 0.09,
+       "value": 0.09,
+       "linked": true,
+       "overridden": false
+      }
+     ],
+     "result": {
+      "valid": true,
+      "value_per_share": 31.61197756,
+      "equity_value": 1580.598878,
+      "shares": 50.0,
+      "upside": -0.2097005611
+     },
+     "equity": {
+      "book": 1162.47696,
+      "pv_excess": 418.1219179,
+      "pv_terminal": 0.0,
+      "projection": {
+       "years": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       "growth": [
+        0.12,
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.06085548745,
+        0.05564161559,
+        0.05042774372,
+        0.04521387186,
+        0.04
+       ],
+       "opening": [
+        1162.47696,
+        1301.974195,
+        1387.994796,
+        1479.698723,
+        1577.46147,
+        1681.683338,
+        1784.022998,
+        1883.288919,
+        1978.25893,
+        2067.703676
+       ],
+       "roe": [
+        0.1240961928,
+        0.1239408325,
+        0.1237854723,
+        0.1236301121,
+        0.1234747518,
+        0.1166555133,
+        0.1098984188,
+        0.1032034684,
+        0.09660173422,
+        0.09
+       ],
+       "income": [
+        144.2589649,
+        161.3677657,
+        171.8135914,
+        182.9353189,
+        194.7766635,
+        196.177633,
+        196.0613065,
+        194.3619486,
+        191.1032434,
+        186.0933309
+       ],
+       "paid_out": [
+        4.761729731,
+        75.34716478,
+        80.10966448,
+        85.17257234,
+        90.55479484,
+        93.83797369,
+        96.79538472,
+        99.39193757,
+        101.6584976,
+        103.3851838
+       ],
+       "cost": [
+        0.07,
+        0.07,
+        0.07,
+        0.07,
+        0.07,
+        0.074,
+        0.078,
+        0.082,
+        0.086,
+        0.09
+       ],
+       "excess": [
+        62.88557773,
+        70.22957204,
+        74.65395566,
+        79.35640833,
+        84.3543606,
+        71.73306594,
+        56.90751273,
+        39.93225717,
+        20.9729754,
+        0.0
+       ],
+       "pv_excess": [
+        58.77156797,
+        61.34122809,
+        60.93986551,
+        60.54062396,
+        60.14349328,
+        47.62074919,
+        35.04512986,
+        22.72765708,
+        10.99160292,
+        0.0
+       ]
+      },
+      "history": {
+       "labels": [
+        "FY2020",
+        "FY2021",
+        "FY2022",
+        "FY2023",
+        "FY2024"
+       ],
+       "equity": [
+        900.0,
+        960.0,
+        1023.6,
+        1091.016,
+        1162.47696
+       ],
+       "income": [
+        104.0,
+        113.0,
+        122.0,
+        131.0,
+        140.0
+       ],
+       "roe": [
+        0.1155555556,
+        0.1215053763,
+        0.1230086711,
+        0.1238995638,
+        0.124251553
+       ]
+      },
+      "sensitivity": {
+       "cost": [
+        0.06,
+        0.065,
+        0.07,
+        0.075,
+        0.08
+       ],
+       "roe": [
+        0.0830086711,
+        0.1030086711,
+        0.1230086711,
+        0.1430086711,
+        0.1630086711
+       ],
+       "values": [
+        [
+         30.20526265,
+         31.88477001,
+         33.56427737,
+         35.24378473,
+         36.92329209
+        ],
+        [
+         29.29378851,
+         30.93188382,
+         32.56997914,
+         34.20807446,
+         35.84616977
+        ],
+        [
+         28.41590229,
+         30.01393992,
+         31.61197756,
+         33.21001519,
+         34.80805282
+        ],
+        [
+         27.5701714,
+         29.12945259,
+         30.68873379,
+         32.24801498,
+         33.80729618
+        ],
+        [
+         26.755232,
+         28.27700728,
+         29.79878256,
+         31.32055783,
+         32.84233311
+        ]
+       ]
+      }
+     },
+     "monte_carlo": {
+      "runs": 20000,
+      "valid_share": 1.0,
+      "mean": 31.69557093,
+      "sd": 2.800650254,
+      "percentiles": {
+       "5": 27.1882621,
+       "10": 28.17527052,
+       "25": 29.76532677,
+       "50": 31.63779161,
+       "75": 33.51648804,
+       "90": 35.35427976,
+       "95": 36.37902969
+      },
+      "p_above_price": 0.0025,
+      "histogram": {
+       "edges": [
+        24.7495941,
+        25.22994047,
+        25.71028684,
+        26.19063321,
+        26.67097958,
+        27.15132595,
+        27.63167232,
+        28.11201868,
+        28.59236505,
+        29.07271142,
+        29.55305779,
+        30.03340416,
+        30.51375053,
+        30.9940969,
+        31.47444327,
+        31.95478964,
+        32.43513601,
+        32.91548238,
+        33.39582875,
+        33.87617512,
+        34.35652149,
+        34.83686786,
+        35.31721423,
+        35.7975606,
+        36.27790697,
+        36.75825334,
+        37.23859971,
+        37.71894608,
+        38.19929245,
+        38.67963882,
+        39.15998519
+       ],
+       "counts": [
+        165,
+        112,
+        156,
+        233,
+        311,
+        405,
+        532,
+        702,
+        884,
+        1022,
+        1104,
+        1218,
+        1309,
+        1361,
+        1395,
+        1314,
+        1293,
+        1178,
+        1043,
+        870,
+        706,
+        639,
+        551,
+        418,
+        309,
+        227,
+        180,
+        123,
+        78,
+        162
+       ]
+      },
+      "specs": {
+       "growth_y1": {
+        "kind": "Fixed",
+        "params": [
+         0.12
+        ]
+       },
+       "growth_y2_5": {
+        "kind": "Triangular",
+        "params": [
+         0.03606935931,
+         0.06606935931,
+         0.09606935931
+        ]
+       },
+       "terminal_growth": {
+        "kind": "Fixed",
+        "params": [
+         0.04
+        ]
+       },
+       "target_roe": {
+        "kind": "Normal",
+        "params": [
+         0.1230086711,
+         0.03
+        ]
+       },
+       "roe_convergence_year": {
+        "kind": "Fixed",
+        "params": [
+         8.0
+        ]
+       },
+       "cost_of_equity": {
+        "kind": "Normal",
+        "params": [
+         0.07,
+         0.0075
+        ]
+       },
+       "terminal_cost_of_equity": {
+        "kind": "Fixed",
+        "params": [
+         0.09
+        ]
+       }
+      },
+      "kinds": {
+       "Fixed": [
+        "value"
+       ],
+       "Normal": [
+        "mean",
+        "sd"
+       ],
+       "Triangular": [
+        "low",
+        "mode",
+        "high"
+       ],
+       "Uniform": [
+        "low",
+        "high"
+       ],
+       "Lognormal": [
+        "mean",
+        "sd"
+       ]
+      },
+      "tornado": [
+       {
+        "input": "target_roe",
+        "low_input": 0.08456212414,
+        "high_input": 0.1614552181,
+        "low_value": 28.54002611,
+        "high_value": 34.683929
+       },
+       {
+        "input": "cost_of_equity",
+        "low_input": 0.06038836326,
+        "high_input": 0.07961163674,
+        "low_value": 33.46766265,
+        "high_value": 29.87759423
+       },
+       {
+        "input": "growth_y2_5",
+        "low_input": 0.04948576718,
+        "high_input": 0.08265295145,
+        "low_value": 31.33555732,
+        "high_value": 31.90081486
+       }
+      ]
+     },
+     "notes": [
+      "Valued from its return on equity, not from cash flows: for a bank, lender or insurer, debt is raw material rather than financing."
+     ]
+    }
+   },
+   {
+    "request": {
+     "overrides": {
+      "base_roe": 0.1,
+      "target_roe": 0.05,
+      "terminal_roe": 0.1,
+      "cost_of_equity": 0.11
+     }
+    },
+    "expected": {
+     "base_year": "FY2024",
+     "ticker": "BANK",
+     "name": "BANK Corp",
+     "method": "equity",
+     "currency": "USD",
+     "industry": "Banks (Regional)",
+     "suggested_industry": "Banks (Regional)",
+     "suggested_from": "SIC code",
+     "industries": [
+      "Banks (Regional)",
+      "Semiconductor",
+      "Total Market (without financials)"
+     ],
+     "damodaran": {
+      "as_of": "start of 2026",
+      "dataset": "Jan 2026",
+      "downloaded": null
+     },
+     "market_inputs": {
+      "mode": "live",
+      "requested": "live",
+      "live_available": true,
+      "used": {
+       "risk_free": {
+        "date": "2025-06-02",
+        "value": 0.0475,
+        "damodaran": 0.04
+       },
+       "erp": {
+        "date": "2025-06-01",
+        "value": 0.0405,
+        "damodaran": 0.05
+       }
+      }
+     },
+     "price": null,
+     "include_operating_leases": false,
+     "inputs": [
+      {
+       "key": "book",
+       "label": "Common equity today",
+       "group": "Base year",
+       "unit": "usd_m",
+       "source": "BANK FY2024",
+       "default": 1162.47696,
+       "value": 1162.47696,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "base_roe",
+       "label": "Return on equity today",
+       "group": "Base year",
+       "unit": "pct",
+       "source": "BANK FY2024: net income to common shareholders / average common equity",
+       "default": 0.124251553,
+       "value": 0.1,
+       "linked": false,
+       "overridden": true
+      },
+      {
+       "key": "shares",
+       "label": "Shares outstanding",
+       "group": "Base year",
+       "unit": "shares_m",
+       "source": "Latest 10-K or 10-Q cover page",
+       "default": 50.0,
+       "value": 50.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y1",
+       "label": "Equity growth, year 1",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Common equity grew 6.6% a year, FY2020-FY2024",
+       "default": 0.06606935931,
+       "value": 0.06606935931,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y2_5",
+       "label": "Equity growth, years 2-5",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Same as year 1",
+       "default": 0.06606935931,
+       "value": 0.06606935931,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_growth",
+       "label": "Terminal growth",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Risk-free rate (growth can't exceed the economy's)",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "target_roe",
+       "label": "Long-run return on equity",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "BANK median FY2020-FY2024",
+       "default": 0.1230086711,
+       "value": 0.05,
+       "linked": false,
+       "overridden": true
+      },
+      {
+       "key": "roe_convergence_year",
+       "label": "Year the return reaches it",
+       "group": "Returns",
+       "unit": "year",
+       "source": "As in the cash-flow model",
+       "default": 5.0,
+       "value": 5.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_roe",
+       "label": "Return on equity after year 10",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "Equal to the terminal cost of equity (no excess returns forever)",
+       "default": 0.088,
+       "value": 0.1,
+       "linked": true,
+       "overridden": true
+      },
+      {
+       "key": "risk_free",
+       "label": "Risk-free rate",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "erp",
+       "label": "Equity risk premium",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+       "default": 0.0405,
+       "value": 0.0405,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "beta",
+       "label": "Beta",
+       "group": "Cost of equity",
+       "unit": "x",
+       "source": "Damodaran, Banks (Regional), Jan 2026: 0.60 (unlevered)",
+       "default": 0.6,
+       "value": 0.6,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "cost_of_equity",
+       "label": "Cost of equity, years 1-5",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + beta x ERP",
+       "default": 0.0718,
+       "value": 0.11,
+       "linked": true,
+       "overridden": true
+      },
+      {
+       "key": "terminal_cost_of_equity",
+       "label": "Terminal cost of equity",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      }
+     ],
+     "result": {
+      "valid": true,
+      "value_per_share": 22.66346518,
+      "equity_value": 1133.173259,
+      "shares": 50.0,
+      "upside": null
+     },
+     "equity": {
+      "book": 1162.47696,
+      "pv_excess": -260.9937516,
+      "pv_terminal": 231.6900504,
+      "projection": {
+       "years": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       "growth": [
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.06235548745,
+        0.05864161559,
+        0.05492774372,
+        0.05121387186,
+        0.0475
+       ],
+       "opening": [
+        1162.47696,
+        1239.281068,
+        1321.159574,
+        1408.447741,
+        1501.502981,
+        1600.706321,
+        1700.519143,
+        1800.240333,
+        1899.123473,
+        1996.384939
+       ],
+       "roe": [
+        0.09,
+        0.08,
+        0.07,
+        0.06,
+        0.05,
+        0.06,
+        0.07,
+        0.08,
+        0.09,
+        0.1
+       ],
+       "income": [
+        104.6229264,
+        99.14248544,
+        92.48117019,
+        84.50686444,
+        75.07514903,
+        96.04237923,
+        119.03634,
+        144.0192267,
+        170.9211126,
+        199.6384939
+       ],
+       "paid_out": [
+        27.81881844,
+        17.26397927,
+        5.193003579,
+        -8.548375409,
+        -24.1281909,
+        -3.770443647,
+        19.31515013,
+        45.13608699,
+        73.65964637,
+        104.8102093
+       ],
+       "cost": [
+        0.11,
+        0.11,
+        0.11,
+        0.11,
+        0.11,
+        0.1056,
+        0.1012,
+        0.0968,
+        0.0924,
+        0.088
+       ],
+       "excess": [
+        -23.2495392,
+        -37.17843204,
+        -52.84638297,
+        -70.42238704,
+        -90.09017884,
+        -72.99220822,
+        -53.05619727,
+        -30.2440376,
+        -4.557896335,
+        23.95661927
+       ],
+       "pv_excess": [
+        -20.94553081,
+        -30.17484948,
+        -38.64081976,
+        -46.38940761,
+        -53.46413627,
+        -39.17992303,
+        -25.86169542,
+        -13.44105013,
+        -1.854283712,
+        8.95794467
+       ]
+      },
+      "history": {
+       "labels": [
+        "FY2020",
+        "FY2021",
+        "FY2022",
+        "FY2023",
+        "FY2024"
+       ],
+       "equity": [
+        900.0,
+        960.0,
+        1023.6,
+        1091.016,
+        1162.47696
+       ],
+       "income": [
+        104.0,
+        113.0,
+        122.0,
+        131.0,
+        140.0
+       ],
+       "roe": [
+        0.1155555556,
+        0.1215053763,
+        0.1230086711,
+        0.1238995638,
+        0.124251553
+       ]
+      },
+      "sensitivity": {
+       "cost": [
+        0.1,
+        0.105,
+        0.11,
+        0.115,
+        0.12
+       ],
+       "roe": [
+        0.01,
+        0.03,
+        0.05,
+        0.07,
+        0.09
+       ],
+       "values": [
+        [
+         28.28796386,
+         30.16236679,
+         32.03676972,
+         33.91117264,
+         35.78557557
+        ],
+        [
+         23.00513021,
+         24.83851002,
+         26.67188982,
+         28.50526963,
+         30.33864943
+        ],
+        [
+         19.07630165,
+         20.86988342,
+         22.66346518,
+         24.45704694,
+         26.2506287
+        ],
+        [
+         16.05312933,
+         17.80809356,
+         19.56305778,
+         21.31802201,
+         23.07298623
+        ],
+        [
+         13.66491438,
+         15.38239889,
+         17.09988339,
+         18.81736789,
+         20.5348524
+        ]
+       ]
+      }
+     },
+     "monte_carlo": {
+      "runs": 20000,
+      "valid_share": 1.0,
+      "mean": 22.74032891,
+      "sd": 2.912438847,
+      "percentiles": {
+       "5": 18.01517125,
+       "10": 19.06109691,
+       "25": 20.74038304,
+       "50": 22.6943942,
+       "75": 24.65036844,
+       "90": 26.51366162,
+       "95": 27.59073431
+      },
+      "p_above_price": null,
+      "histogram": {
+       "edges": [
+        15.46854827,
+        15.96715486,
+        16.46576145,
+        16.96436804,
+        17.46297464,
+        17.96158123,
+        18.46018782,
+        18.95879441,
+        19.45740101,
+        19.9560076,
+        20.45461419,
+        20.95322078,
+        21.45182738,
+        21.95043397,
+        22.44904056,
+        22.94764715,
+        23.44625375,
+        23.94486034,
+        24.44346693,
+        24.94207352,
+        25.44068011,
+        25.93928671,
+        26.4378933,
+        26.93649989,
+        27.43510648,
+        27.93371308,
+        28.43231967,
+        28.93092626,
+        29.42953285,
+        29.92813945,
+        30.42674604
+       ],
+       "counts": [
+        169,
+        105,
+        149,
+        223,
+        313,
+        408,
+        532,
+        631,
+        859,
+        992,
+        1082,
+        1173,
+        1328,
+        1316,
+        1409,
+        1353,
+        1277,
+        1196,
+        1099,
+        858,
+        770,
+        661,
+        547,
+        448,
+        299,
+        230,
+        188,
+        140,
+        85,
+        160
+       ]
+      },
+      "specs": {
+       "growth_y1": {
+        "kind": "Fixed",
+        "params": [
+         0.06606935931
+        ]
+       },
+       "growth_y2_5": {
+        "kind": "Triangular",
+        "params": [
+         0.03606935931,
+         0.06606935931,
+         0.09606935931
+        ]
+       },
+       "terminal_growth": {
+        "kind": "Fixed",
+        "params": [
+         0.0475
+        ]
+       },
+       "target_roe": {
+        "kind": "Normal",
+        "params": [
+         0.05,
+         0.03
+        ]
+       },
+       "roe_convergence_year": {
+        "kind": "Fixed",
+        "params": [
+         5.0
+        ]
+       },
+       "cost_of_equity": {
+        "kind": "Normal",
+        "params": [
+         0.11,
+         0.0075
+        ]
+       },
+       "terminal_cost_of_equity": {
+        "kind": "Fixed",
+        "params": [
+         0.088
+        ]
+       }
+      },
+      "kinds": {
+       "Fixed": [
+        "value"
+       ],
+       "Normal": [
+        "mean",
+        "sd"
+       ],
+       "Triangular": [
+        "low",
+        "mode",
+        "high"
+       ],
+       "Uniform": [
+        "low",
+        "high"
+       ],
+       "Lognormal": [
+        "mean",
+        "sd"
+       ]
+      },
+      "tornado": [
+       {
+        "input": "target_roe",
+        "low_input": 0.01155345303,
+        "high_input": 0.08844654697,
+        "low_value": 19.21561391,
+        "high_value": 26.11131645
+       },
+       {
+        "input": "cost_of_equity",
+        "low_input": 0.1003883633,
+        "high_input": 0.1196116367,
+        "low_value": 24.05306522,
+        "high_value": 21.36552106
+       },
+       {
+        "input": "growth_y2_5",
+        "low_input": 0.04948576718,
+        "high_input": 0.08265295145,
+        "low_value": 22.43081904,
+        "high_value": 22.92375795
+       }
+      ]
+     },
+     "notes": [
+      "Valued from its return on equity, not from cash flows: for a bank, lender or insurer, debt is raw material rather than financing."
+     ]
+    }
+   },
+   {
+    "request": {
+     "overrides": {
+      "terminal_growth": 0.1
+     }
+    },
+    "expected": {
+     "base_year": "FY2024",
+     "ticker": "BANK",
+     "name": "BANK Corp",
+     "method": "equity",
+     "currency": "USD",
+     "industry": "Banks (Regional)",
+     "suggested_industry": "Banks (Regional)",
+     "suggested_from": "SIC code",
+     "industries": [
+      "Banks (Regional)",
+      "Semiconductor",
+      "Total Market (without financials)"
+     ],
+     "damodaran": {
+      "as_of": "start of 2026",
+      "dataset": "Jan 2026",
+      "downloaded": null
+     },
+     "market_inputs": {
+      "mode": "live",
+      "requested": "live",
+      "live_available": true,
+      "used": {
+       "risk_free": {
+        "date": "2025-06-02",
+        "value": 0.0475,
+        "damodaran": 0.04
+       },
+       "erp": {
+        "date": "2025-06-01",
+        "value": 0.0405,
+        "damodaran": 0.05
+       }
+      }
+     },
+     "price": null,
+     "include_operating_leases": false,
+     "inputs": [
+      {
+       "key": "book",
+       "label": "Common equity today",
+       "group": "Base year",
+       "unit": "usd_m",
+       "source": "BANK FY2024",
+       "default": 1162.47696,
+       "value": 1162.47696,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "base_roe",
+       "label": "Return on equity today",
+       "group": "Base year",
+       "unit": "pct",
+       "source": "BANK FY2024: net income to common shareholders / average common equity",
+       "default": 0.124251553,
+       "value": 0.124251553,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "shares",
+       "label": "Shares outstanding",
+       "group": "Base year",
+       "unit": "shares_m",
+       "source": "Latest 10-K or 10-Q cover page",
+       "default": 50.0,
+       "value": 50.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y1",
+       "label": "Equity growth, year 1",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Common equity grew 6.6% a year, FY2020-FY2024",
+       "default": 0.06606935931,
+       "value": 0.06606935931,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y2_5",
+       "label": "Equity growth, years 2-5",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Same as year 1",
+       "default": 0.06606935931,
+       "value": 0.06606935931,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_growth",
+       "label": "Terminal growth",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Risk-free rate (growth can't exceed the economy's)",
+       "default": 0.0475,
+       "value": 0.1,
+       "linked": true,
+       "overridden": true
+      },
+      {
+       "key": "target_roe",
+       "label": "Long-run return on equity",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "BANK median FY2020-FY2024",
+       "default": 0.1230086711,
+       "value": 0.1230086711,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "roe_convergence_year",
+       "label": "Year the return reaches it",
+       "group": "Returns",
+       "unit": "year",
+       "source": "As in the cash-flow model",
+       "default": 5.0,
+       "value": 5.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_roe",
+       "label": "Return on equity after year 10",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "Equal to the terminal cost of equity (no excess returns forever)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "risk_free",
+       "label": "Risk-free rate",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "erp",
+       "label": "Equity risk premium",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+       "default": 0.0405,
+       "value": 0.0405,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "beta",
+       "label": "Beta",
+       "group": "Cost of equity",
+       "unit": "x",
+       "source": "Damodaran, Banks (Regional), Jan 2026: 0.60 (unlevered)",
+       "default": 0.6,
+       "value": 0.6,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "cost_of_equity",
+       "label": "Cost of equity, years 1-5",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + beta x ERP",
+       "default": 0.0718,
+       "value": 0.0718,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "terminal_cost_of_equity",
+       "label": "Terminal cost of equity",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      }
+     ],
+     "result": {
+      "valid": false,
+      "value_per_share": null,
+      "equity_value": null,
+      "shares": 50.0,
+      "upside": null
+     },
+     "equity": {
+      "book": 1162.47696,
+      "pv_excess": null,
+      "pv_terminal": null,
+      "projection": {
+       "years": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       "growth": [
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.07285548745,
+        0.07964161559,
+        0.08642774372,
+        0.09321387186,
+        0.1
+       ],
+       "opening": [
+        1162.47696,
+        1239.281068,
+        1321.159574,
+        1408.447741,
+        1501.502981,
+        1600.706321,
+        1717.32656,
+        1854.097221,
+        2014.342661,
+        2202.10734
+       ],
+       "roe": [
+        0.1240029766,
+        0.1237544003,
+        0.1235058239,
+        0.1232572475,
+        0.1230086711,
+        0.1160069369,
+        0.1090052027,
+        0.1020034684,
+        0.09500173422,
+        0.088
+       ],
+       "income": [
+        144.1506033,
+        153.3664853,
+        163.1709017,
+        173.6013918,
+        184.6978863,
+        185.6930371,
+        187.1975297,
+        189.1243474,
+        191.3660461,
+        193.7854459
+       ],
+       "paid_out": [
+        67.34649535,
+        71.48797914,
+        75.88273506,
+        80.5461519,
+        85.49454637,
+        69.07279785,
+        50.42686797,
+        28.87890792,
+        3.601367421,
+        -26.42528808
+       ],
+       "cost": [
+        0.0718,
+        0.0718,
+        0.0718,
+        0.0718,
+        0.0718,
+        0.07504,
+        0.07828,
+        0.08152,
+        0.08476,
+        0.088
+       ],
+       "excess": [
+        60.68475758,
+        64.38610463,
+        68.31164424,
+        72.47484397,
+        76.88997229,
+        65.5760348,
+        52.76520659,
+        37.97834192,
+        20.63036216,
+        0.0
+       ],
+       "pv_excess": [
+        56.61947899,
+        56.04858406,
+        55.48217536,
+        54.92022125,
+        54.36269029,
+        43.12724989,
+        32.18271695,
+        21.41788133,
+        10.72540492,
+        0.0
+       ]
+      },
+      "history": {
+       "labels": [
+        "FY2020",
+        "FY2021",
+        "FY2022",
+        "FY2023",
+        "FY2024"
+       ],
+       "equity": [
+        900.0,
+        960.0,
+        1023.6,
+        1091.016,
+        1162.47696
+       ],
+       "income": [
+        104.0,
+        113.0,
+        122.0,
+        131.0,
+        140.0
+       ],
+       "roe": [
+        0.1155555556,
+        0.1215053763,
+        0.1230086711,
+        0.1238995638,
+        0.124251553
+       ]
+      },
+      "sensitivity": null
+     },
+     "monte_carlo": null,
+     "notes": [
+      "Valued from its return on equity, not from cash flows: for a bank, lender or insurer, debt is raw material rather than financing.",
+      "No valid value: check that the terminal cost of equity stays above terminal growth."
+     ]
+    }
+   },
+   {
+    "request": {
+     "specs": {
+      "target_roe": {
+       "kind": "Uniform",
+       "params": [
+        0.08,
+        0.14
+       ]
+      },
+      "roe_convergence_year": {
+       "kind": "Triangular",
+       "params": [
+        2.0,
+        5.0,
+        9.0
+       ]
+      }
+     }
+    },
+    "expected": {
+     "base_year": "FY2024",
+     "ticker": "BANK",
+     "name": "BANK Corp",
+     "method": "equity",
+     "currency": "USD",
+     "industry": "Banks (Regional)",
+     "suggested_industry": "Banks (Regional)",
+     "suggested_from": "SIC code",
+     "industries": [
+      "Banks (Regional)",
+      "Semiconductor",
+      "Total Market (without financials)"
+     ],
+     "damodaran": {
+      "as_of": "start of 2026",
+      "dataset": "Jan 2026",
+      "downloaded": null
+     },
+     "market_inputs": {
+      "mode": "live",
+      "requested": "live",
+      "live_available": true,
+      "used": {
+       "risk_free": {
+        "date": "2025-06-02",
+        "value": 0.0475,
+        "damodaran": 0.04
+       },
+       "erp": {
+        "date": "2025-06-01",
+        "value": 0.0405,
+        "damodaran": 0.05
+       }
+      }
+     },
+     "price": null,
+     "include_operating_leases": false,
+     "inputs": [
+      {
+       "key": "book",
+       "label": "Common equity today",
+       "group": "Base year",
+       "unit": "usd_m",
+       "source": "BANK FY2024",
+       "default": 1162.47696,
+       "value": 1162.47696,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "base_roe",
+       "label": "Return on equity today",
+       "group": "Base year",
+       "unit": "pct",
+       "source": "BANK FY2024: net income to common shareholders / average common equity",
+       "default": 0.124251553,
+       "value": 0.124251553,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "shares",
+       "label": "Shares outstanding",
+       "group": "Base year",
+       "unit": "shares_m",
+       "source": "Latest 10-K or 10-Q cover page",
+       "default": 50.0,
+       "value": 50.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y1",
+       "label": "Equity growth, year 1",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Common equity grew 6.6% a year, FY2020-FY2024",
+       "default": 0.06606935931,
+       "value": 0.06606935931,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y2_5",
+       "label": "Equity growth, years 2-5",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Same as year 1",
+       "default": 0.06606935931,
+       "value": 0.06606935931,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_growth",
+       "label": "Terminal growth",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Risk-free rate (growth can't exceed the economy's)",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "target_roe",
+       "label": "Long-run return on equity",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "BANK median FY2020-FY2024",
+       "default": 0.1230086711,
+       "value": 0.1230086711,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "roe_convergence_year",
+       "label": "Year the return reaches it",
+       "group": "Returns",
+       "unit": "year",
+       "source": "As in the cash-flow model",
+       "default": 5.0,
+       "value": 5.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_roe",
+       "label": "Return on equity after year 10",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "Equal to the terminal cost of equity (no excess returns forever)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "risk_free",
+       "label": "Risk-free rate",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "erp",
+       "label": "Equity risk premium",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+       "default": 0.0405,
+       "value": 0.0405,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "beta",
+       "label": "Beta",
+       "group": "Cost of equity",
+       "unit": "x",
+       "source": "Damodaran, Banks (Regional), Jan 2026: 0.60 (unlevered)",
+       "default": 0.6,
+       "value": 0.6,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "cost_of_equity",
+       "label": "Cost of equity, years 1-5",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + beta x ERP",
+       "default": 0.0718,
+       "value": 0.0718,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "terminal_cost_of_equity",
+       "label": "Terminal cost of equity",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      }
+     ],
+     "result": {
+      "valid": true,
+      "value_per_share": 30.91625539,
+      "equity_value": 1545.812769,
+      "shares": 50.0,
+      "upside": null
+     },
+     "equity": {
+      "book": 1162.47696,
+      "pv_excess": 383.3358093,
+      "pv_terminal": 0.0,
+      "projection": {
+       "years": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       "growth": [
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.06606935931,
+        0.06235548745,
+        0.05864161559,
+        0.05492774372,
+        0.05121387186,
+        0.0475
+       ],
+       "opening": [
+        1162.47696,
+        1239.281068,
+        1321.159574,
+        1408.447741,
+        1501.502981,
+        1600.706321,
+        1700.519143,
+        1800.240333,
+        1899.123473,
+        1996.384939
+       ],
+       "roe": [
+        0.1240029766,
+        0.1237544003,
+        0.1235058239,
+        0.1232572475,
+        0.1230086711,
+        0.1160069369,
+        0.1090052027,
+        0.1020034684,
+        0.09500173422,
+        0.088
+       ],
+       "income": [
+        144.1506033,
+        153.3664853,
+        163.1709017,
+        173.6013918,
+        184.6978863,
+        185.6930371,
+        185.3654339,
+        183.630758,
+        180.4200234,
+        175.6818746
+       ],
+       "paid_out": [
+        67.34649535,
+        71.48797914,
+        75.88273506,
+        80.5461519,
+        85.49454637,
+        85.88021421,
+        85.64424395,
+        84.74761835,
+        83.15855724,
+        80.85359004
+       ],
+       "cost": [
+        0.0718,
+        0.0718,
+        0.0718,
+        0.0718,
+        0.0718,
+        0.07504,
+        0.07828,
+        0.08152,
+        0.08476,
+        0.088
+       ],
+       "excess": [
+        60.68475758,
+        64.38610463,
+        68.31164424,
+        72.47484397,
+        76.88997229,
+        65.5760348,
+        52.24879531,
+        36.87516605,
+        19.45031786,
+        0.0
+       ],
+       "pv_excess": [
+        56.61947899,
+        56.04858406,
+        55.48217536,
+        54.92022125,
+        54.36269029,
+        43.12724989,
+        31.8677458,
+        20.79574543,
+        10.11191821,
+        0.0
+       ]
+      },
+      "history": {
+       "labels": [
+        "FY2020",
+        "FY2021",
+        "FY2022",
+        "FY2023",
+        "FY2024"
+       ],
+       "equity": [
+        900.0,
+        960.0,
+        1023.6,
+        1091.016,
+        1162.47696
+       ],
+       "income": [
+        104.0,
+        113.0,
+        122.0,
+        131.0,
+        140.0
+       ],
+       "roe": [
+        0.1155555556,
+        0.1215053763,
+        0.1230086711,
+        0.1238995638,
+        0.124251553
+       ]
+      },
+      "sensitivity": {
+       "cost": [
+        0.0618,
+        0.0668,
+        0.0718,
+        0.0768,
+        0.0818
+       ],
+       "roe": [
+        0.0830086711,
+        0.1030086711,
+        0.1230086711,
+        0.1430086711,
+        0.1630086711
+       ],
+       "values": [
+        [
+         28.34014413,
+         30.55118746,
+         32.76223078,
+         34.97327411,
+         37.18431743
+        ],
+        [
+         27.50242489,
+         29.66229869,
+         31.8221725,
+         33.9820463,
+         36.1419201
+        ],
+        [
+         26.69565211,
+         28.80595375,
+         30.91625539,
+         33.02655702,
+         35.13685866
+        ],
+        [
+         25.91850153,
+         27.98076794,
+         30.04303435,
+         32.10530076,
+         34.16756717
+        ],
+        [
+         25.16971266,
+         27.18542299,
+         29.20113332,
+         31.21684365,
+         33.23255398
+        ]
+       ]
+      }
+     },
+     "monte_carlo": {
+      "runs": 20000,
+      "valid_share": 1.0,
+      "mean": 29.64888086,
+      "sd": 2.210604819,
+      "percentiles": {
+       "5": 26.04902882,
+       "10": 26.75160125,
+       "25": 28.05178041,
+       "50": 29.64203701,
+       "75": 31.24140365,
+       "90": 32.53599713,
+       "95": 33.25493082
+      },
+      "p_above_price": null,
+      "histogram": {
+       "edges": [
+        24.53623667,
+        24.88524327,
+        25.23424987,
+        25.58325647,
+        25.93226306,
+        26.28126966,
+        26.63027626,
+        26.97928286,
+        27.32828946,
+        27.67729606,
+        28.02630265,
+        28.37530925,
+        28.72431585,
+        29.07332245,
+        29.42232905,
+        29.77133565,
+        30.12034224,
+        30.46934884,
+        30.81835544,
+        31.16736204,
+        31.51636864,
+        31.86537524,
+        32.21438183,
+        32.56338843,
+        32.91239503,
+        33.26140163,
+        33.61040823,
+        33.95941482,
+        34.30842142,
+        34.65742802,
+        35.00643462
+       ],
+       "counts": [
+        178,
+        164,
+        227,
+        300,
+        408,
+        509,
+        675,
+        755,
+        866,
+        850,
+        1017,
+        1065,
+        1141,
+        1155,
+        1092,
+        1122,
+        1105,
+        1135,
+        1015,
+        996,
+        894,
+        719,
+        638,
+        536,
+        442,
+        332,
+        220,
+        149,
+        108,
+        187
+       ]
+      },
+      "specs": {
+       "growth_y1": {
+        "kind": "Fixed",
+        "params": [
+         0.06606935931
+        ]
+       },
+       "growth_y2_5": {
+        "kind": "Triangular",
+        "params": [
+         0.03606935931,
+         0.06606935931,
+         0.09606935931
+        ]
+       },
+       "terminal_growth": {
+        "kind": "Fixed",
+        "params": [
+         0.0475
+        ]
+       },
+       "target_roe": {
+        "kind": "Uniform",
+        "params": [
+         0.08,
+         0.14
+        ]
+       },
+       "roe_convergence_year": {
+        "kind": "Triangular",
+        "params": [
+         2.0,
+         5.0,
+         9.0
+        ]
+       },
+       "cost_of_equity": {
+        "kind": "Normal",
+        "params": [
+         0.0718,
+         0.0075
+        ]
+       },
+       "terminal_cost_of_equity": {
+        "kind": "Fixed",
+        "params": [
+         0.088
+        ]
+       }
+      },
+      "kinds": {
+       "Fixed": [
+        "value"
+       ],
+       "Normal": [
+        "mean",
+        "sd"
+       ],
+       "Triangular": [
+        "low",
+        "mode",
+        "high"
+       ],
+       "Uniform": [
+        "low",
+        "high"
+       ],
+       "Lognormal": [
+        "mean",
+        "sd"
+       ]
+      },
+      "tornado": [
+       {
+        "input": "target_roe",
+        "low_input": 0.086,
+        "high_input": 0.134,
+        "low_value": 27.01128242,
+        "high_value": 32.07600636
+       },
+       {
+        "input": "cost_of_equity",
+        "low_input": 0.06218836326,
+        "high_input": 0.08141163674,
+        "low_value": 32.67137558,
+        "high_value": 29.27526471
+       },
+       {
+        "input": "growth_y2_5",
+        "low_input": 0.04948576718,
+        "high_input": 0.08265295145,
+        "low_value": 30.66510052,
+        "high_value": 31.17870536
+       },
+       {
+        "input": "roe_convergence_year",
+        "low_input": 3.449137675,
+        "high_input": 7.326679947,
+        "low_value": 30.89650575,
+        "high_value": 30.94605696
+       }
+      ]
+     },
+     "notes": [
+      "Valued from its return on equity, not from cash flows: for a bank, lender or insurer, debt is raw material rather than financing."
+     ]
+    }
+   }
+  ]
+ },
+ "ffo": {
+  "base": {
+   "ticker": "LAND",
+   "name": "LAND Corp",
+   "method": "ffo",
+   "currency": "USD",
+   "base_year": "FY2024",
+   "industry": "Total Market (without financials)",
+   "suggested_industry": "R.E.I.T.",
+   "suggested_from": "SIC code",
+   "damodaran": {
+    "as_of": "start of 2026",
+    "dataset": "Jan 2026",
+    "downloaded": null
+   },
+   "inputs": [
+    {
+     "key": "book",
+     "label": "Common equity before property depreciation today",
+     "group": "Base year",
+     "unit": "usd_m",
+     "source": "LAND FY2024",
+     "default": 1980.0,
+     "linked": false
+    },
+    {
+     "key": "base_roe",
+     "label": "FFO return on equity today",
+     "group": "Base year",
+     "unit": "pct",
+     "source": "LAND FY2024: funds from operations (FFO) / average common equity before property depreciation",
+     "default": 0.08020565553,
+     "linked": false
+    },
+    {
+     "key": "shares",
+     "label": "Shares outstanding",
+     "group": "Base year",
+     "unit": "shares_m",
+     "source": "Latest 10-K or 10-Q cover page",
+     "default": 50.0,
+     "linked": false
+    },
+    {
+     "key": "growth_y1",
+     "label": "Equity growth, year 1",
+     "group": "Growth",
+     "unit": "pct",
+     "source": "Common equity before property depreciation grew 3.9% a year, FY2020-FY2024",
+     "default": 0.03885292572,
+     "linked": false
+    },
+    {
+     "key": "growth_y2_5",
+     "label": "Equity growth, years 2-5",
+     "group": "Growth",
+     "unit": "pct",
+     "source": "Same as year 1",
+     "default": 0.03885292572,
+     "linked": false
+    },
+    {
+     "key": "terminal_growth",
+     "label": "Terminal growth",
+     "group": "Growth",
+     "unit": "pct",
+     "source": "Risk-free rate (growth can't exceed the economy's)",
+     "default": 0.04,
+     "linked": true
+    },
+    {
+     "key": "target_roe",
+     "label": "Long-run FFO return on equity",
+     "group": "Returns",
+     "unit": "pct",
+     "source": "LAND median FY2020-FY2024",
+     "default": 0.08199445983,
+     "linked": false
+    },
+    {
+     "key": "roe_convergence_year",
+     "label": "Year the return reaches it",
+     "group": "Returns",
+     "unit": "year",
+     "source": "As in the cash-flow model",
+     "default": 5.0,
+     "linked": false
+    },
+    {
+     "key": "terminal_roe",
+     "label": "Return on equity after year 10",
+     "group": "Returns",
+     "unit": "pct",
+     "source": "Equal to the terminal cost of equity (no excess returns forever)",
+     "default": 0.09,
+     "linked": true
+    },
+    {
+     "key": "risk_free",
+     "label": "Risk-free rate",
+     "group": "Cost of equity",
+     "unit": "pct",
+     "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
+     "default": 0.04,
+     "linked": false
+    },
+    {
+     "key": "erp",
+     "label": "Equity risk premium",
+     "group": "Cost of equity",
+     "unit": "pct",
+     "source": "Damodaran, start of 2026: implied ERP 5.00%",
+     "default": 0.05,
+     "linked": false
+    },
+    {
+     "key": "beta",
+     "label": "Beta",
+     "group": "Cost of equity",
+     "unit": "x",
+     "source": "Damodaran, Total Market (without financials), Jan 2026: 1.00 (unlevered)",
+     "default": 1.0,
+     "linked": false
+    },
+    {
+     "key": "cost_of_equity",
+     "label": "Cost of equity, years 1-5",
+     "group": "Cost of equity",
+     "unit": "pct",
+     "source": "Risk-free rate + beta x ERP",
+     "default": 0.09,
+     "linked": true
+    },
+    {
+     "key": "terminal_cost_of_equity",
+     "label": "Terminal cost of equity",
+     "group": "Cost of equity",
+     "unit": "pct",
+     "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+     "default": 0.09,
+     "linked": true
+    }
+   ],
+   "history": {
+    "labels": [
+     "FY2020",
+     "FY2021",
+     "FY2022",
+     "FY2023",
+     "FY2024"
+    ],
+    "equity": [
+     1700.0,
+     1770.0,
+     1840.0,
+     1910.0,
+     1980.0
+    ],
+    "income": [
+     140.0,
+     144.0,
+     148.0,
+     152.0,
+     156.0
+    ],
+    "roe": [
+     0.08235294118,
+     0.08299711816,
+     0.08199445983,
+     0.08106666667,
+     0.08020565553
+    ]
+   },
+   "notes": [
+    "Valued from funds from operations on shareholders' equity before property depreciation, because buildings seldom lose value the way accounts say. Upkeep of the buildings is not taken off, so the value is on the high side."
+   ],
+   "live": {
+    "inputs": {
+     "risk_free": {
+      "default": 0.0475,
+      "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%"
+     },
+     "erp": {
+      "default": 0.0405,
+      "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%"
+     }
+    },
+    "used": {
+     "risk_free": {
+      "date": "2025-06-02",
+      "value": 0.0475,
+      "damodaran": 0.04
+     },
+     "erp": {
+      "date": "2025-06-01",
+      "value": 0.0405,
+      "damodaran": 0.05
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "request": {},
+    "expected": {
+     "base_year": "FY2024",
+     "ticker": "LAND",
+     "name": "LAND Corp",
+     "method": "ffo",
+     "currency": "USD",
+     "industry": "Total Market (without financials)",
+     "suggested_industry": "R.E.I.T.",
+     "suggested_from": "SIC code",
+     "industries": [
+      "Banks (Regional)",
+      "Semiconductor",
+      "Total Market (without financials)"
+     ],
+     "damodaran": {
+      "as_of": "start of 2026",
+      "dataset": "Jan 2026",
+      "downloaded": null
+     },
+     "market_inputs": {
+      "mode": "live",
+      "requested": "live",
+      "live_available": true,
+      "used": {
+       "risk_free": {
+        "date": "2025-06-02",
+        "value": 0.0475,
+        "damodaran": 0.04
+       },
+       "erp": {
+        "date": "2025-06-01",
+        "value": 0.0405,
+        "damodaran": 0.05
+       }
+      }
+     },
+     "price": null,
+     "include_operating_leases": false,
+     "inputs": [
+      {
+       "key": "book",
+       "label": "Common equity before property depreciation today",
+       "group": "Base year",
+       "unit": "usd_m",
+       "source": "LAND FY2024",
+       "default": 1980.0,
+       "value": 1980.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "base_roe",
+       "label": "FFO return on equity today",
+       "group": "Base year",
+       "unit": "pct",
+       "source": "LAND FY2024: funds from operations (FFO) / average common equity before property depreciation",
+       "default": 0.08020565553,
+       "value": 0.08020565553,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "shares",
+       "label": "Shares outstanding",
+       "group": "Base year",
+       "unit": "shares_m",
+       "source": "Latest 10-K or 10-Q cover page",
+       "default": 50.0,
+       "value": 50.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y1",
+       "label": "Equity growth, year 1",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Common equity before property depreciation grew 3.9% a year, FY2020-FY2024",
+       "default": 0.03885292572,
+       "value": 0.03885292572,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y2_5",
+       "label": "Equity growth, years 2-5",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Same as year 1",
+       "default": 0.03885292572,
+       "value": 0.03885292572,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_growth",
+       "label": "Terminal growth",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Risk-free rate (growth can't exceed the economy's)",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "target_roe",
+       "label": "Long-run FFO return on equity",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "LAND median FY2020-FY2024",
+       "default": 0.08199445983,
+       "value": 0.08199445983,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "roe_convergence_year",
+       "label": "Year the return reaches it",
+       "group": "Returns",
+       "unit": "year",
+       "source": "As in the cash-flow model",
+       "default": 5.0,
+       "value": 5.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_roe",
+       "label": "Return on equity after year 10",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "Equal to the terminal cost of equity (no excess returns forever)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "risk_free",
+       "label": "Risk-free rate",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "erp",
+       "label": "Equity risk premium",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+       "default": 0.0405,
+       "value": 0.0405,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "beta",
+       "label": "Beta",
+       "group": "Cost of equity",
+       "unit": "x",
+       "source": "Damodaran, Total Market (without financials), Jan 2026: 1.00 (unlevered)",
+       "default": 1.0,
+       "value": 1.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "cost_of_equity",
+       "label": "Cost of equity, years 1-5",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + beta x ERP",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "terminal_cost_of_equity",
+       "label": "Terminal cost of equity",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      }
+     ],
+     "result": {
+      "valid": true,
+      "value_per_share": 38.14457589,
+      "equity_value": 1907.228795,
+      "shares": 50.0,
+      "upside": null
+     },
+     "equity": {
+      "book": 1980.0,
+      "pv_excess": -72.77120542,
+      "pv_terminal": 0.0,
+      "projection": {
+       "years": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       "growth": [
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.04058234058,
+        0.04231175543,
+        0.04404117029,
+        0.04577058514,
+        0.0475
+       ],
+       "opening": [
+        1980.0,
+        2056.928793,
+        2136.846495,
+        2219.869233,
+        2306.117647,
+        2395.717065,
+        2492.940871,
+        2598.421575,
+        2712.859102,
+        2837.028251
+       ],
+       "roe": [
+        0.08056341639,
+        0.08092117725,
+        0.08127893811,
+        0.08163669897,
+        0.08199445983,
+        0.08319556787,
+        0.0843966759,
+        0.08559778393,
+        0.08679889197,
+        0.088
+       ],
+       "income": [
+        159.5155644,
+        166.4490994,
+        173.680614,
+        181.2227963,
+        189.0888708,
+        199.3130416,
+        210.3959227,
+        222.4191285,
+        235.4731641,
+        249.658486
+       ],
+       "paid_out": [
+        82.58677152,
+        86.53139784,
+        90.65787585,
+        94.9743819,
+        99.48945314,
+        102.0892358,
+        104.9152183,
+        107.9816015,
+        111.3040156,
+        114.8996441
+       ],
+       "cost": [
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088
+       ],
+       "excess": [
+        -14.72443555,
+        -14.56063434,
+        -14.36187754,
+        -14.12569617,
+        -13.84948216,
+        -11.51006005,
+        -8.982873918,
+        -6.241970055,
+        -3.25843686,
+        0.0
+       ],
+       "pv_excess": [
+        -13.53348856,
+        -12.30049262,
+        -11.15127518,
+        -10.0807833,
+        -9.084249597,
+        -6.939117112,
+        -4.977520261,
+        -3.178999927,
+        -1.525278862,
+        0.0
+       ]
+      },
+      "history": {
+       "labels": [
+        "FY2020",
+        "FY2021",
+        "FY2022",
+        "FY2023",
+        "FY2024"
+       ],
+       "equity": [
+        1700.0,
+        1770.0,
+        1840.0,
+        1910.0,
+        1980.0
+       ],
+       "income": [
+        140.0,
+        144.0,
+        148.0,
+        152.0,
+        156.0
+       ],
+       "roe": [
+        0.08235294118,
+        0.08299711816,
+        0.08199445983,
+        0.08106666667,
+        0.08020565553
+       ]
+      },
+      "sensitivity": {
+       "cost": [
+        0.078,
+        0.083,
+        0.088,
+        0.093,
+        0.098
+       ],
+       "roe": [
+        0.04199445983,
+        0.06199445983,
+        0.08199445983,
+        0.1019944598,
+        0.1219944598
+       ],
+       "values": [
+        [
+         34.0318688,
+         37.21160209,
+         40.39133538,
+         43.57106866,
+         46.75080195
+        ],
+        [
+         33.02903947,
+         36.13826386,
+         39.24748825,
+         42.35671263,
+         45.46593702
+        ],
+        [
+         32.06287281,
+         35.10372435,
+         38.14457589,
+         41.18542743,
+         44.22627897
+        ],
+        [
+         31.13181873,
+         34.10635461,
+         37.08089049,
+         40.05542637,
+         43.02996225
+        ],
+        [
+         30.23440083,
+         33.14460275,
+         36.05480467,
+         38.96500658,
+         41.8752085
+        ]
+       ]
+      }
+     },
+     "monte_carlo": {
+      "runs": 20000,
+      "valid_share": 1.0,
+      "mean": 38.25461733,
+      "sd": 4.875773118,
+      "percentiles": {
+       "5": 30.31082423,
+       "10": 32.03742375,
+       "25": 34.90669643,
+       "50": 38.1963653,
+       "75": 41.47440057,
+       "90": 44.58610505,
+       "95": 46.37868363
+      },
+      "p_above_price": null,
+      "histogram": {
+       "edges": [
+        26.13237535,
+        26.96733221,
+        27.80228907,
+        28.63724593,
+        29.47220278,
+        30.30715964,
+        31.1421165,
+        31.97707336,
+        32.81203022,
+        33.64698708,
+        34.48194394,
+        35.3169008,
+        36.15185766,
+        36.98681451,
+        37.82177137,
+        38.65672823,
+        39.49168509,
+        40.32664195,
+        41.16159881,
+        41.99655567,
+        42.83151253,
+        43.66646938,
+        44.50142624,
+        45.3363831,
+        46.17133996,
+        47.00629682,
+        47.84125368,
+        48.67621054,
+        49.5111674,
+        50.34612426,
+        51.18108111
+       ],
+       "counts": [
+        184,
+        110,
+        144,
+        237,
+        325,
+        407,
+        548,
+        626,
+        855,
+        977,
+        1116,
+        1191,
+        1296,
+        1333,
+        1422,
+        1337,
+        1268,
+        1232,
+        1045,
+        867,
+        762,
+        663,
+        564,
+        410,
+        306,
+        233,
+        174,
+        133,
+        85,
+        150
+       ]
+      },
+      "specs": {
+       "growth_y1": {
+        "kind": "Fixed",
+        "params": [
+         0.03885292572
+        ]
+       },
+       "growth_y2_5": {
+        "kind": "Triangular",
+        "params": [
+         0.00885292572,
+         0.03885292572,
+         0.06885292572
+        ]
+       },
+       "terminal_growth": {
+        "kind": "Fixed",
+        "params": [
+         0.0475
+        ]
+       },
+       "target_roe": {
+        "kind": "Normal",
+        "params": [
+         0.08199445983,
+         0.03
+        ]
+       },
+       "roe_convergence_year": {
+        "kind": "Fixed",
+        "params": [
+         5.0
+        ]
+       },
+       "cost_of_equity": {
+        "kind": "Normal",
+        "params": [
+         0.088,
+         0.0075
+        ]
+       },
+       "terminal_cost_of_equity": {
+        "kind": "Fixed",
+        "params": [
+         0.088
+        ]
+       }
+      },
+      "kinds": {
+       "Fixed": [
+        "value"
+       ],
+       "Normal": [
+        "mean",
+        "sd"
+       ],
+       "Triangular": [
+        "low",
+        "mode",
+        "high"
+       ],
+       "Uniform": [
+        "low",
+        "high"
+       ],
+       "Lognormal": [
+        "mean",
+        "sd"
+       ]
+      },
+      "tornado": [
+       {
+        "input": "target_roe",
+        "low_input": 0.04354791287,
+        "high_input": 0.1204410068,
+        "low_value": 32.29906381,
+        "high_value": 43.99008797
+       },
+       {
+        "input": "cost_of_equity",
+        "low_input": 0.07838836326,
+        "high_input": 0.09761163674,
+        "low_value": 40.29970297,
+        "high_value": 36.12837829
+       },
+       {
+        "input": "growth_y2_5",
+        "low_input": 0.02226933358,
+        "high_input": 0.05543651785,
+        "low_value": 38.18713163,
+        "high_value": 38.1001366
+       }
+      ]
+     },
+     "notes": [
+      "Valued from funds from operations on shareholders' equity before property depreciation, because buildings seldom lose value the way accounts say. Upkeep of the buildings is not taken off, so the value is on the high side."
+     ]
+    }
+   },
+   {
+    "request": {
+     "price": 40.0
+    },
+    "expected": {
+     "base_year": "FY2024",
+     "ticker": "LAND",
+     "name": "LAND Corp",
+     "method": "ffo",
+     "currency": "USD",
+     "industry": "Total Market (without financials)",
+     "suggested_industry": "R.E.I.T.",
+     "suggested_from": "SIC code",
+     "industries": [
+      "Banks (Regional)",
+      "Semiconductor",
+      "Total Market (without financials)"
+     ],
+     "damodaran": {
+      "as_of": "start of 2026",
+      "dataset": "Jan 2026",
+      "downloaded": null
+     },
+     "market_inputs": {
+      "mode": "live",
+      "requested": "live",
+      "live_available": true,
+      "used": {
+       "risk_free": {
+        "date": "2025-06-02",
+        "value": 0.0475,
+        "damodaran": 0.04
+       },
+       "erp": {
+        "date": "2025-06-01",
+        "value": 0.0405,
+        "damodaran": 0.05
+       }
+      }
+     },
+     "price": 40.0,
+     "include_operating_leases": false,
+     "inputs": [
+      {
+       "key": "book",
+       "label": "Common equity before property depreciation today",
+       "group": "Base year",
+       "unit": "usd_m",
+       "source": "LAND FY2024",
+       "default": 1980.0,
+       "value": 1980.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "base_roe",
+       "label": "FFO return on equity today",
+       "group": "Base year",
+       "unit": "pct",
+       "source": "LAND FY2024: funds from operations (FFO) / average common equity before property depreciation",
+       "default": 0.08020565553,
+       "value": 0.08020565553,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "shares",
+       "label": "Shares outstanding",
+       "group": "Base year",
+       "unit": "shares_m",
+       "source": "Latest 10-K or 10-Q cover page",
+       "default": 50.0,
+       "value": 50.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y1",
+       "label": "Equity growth, year 1",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Common equity before property depreciation grew 3.9% a year, FY2020-FY2024",
+       "default": 0.03885292572,
+       "value": 0.03885292572,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y2_5",
+       "label": "Equity growth, years 2-5",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Same as year 1",
+       "default": 0.03885292572,
+       "value": 0.03885292572,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_growth",
+       "label": "Terminal growth",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Risk-free rate (growth can't exceed the economy's)",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "target_roe",
+       "label": "Long-run FFO return on equity",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "LAND median FY2020-FY2024",
+       "default": 0.08199445983,
+       "value": 0.08199445983,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "roe_convergence_year",
+       "label": "Year the return reaches it",
+       "group": "Returns",
+       "unit": "year",
+       "source": "As in the cash-flow model",
+       "default": 5.0,
+       "value": 5.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_roe",
+       "label": "Return on equity after year 10",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "Equal to the terminal cost of equity (no excess returns forever)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "risk_free",
+       "label": "Risk-free rate",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "erp",
+       "label": "Equity risk premium",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+       "default": 0.0405,
+       "value": 0.0405,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "beta",
+       "label": "Beta",
+       "group": "Cost of equity",
+       "unit": "x",
+       "source": "Damodaran, Total Market (without financials), Jan 2026: 1.00 (unlevered)",
+       "default": 1.0,
+       "value": 1.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "cost_of_equity",
+       "label": "Cost of equity, years 1-5",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + beta x ERP",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "terminal_cost_of_equity",
+       "label": "Terminal cost of equity",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      }
+     ],
+     "result": {
+      "valid": true,
+      "value_per_share": 38.14457589,
+      "equity_value": 1907.228795,
+      "shares": 50.0,
+      "upside": -0.04638560271
+     },
+     "equity": {
+      "book": 1980.0,
+      "pv_excess": -72.77120542,
+      "pv_terminal": 0.0,
+      "projection": {
+       "years": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       "growth": [
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.04058234058,
+        0.04231175543,
+        0.04404117029,
+        0.04577058514,
+        0.0475
+       ],
+       "opening": [
+        1980.0,
+        2056.928793,
+        2136.846495,
+        2219.869233,
+        2306.117647,
+        2395.717065,
+        2492.940871,
+        2598.421575,
+        2712.859102,
+        2837.028251
+       ],
+       "roe": [
+        0.08056341639,
+        0.08092117725,
+        0.08127893811,
+        0.08163669897,
+        0.08199445983,
+        0.08319556787,
+        0.0843966759,
+        0.08559778393,
+        0.08679889197,
+        0.088
+       ],
+       "income": [
+        159.5155644,
+        166.4490994,
+        173.680614,
+        181.2227963,
+        189.0888708,
+        199.3130416,
+        210.3959227,
+        222.4191285,
+        235.4731641,
+        249.658486
+       ],
+       "paid_out": [
+        82.58677152,
+        86.53139784,
+        90.65787585,
+        94.9743819,
+        99.48945314,
+        102.0892358,
+        104.9152183,
+        107.9816015,
+        111.3040156,
+        114.8996441
+       ],
+       "cost": [
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088
+       ],
+       "excess": [
+        -14.72443555,
+        -14.56063434,
+        -14.36187754,
+        -14.12569617,
+        -13.84948216,
+        -11.51006005,
+        -8.982873918,
+        -6.241970055,
+        -3.25843686,
+        0.0
+       ],
+       "pv_excess": [
+        -13.53348856,
+        -12.30049262,
+        -11.15127518,
+        -10.0807833,
+        -9.084249597,
+        -6.939117112,
+        -4.977520261,
+        -3.178999927,
+        -1.525278862,
+        0.0
+       ]
+      },
+      "history": {
+       "labels": [
+        "FY2020",
+        "FY2021",
+        "FY2022",
+        "FY2023",
+        "FY2024"
+       ],
+       "equity": [
+        1700.0,
+        1770.0,
+        1840.0,
+        1910.0,
+        1980.0
+       ],
+       "income": [
+        140.0,
+        144.0,
+        148.0,
+        152.0,
+        156.0
+       ],
+       "roe": [
+        0.08235294118,
+        0.08299711816,
+        0.08199445983,
+        0.08106666667,
+        0.08020565553
+       ]
+      },
+      "sensitivity": {
+       "cost": [
+        0.078,
+        0.083,
+        0.088,
+        0.093,
+        0.098
+       ],
+       "roe": [
+        0.04199445983,
+        0.06199445983,
+        0.08199445983,
+        0.1019944598,
+        0.1219944598
+       ],
+       "values": [
+        [
+         34.0318688,
+         37.21160209,
+         40.39133538,
+         43.57106866,
+         46.75080195
+        ],
+        [
+         33.02903947,
+         36.13826386,
+         39.24748825,
+         42.35671263,
+         45.46593702
+        ],
+        [
+         32.06287281,
+         35.10372435,
+         38.14457589,
+         41.18542743,
+         44.22627897
+        ],
+        [
+         31.13181873,
+         34.10635461,
+         37.08089049,
+         40.05542637,
+         43.02996225
+        ],
+        [
+         30.23440083,
+         33.14460275,
+         36.05480467,
+         38.96500658,
+         41.8752085
+        ]
+       ]
+      }
+     },
+     "monte_carlo": {
+      "runs": 20000,
+      "valid_share": 1.0,
+      "mean": 38.25461733,
+      "sd": 4.875773118,
+      "percentiles": {
+       "5": 30.31082423,
+       "10": 32.03742375,
+       "25": 34.90669643,
+       "50": 38.1963653,
+       "75": 41.47440057,
+       "90": 44.58610505,
+       "95": 46.37868363
+      },
+      "p_above_price": 0.35535,
+      "histogram": {
+       "edges": [
+        26.13237535,
+        26.96733221,
+        27.80228907,
+        28.63724593,
+        29.47220278,
+        30.30715964,
+        31.1421165,
+        31.97707336,
+        32.81203022,
+        33.64698708,
+        34.48194394,
+        35.3169008,
+        36.15185766,
+        36.98681451,
+        37.82177137,
+        38.65672823,
+        39.49168509,
+        40.32664195,
+        41.16159881,
+        41.99655567,
+        42.83151253,
+        43.66646938,
+        44.50142624,
+        45.3363831,
+        46.17133996,
+        47.00629682,
+        47.84125368,
+        48.67621054,
+        49.5111674,
+        50.34612426,
+        51.18108111
+       ],
+       "counts": [
+        184,
+        110,
+        144,
+        237,
+        325,
+        407,
+        548,
+        626,
+        855,
+        977,
+        1116,
+        1191,
+        1296,
+        1333,
+        1422,
+        1337,
+        1268,
+        1232,
+        1045,
+        867,
+        762,
+        663,
+        564,
+        410,
+        306,
+        233,
+        174,
+        133,
+        85,
+        150
+       ]
+      },
+      "specs": {
+       "growth_y1": {
+        "kind": "Fixed",
+        "params": [
+         0.03885292572
+        ]
+       },
+       "growth_y2_5": {
+        "kind": "Triangular",
+        "params": [
+         0.00885292572,
+         0.03885292572,
+         0.06885292572
+        ]
+       },
+       "terminal_growth": {
+        "kind": "Fixed",
+        "params": [
+         0.0475
+        ]
+       },
+       "target_roe": {
+        "kind": "Normal",
+        "params": [
+         0.08199445983,
+         0.03
+        ]
+       },
+       "roe_convergence_year": {
+        "kind": "Fixed",
+        "params": [
+         5.0
+        ]
+       },
+       "cost_of_equity": {
+        "kind": "Normal",
+        "params": [
+         0.088,
+         0.0075
+        ]
+       },
+       "terminal_cost_of_equity": {
+        "kind": "Fixed",
+        "params": [
+         0.088
+        ]
+       }
+      },
+      "kinds": {
+       "Fixed": [
+        "value"
+       ],
+       "Normal": [
+        "mean",
+        "sd"
+       ],
+       "Triangular": [
+        "low",
+        "mode",
+        "high"
+       ],
+       "Uniform": [
+        "low",
+        "high"
+       ],
+       "Lognormal": [
+        "mean",
+        "sd"
+       ]
+      },
+      "tornado": [
+       {
+        "input": "target_roe",
+        "low_input": 0.04354791287,
+        "high_input": 0.1204410068,
+        "low_value": 32.29906381,
+        "high_value": 43.99008797
+       },
+       {
+        "input": "cost_of_equity",
+        "low_input": 0.07838836326,
+        "high_input": 0.09761163674,
+        "low_value": 40.29970297,
+        "high_value": 36.12837829
+       },
+       {
+        "input": "growth_y2_5",
+        "low_input": 0.02226933358,
+        "high_input": 0.05543651785,
+        "low_value": 38.18713163,
+        "high_value": 38.1001366
+       }
+      ]
+     },
+     "notes": [
+      "Valued from funds from operations on shareholders' equity before property depreciation, because buildings seldom lose value the way accounts say. Upkeep of the buildings is not taken off, so the value is on the high side."
+     ]
+    }
+   },
+   {
+    "request": {
+     "price": 40.0,
+     "market_inputs": "damodaran",
+     "overrides": {
+      "growth_y1": 0.12,
+      "roe_convergence_year": 8.0
+     }
+    },
+    "expected": {
+     "base_year": "FY2024",
+     "ticker": "LAND",
+     "name": "LAND Corp",
+     "method": "ffo",
+     "currency": "USD",
+     "industry": "Total Market (without financials)",
+     "suggested_industry": "R.E.I.T.",
+     "suggested_from": "SIC code",
+     "industries": [
+      "Banks (Regional)",
+      "Semiconductor",
+      "Total Market (without financials)"
+     ],
+     "damodaran": {
+      "as_of": "start of 2026",
+      "dataset": "Jan 2026",
+      "downloaded": null
+     },
+     "market_inputs": {
+      "mode": "damodaran",
+      "requested": "damodaran",
+      "live_available": true,
+      "used": {}
+     },
+     "price": 40.0,
+     "include_operating_leases": false,
+     "inputs": [
+      {
+       "key": "book",
+       "label": "Common equity before property depreciation today",
+       "group": "Base year",
+       "unit": "usd_m",
+       "source": "LAND FY2024",
+       "default": 1980.0,
+       "value": 1980.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "base_roe",
+       "label": "FFO return on equity today",
+       "group": "Base year",
+       "unit": "pct",
+       "source": "LAND FY2024: funds from operations (FFO) / average common equity before property depreciation",
+       "default": 0.08020565553,
+       "value": 0.08020565553,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "shares",
+       "label": "Shares outstanding",
+       "group": "Base year",
+       "unit": "shares_m",
+       "source": "Latest 10-K or 10-Q cover page",
+       "default": 50.0,
+       "value": 50.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y1",
+       "label": "Equity growth, year 1",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Common equity before property depreciation grew 3.9% a year, FY2020-FY2024",
+       "default": 0.03885292572,
+       "value": 0.12,
+       "linked": false,
+       "overridden": true
+      },
+      {
+       "key": "growth_y2_5",
+       "label": "Equity growth, years 2-5",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Same as year 1",
+       "default": 0.03885292572,
+       "value": 0.03885292572,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_growth",
+       "label": "Terminal growth",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Risk-free rate (growth can't exceed the economy's)",
+       "default": 0.04,
+       "value": 0.04,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "target_roe",
+       "label": "Long-run FFO return on equity",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "LAND median FY2020-FY2024",
+       "default": 0.08199445983,
+       "value": 0.08199445983,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "roe_convergence_year",
+       "label": "Year the return reaches it",
+       "group": "Returns",
+       "unit": "year",
+       "source": "As in the cash-flow model",
+       "default": 5.0,
+       "value": 8.0,
+       "linked": false,
+       "overridden": true
+      },
+      {
+       "key": "terminal_roe",
+       "label": "Return on equity after year 10",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "Equal to the terminal cost of equity (no excess returns forever)",
+       "default": 0.09,
+       "value": 0.09,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "risk_free",
+       "label": "Risk-free rate",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Damodaran, start of 2026: 10-year T-bond 4.00%",
+       "default": 0.04,
+       "value": 0.04,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "erp",
+       "label": "Equity risk premium",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Damodaran, start of 2026: implied ERP 5.00%",
+       "default": 0.05,
+       "value": 0.05,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "beta",
+       "label": "Beta",
+       "group": "Cost of equity",
+       "unit": "x",
+       "source": "Damodaran, Total Market (without financials), Jan 2026: 1.00 (unlevered)",
+       "default": 1.0,
+       "value": 1.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "cost_of_equity",
+       "label": "Cost of equity, years 1-5",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + beta x ERP",
+       "default": 0.09,
+       "value": 0.09,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "terminal_cost_of_equity",
+       "label": "Terminal cost of equity",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+       "default": 0.09,
+       "value": 0.09,
+       "linked": true,
+       "overridden": false
+      }
+     ],
+     "result": {
+      "valid": true,
+      "value_per_share": 37.51090378,
+      "equity_value": 1875.545189,
+      "shares": 50.0,
+      "upside": -0.06222740545
+     },
+     "equity": {
+      "book": 1980.0,
+      "pv_excess": -104.4548109,
+      "pv_terminal": 0.0,
+      "projection": {
+       "years": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       "growth": [
+        0.12,
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.03908234058,
+        0.03931175543,
+        0.03954117029,
+        0.03977058514,
+        0.04
+       ],
+       "opening": [
+        1980.0,
+        2217.6,
+        2303.760248,
+        2393.268074,
+        2486.253541,
+        2582.851765,
+        2683.795657,
+        2789.300376,
+        2899.592577,
+        3014.91107
+       ],
+       "roe": [
+        0.08042925607,
+        0.0806528566,
+        0.08087645714,
+        0.08110005768,
+        0.08132365822,
+        0.08323780701,
+        0.08506251558,
+        0.08679778393,
+        0.08839889197,
+        0.09
+       ],
+       "income": [
+        159.249927,
+        178.8557748,
+        186.319967,
+        194.0941788,
+        202.1912332,
+        214.9909167,
+        228.2904099,
+        242.1050913,
+        256.3207709,
+        271.3419963
+       ],
+       "paid_out": [
+        -78.35007299,
+        92.69552673,
+        96.81214117,
+        101.1087121,
+        105.593009,
+        114.0470244,
+        122.7856914,
+        131.8128902,
+        141.0022775,
+        150.7455535
+       ],
+       "cost": [
+        0.09,
+        0.09,
+        0.09,
+        0.09,
+        0.09,
+        0.09,
+        0.09,
+        0.09,
+        0.09,
+        0.09
+       ],
+       "excess": [
+        -18.95007299,
+        -20.7282252,
+        -21.01845536,
+        -21.29994781,
+        -21.57158547,
+        -17.46574211,
+        -13.25119925,
+        -8.931942477,
+        -4.642560968,
+        0.0
+       ],
+       "pv_excess": [
+        -17.38538806,
+        -17.44653244,
+        -16.230104,
+        -15.08942002,
+        -14.02005045,
+        -10.41425136,
+        -7.248859775,
+        -4.482640741,
+        -2.137564038,
+        0.0
+       ]
+      },
+      "history": {
+       "labels": [
+        "FY2020",
+        "FY2021",
+        "FY2022",
+        "FY2023",
+        "FY2024"
+       ],
+       "equity": [
+        1700.0,
+        1770.0,
+        1840.0,
+        1910.0,
+        1980.0
+       ],
+       "income": [
+        140.0,
+        144.0,
+        148.0,
+        152.0,
+        156.0
+       ],
+       "roe": [
+        0.08235294118,
+        0.08299711816,
+        0.08199445983,
+        0.08106666667,
+        0.08020565553
+       ]
+      },
+      "sensitivity": {
+       "cost": [
+        0.08,
+        0.085,
+        0.09,
+        0.095,
+        0.1
+       ],
+       "roe": [
+        0.04199445983,
+        0.06199445983,
+        0.08199445983,
+        0.1019944598,
+        0.1219944598
+       ],
+       "values": [
+        [
+         35.0501012,
+         37.45770432,
+         39.86530744,
+         42.27291056,
+         44.68051368
+        ],
+        [
+         33.96462819,
+         36.3155755,
+         38.66652281,
+         41.01747012,
+         43.36841744
+        ],
+        [
+         32.91873533,
+         35.21481956,
+         37.51090378,
+         39.80698801,
+         42.10307224
+        ],
+        [
+         31.91075957,
+         34.15370498,
+         36.39665039,
+         38.63959581,
+         40.88254122
+        ],
+        [
+         30.93911645,
+         33.13058189,
+         35.32204733,
+         37.51351276,
+         39.7049782
+        ]
+       ]
+      }
+     },
+     "monte_carlo": {
+      "runs": 20000,
+      "valid_share": 1.0,
+      "mean": 37.61282282,
+      "sd": 3.867805433,
+      "percentiles": {
+       "5": 31.35313221,
+       "10": 32.73627809,
+       "25": 34.95331565,
+       "50": 37.55421337,
+       "75": 40.15326119,
+       "90": 42.64104128,
+       "95": 44.06724448
+      },
+      "p_above_price": 0.2633,
+      "histogram": {
+       "edges": [
+        27.90953226,
+        28.57399602,
+        29.23845978,
+        29.90292354,
+        30.56738731,
+        31.23185107,
+        31.89631483,
+        32.56077859,
+        33.22524235,
+        33.88970612,
+        34.55416988,
+        35.21863364,
+        35.8830974,
+        36.54756117,
+        37.21202493,
+        37.87648869,
+        38.54095245,
+        39.20541622,
+        39.86987998,
+        40.53434374,
+        41.1988075,
+        41.86327126,
+        42.52773503,
+        43.19219879,
+        43.85666255,
+        44.52112631,
+        45.18559008,
+        45.85005384,
+        46.5145176,
+        47.17898136,
+        47.84344513
+       ],
+       "counts": [
+        162,
+        107,
+        157,
+        196,
+        320,
+        388,
+        514,
+        661,
+        861,
+        1008,
+        1061,
+        1163,
+        1328,
+        1380,
+        1356,
+        1354,
+        1278,
+        1240,
+        1061,
+        909,
+        734,
+        652,
+        564,
+        425,
+        323,
+        229,
+        191,
+        136,
+        80,
+        162
+       ]
+      },
+      "specs": {
+       "growth_y1": {
+        "kind": "Fixed",
+        "params": [
+         0.12
+        ]
+       },
+       "growth_y2_5": {
+        "kind": "Triangular",
+        "params": [
+         0.00885292572,
+         0.03885292572,
+         0.06885292572
+        ]
+       },
+       "terminal_growth": {
+        "kind": "Fixed",
+        "params": [
+         0.04
+        ]
+       },
+       "target_roe": {
+        "kind": "Normal",
+        "params": [
+         0.08199445983,
+         0.03
+        ]
+       },
+       "roe_convergence_year": {
+        "kind": "Fixed",
+        "params": [
+         8.0
+        ]
+       },
+       "cost_of_equity": {
+        "kind": "Normal",
+        "params": [
+         0.09,
+         0.0075
+        ]
+       },
+       "terminal_cost_of_equity": {
+        "kind": "Fixed",
+        "params": [
+         0.09
+        ]
+       }
+      },
+      "kinds": {
+       "Fixed": [
+        "value"
+       ],
+       "Normal": [
+        "mean",
+        "sd"
+       ],
+       "Triangular": [
+        "low",
+        "mode",
+        "high"
+       ],
+       "Uniform": [
+        "low",
+        "high"
+       ],
+       "Lognormal": [
+        "mean",
+        "sd"
+       ]
+      },
+      "tornado": [
+       {
+        "input": "target_roe",
+        "low_input": 0.04354791287,
+        "high_input": 0.1204410068,
+        "low_value": 33.09707828,
+        "high_value": 41.92472928
+       },
+       {
+        "input": "cost_of_equity",
+        "low_input": 0.08038836326,
+        "high_input": 0.09961163674,
+        "low_value": 39.77004646,
+        "high_value": 35.39835593
+       },
+       {
+        "input": "growth_y2_5",
+        "low_input": 0.02226933358,
+        "high_input": 0.05543651785,
+        "low_value": 37.57388004,
+        "high_value": 37.44516598
+       }
+      ]
+     },
+     "notes": [
+      "Valued from funds from operations on shareholders' equity before property depreciation, because buildings seldom lose value the way accounts say. Upkeep of the buildings is not taken off, so the value is on the high side."
+     ]
+    }
+   },
+   {
+    "request": {
+     "overrides": {
+      "base_roe": 0.1,
+      "target_roe": 0.05,
+      "terminal_roe": 0.1,
+      "cost_of_equity": 0.11
+     }
+    },
+    "expected": {
+     "base_year": "FY2024",
+     "ticker": "LAND",
+     "name": "LAND Corp",
+     "method": "ffo",
+     "currency": "USD",
+     "industry": "Total Market (without financials)",
+     "suggested_industry": "R.E.I.T.",
+     "suggested_from": "SIC code",
+     "industries": [
+      "Banks (Regional)",
+      "Semiconductor",
+      "Total Market (without financials)"
+     ],
+     "damodaran": {
+      "as_of": "start of 2026",
+      "dataset": "Jan 2026",
+      "downloaded": null
+     },
+     "market_inputs": {
+      "mode": "live",
+      "requested": "live",
+      "live_available": true,
+      "used": {
+       "risk_free": {
+        "date": "2025-06-02",
+        "value": 0.0475,
+        "damodaran": 0.04
+       },
+       "erp": {
+        "date": "2025-06-01",
+        "value": 0.0405,
+        "damodaran": 0.05
+       }
+      }
+     },
+     "price": null,
+     "include_operating_leases": false,
+     "inputs": [
+      {
+       "key": "book",
+       "label": "Common equity before property depreciation today",
+       "group": "Base year",
+       "unit": "usd_m",
+       "source": "LAND FY2024",
+       "default": 1980.0,
+       "value": 1980.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "base_roe",
+       "label": "FFO return on equity today",
+       "group": "Base year",
+       "unit": "pct",
+       "source": "LAND FY2024: funds from operations (FFO) / average common equity before property depreciation",
+       "default": 0.08020565553,
+       "value": 0.1,
+       "linked": false,
+       "overridden": true
+      },
+      {
+       "key": "shares",
+       "label": "Shares outstanding",
+       "group": "Base year",
+       "unit": "shares_m",
+       "source": "Latest 10-K or 10-Q cover page",
+       "default": 50.0,
+       "value": 50.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y1",
+       "label": "Equity growth, year 1",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Common equity before property depreciation grew 3.9% a year, FY2020-FY2024",
+       "default": 0.03885292572,
+       "value": 0.03885292572,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y2_5",
+       "label": "Equity growth, years 2-5",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Same as year 1",
+       "default": 0.03885292572,
+       "value": 0.03885292572,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_growth",
+       "label": "Terminal growth",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Risk-free rate (growth can't exceed the economy's)",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "target_roe",
+       "label": "Long-run FFO return on equity",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "LAND median FY2020-FY2024",
+       "default": 0.08199445983,
+       "value": 0.05,
+       "linked": false,
+       "overridden": true
+      },
+      {
+       "key": "roe_convergence_year",
+       "label": "Year the return reaches it",
+       "group": "Returns",
+       "unit": "year",
+       "source": "As in the cash-flow model",
+       "default": 5.0,
+       "value": 5.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_roe",
+       "label": "Return on equity after year 10",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "Equal to the terminal cost of equity (no excess returns forever)",
+       "default": 0.088,
+       "value": 0.1,
+       "linked": true,
+       "overridden": true
+      },
+      {
+       "key": "risk_free",
+       "label": "Risk-free rate",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "erp",
+       "label": "Equity risk premium",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+       "default": 0.0405,
+       "value": 0.0405,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "beta",
+       "label": "Beta",
+       "group": "Cost of equity",
+       "unit": "x",
+       "source": "Damodaran, Total Market (without financials), Jan 2026: 1.00 (unlevered)",
+       "default": 1.0,
+       "value": 1.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "cost_of_equity",
+       "label": "Cost of equity, years 1-5",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + beta x ERP",
+       "default": 0.088,
+       "value": 0.11,
+       "linked": true,
+       "overridden": true
+      },
+      {
+       "key": "terminal_cost_of_equity",
+       "label": "Terminal cost of equity",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      }
+     ],
+     "result": {
+      "valid": true,
+      "value_per_share": 37.99787049,
+      "equity_value": 1899.893525,
+      "shares": 50.0,
+      "upside": null
+     },
+     "equity": {
+      "book": 1980.0,
+      "pv_excess": -409.3572152,
+      "pv_terminal": 329.2507399,
+      "projection": {
+       "years": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       "growth": [
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.04058234058,
+        0.04231175543,
+        0.04404117029,
+        0.04577058514,
+        0.0475
+       ],
+       "opening": [
+        1980.0,
+        2056.928793,
+        2136.846495,
+        2219.869233,
+        2306.117647,
+        2395.717065,
+        2492.940871,
+        2598.421575,
+        2712.859102,
+        2837.028251
+       ],
+       "roe": [
+        0.09,
+        0.08,
+        0.07,
+        0.06,
+        0.05,
+        0.06,
+        0.07,
+        0.08,
+        0.09,
+        0.1
+       ],
+       "income": [
+        178.2,
+        164.5543034,
+        149.5792546,
+        133.192154,
+        115.3058824,
+        143.7430239,
+        174.5058609,
+        207.873726,
+        244.1573192,
+        283.7028251
+       ],
+       "paid_out": [
+        101.2712071,
+        84.63660183,
+        66.55651649,
+        46.94373956,
+        25.70646471,
+        46.51921804,
+        69.02515652,
+        93.43619893,
+        119.9881707,
+        148.9439832
+       ],
+       "cost": [
+        0.11,
+        0.11,
+        0.11,
+        0.11,
+        0.11,
+        0.1056,
+        0.1012,
+        0.0968,
+        0.0924,
+        0.088
+       ],
+       "excess": [
+        -39.6,
+        -61.70786379,
+        -85.47385978,
+        -110.9934616,
+        -138.3670588,
+        -109.2446982,
+        -77.77975516,
+        -43.65348246,
+        -6.510861845,
+        34.04433901
+       ],
+       "pv_excess": [
+        -35.67567568,
+        -50.08348656,
+        -62.4977496,
+        -73.11483111,
+        -82.11411482,
+        -58.63912012,
+        -37.91293838,
+        -19.40047337,
+        -2.648806419,
+        12.72998087
+       ]
+      },
+      "history": {
+       "labels": [
+        "FY2020",
+        "FY2021",
+        "FY2022",
+        "FY2023",
+        "FY2024"
+       ],
+       "equity": [
+        1700.0,
+        1770.0,
+        1840.0,
+        1910.0,
+        1980.0
+       ],
+       "income": [
+        140.0,
+        144.0,
+        148.0,
+        152.0,
+        156.0
+       ],
+       "roe": [
+        0.08235294118,
+        0.08299711816,
+        0.08199445983,
+        0.08106666667,
+        0.08020565553
+       ]
+      },
+      "sensitivity": {
+       "cost": [
+        0.1,
+        0.105,
+        0.11,
+        0.115,
+        0.12
+       ],
+       "roe": [
+        0.01,
+        0.03,
+        0.05,
+        0.07,
+        0.09
+       ],
+       "values": [
+        [
+         45.72145082,
+         48.62042762,
+         51.51940442,
+         54.41838122,
+         57.31735802
+        ],
+        [
+         38.11993107,
+         40.95668289,
+         43.79343472,
+         46.63018654,
+         49.46693836
+        ],
+        [
+         32.44514244,
+         35.22150647,
+         37.99787049,
+         40.77423452,
+         43.55059854
+        ],
+        [
+         28.05985371,
+         30.7776008,
+         33.49534789,
+         36.21309498,
+         38.93084207
+        ],
+        [
+         24.57929271,
+         27.2401302,
+         29.90096768,
+         32.56180516,
+         35.22264265
+        ]
+       ]
+      }
+     },
+     "monte_carlo": {
+      "runs": 20000,
+      "valid_share": 1.0,
+      "mean": 38.11544784,
+      "sd": 4.508869062,
+      "percentiles": {
+       "5": 30.79650711,
+       "10": 32.4125092,
+       "25": 35.02902941,
+       "50": 38.04670749,
+       "75": 41.06846817,
+       "90": 43.96971882,
+       "95": 45.6277638
+      },
+      "p_above_price": null,
+      "histogram": {
+       "edges": [
+        26.87143565,
+        27.64342999,
+        28.41542434,
+        29.18741868,
+        29.95941302,
+        30.73140737,
+        31.50340171,
+        32.27539605,
+        33.04739039,
+        33.81938474,
+        34.59137908,
+        35.36337342,
+        36.13536777,
+        36.90736211,
+        37.67935645,
+        38.45135079,
+        39.22334514,
+        39.99533948,
+        40.76733382,
+        41.53932817,
+        42.31132251,
+        43.08331685,
+        43.85531119,
+        44.62730554,
+        45.39929988,
+        46.17129422,
+        46.94328857,
+        47.71528291,
+        48.48727725,
+        49.25927159,
+        50.03126594
+       ],
+       "counts": [
+        172,
+        107,
+        149,
+        229,
+        313,
+        406,
+        535,
+        629,
+        876,
+        979,
+        1091,
+        1171,
+        1327,
+        1322,
+        1413,
+        1341,
+        1292,
+        1182,
+        1103,
+        855,
+        767,
+        649,
+        546,
+        452,
+        300,
+        226,
+        188,
+        134,
+        87,
+        159
+       ]
+      },
+      "specs": {
+       "growth_y1": {
+        "kind": "Fixed",
+        "params": [
+         0.03885292572
+        ]
+       },
+       "growth_y2_5": {
+        "kind": "Triangular",
+        "params": [
+         0.00885292572,
+         0.03885292572,
+         0.06885292572
+        ]
+       },
+       "terminal_growth": {
+        "kind": "Fixed",
+        "params": [
+         0.0475
+        ]
+       },
+       "target_roe": {
+        "kind": "Normal",
+        "params": [
+         0.05,
+         0.03
+        ]
+       },
+       "roe_convergence_year": {
+        "kind": "Fixed",
+        "params": [
+         5.0
+        ]
+       },
+       "cost_of_equity": {
+        "kind": "Normal",
+        "params": [
+         0.11,
+         0.0075
+        ]
+       },
+       "terminal_cost_of_equity": {
+        "kind": "Fixed",
+        "params": [
+         0.088
+        ]
+       }
+      },
+      "kinds": {
+       "Fixed": [
+        "value"
+       ],
+       "Normal": [
+        "mean",
+        "sd"
+       ],
+       "Triangular": [
+        "low",
+        "mode",
+        "high"
+       ],
+       "Uniform": [
+        "low",
+        "high"
+       ],
+       "Lognormal": [
+        "mean",
+        "sd"
+       ]
+      },
+      "tornado": [
+       {
+        "input": "target_roe",
+        "low_input": 0.01155345303,
+        "high_input": 0.08844654697,
+        "low_value": 32.66079,
+        "high_value": 43.33495099
+       },
+       {
+        "input": "cost_of_equity",
+        "low_input": 0.1003883633,
+        "high_input": 0.1196116367,
+        "low_value": 40.15729346,
+        "high_value": 35.9774723
+       },
+       {
+        "input": "growth_y2_5",
+        "low_input": 0.02226933358,
+        "high_input": 0.05543651785,
+        "low_value": 37.67975446,
+        "high_value": 38.35639209
+       }
+      ]
+     },
+     "notes": [
+      "Valued from funds from operations on shareholders' equity before property depreciation, because buildings seldom lose value the way accounts say. Upkeep of the buildings is not taken off, so the value is on the high side."
+     ]
+    }
+   },
+   {
+    "request": {
+     "overrides": {
+      "terminal_growth": 0.1
+     }
+    },
+    "expected": {
+     "base_year": "FY2024",
+     "ticker": "LAND",
+     "name": "LAND Corp",
+     "method": "ffo",
+     "currency": "USD",
+     "industry": "Total Market (without financials)",
+     "suggested_industry": "R.E.I.T.",
+     "suggested_from": "SIC code",
+     "industries": [
+      "Banks (Regional)",
+      "Semiconductor",
+      "Total Market (without financials)"
+     ],
+     "damodaran": {
+      "as_of": "start of 2026",
+      "dataset": "Jan 2026",
+      "downloaded": null
+     },
+     "market_inputs": {
+      "mode": "live",
+      "requested": "live",
+      "live_available": true,
+      "used": {
+       "risk_free": {
+        "date": "2025-06-02",
+        "value": 0.0475,
+        "damodaran": 0.04
+       },
+       "erp": {
+        "date": "2025-06-01",
+        "value": 0.0405,
+        "damodaran": 0.05
+       }
+      }
+     },
+     "price": null,
+     "include_operating_leases": false,
+     "inputs": [
+      {
+       "key": "book",
+       "label": "Common equity before property depreciation today",
+       "group": "Base year",
+       "unit": "usd_m",
+       "source": "LAND FY2024",
+       "default": 1980.0,
+       "value": 1980.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "base_roe",
+       "label": "FFO return on equity today",
+       "group": "Base year",
+       "unit": "pct",
+       "source": "LAND FY2024: funds from operations (FFO) / average common equity before property depreciation",
+       "default": 0.08020565553,
+       "value": 0.08020565553,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "shares",
+       "label": "Shares outstanding",
+       "group": "Base year",
+       "unit": "shares_m",
+       "source": "Latest 10-K or 10-Q cover page",
+       "default": 50.0,
+       "value": 50.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y1",
+       "label": "Equity growth, year 1",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Common equity before property depreciation grew 3.9% a year, FY2020-FY2024",
+       "default": 0.03885292572,
+       "value": 0.03885292572,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y2_5",
+       "label": "Equity growth, years 2-5",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Same as year 1",
+       "default": 0.03885292572,
+       "value": 0.03885292572,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_growth",
+       "label": "Terminal growth",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Risk-free rate (growth can't exceed the economy's)",
+       "default": 0.0475,
+       "value": 0.1,
+       "linked": true,
+       "overridden": true
+      },
+      {
+       "key": "target_roe",
+       "label": "Long-run FFO return on equity",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "LAND median FY2020-FY2024",
+       "default": 0.08199445983,
+       "value": 0.08199445983,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "roe_convergence_year",
+       "label": "Year the return reaches it",
+       "group": "Returns",
+       "unit": "year",
+       "source": "As in the cash-flow model",
+       "default": 5.0,
+       "value": 5.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_roe",
+       "label": "Return on equity after year 10",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "Equal to the terminal cost of equity (no excess returns forever)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "risk_free",
+       "label": "Risk-free rate",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "erp",
+       "label": "Equity risk premium",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+       "default": 0.0405,
+       "value": 0.0405,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "beta",
+       "label": "Beta",
+       "group": "Cost of equity",
+       "unit": "x",
+       "source": "Damodaran, Total Market (without financials), Jan 2026: 1.00 (unlevered)",
+       "default": 1.0,
+       "value": 1.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "cost_of_equity",
+       "label": "Cost of equity, years 1-5",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + beta x ERP",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "terminal_cost_of_equity",
+       "label": "Terminal cost of equity",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      }
+     ],
+     "result": {
+      "valid": false,
+      "value_per_share": null,
+      "equity_value": null,
+      "shares": 50.0,
+      "upside": null
+     },
+     "equity": {
+      "book": 1980.0,
+      "pv_excess": null,
+      "pv_terminal": null,
+      "projection": {
+       "years": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       "growth": [
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.05108234058,
+        0.06331175543,
+        0.07554117029,
+        0.08777058514,
+        0.1
+       ],
+       "opening": [
+        1980.0,
+        2056.928793,
+        2136.846495,
+        2219.869233,
+        2306.117647,
+        2395.717065,
+        2518.0959,
+        2677.520971,
+        2879.784039,
+        3132.544369
+       ],
+       "roe": [
+        0.08056341639,
+        0.08092117725,
+        0.08127893811,
+        0.08163669897,
+        0.08199445983,
+        0.08319556787,
+        0.0843966759,
+        0.08559778393,
+        0.08679889197,
+        0.088
+       ],
+       "income": [
+        159.5155644,
+        166.4490994,
+        173.680614,
+        181.2227963,
+        189.0888708,
+        199.3130416,
+        212.5189235,
+        229.1898616,
+        249.9620637,
+        275.6639045
+       ],
+       "paid_out": [
+        82.58677152,
+        86.53139784,
+        90.65787585,
+        94.9743819,
+        99.48945314,
+        76.93420662,
+        53.09385178,
+        26.92679394,
+        -2.798266503,
+        -37.59053243
+       ],
+       "cost": [
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088
+       ],
+       "excess": [
+        -14.72443555,
+        -14.56063434,
+        -14.36187754,
+        -14.12569617,
+        -13.84948216,
+        -11.51006005,
+        -9.073515641,
+        -6.431983896,
+        -3.458931743,
+        0.0
+       ],
+       "pv_excess": [
+        -13.53348856,
+        -12.30049262,
+        -11.15127518,
+        -10.0807833,
+        -9.084249597,
+        -6.939117112,
+        -5.027745948,
+        -3.275772898,
+        -1.619130798,
+        0.0
+       ]
+      },
+      "history": {
+       "labels": [
+        "FY2020",
+        "FY2021",
+        "FY2022",
+        "FY2023",
+        "FY2024"
+       ],
+       "equity": [
+        1700.0,
+        1770.0,
+        1840.0,
+        1910.0,
+        1980.0
+       ],
+       "income": [
+        140.0,
+        144.0,
+        148.0,
+        152.0,
+        156.0
+       ],
+       "roe": [
+        0.08235294118,
+        0.08299711816,
+        0.08199445983,
+        0.08106666667,
+        0.08020565553
+       ]
+      },
+      "sensitivity": null
+     },
+     "monte_carlo": null,
+     "notes": [
+      "Valued from funds from operations on shareholders' equity before property depreciation, because buildings seldom lose value the way accounts say. Upkeep of the buildings is not taken off, so the value is on the high side.",
+      "No valid value: check that the terminal cost of equity stays above terminal growth."
+     ]
+    }
+   },
+   {
+    "request": {
+     "specs": {
+      "target_roe": {
+       "kind": "Uniform",
+       "params": [
+        0.08,
+        0.14
+       ]
+      },
+      "roe_convergence_year": {
+       "kind": "Triangular",
+       "params": [
+        2.0,
+        5.0,
+        9.0
+       ]
+      }
+     }
+    },
+    "expected": {
+     "base_year": "FY2024",
+     "ticker": "LAND",
+     "name": "LAND Corp",
+     "method": "ffo",
+     "currency": "USD",
+     "industry": "Total Market (without financials)",
+     "suggested_industry": "R.E.I.T.",
+     "suggested_from": "SIC code",
+     "industries": [
+      "Banks (Regional)",
+      "Semiconductor",
+      "Total Market (without financials)"
+     ],
+     "damodaran": {
+      "as_of": "start of 2026",
+      "dataset": "Jan 2026",
+      "downloaded": null
+     },
+     "market_inputs": {
+      "mode": "live",
+      "requested": "live",
+      "live_available": true,
+      "used": {
+       "risk_free": {
+        "date": "2025-06-02",
+        "value": 0.0475,
+        "damodaran": 0.04
+       },
+       "erp": {
+        "date": "2025-06-01",
+        "value": 0.0405,
+        "damodaran": 0.05
+       }
+      }
+     },
+     "price": null,
+     "include_operating_leases": false,
+     "inputs": [
+      {
+       "key": "book",
+       "label": "Common equity before property depreciation today",
+       "group": "Base year",
+       "unit": "usd_m",
+       "source": "LAND FY2024",
+       "default": 1980.0,
+       "value": 1980.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "base_roe",
+       "label": "FFO return on equity today",
+       "group": "Base year",
+       "unit": "pct",
+       "source": "LAND FY2024: funds from operations (FFO) / average common equity before property depreciation",
+       "default": 0.08020565553,
+       "value": 0.08020565553,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "shares",
+       "label": "Shares outstanding",
+       "group": "Base year",
+       "unit": "shares_m",
+       "source": "Latest 10-K or 10-Q cover page",
+       "default": 50.0,
+       "value": 50.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y1",
+       "label": "Equity growth, year 1",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Common equity before property depreciation grew 3.9% a year, FY2020-FY2024",
+       "default": 0.03885292572,
+       "value": 0.03885292572,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "growth_y2_5",
+       "label": "Equity growth, years 2-5",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Same as year 1",
+       "default": 0.03885292572,
+       "value": 0.03885292572,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_growth",
+       "label": "Terminal growth",
+       "group": "Growth",
+       "unit": "pct",
+       "source": "Risk-free rate (growth can't exceed the economy's)",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "target_roe",
+       "label": "Long-run FFO return on equity",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "LAND median FY2020-FY2024",
+       "default": 0.08199445983,
+       "value": 0.08199445983,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "roe_convergence_year",
+       "label": "Year the return reaches it",
+       "group": "Returns",
+       "unit": "year",
+       "source": "As in the cash-flow model",
+       "default": 5.0,
+       "value": 5.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "terminal_roe",
+       "label": "Return on equity after year 10",
+       "group": "Returns",
+       "unit": "pct",
+       "source": "Equal to the terminal cost of equity (no excess returns forever)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "risk_free",
+       "label": "Risk-free rate",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "10-year Treasury, 2025-06-02 (FRED DGS10); Jan 2026: 4.00%",
+       "default": 0.0475,
+       "value": 0.0475,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "erp",
+       "label": "Equity risk premium",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Damodaran monthly implied ERP, 2025-06-01; Jan 2026: 5.00%",
+       "default": 0.0405,
+       "value": 0.0405,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "beta",
+       "label": "Beta",
+       "group": "Cost of equity",
+       "unit": "x",
+       "source": "Damodaran, Total Market (without financials), Jan 2026: 1.00 (unlevered)",
+       "default": 1.0,
+       "value": 1.0,
+       "linked": false,
+       "overridden": false
+      },
+      {
+       "key": "cost_of_equity",
+       "label": "Cost of equity, years 1-5",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + beta x ERP",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      },
+      {
+       "key": "terminal_cost_of_equity",
+       "label": "Terminal cost of equity",
+       "group": "Cost of equity",
+       "unit": "pct",
+       "source": "Risk-free rate + ERP (a mature firm with beta 1, Damodaran's default)",
+       "default": 0.088,
+       "value": 0.088,
+       "linked": true,
+       "overridden": false
+      }
+     ],
+     "result": {
+      "valid": true,
+      "value_per_share": 38.14457589,
+      "equity_value": 1907.228795,
+      "shares": 50.0,
+      "upside": null
+     },
+     "equity": {
+      "book": 1980.0,
+      "pv_excess": -72.77120542,
+      "pv_terminal": 0.0,
+      "projection": {
+       "years": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       "growth": [
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.03885292572,
+        0.04058234058,
+        0.04231175543,
+        0.04404117029,
+        0.04577058514,
+        0.0475
+       ],
+       "opening": [
+        1980.0,
+        2056.928793,
+        2136.846495,
+        2219.869233,
+        2306.117647,
+        2395.717065,
+        2492.940871,
+        2598.421575,
+        2712.859102,
+        2837.028251
+       ],
+       "roe": [
+        0.08056341639,
+        0.08092117725,
+        0.08127893811,
+        0.08163669897,
+        0.08199445983,
+        0.08319556787,
+        0.0843966759,
+        0.08559778393,
+        0.08679889197,
+        0.088
+       ],
+       "income": [
+        159.5155644,
+        166.4490994,
+        173.680614,
+        181.2227963,
+        189.0888708,
+        199.3130416,
+        210.3959227,
+        222.4191285,
+        235.4731641,
+        249.658486
+       ],
+       "paid_out": [
+        82.58677152,
+        86.53139784,
+        90.65787585,
+        94.9743819,
+        99.48945314,
+        102.0892358,
+        104.9152183,
+        107.9816015,
+        111.3040156,
+        114.8996441
+       ],
+       "cost": [
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088,
+        0.088
+       ],
+       "excess": [
+        -14.72443555,
+        -14.56063434,
+        -14.36187754,
+        -14.12569617,
+        -13.84948216,
+        -11.51006005,
+        -8.982873918,
+        -6.241970055,
+        -3.25843686,
+        0.0
+       ],
+       "pv_excess": [
+        -13.53348856,
+        -12.30049262,
+        -11.15127518,
+        -10.0807833,
+        -9.084249597,
+        -6.939117112,
+        -4.977520261,
+        -3.178999927,
+        -1.525278862,
+        0.0
+       ]
+      },
+      "history": {
+       "labels": [
+        "FY2020",
+        "FY2021",
+        "FY2022",
+        "FY2023",
+        "FY2024"
+       ],
+       "equity": [
+        1700.0,
+        1770.0,
+        1840.0,
+        1910.0,
+        1980.0
+       ],
+       "income": [
+        140.0,
+        144.0,
+        148.0,
+        152.0,
+        156.0
+       ],
+       "roe": [
+        0.08235294118,
+        0.08299711816,
+        0.08199445983,
+        0.08106666667,
+        0.08020565553
+       ]
+      },
+      "sensitivity": {
+       "cost": [
+        0.078,
+        0.083,
+        0.088,
+        0.093,
+        0.098
+       ],
+       "roe": [
+        0.04199445983,
+        0.06199445983,
+        0.08199445983,
+        0.1019944598,
+        0.1219944598
+       ],
+       "values": [
+        [
+         34.0318688,
+         37.21160209,
+         40.39133538,
+         43.57106866,
+         46.75080195
+        ],
+        [
+         33.02903947,
+         36.13826386,
+         39.24748825,
+         42.35671263,
+         45.46593702
+        ],
+        [
+         32.06287281,
+         35.10372435,
+         38.14457589,
+         41.18542743,
+         44.22627897
+        ],
+        [
+         31.13181873,
+         34.10635461,
+         37.08089049,
+         40.05542637,
+         43.02996225
+        ],
+        [
+         30.23440083,
+         33.14460275,
+         36.05480467,
+         38.96500658,
+         41.8752085
+        ]
+       ]
+      }
+     },
+     "monte_carlo": {
+      "runs": 20000,
+      "valid_share": 1.0,
+      "mean": 42.32568448,
+      "sd": 3.190622865,
+      "percentiles": {
+       "5": 37.38601473,
+       "10": 38.27282418,
+       "25": 39.91675541,
+       "50": 42.21079221,
+       "75": 44.58549297,
+       "90": 46.62383307,
+       "95": 47.72992184
+      },
+      "p_above_price": null,
+      "histogram": {
+       "edges": [
+        35.40483993,
+        35.90674211,
+        36.4086443,
+        36.91054648,
+        37.41244866,
+        37.91435085,
+        38.41625303,
+        38.91815522,
+        39.4200574,
+        39.92195958,
+        40.42386177,
+        40.92576395,
+        41.42766614,
+        41.92956832,
+        42.43147051,
+        42.93337269,
+        43.43527487,
+        43.93717706,
+        44.43907924,
+        44.94098143,
+        45.44288361,
+        45.94478579,
+        46.44668798,
+        46.94859016,
+        47.45049235,
+        47.95239453,
+        48.45429671,
+        48.9561989,
+        49.45810108,
+        49.96000327,
+        50.46190545
+       ],
+       "counts": [
+        221,
+        161,
+        252,
+        396,
+        535,
+        657,
+        823,
+        923,
+        1043,
+        1056,
+        1109,
+        1082,
+        1147,
+        1107,
+        1119,
+        1100,
+        1043,
+        954,
+        912,
+        818,
+        690,
+        661,
+        545,
+        436,
+        359,
+        251,
+        214,
+        132,
+        83,
+        171
+       ]
+      },
+      "specs": {
+       "growth_y1": {
+        "kind": "Fixed",
+        "params": [
+         0.03885292572
+        ]
+       },
+       "growth_y2_5": {
+        "kind": "Triangular",
+        "params": [
+         0.00885292572,
+         0.03885292572,
+         0.06885292572
+        ]
+       },
+       "terminal_growth": {
+        "kind": "Fixed",
+        "params": [
+         0.0475
+        ]
+       },
+       "target_roe": {
+        "kind": "Uniform",
+        "params": [
+         0.08,
+         0.14
+        ]
+       },
+       "roe_convergence_year": {
+        "kind": "Triangular",
+        "params": [
+         2.0,
+         5.0,
+         9.0
+        ]
+       },
+       "cost_of_equity": {
+        "kind": "Normal",
+        "params": [
+         0.088,
+         0.0075
+        ]
+       },
+       "terminal_cost_of_equity": {
+        "kind": "Fixed",
+        "params": [
+         0.088
+        ]
+       }
+      },
+      "kinds": {
+       "Fixed": [
+        "value"
+       ],
+       "Normal": [
+        "mean",
+        "sd"
+       ],
+       "Triangular": [
+        "low",
+        "mode",
+        "high"
+       ],
+       "Uniform": [
+        "low",
+        "high"
+       ],
+       "Lognormal": [
+        "mean",
+        "sd"
+       ]
+      },
+      "tornado": [
+       {
+        "input": "target_roe",
+        "low_input": 0.086,
+        "high_input": 0.134,
+        "low_value": 38.75358854,
+        "high_value": 46.05163224
+       },
+       {
+        "input": "cost_of_equity",
+        "low_input": 0.07838836326,
+        "high_input": 0.09761163674,
+        "low_value": 40.29970297,
+        "high_value": 36.12837829
+       },
+       {
+        "input": "roe_convergence_year",
+        "low_input": 3.449137675,
+        "high_input": 7.326679947,
+        "low_value": 38.18896084,
+        "high_value": 38.08084273
+       },
+       {
+        "input": "growth_y2_5",
+        "low_input": 0.02226933358,
+        "high_input": 0.05543651785,
+        "low_value": 38.18713163,
+        "high_value": 38.1001366
+       }
+      ]
+     },
+     "notes": [
+      "Valued from funds from operations on shareholders' equity before property depreciation, because buildings seldom lose value the way accounts say. Upkeep of the buildings is not taken off, so the value is on the high side."
+     ]
+    }
+   }
+  ]
+ }
 }

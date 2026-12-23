@@ -152,6 +152,7 @@ def ingest_sec(
         tickers = [r[0] for r in con.execute("SELECT ticker FROM company ORDER BY ticker")]
     flows = xbrl.FLOW_CONCEPTS | metrics.EXTRA_FLOWS
     instants = xbrl.INSTANT_CONCEPTS | metrics.EXTRA_INSTANTS
+    metrics.sync_registry(con)  # metrics added since the database was loaded
     failed: dict[str, str] = {}
     for t in tickers:
         try:
@@ -167,7 +168,8 @@ def ingest_sec(
             # years give the first one its growth rate
             items = xbrl.annual_items(facts, flows=own, instants=instants)
             financial = metrics.is_financial(profile.get("sic"))
-            results = metrics.compute(items, years, financial=financial)
+            kind = {"sic": profile.get("sic"), "without": fix.without}
+            results = metrics.compute(items, years, **kind)
             if not results:
                 set_attribute(con, t, "shares", filed.shares)
                 valuation.store_shares(con, t, filed)  # a new listing has a market cap before its first 10-K
@@ -175,10 +177,10 @@ def ingest_sec(
                 raise EdgarError("no annual figures found")
             # the last twelve months, when a 10-Q is newer than the latest 10-K: each company's latest period
             lt = xbrl.ltm_items(facts, flows=own, instants=instants)
-            ltm = None
+            ltm, merged = None, items
             if lt:
                 merged = {k: {**items.get(k, {}), **lt.get(k, {})} for k in items.keys() | lt.keys()}
-                ltm = metrics.compute_at(merged, max(lt["revenue"]), financial=financial)
+                ltm = metrics.compute_at(merged, max(lt["revenue"]), **kind)
             n = store_company(con, t, profile, results, ltm)
             set_attribute(con, t, "shares", filed.shares)
             used = {c for concepts in (*own.values(), *instants.values()) for c in concepts}
@@ -191,7 +193,11 @@ def ingest_sec(
             set_attribute(con, t, "ingest_error", None)
             # base-year financials for the valuation (quickval's annual table)
             unit = next(iter(results.get("revenue", {}).values()), None)
-            n += valuation.store_base(con, t, filed, years, unit.unit if unit else None, financial=financial, fix=fix)
+            ends = sorted({e for v in (results, ltm or {}) for by_end in v.values() for e in by_end})
+            extra = metrics.sector_base(merged, ends, **kind)
+            n += valuation.store_base(
+                con, t, filed, years, unit.unit if unit else None, financial=financial, fix=fix, extra=extra
+            )
             n += quarters.from_facts(con, t, facts, fix, financial=financial)
             n += market.compute(con, t)  # net debt, and market values from any stored closes
             progress(f"{t}: {n} values")

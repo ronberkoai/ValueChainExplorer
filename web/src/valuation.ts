@@ -1,5 +1,5 @@
 // Pure helpers for the Valuation tab: input units, URL state for overrides, the value bridge, saved valuations.
-import type { InputUnit, Valuation } from "./api";
+import type { DcfValuation, EquityValuation, InputUnit } from "./api";
 import { compact } from "./format";
 
 const MINUS = "−";
@@ -69,7 +69,7 @@ export function decodeOverrides(s: string | null): Record<string, number> {
 export type Step = { label: string; value: number; from: number; to: number; kind: "part" | "total" | "minus" };
 
 /** Waterfall steps in millions: PV of years 1-10 + PV of terminal value = operations; then the equity bridge. */
-export function bridge(r: Valuation["result"]): Step[] {
+export function bridge(r: DcfValuation["result"]): Step[] {
   if (!r.valid || r.pv_fcff == null || r.pv_terminal == null || r.value_of_operations == null || r.equity_value == null) return [];
   const steps: Step[] = [];
   let at = 0;
@@ -93,6 +93,20 @@ export function bridge(r: Valuation["result"]): Step[] {
   // anything the engine adds beyond these (rounding) goes into the last total
   steps.push({ label: "Equity value", value: r.equity_value, from: 0, to: r.equity_value, kind: "total" });
   return steps;
+}
+
+/** The same for equity.ts's model: today's equity, plus what it earns above (or below) its cost. */
+export function equityBridge(v: EquityValuation): Step[] {
+  const { book, pv_excess: excess, pv_terminal: later } = v.equity;
+  const total = v.result.equity_value;
+  if (!v.result.valid || excess == null || later == null || total == null) return [];
+  const kind = (x: number): Step["kind"] => (x < 0 ? "minus" : "part");
+  const steps: Step[] = [
+    { label: v.method === "ffo" ? "Equity today, before property depreciation" : "Common equity today", value: book, from: 0, to: book, kind: "part" },
+    { label: "Returns above their cost, years 1-10 (present value)", value: excess, from: book, to: book + excess, kind: kind(excess) },
+  ];
+  if (Math.abs(later) > 1e-9) steps.push({ label: "The same after year 10", value: later, from: book + excess, to: total, kind: kind(later) });
+  return [...steps, { label: "Equity value", value: total, from: 0, to: total, kind: "total" }];
 }
 
 // ---- Monte Carlo display

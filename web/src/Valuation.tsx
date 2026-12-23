@@ -1,16 +1,19 @@
-// Valuation tab: quickval's FCFF DCF and Monte Carlo for one company, run by the backend through finkit.
+// Valuation tab: quickval's FCFF DCF and Monte Carlo for one company, run by the backend through finkit; for a bank,
+// an insurer or a property company, the value of its equity from the return on it (backend equity.py).
 // Everything the person changes (price, overrides, industry, leases, distributions) lives in the URL.
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
-import { api, ApiError, type McSpec, type ValInput, type Valuation as V, type ValuationRequest } from "./api";
+import { api, ApiError, onEquity, type DcfValuation, type EquityValuation, type McSpec, type ValInput, type Valuation as V, type ValuationRequest } from "./api";
 import { showDate } from "./macro";
 import { pct } from "./format";
 import { STATIC_INDUSTRY, toInputs } from "./engine";
+import { toEquityInputs } from "./equity";
 import { impliedOne, type Implied } from "./scenario";
 import { STATIC } from "./static";
 import {
   addSaved,
   bridge,
+  equityBridge,
   decodeOverrides,
   encodeOverrides,
   fromField,
@@ -23,8 +26,8 @@ import {
   toField,
 } from "./valuation";
 
-const GROUPS = ["Growth", "Profitability", "Reinvestment", "Cost of capital", "Taxes", "Other", "Equity bridge", "Base year"];
-const OPEN = new Set(["Growth", "Profitability", "Reinvestment", "Cost of capital"]);
+const GROUPS = ["Growth", "Profitability", "Returns", "Reinvestment", "Cost of capital", "Cost of equity", "Taxes", "Other", "Equity bridge", "Base year"];
+const OPEN = new Set(["Growth", "Profitability", "Returns", "Reinvestment", "Cost of capital", "Cost of equity"]);
 const RUNS = 10_000;
 
 export function decodeSpecs(s: string | null): Record<string, McSpec> {
@@ -130,16 +133,18 @@ export default function Valuation({ ticker, close }: { ticker: string; close?: {
         )}
         <PriceImplies v={v} />
         <Bridge v={v} />
-        <Projection v={v} />
+        {onEquity(v) ? <EquityProjection v={v} /> : <Projection v={v} />}
         <div className="vrow">
           {v.monte_carlo && <Scenarios v={v} price={price} specs={specs} onSpecs={(s) => set({ mc: encodeSpecs(s) || null })} />}
           {v.monte_carlo && <Tornado v={v} />}
-          {v.sensitivity && <Sensitivity v={v} />}
+          <Sensitivity v={v} />
         </div>
-        <CostOfCapital v={v} />
+        {!onEquity(v) && <CostOfCapital v={v} />}
         <p className="note">
-          Damodaran-style FCFF DCF from QuickVal, through finkit: 10 explicit years, margin converging to its target, reinvestment
-          from sales-to-capital, terminal return on capital equal to the terminal cost of capital. Base year {v.base_year} from SEC
+          {onEquity(v)
+            ? "Damodaran's excess return model: the equity today plus, for 10 years, what it earns above its cost, discounted at the cost of equity. The return moves to its long-run level, and after year 10 equals the cost of equity, so growth adds nothing more. What isn't kept to grow is paid out. "
+            : "Damodaran-style FCFF DCF from QuickVal, through finkit: 10 explicit years, margin converging to its target, reinvestment from sales-to-capital, terminal return on capital equal to the terminal cost of capital. "}
+          Base year {v.base_year} from SEC
           filings; industry data {v.damodaran.dataset}; market-wide inputs{" "}
           {v.market_inputs?.mode === "live" ? "from today's markets (see above)" : `from Damodaran (${v.damodaran.as_of})`}. Figures in millions of {v.currency} unless
           stated.{STATIC && " This snapshot runs the model in your browser; changing the industry needs the app's server."}
@@ -149,20 +154,28 @@ export default function Valuation({ ticker, close }: { ticker: string; close?: {
   );
 }
 
+const longRun = (v: EquityValuation) => (v.method === "ffo" ? "Long-run FFO return on equity" : "Long-run return on equity");
+
 /** The growth, or the margin, that would make this valuation equal the price, all other inputs as they are. */
 function PriceImplies({ v }: { v: V }) {
   const read = useMemo(() => {
     if (!v.price || !v.result.valid) return null;
-    const inputs = toInputs(Object.fromEntries(v.inputs.map((i) => [i.key, i.value])));
+    const values = Object.fromEntries(v.inputs.map((i) => [i.key, i.value]));
+    const inputs = onEquity(v) ? toEquityInputs(values) : toInputs(values);
     const cap = v.price * v.result.shares;
     return { growth: impliedOne("growth", inputs, cap), margin: impliedOne("margin", inputs, cap) };
   }, [v]);
   if (!read?.growth || !read.margin) return null;
+  const own = onEquity(v);
+  const h = own ? { labels: v.equity.history.labels, size: v.equity.history.equity, rate: v.equity.history.roe } : { labels: v.history.labels, size: v.history.revenue, rate: v.history.operating_margin };
   // between fiscal years only: the last twelve months overlap the latest one
-  const years = v.history.revenue.flatMap((x, i) => (x != null && x > 0 && !v.history.labels?.[i]?.startsWith("LTM") ? [{ x, y: v.history.years[i] }] : []));
+  const years = h.size.flatMap((x, i) => {
+    const y = own ? Number(/^FY(\d{4})/.exec(h.labels?.[i] ?? "")?.[1]) : v.history.years[i];
+    return x != null && x > 0 && y && !h.labels?.[i]?.startsWith("LTM") ? [{ x, y }] : [];
+  });
   const [first, last] = [years[0], years[years.length - 1]];
   const past = last && last.y > first.y ? (last.x / first.x) ** (1 / (last.y - first.y)) - 1 : null;
-  const margins = v.history.operating_margin.filter((x) => x != null) as number[];
+  const rates = h.rate.filter((x) => x != null) as number[];
   const cell = (label: string, i: Implied, model: string, then: string | null) => (
     <div>
       <dt>{label}</dt>
@@ -176,10 +189,10 @@ function PriceImplies({ v }: { v: V }) {
   return (
     <section className="panel">
       <h3>What the price implies</h3>
-      <p className="sub">The one change to these inputs that would make the value equal {perShare(v.price, v.currency)}: either more or less growth, or another margin.</p>
+      <p className="sub">The one change to these inputs that would make the value equal {perShare(v.price, v.currency)}: either more or less growth, or another {own ? "return on equity" : "margin"}.</p>
       <dl className="vimp">
-        {cell("Revenue growth a year, years 1-5", read.growth, "Here:", past != null ? ` · FY${first.y}-FY${last.y}: ${pct(past, 1)}` : null)}
-        {cell("Long-run operating margin", read.margin, "Here:", margins.length ? ` · latest: ${pct(margins[margins.length - 1], 1)}` : null)}
+        {cell(`${own ? "Equity" : "Revenue"} growth a year, years 1-5`, read.growth, "Here:", past != null ? ` · FY${first.y}-FY${last.y}: ${pct(past, 1)}` : null)}
+        {cell(own ? longRun(v) : "Long-run operating margin", read.margin, "Here:", rates.length ? ` · latest: ${pct(rates[rates.length - 1], 1)}` : null)}
       </dl>
     </section>
   );
@@ -269,10 +282,12 @@ function Story(p: {
           ))}
         </select>
       </label>
-      <label className="scheck">
-        <input type="checkbox" checked={v.include_operating_leases} onChange={(e) => p.onLeases(e.target.checked)} />
-        <span>Count operating leases as debt</span>
-      </label>
+      {!onEquity(v) && (
+        <label className="scheck">
+          <input type="checkbox" checked={v.include_operating_leases} onChange={(e) => p.onLeases(e.target.checked)} />
+          <span>Count operating leases as debt</span>
+        </label>
+      )}
       {GROUPS.map((g) => {
         const items = v.inputs.filter((i) => i.group === g);
         if (!items.length) return null;
@@ -393,17 +408,26 @@ function Headline(p: { v: V; price: number | null; close: { price: number; day: 
 
 // ---- charts
 
+const split = ({ result: r }: DcfValuation) => {
+  const tv = r.pv_terminal! / r.value_of_operations!;
+  return tv >= 0.5 ? `${pct(tv)} of the value sits beyond year 10` : `${pct(1 - tv)} of the value comes from the next 10 years`;
+};
+const worth = ({ result: r, equity: e }: EquityValuation) =>
+  Math.abs(r.equity_value! / e.book - 1) < 0.05
+    ? "Worth about its equity, because it earns about what the equity costs"
+    : `Worth ${(r.equity_value! / e.book).toFixed(2)}x its equity, because it earns ${r.equity_value! >= e.book ? "more" : "less"} than the equity costs`;
+
 function Bridge({ v }: { v: V }) {
-  const steps = bridge(v.result);
+  const own = onEquity(v);
+  const steps = own ? equityBridge(v) : bridge(v.result);
   if (!steps.length) return null;
   const max = Math.max(...steps.map((s) => Math.max(s.from, s.to)));
   const min = Math.min(0, ...steps.map((s) => Math.min(s.from, s.to)));
   const x = (n: number) => ((n - min) / (max - min)) * 100;
-  const tv = v.result.pv_terminal! / v.result.value_of_operations!;
   return (
     <section className="panel">
-      <h2>{tv >= 0.5 ? `${pct(tv)} of the value sits beyond year 10` : `${pct(1 - tv)} of the value comes from the next 10 years`}</h2>
-      <p className="sub">From operating cash flows to equity value, millions of {v.currency}</p>
+      <h2>{own ? worth(v) : split(v)}</h2>
+      <p className="sub">{own ? "From the equity today to its value" : "From operating cash flows to equity value"}, millions of {v.currency}</p>
       {steps.map((s) => (
         <div className={`wrow ${s.kind}`} key={s.label}>
           <span>{s.label}</span>
@@ -420,7 +444,7 @@ function Bridge({ v }: { v: V }) {
   );
 }
 
-function Projection({ v }: { v: V }) {
+function Projection({ v }: { v: DcfValuation }) {
   const p = v.projection;
   const rev = p.revenue.map((x) => x ?? 0);
   const top = Math.max(...rev, ...v.history.revenue.map((x) => x ?? 0)) || 1;
@@ -455,46 +479,101 @@ function Projection({ v }: { v: V }) {
           </div>
         ))}
       </div>
-      <details className="ptable">
-        <summary>Year-by-year table</summary>
-        <div className="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col" />
-                {p.years.map((y) => (
-                  <th scope="col" key={y}>
-                    Y{y}
-                  </th>
+      <Yearly
+        years={p.years}
+        rows={[
+          ["Revenue growth", p.growth, "pct"],
+          ["Revenue", p.revenue, "m"],
+          ["Operating margin", p.margin, "pct"],
+          ["EBIT", p.ebit, "m"],
+          ["Tax rate", p.tax_rate, "pct"],
+          ["NOPAT", p.nopat, "m"],
+          ["Reinvestment", p.reinvestment, "m"],
+          ["FCFF", p.fcff, "m"],
+          ["Cost of capital", p.wacc, "pct"],
+          ["PV of FCFF", p.pv_fcff, "m"],
+        ]}
+      />
+    </section>
+  );
+}
+
+function Yearly({ years, rows }: { years: (number | null)[]; rows: [string, (number | null)[], "pct" | "m"][] }) {
+  return (
+    <details className="ptable">
+      <summary>Year-by-year table</summary>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" />
+              {years.map((y) => (
+                <th scope="col" key={y}>
+                  Y{y}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, row, u]) => (
+              <tr key={label}>
+                <th scope="row">{label}</th>
+                {row.map((x, i) => (
+                  <td key={i}>{u === "pct" ? pct(x, 1) : Math.round(x ?? 0).toLocaleString("en-US")}</td>
                 ))}
               </tr>
-            </thead>
-            <tbody>
-              {(
-                [
-                  ["Revenue growth", p.growth, "pct"],
-                  ["Revenue", p.revenue, "m"],
-                  ["Operating margin", p.margin, "pct"],
-                  ["EBIT", p.ebit, "m"],
-                  ["Tax rate", p.tax_rate, "pct"],
-                  ["NOPAT", p.nopat, "m"],
-                  ["Reinvestment", p.reinvestment, "m"],
-                  ["FCFF", p.fcff, "m"],
-                  ["Cost of capital", p.wacc, "pct"],
-                  ["PV of FCFF", p.pv_fcff, "m"],
-                ] as const
-              ).map(([label, row, u]) => (
-                <tr key={label}>
-                  <th scope="row">{label}</th>
-                  {row.map((x, i) => (
-                    <td key={i}>{u === "pct" ? pct(x, 1) : Math.round(x ?? 0).toLocaleString("en-US")}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
+}
+
+/** Equity and the income it earns, past years and the model's ten. */
+function EquityProjection({ v }: { v: EquityValuation }) {
+  const { projection: p, history: h } = v.equity;
+  const ffo = v.method === "ffo";
+  const top = Math.max(...p.opening.map((x) => x ?? 0), ...h.equity.map((x) => x ?? 0)) || 1;
+  const col = (key: string, equity: number | null, income: number | null, title: string, foot: string, under: string, past: boolean) => (
+    <div className={`pcol${past ? " past" : ""}`} key={key} title={title}>
+      <span className="pv">{money(equity, "")}</span>
+      <span className="pbar" style={{ height: `${(Math.max(0, equity ?? 0) / top) * 100}%` }}>
+        <span className="pf" style={{ height: `${Math.min(100, Math.max(0, ((income ?? 0) / (equity || 1)) * 100))}%` }} />
+      </span>
+      <span className="py">
+        {foot}
+        <br />
+        {under}
+      </span>
+    </div>
+  );
+  return (
+    <section className="panel">
+      <h2>
+        {ffo ? "FFO return on equity" : "Return on equity"} goes from {pct(p.roe[0], 1)} next year to {pct(p.roe[9], 1)} in year 10, against a cost of {pct(p.cost[9], 1)}
+      </h2>
+      <p className="sub">
+        {ffo ? "Equity before property depreciation (pale bars) and FFO (dark)" : "Common equity (pale bars) and net income to common shareholders (dark)"}, millions of {v.currency}; the return on
+        equity is below each year. Past years from the filings
+      </p>
+      <div className="pchart">
+        {h.labels.map((l, i) => col(`h${i}`, h.equity[i], h.income[i], l, l.startsWith("LTM") ? "LTM" : l.replace(/^FY\d\d/, "FY"), pct(h.roe[i]), true))}
+        {p.years.map((y, i) => col(`p${y}`, p.opening[i], p.income[i], `Year ${y}`, `Y${y}`, pct(p.roe[i]), false))}
+      </div>
+      <Yearly
+        years={p.years}
+        rows={[
+          ["Growth of equity", p.growth, "pct"],
+          ["Equity at the start", p.opening, "m"],
+          [ffo ? "FFO return on equity" : "Return on equity", p.roe, "pct"],
+          [ffo ? "FFO" : "Net income to common", p.income, "m"],
+          ["Paid out (new shares if negative)", p.paid_out, "m"],
+          ["Cost of equity", p.cost, "pct"],
+          ["Return above its cost", p.excess, "m"],
+          ["Present value of that", p.pv_excess, "m"],
+        ]}
+      />
     </section>
   );
 }
@@ -599,17 +678,20 @@ function Tornado({ v }: { v: V }) {
 }
 
 function Sensitivity({ v }: { v: V }) {
-  const s = v.sensitivity!;
+  const s = onEquity(v)
+    ? v.equity.sensitivity && { side: v.equity.sensitivity.cost, top: v.equity.sensitivity.roe, values: v.equity.sensitivity.values }
+    : v.sensitivity && { side: v.sensitivity.wacc, top: v.sensitivity.growth, values: v.sensitivity.values };
+  if (!s) return null;
   return (
     <section className="panel">
-      <h3>Cost of capital against terminal growth</h3>
-      <p className="sub">Value per share; both costs of capital move together</p>
+      <h3>{onEquity(v) ? "Cost of equity against long-run return" : "Cost of capital against terminal growth"}</h3>
+      <p className="sub">Value per share; both costs of {onEquity(v) ? "equity" : "capital"} move together</p>
       <div className="scroll">
         <table className="sens">
           <thead>
             <tr>
-              <th scope="col">WACC</th>
-              {s.growth.map((g) => (
+              <th scope="col">{onEquity(v) ? "Cost \\ return" : "WACC"}</th>
+              {s.top.map((g) => (
                 <th scope="col" key={g}>
                   {pct(g, 1)}
                 </th>
@@ -617,7 +699,7 @@ function Sensitivity({ v }: { v: V }) {
             </tr>
           </thead>
           <tbody>
-            {s.wacc.map((w, i) => (
+            {s.side.map((w, i) => (
               <tr key={w}>
                 <th scope="row">{pct(w, 1)}</th>
                 {s.values[i].map((x, j) => (
@@ -634,7 +716,7 @@ function Sensitivity({ v }: { v: V }) {
   );
 }
 
-function CostOfCapital({ v }: { v: V }) {
+function CostOfCapital({ v }: { v: DcfValuation }) {
   const c = v.cost_of_capital;
   const rows: [string, string, string][] = [
     ["Debt / equity", pct(c.debt_to_equity, 1), c.equity_basis === "market" ? "Debt ÷ market value of equity (price × shares)" : "Debt ÷ book equity (no price typed)"],

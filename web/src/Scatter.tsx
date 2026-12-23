@@ -1,4 +1,5 @@
-// Segment scatter: each company's revenue growth (x) against operating margin (y), sized by its segment revenue.
+// Segment scatter: each company's revenue growth (x) against operating margin (y; return on equity
+// where most companies report no margin, as banks do), sized by its segment revenue.
 // Core companies are filled, partial players hollow; the focus company carries a ring. Values beyond the axis
 // range are pinned to the edge and say so in the tooltip.
 import { useState } from "react";
@@ -17,8 +18,11 @@ const sy = (v: number) => H - M.b - ((clamp(v, Y) - Y[0]) / (Y[1] - Y[0])) * (H 
 
 export default function Scatter(p: { companies: LinkCompany[]; co: string | null; onCompany: (t: string) => void }) {
   const [hover, setHover] = useState<string | null>(null);
+  const with_ = (k: string) => p.companies.filter((c) => c.metrics[k]?.value != null).length;
+  const roe = with_("roe") > 2 * with_("operating_margin");
+  const [y, short] = roe ? ["Return on equity", "return on equity"] : ["Operating margin", "op. margin"];
   const pts = p.companies
-    .map((c) => ({ c, g: c.metrics.revenue_growth?.value, m: c.metrics.operating_margin?.value }))
+    .map((c) => ({ c, g: c.metrics.revenue_growth?.value, m: c.metrics[roe ? "roe" : "operating_margin"]?.value }))
     .filter((x): x is { c: LinkCompany; g: number; m: number } => x.g != null && x.m != null);
   if (pts.length < 3) return null;
   const maxRev = Math.max(...pts.map((x) => x.c.segment_revenue_usd ?? 0), 1);
@@ -39,12 +43,12 @@ export default function Scatter(p: { companies: LinkCompany[]; co: string | null
   return (
     <figure className="scat">
       <figcaption>
-        <b>Growth against margin</b>
+        <b>Growth against {roe ? "return on equity" : "margin"}</b>
         <span className="muted"> {"·"} size is segment revenue {"·"} </span>
         <span className="lg core">core</span> <span className="lg part">partial</span>
       </figcaption>
       <div className="scatw">
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Scatter of revenue growth against operating margin">
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Scatter of revenue growth against ${y.toLowerCase()}`}>
           {yt.map((v) => (
             <g key={`y${v}`}>
               <line x1={M.l} x2={W - M.r} y1={sy(v)} y2={sy(v)} className={v === 0 ? "ax0" : "grid"} />
@@ -65,7 +69,7 @@ export default function Scatter(p: { companies: LinkCompany[]; co: string | null
             Revenue growth →
           </text>
           <text x={M.l + 4} y={M.t + 10} className="atitle">
-            ↑ Operating margin
+            ↑ {y}
           </text>
           {drawOrder.map(({ c, g, m }) => (
             <circle key={c.ticker} cx={sx(g)} cy={sy(m)} r={r(c)}
@@ -86,7 +90,7 @@ export default function Scatter(p: { companies: LinkCompany[]; co: string | null
               {h.c.ticker} {h.c.name}
             </b>
             <div>
-              Growth {pct(h.g)} {"·"} op. margin {pct(h.m)}
+              Growth {pct(h.g)} {"·"} {short} {pct(h.m)}
               {(h.g !== clamp(h.g, X) || h.m !== clamp(h.m, Y)) && " · off the chart, pinned to the edge"}
             </div>
             <div className="muted">

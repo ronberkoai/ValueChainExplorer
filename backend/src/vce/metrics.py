@@ -6,12 +6,14 @@ or loaded from elsewhere), then run `vce ingest`. The UI lists whatever the regi
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
 from finkit import xbrl
+
+from . import sectors
 
 Items = dict[str, dict[date, xbrl.Fact]]
 
@@ -61,6 +63,9 @@ EXTRA_INSTANTS: dict[str, list[str]] = {
     ],
 }
 
+EXTRA_FLOWS |= sectors.FLOWS
+EXTRA_INSTANTS |= sectors.INSTANTS
+
 
 @dataclass(frozen=True)
 class Result:
@@ -84,6 +89,16 @@ class Metric:
     aggregation: str = "median"
     visible: bool = True
     axis: tuple[float, float] | None = None
+
+
+def sector(figure: Callable[[Items, date], sectors.Figure | None], *, amount: bool = False) -> Calc:
+    """A figure of sectors.py as a calculator; amounts carry the currency of the facts."""
+
+    def calc(items: Items, end: date) -> Result | None:
+        f = figure(items, end)
+        return Result(f[0], f[1][0].unit if amount else None, f[1]) if f else None
+
+    return calc
 
 
 def _get(items: Items, key: str, end: date) -> xbrl.Fact | None:
@@ -363,6 +378,72 @@ REGISTRY: list[Metric] = [
         axis=(0, 5),
     ),
     Metric(
+        "roe",
+        "Return on equity",
+        "ROE",
+        "ratio",
+        "Net income to common shareholders / average common equity over the year. Preferred stock without a filed value is "
+        "estimated from its dividends",
+        sector(sectors.roe),
+        True,
+        axis=(-0.1, 0.4),
+    ),
+    Metric(
+        "nim",
+        "Net interest margin",
+        "NIM",
+        "ratio",
+        "Banks: net interest income / average earning assets, taken as total assets less goodwill, premises, cash due from "
+        "banks and other assets at both year ends. Banks print it on daily averages, so expect small differences",
+        sector(sectors.nim),
+        True,
+        axis=(0, 0.08),
+    ),
+    Metric(
+        "efficiency_ratio",
+        "Efficiency ratio",
+        "Effic.",
+        "ratio",
+        "Banks and brokers: noninterest expense / (net interest income + noninterest income). Lower is better",
+        sector(sectors.efficiency_ratio),
+        False,
+        axis=(0.2, 1),
+    ),
+    Metric(
+        "combined_ratio",
+        "Combined ratio",
+        "Comb.",
+        "ratio",
+        "Property and casualty insurers: claims, acquisition and underwriting costs / premiums earned; under 100% is a "
+        "profit before investment income. For the whole company, so it can be a few points above the ratio an insurer "
+        "prints for its property and casualty business",
+        sector(sectors.combined_ratio),
+        False,
+        axis=(0.7, 1.15),
+    ),
+    Metric(
+        "loss_ratio",
+        "Loss ratio",
+        "Loss",
+        "ratio",
+        "Insurers and health plans: claims and benefits / premiums earned. Health plans call it the medical loss or "
+        "benefit ratio",
+        sector(sectors.loss_ratio),
+        False,
+        axis=(0, 1),
+    ),
+    Metric(
+        "ffo_margin",
+        "FFO margin",
+        "FFO",
+        "ratio",
+        "Property companies: funds from operations / revenue. Funds from operations: profit + depreciation - gains on "
+        "property + impairments, from continuing operations, without the company's part in joint ventures' depreciation",
+        sector(sectors.ffo_margin),
+        True,
+        axis=(0, 0.8),
+    ),
+    Metric(
         "revenue",
         "Revenue",
         "Revenue",
@@ -398,6 +479,12 @@ FINANCIALS: dict[str, tuple[str, str]] = {
     "book_equity": ("Book equity", "amount"),
     "shares_outstanding": ("Shares outstanding (balance sheet)", "count"),
     "sales_to_capital": ("Sales-to-capital", "multiple"),
+    # from sectors.py (`sectors.BASE`): what an equity valuation starts from
+    "common_income": ("Net income to common shareholders", "amount"),
+    "common_equity": ("Common equity", "amount"),
+    "ffo": ("Funds from operations (FFO), estimated", "amount"),
+    "ffo_common": ("FFO of common shareholders", "amount"),
+    "property_equity": ("Common equity before property depreciation", "amount"),
 }
 REGISTRY += [
     Metric(
@@ -454,8 +541,27 @@ MARKET: dict[str, tuple[str, str, str, str, bool | None]] = {
         None,
     ),
     "ev_ebit": ("EV / EBIT", "multiple", "EV/EBIT", "Enterprise value / operating income; positive EBIT only", None),
-    "pe": ("Price / earnings", "multiple", "P/E", "Market cap / net income; profitable years only", None),
-    "pb": ("Price / book", "multiple", "P/B", "Market cap / book equity; positive equity only", None),
+    "pe": (
+        "Price / earnings",
+        "multiple",
+        "P/E",
+        "Market cap / net income to common shareholders; profitable years only",
+        None,
+    ),
+    "pb": (
+        "Price / book",
+        "multiple",
+        "P/B",
+        "Market cap / book equity without preferred stock; positive equity only",
+        None,
+    ),
+    "p_ffo": (
+        "Price / FFO",
+        "multiple",
+        "P/FFO",
+        "Property companies: market cap / funds from operations of the common shareholders; positive FFO only",
+        None,
+    ),
 }
 REGISTRY.append(
     Metric(PRICE, "Share price", "Price", "amount", "End-of-day close", None, aggregation="none", visible=False)
@@ -594,27 +700,47 @@ SEC, SEC_LTM = "sec", "sec-ltm"  # observation sources: 10-K fiscal years, and t
 SEC_QUARTER = "sec-quarter"  # the latest fiscal quarter (quarters.py)
 
 
-def compute_at(items: Items, end: date, *, financial: bool = False) -> dict[str, dict[date, Result]]:
+def _calculated(items: Items, sic: int | str | None, without: Iterable[str]) -> list[Metric]:
+    """The registry metrics to work out for a company: those that fit its business and aren't ruled out by hand."""
+    return [m for m in REGISTRY if m.calc and m.key not in without and sectors.applies(m.key, sic, items)]
+
+
+def compute_at(
+    items: Items, end: date, *, sic: int | str | None = None, without: Iterable[str] = ()
+) -> dict[str, dict[date, Result]]:
     """Every registry metric with a calculator at one period end (the LTM end; `items` hold its year-earlier LTM)."""
-    items = normalize(items, financial=financial)
+    items = normalize(items, financial=is_financial(sic))
     out: dict[str, dict[date, Result]] = {}
-    for m in REGISTRY:
-        if m.calc is not None and (r := m.calc(items, end)) is not None:
+    for m in _calculated(items, sic, without):
+        if (r := m.calc(items, end)) is not None:
             out[m.key] = {end: r}
     return out
 
 
-def compute(items: Items, years: int = 5, *, financial: bool = False) -> dict[str, dict[date, Result]]:
+def compute(
+    items: Items, years: int = 5, *, sic: int | str | None = None, without: Iterable[str] = ()
+) -> dict[str, dict[date, Result]]:
     """Every registry metric with a calculator, for the last `years` revenue year-ends.
 
     A pre-revenue company (no revenue in any year) is dated by its net income year-ends instead."""
-    items = normalize(items, financial=financial)
+    items = normalize(items, financial=is_financial(sic))
     ends = sorted(items.get("revenue") or items.get("net_income") or {})[-years:]
     out: dict[str, dict[date, Result]] = {}
-    for m in REGISTRY:
-        if m.calc is None:
-            continue
+    for m in _calculated(items, sic, without):
         vals = {e: r for e in ends if (r := m.calc(items, e)) is not None}
         if vals:
             out[m.key] = vals
+    return out
+
+
+def sector_base(
+    items: Items, ends: Iterable[date], *, sic: int | str | None = None, without: Iterable[str] = ()
+) -> dict[str, dict[date, Result]]:
+    """The equity and FFO figures a valuation starts from (`sectors.BASE`), at each of `ends`."""
+    out: dict[str, dict[date, Result]] = {}
+    for key, figure in sectors.BASE.items():
+        if sectors.applies(key, sic, items) and not (key.startswith("ffo") and "ffo_margin" in without):
+            calc = sector(figure, amount=True)
+            if vals := {e: r for e in ends if (r := calc(items, e)) is not None}:
+                out[key] = vals
     return out

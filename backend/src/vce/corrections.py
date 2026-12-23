@@ -23,6 +23,8 @@ class Correction:
     revenue: str | None = None
     facts: tuple[dict[str, Any], ...] = ()
     common: bool = True
+    property_gains: tuple[str, ...] = ()  # a REIT's own concepts for gains on property (sectors.own_gains)
+    without: tuple[str, ...] = ()  # metrics whose definition doesn't fit the company
     reviewed: dict[str, str] = field(default_factory=dict)  # data-health check -> why it is no error
     note: str = ""  # unusual, but as filed
     reason: str = ""
@@ -66,6 +68,8 @@ def parse(doc: dict[str, Any]) -> dict[str, Correction]:
             revenue=c.get("revenue"),
             facts=tuple(c.get("facts", ())),
             common=c.get("common", True),
+            property_gains=tuple(c.get("property_gains", ())),
+            without=tuple(c.get("without", ())),
             reviewed=c.get("reviewed", {}),
             note=c.get("note", ""),
             reason=c.get("reason", ""),

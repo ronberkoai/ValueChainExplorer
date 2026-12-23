@@ -8,7 +8,7 @@ import { companyUrl } from "./Company";
 import { fmt, isOutlier, periodLabel, usd } from "./format";
 import {
   applyFilters, BASES, COLUMNS, compareUrl, filtersParam, inputUnit, MAX_ITEMS, metricGroups, middleHalf, ordinal, parseFilters, PRESETS, rankText,
-  readBound, Screen, screenCsv, showBound, sortRows, type Basis, type Filters, type Range, type ScreenCompany, type ScreenLink, type ScreenTable, type Sort,
+  readBound, Screen, screenCsv, sectorKeys, sectorMultiples, showBound, sortRows, type Basis, type Filters, type Range, type ScreenCompany, type ScreenLink, type ScreenTable, type Sort,
 } from "./screen";
 import { usePageLabel } from "./shell";
 import { STATIC } from "./static";
@@ -67,7 +67,15 @@ function Page({ s, defs, chains }: { s: Screen; defs: Map<string, MetricDef>; ch
   const sortKey = sortParam.replace(/^-/, "");
   const sort: Sort = { key: sortKey === "name" || keys.includes(sortKey) ? sortKey : "revenue", desc: sortParam.startsWith("-") };
   const picked = list("pick").filter((t) => s.byTicker.has(t)).slice(0, MAX_ITEMS);
-  const chosen = params.has("cols") ? list("cols").filter((k) => keys.includes(k)) : COLUMNS.filter((k) => keys.includes(k));
+  const universe = useMemo(() => s.within(where), [s, where]);
+  const { rows, missing } = useMemo(() => applyFilters(s, universe, filters), [s, universe, filters]);
+  // a screen of banks or property companies opens with their own figures
+  const usual = useMemo(() => {
+    const of = where.length ? universe : rows;
+    const own = of.length < s.table.companies.length ? sectorKeys((k) => of.filter((c) => s.value(c, k) != null).length) : null;
+    return own ? ["revenue", "market_cap", ...own, ...sectorMultiples(own)] : COLUMNS;
+  }, [s, universe, where, rows]);
+  const chosen = (params.has("cols") ? list("cols") : usual).filter((k) => keys.includes(k));
   // a metric that is filtered or sorted on is always shown
   const cols = [...chosen, ...[...Object.keys(filters), sort.key].filter((k) => k !== "name" && !chosen.includes(k))].filter((k, i, a) => a.indexOf(k) === i);
 
@@ -86,8 +94,6 @@ function Page({ s, defs, chains }: { s: Screen; defs: Map<string, MetricDef>; ch
     );
   const setFilter = (key: string, r: Range) => set({ f: filtersParam({ ...filters, [key]: r }) });
 
-  const universe = useMemo(() => s.within(where), [s, where]);
-  const { rows, missing } = useMemo(() => applyFilters(s, universe, filters), [s, universe, filters]);
   const sorted = useMemo(
     () => sortRows(rows, { key: sort.key, desc: sort.desc }, (c) => (rank ? (s.rank(c, sort.key, basis)?.pct ?? null) : s.value(c, sort.key))),
     [rows, sort.key, sort.desc, rank, basis, s],
@@ -253,7 +259,7 @@ function Row(p: {
   );
 }
 
-const AT_CLOSE = new Set(["market_cap", "enterprise_value", "ev_revenue", "ev_ebitda", "ev_ebit", "pe", "pb"]);
+const AT_CLOSE = new Set(["market_cap", "enterprise_value", "ev_revenue", "ev_ebitda", "ev_ebit", "pe", "pb", "p_ffo"]);
 /** When a figure is from: the close for market values, else the filing period (older for a few). */
 export function figurePeriod(c: ScreenCompany, key: string): string {
   if (AT_CLOSE.has(key)) return c.close ? `${c.close} close` : "";

@@ -74,7 +74,7 @@ def test_old_figures_are_not_held_against_todays_price(valued):
     assert scenario.table(valued, MARKET)["skipped"]["NVDA"] == scenario.STALE
 
 
-def test_financials_are_left_out_even_without_operating_income(valued):
+def test_financials_without_equity_figures_are_left_out(valued):
     valued.execute("DELETE FROM attribute WHERE entity_type='link' AND key='damodaran'")
     for t in ("NVDA", "MSFT"):  # one with figures, one without
         valued.execute("UPDATE company SET sic=6022 WHERE ticker=?", (t,))
