@@ -47,7 +47,7 @@ def test_lists_through_the_api(con, mine, tmp_path):
     # a request sent by another web page
     assert c.post("/api/watch/seen", headers={"origin": "https://evil.test"}).status_code == 403
     assert c.post("/api/watch/seen", headers={"origin": "http://testserver"}).status_code == 200
-    assert c.get("/api/refresh").json() == {"runs": [], "next": None, "on": False}
+    assert c.get("/api/refresh").json() == {"runs": [], "next": None, "on": False, "login": False}
     assert c.post("/api/refresh").status_code == 409
 
 

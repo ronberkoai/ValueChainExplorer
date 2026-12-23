@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { api } from "./api";
 import { companyUrl } from "./Company";
 import { countBy, filterFindings, SEVERITIES } from "./health";
+import RefreshStatus from "./Refresh";
 import { usePageLabel } from "./shell";
 import { useData } from "./useData";
 
@@ -38,6 +39,7 @@ export default function DataHealth() {
         </p>
       </div>
 
+      <RefreshStatus detail />
       <div className="hsum">
         {SEVERITIES.map((s) => (
           <button key={s.id} className={`hcount s-${s.id}`} aria-pressed={filter.show === s.id} onClick={() => show(s.id)}>

@@ -21,6 +21,7 @@ import { MacroStrip } from "./Macro";
 import { profitUrl } from "./profit";
 import { shockUrl } from "./shock";
 import Scatter from "./Scatter";
+import Follow from "./Follow";
 import { compareUrl } from "./screen";
 import { STATIC } from "./static";
 import { useData } from "./useData";
@@ -332,7 +333,7 @@ function SegmentPanel(p: {
       </div>
       <h2>
         <span className="dot" style={{ background: p.color }} aria-hidden="true" />
-        {l.name}
+        {l.name} <Follow kind="segment" id={l.id} />
       </h2>
       <p className="desc">{l.description}</p>
       {l.drivers.length > 0 && (

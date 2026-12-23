@@ -12,12 +12,15 @@
 //   /compare?c=NVDA,s:<link>  2 to 5 companies or segments side by side
 //   /scenarios?in=&s=&from=   a segment, or every segment of a chain, valued under a scenario
 //   /macro?r=&focus=          macro & markets (window in months, highlighted series)
+//   /watchlist?list=&since=   what changed in the companies and segments you follow (live app only)
 //   /saved                    valuations saved in this browser
 //   /health?show=&new=&q=     data check: missing, out-of-date or implausible figures
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { api, type Rules } from "./api";
 import { ContextBar, TopBar, type View } from "./components";
+import { NewCount, STAR } from "./Follow";
+import { STATIC } from "./static";
 import * as trail from "./trail";
 import { AVGS, type Avg } from "./format";
 import { useData } from "./useData";
@@ -218,12 +221,24 @@ export default function ShellLayout() {
           </svg>
           Search
         </button>
-        <NavLink to="/saved">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M6 3h12v18l-6-4-6 4z" />
-          </svg>
-          Saved
-        </NavLink>
+        {STATIC ? (
+          <NavLink to="/saved">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M6 3h12v18l-6-4-6 4z" />
+            </svg>
+            Saved
+          </NavLink>
+        ) : (
+          <NavLink to="/watchlist">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+              <path d={STAR} />
+            </svg>
+            <span>
+              Watchlist
+              <NewCount />
+            </span>
+          </NavLink>
+        )}
       </nav>
     </Ctx.Provider>
   );

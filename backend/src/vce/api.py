@@ -260,7 +260,12 @@ def create_app(
 
     @app.get("/api/refresh")
     def refreshes():
-        return {"runs": guard(refresh.runs), "next": scheduler.next() if scheduler else None, "on": bool(scheduler)}
+        return {
+            "runs": guard(refresh.runs),
+            "next": scheduler.next() if scheduler else None,
+            "on": bool(scheduler),
+            "login": bool(password),
+        }
 
     @app.post("/api/refresh", status_code=202)
     def refresh_now():

@@ -17,6 +17,7 @@ import Shock from "./Shock";
 import Signals from "./Signals";
 import { STATIC } from "./static";
 import Tree from "./Tree";
+import Watchlist from "./Watchlist";
 
 // The static build is served from a plain folder, so routes live in the hash there
 const Router = STATIC ? HashRouter : BrowserRouter;
@@ -40,6 +41,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/compare" element={<Compare />} />
           <Route path="/scenarios" element={<Scenarios />} />
           <Route path="/macro" element={<Macro />} />
+          {!STATIC && <Route path="/watchlist" element={<Watchlist />} />}
           <Route path="/saved" element={<Saved />} />
           <Route path="/health" element={<DataHealth />} />
           <Route path="*" element={<Navigate to="/" replace />} />

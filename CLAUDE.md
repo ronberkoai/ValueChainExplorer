@@ -10,6 +10,7 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
   `MASSIVE_API_KEY=... uv run vce prices` (closes, splits, market cap, EV, multiples) · `vce quarters` (quarters alone) ·
   `vce closes` (daily closes; first run 1 h 45 min, later ones only new days) · `vce signals` (early signals, after new quarters) · `uv run vce check` (data check) ·
   `uv run vce macro` (FRED and Damodaran monthly ERP series; `backend/data/macro.yaml` lists them)
+- Live: `uv run vce live` (serve + scheduled refreshes) · `vce refresh [steps]` (once: filings closes macro damodaran signals check)
 - Serve: `uv run vce serve` (API on :8000, plus `web/dist` when built)
 - Web (from `web/`): `npm install` · dev `npm run dev` (proxies /api to :8000) · `npm test` · `npm run typecheck`
 
@@ -61,6 +62,13 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
   monthly ERP, rating-bucket spread scaling). New series = a line in `backend/data/macro.yaml`.
 - `web/src/Macro.tsx` (dashboard, sector strip), `MacroCorr.tsx` (correlations), `MacroChart.tsx`, `macro.ts` (formats,
   readings), `correlate.ts` (the correlation maths: always on changes, never levels).
+- `backend/src/vce/refresh.py` - refresh steps (`STEPS`), the run log, the lock that allows one at a time, `Scheduler` (runs `vce refresh` as its own
+  process). `newfilings.py` - SEC daily index into table `filing`, and which companies to load again. `track.py` - figures when they change
+  (`figure_change`). A new data source that should stay current = a new step.
+- `backend/src/vce/user.py` - watchlists, in a database of their own (`user.sqlite3`); `watch.py` - what changed (`/api/watch/...`); `auth.py` - the login
+  (`VCE_PASSWORD`) and the refusal of requests from other sites. `web/src/watch.ts` has the shared state and the wording, `Watchlist.tsx` the page,
+  `Follow.tsx` the button, `Refresh.tsx` the refresh status. All of it is hidden in static snapshots.
+- `Dockerfile`, `compose.yaml`, `.env.example` - the live app on a server (README, Live app).
 - `web/src/shell.tsx` - top bar, trail, settings; `MarketMap.tsx`, `Explorer.tsx` (chain view), `Tree.tsx`.
   `flows.ts` (roll-up, routes, layout of the network), `FlowStrip.tsx` (before/after strip), `Network.tsx`, `Hex.tsx`.
   `Company.tsx` (company page tabs), `Valuation.tsx` + `valuation.ts` (Valuation tab), `Saved.tsx`.

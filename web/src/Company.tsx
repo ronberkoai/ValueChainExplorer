@@ -8,6 +8,7 @@ import { ExposureTag, MetricCell, Spark } from "./components";
 import { fiscalYear, fmt, LTM_SOURCE, marginSource, pct, periodLabel, usd } from "./format";
 import { chainUrl, usePageLabel, useShell } from "./shell";
 import FlowStrip from "./FlowStrip";
+import Follow from "./Follow";
 import { compareUrl } from "./screen";
 import Trends from "./Trends";
 import { useData } from "./useData";
@@ -81,7 +82,7 @@ export default function Company() {
         <div className="ctitle">
           <div>
             <h1>
-              {c.name} <span className="tk">{c.ticker}</span>
+              {c.name} <span className="tk">{c.ticker}</span> <Follow kind="company" id={c.ticker} />
             </h1>
             <p className="sub">
               {[c.sic_description, c.country, c.period && (c.ltm ? `latest 10-K + 10-Qs, ${periodLabel(c.period, true)}` : `latest 10-K ${fiscalYear(c.period)}`)].filter(Boolean).join(" · ")}
