@@ -13,6 +13,11 @@ def db_path() -> Path:
     return Path(os.environ.get("VCE_DB", BACKEND / "data" / "vce.sqlite3"))
 
 
+def user_db_path() -> Path:
+    """Watchlists and the like: kept apart from the market data, so that replacing the database keeps them."""
+    return Path(os.environ.get("VCE_USER_DB", db_path().with_name("user.sqlite3")))
+
+
 def chains_dir() -> Path:
     return Path(os.environ.get("VCE_CHAINS", BACKEND / "data" / "chains"))
 
@@ -72,3 +77,17 @@ def sec_user_agent() -> str | None:
 def massive_api_key() -> str | None:
     """Key for Massive's (formerly Polygon.io) market data API, used by `vce prices`."""
     return os.environ.get("MASSIVE_API_KEY") or None
+
+
+def password() -> str | None:
+    """Password of the app's one user; needed when it can be reached from other devices."""
+    return os.environ.get("VCE_PASSWORD") or None
+
+
+def refresh_at() -> str:
+    """Times of day of the scheduled refreshes, comma-separated, in `refresh_tz`."""
+    return os.environ.get("VCE_REFRESH_AT", "07:00,18:00")
+
+
+def refresh_tz() -> str:
+    return os.environ.get("VCE_REFRESH_TZ", "America/New_York")

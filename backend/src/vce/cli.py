@@ -47,16 +47,7 @@ def cmd_segments(args) -> None:
     except EdgarError as e:
         sys.exit(f"{e}. Set SEC_USER_AGENT='Your Name you@domain' or pass --user-agent.")
     con = db.connect(config.db_path())
-    if args.tickers:
-        tickers = [t.upper() for t in args.tickers]
-    else:  # companies whose shares matter: in several segments, or only partly in one
-        tickers = [
-            r[0]
-            for r in con.execute(
-                "SELECT ticker FROM membership GROUP BY ticker HAVING COUNT(*) > 1 OR MIN(COALESCE(share, 1)) < 1 "
-                "ORDER BY ticker"
-            )
-        ]
+    tickers = [t.upper() for t in args.tickers] or ingest.split_tickers(con)
     failed = ingest.ingest_segments(con, client, tickers)
     print(f"Done. {len(failed)} failed" + (": " + ", ".join(failed) if failed else ""))
 
@@ -208,12 +199,62 @@ def cmd_macro(args) -> None:
     print(f"Done. {len(failed)} failed" + (": " + ", ".join(failed) if failed else ""))
 
 
-def cmd_serve(args) -> None:
+LOCAL = ("127.0.0.1", "localhost", "::1")
+
+
+def _serve(args, **app) -> None:
     import uvicorn
 
     from .api import create_app
 
-    uvicorn.run(create_app(), host=args.host, port=args.port)
+    password = config.password()
+    if args.host not in LOCAL and not password:
+        sys.exit("Set VCE_PASSWORD: without a login, anyone who can reach this address could open the app.")
+    proxy = {"proxy_headers": True, "forwarded_allow_ips": args.proxy} if args.proxy else {"proxy_headers": False}
+    uvicorn.run(create_app(password=password, **app), host=args.host, port=args.port, **proxy)
+
+
+def cmd_serve(args) -> None:
+    _serve(args)
+
+
+def cmd_live(args) -> None:
+    """The app that keeps itself up to date: load the chains, then serve and refresh on a schedule."""
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+    from . import refresh
+
+    try:
+        times = refresh.parse_times(config.refresh_at())
+        tz = ZoneInfo(config.refresh_tz())
+    except (ValueError, ZoneInfoNotFoundError) as e:
+        sys.exit(str(e))
+    con = db.connect(config.db_path())
+    con.execute("PRAGMA journal_mode = WAL")  # pages stay readable while a refresh writes
+    con.close()
+    cmd_load(argparse.Namespace(no_sample=True))  # an update of the app can bring new segments and companies
+    _serve(args, schedule=lambda con, lock: refresh.Scheduler(con, lock, times, tz))
+
+
+def cmd_refresh(args) -> None:
+    from datetime import date
+
+    from . import refresh, user
+
+    con = db.connect(config.db_path())
+    mine = user.connect(config.user_db_path())
+    follow = user.followed(mine, user.COMPANY)
+    mine.close()
+    job = refresh.Job(con, user.now(), date.today(), follow)
+    known = {key for key, _, _ in refresh.STEPS}
+    if unknown := set(args.steps) - known:
+        sys.exit(f"Unknown step {', '.join(sorted(unknown))}. There are: {', '.join(k for k, _, _ in refresh.STEPS)}")
+    steps = [s for s in refresh.STEPS if not args.steps or s[0] in args.steps]
+    try:
+        status = refresh.run(job, args.cause, steps)
+    except refresh.Busy as e:
+        sys.exit(str(e))
+    sys.exit(0 if status == refresh.OK else 1)
 
 
 def cmd_snapshot(args) -> None:
@@ -301,10 +342,19 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--all", action="store_true", help="also list what to review and the notes")
     s.add_argument("--strict", action="store_true", help="exit with status 1 when there are errors")
     s.set_defaults(fn=cmd_check)
-    s = sub.add_parser("serve", help="run the API and the built web app")
-    s.add_argument("--host", default="127.0.0.1")
-    s.add_argument("--port", type=int, default=8000)
-    s.set_defaults(fn=cmd_serve)
+    for name, text, fn in (
+        ("serve", "run the API and the built web app", cmd_serve),
+        ("live", "the same, and keep the data up to date (see README, Live app)", cmd_live),
+    ):
+        s = sub.add_parser(name, help=text)
+        s.add_argument("--host", default="127.0.0.1", help="an address other than this computer's needs VCE_PASSWORD")
+        s.add_argument("--port", type=int, default=8000)
+        s.add_argument("--proxy", metavar="IPS", help="trust X-Forwarded-* from these addresses ('*' for any)")
+        s.set_defaults(fn=fn)
+    s = sub.add_parser("refresh", help="bring in new filings, closes and macro series, once")
+    s.add_argument("steps", nargs="*", help="only these: filings closes macro damodaran signals check (default: all)")
+    s.add_argument("--cause", default="command", help=argparse.SUPPRESS)
+    s.set_defaults(fn=cmd_refresh)
     s = sub.add_parser("snapshot", help="write every API answer for the static build")
     s.add_argument("out", help="a folder (core.json plus shards loaded on demand: faster), or one .json file")
     s.set_defaults(fn=cmd_snapshot)

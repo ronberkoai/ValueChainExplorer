@@ -204,6 +204,17 @@ def ingest_sec(
     return failed
 
 
+def split_tickers(con: sqlite3.Connection) -> list[str]:
+    """Companies whose reported segments matter: in several segments, or only partly in one."""
+    return [
+        r[0]
+        for r in con.execute(
+            "SELECT ticker FROM membership GROUP BY ticker HAVING COUNT(*) > 1 OR MIN(COALESCE(share, 1)) < 1 "
+            "ORDER BY ticker"
+        )
+    ]
+
+
 def ingest_segments(
     con: sqlite3.Connection,
     client: EdgarClient,
