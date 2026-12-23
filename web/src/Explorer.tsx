@@ -13,7 +13,7 @@ import {
 } from "./api";
 import { companyUrl } from "./Company";
 import { aggNote, AvgPicker, Bar, MetricCell, ShareValue, Spark } from "./components";
-import { aggValue, AVGS, axisPos, delta, fmt, isOutlier, periodLabel, PILLAR_COLORS, pct, reportedSplit, usd } from "./format";
+import { aggValue, AVGS, axisPos, delta, fmt, isOutlier, multipleAxis, periodLabel, PILLAR_COLORS, pct, premium, reportedSplit, usd } from "./format";
 import { chainUrl, useShell, usePageLabel } from "./shell";
 import FlowStrip from "./FlowStrip";
 import History from "./History";
@@ -22,7 +22,7 @@ import { profitUrl } from "./profit";
 import { shockUrl } from "./shock";
 import Scatter from "./Scatter";
 import Follow from "./Follow";
-import { compareUrl, sectorKeys, segmentKeys } from "./screen";
+import { compareUrl, sectorKeys, segmentKeys, segmentMultiples } from "./screen";
 import { STATIC } from "./static";
 import { useData } from "./useData";
 
@@ -203,6 +203,7 @@ export default function Explorer() {
               company={company.data}
               link={lv}
               defs={figures}
+              multiples={pick(segmentMultiples(own))}
               chainId={chainId}
               color={(id) => ix.color(id)}
               onPlacement={(leaf) => {
@@ -565,10 +566,49 @@ function ReportedRevenueList({ r }: { r: NonNullable<CompanyView["reported_reven
   );
 }
 
+/** One figure of the focus company against its segment: value, distance from the segment's average, and both on a line.
+ *  A `multiple` gets an axis that fits the segment and its distance in per cent (a premium or discount). */
+function CompareRow({ def, c, link, compare, multiple }: { def: MetricDef; c: CompanyView; link: LinkView; compare: boolean; multiple?: boolean }) {
+  const { avg } = useShell();
+  const avgName = avg === "median" ? "median" : AVGS.find((o) => o.id === avg)!.label.toLowerCase();
+  const v = c.metrics[def.key];
+  const a = link.metrics[def.key];
+  const d = multiple ? multipleAxis(def, a) : def;
+  const md = aggValue(a, avg);
+  const hist = (c.history[d.key] ?? []).map((h) => h.value).filter((x): x is number => x != null);
+  const worse = v?.value != null && md != null && d.higher_is_better != null && v.value < md === d.higher_is_better;
+  return (
+    <div className="cm">
+      <div className="lab">
+        <span title={d.description}>{d.label}</span>
+        <span>
+          <Spark points={hist} />
+          <b className={isOutlier(d, v?.value) ? "out" : ""} title={v?.detail ?? (v ? `${periodLabel(v.period, v.source)} · ${v.source}` : multiple ? "No meaningful figure" : "Not reported")}>
+            {fmt(d, v?.value)}
+          </b>{" "}
+          {v?.value != null && md != null && compare ? (
+            <span className={worse ? "bad" : "muted"} title={multiple ? `Segment ${avgName} ${fmt(d, md)}` : undefined}>
+              {(multiple ? premium : delta)(d, v.value, md)} vs {avgName}
+            </span>
+          ) : null}
+        </span>
+      </div>
+      <div className="track">
+        {a?.mode === "median" && (
+          <span className="band2" style={{ left: `${axisPos(d, a.p25)}%`, width: `${axisPos(d, a.p75) - axisPos(d, a.p25)}%` }} />
+        )}
+        {md != null && <span className="md" style={{ left: `${axisPos(d, md)}%` }} />}
+        {v?.value != null && <span className="dt" style={{ left: `${axisPos(d, v.value)}%` }} />}
+      </div>
+    </div>
+  );
+}
+
 function CompanyPanel(p: {
   company: CompanyView;
   link: LinkView;
   defs: MetricDef[];
+  multiples: MetricDef[];
   chainId: string;
   color: (linkId: string) => string;
   onPlacement: (leafId: string) => void;
@@ -578,6 +618,9 @@ function CompanyPanel(p: {
   const avgName = avg === "median" ? "median" : AVGS.find((o) => o.id === avg)!.label.toLowerCase();
   const here = p.link.companies.find((x) => x.ticker === c.ticker);
   const places = c.placements.filter((x) => x.chain_id === p.chainId);
+  const multiples = p.multiples.filter((d) => c.metrics[d.key]?.value != null || p.link.metrics[d.key]?.mode === "median");
+  const close = c.metrics.market_cap?.period;
+  const priced = close != null || multiples.some((d) => c.metrics[d.key]?.value != null);
   return (
     <div className="panel z">
       <div className="eyebrow">Focus company</div>
@@ -620,42 +663,29 @@ function CompanyPanel(p: {
         <span className="q">Middle half</span>
       </div>
       <div className="cmp">
-        {p.defs.map((d) => {
-          const v = c.metrics[d.key];
-          const a = p.link.metrics[d.key];
-          const md = aggValue(a, avg);
-          const hist = (c.history[d.key] ?? []).map((h) => h.value).filter((x): x is number => x != null);
-          const worse = v?.value != null && md != null && d.higher_is_better != null && v.value < md === d.higher_is_better;
-          return (
-            <div className="cm" key={d.key}>
-              <div className="lab">
-                <span title={d.description}>{d.label}</span>
-                <span>
-                  <Spark points={hist} />
-                  <b className={isOutlier(d, v?.value) ? "out" : ""} title={v?.detail ?? (v ? `${periodLabel(v.period, v.source)} · ${v.source}` : "Not reported")}>
-                    {fmt(d, v?.value)}
-                  </b>{" "}
-                  {v?.value != null && md != null && here ? (
-                    <span className={worse ? "bad" : "muted"}>{delta(d, v.value, md)} vs {avgName}</span>
-                  ) : null}
-                </span>
-              </div>
-              <div className="track">
-                {a?.mode === "median" && (
-                  <span className="band2" style={{ left: `${axisPos(d, a.p25)}%`, width: `${axisPos(d, a.p75) - axisPos(d, a.p25)}%` }} />
-                )}
-                {md != null && <span className="md" style={{ left: `${axisPos(d, md)}%` }} />}
-                {v?.value != null && <span className="dt" style={{ left: `${axisPos(d, v.value)}%` }} />}
-              </div>
-            </div>
-          );
-        })}
+        {p.defs.map((d) => (
+          <CompareRow key={d.key} def={d} c={c} link={p.link} compare={!!here} />
+        ))}
       </div>
+      {multiples.length > 0 && (
+        <>
+          <h3 className="cmph">
+            Valuation multiples {close && <span className="muted">at the {close} close</span>}
+          </h3>
+          {!priced && <p className="note">No multiples for {c.ticker}: it has no share price on file. The segment's are shown.</p>}
+          <div className="cmp">
+            {multiples.map((d) => (
+              <CompareRow key={d.key} def={d} c={c} link={p.link} compare={!!here} multiple />
+            ))}
+          </div>
+        </>
+      )}
       <p className="note">
         {here && !here.core
           ? `A partial player here: about ${Math.round(here.share * 100)}% of its revenue. Its figures cover the whole company. `
           : ""}
         Lines show up to five fiscal years. Hover a value for the filing it came from.
+        {priced && " Multiples use the share price near each fiscal year-end, then the latest close; no figure where earnings or equity are negative."}
       </p>
     </div>
   );

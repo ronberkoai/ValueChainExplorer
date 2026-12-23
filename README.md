@@ -37,7 +37,10 @@ are computed from SEC filings through [finkit](https://github.com/ronberkoai/fin
 - **Market map** (home): a treemap where area is each segment's revenue pool and colour a chosen metric's median,
   next to a ranking of the 23 segments.
 - **Segment and company panels**: description and demand drivers, revenue pool, medians with the middle half, the
-  company table with each company's share and exposure, sub-segments; for a company, every segment it is in.
+  company table with each company's share and exposure, sub-segments; for a company, every segment it is in, and its figures and
+  valuation multiples against the segment's median and middle half. Multiples show the premium or discount to the median, on
+  an axis that runs to 2.5 times the top of the middle half; banks and insurers get P/E and P/B, property companies P/FFO,
+  P/B and EV/EBITDA.
 - **Full tree**: every segment with its pool and margin, and the sub-segments below.
 - **Navigation**: each view is a URL (`/chain/ai?link=s-memory-and-storage-silicon&co=MU`), so back/forward,
   bookmarks and the breadcrumb trail all work. `/` searches companies, segments, drivers and sub-segments;

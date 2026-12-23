@@ -363,6 +363,8 @@ export const segmentKeys = (metrics: Record<string, Aggregate>) =>
   });
 /** Price multiples that suit those companies: enterprise value means little where debt is raw material. */
 export const sectorMultiples = (keys: string[]) => (keys.includes("ffo_margin") ? ["p_ffo", "pb", "ev_ebitda"] : ["pe", "pb"]);
+/** The multiples a company is compared with its segment on; `keys` as from sectorKeys. */
+export const segmentMultiples = (keys: string[] | null | undefined) => (keys ? sectorMultiples(keys) : ["ev_revenue", "ev_ebitda", "ev_ebit", "pe", "pb"]);
 
 // ---- table and comparison
 
