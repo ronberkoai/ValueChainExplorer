@@ -24,7 +24,7 @@ from typing import Any
 
 import yaml
 
-from . import flows, profit, queries, segprofit
+from . import flows, geography, profit, queries, segprofit
 
 KINDS = ("demand", "spending", "price", "cost", "supply")
 COVERED = 0.6
@@ -57,7 +57,7 @@ def _list(x: Any) -> list[str]:
 
 
 def parse(doc: dict[str, Any]) -> Shocks:
-    events, seen = [], set()
+    events, seen, views = [], set(), geography.atlas().views
     for e in doc.get("events") or []:
         name = e.get("id")
         need = {"id", "name", "group", "unit", "default", "min", "max", "step", "text", "hits"}
@@ -73,6 +73,10 @@ def parse(doc: dict[str, Any]) -> Shocks:
         hits: dict[str, list[dict[str, Any]]] = {}
         for chain, hs in e["hits"].items():
             for h in hs:
+                if h.get("region") and (h["region"] not in views or h["kind"] != "demand"):
+                    raise ShockError(f"event {name}: `region` is a view of regions.yaml, for demand only")
+                if h.get("by") and (h["by"] not in views or h["kind"] != "cost"):
+                    raise ShockError(f"event {name}: `by` is a view of regions.yaml, for costs only")
                 if h.get("kind") not in KINDS:
                     raise ShockError(f"event {name}: kind must be one of {KINDS}")
                 if h.get("what") and h["kind"] != "price":
@@ -90,9 +94,13 @@ def parse(doc: dict[str, Any]) -> Shocks:
                             "what": h.get("what"),
                             "product": h.get("product", h["per"]),
                             "why": h["why"],
+                            **{k: h[k] for k in ("region", "by") if h.get(k)},
                         }  # fmt: skip
                     )
-        events.append({**{k: e[k] for k in need}, "series": e.get("series"), "hits": hits})
+        if e.get("pick") and e["pick"] not in views:
+            raise ShockError(f"event {name}: `pick` is a view of regions.yaml")
+        own = {"pick": e["pick"]} if e.get("pick") else {}
+        events.append({**{k: e[k] for k in need}, "series": e.get("series"), "hits": hits, **own})
     inputs = {(i["from"], to): v for i in doc.get("inputs") or [] for to, v in i["to"].items()}
     if bad := [k for k, v in inputs.items() if not 0 < v < 1]:
         raise ShockError(f"inputs must be between 0 and 1: {bad}")
@@ -333,9 +341,12 @@ def base(con: sqlite3.Connection, chain_id: str, shocks: Shocks, ctx: dict[str, 
                 row["margins"] = own
             companies.append(row)
     events = [
-        {**{k: v for k, v in e.items() if k != "hits"}, "hits": [h for h in e["hits"][chain_id] if h["at"] in leaves]}
+        {
+            **{k: v for k, v in e.items() if k != "hits"},
+            "hits": [h for h in e["hits"].get(chain_id, []) if h["at"] in leaves],
+        }
         for e in shocks.events
-        if chain_id in e["hits"]
+        if chain_id in e["hits"] or e.get("pick")
     ]
     return {
         "id": chain_id,

@@ -1046,3 +1046,23 @@ a.chip{color:inherit;text-decoration:none}a.chip:hover{border-color:var(--co2)}
 .wfig thead th{color:var(--mute);font-size:13px}
 @media(max-width:760px){.wadd{flex:1 1 200px}.wadd input{width:100%}.wsince p{flex:1 1 180px}.wlrow{grid-template-columns:minmax(0,1fr) auto}.wwhat{grid-column:1/-1}.wbar .seg{max-width:100%;overflow-x:auto}.wfig th,.wfig td{padding-right:10px}}
 .wlinks{display:flex;gap:18px}.wlinks a{color:var(--co2)}
+/* revenue by region */
+.georeg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.geobar{display:flex;height:8px;background:var(--zone);border-radius:4px;overflow:hidden;min-width:60px}
+.geobar i{display:block;height:100%;background:var(--co2)}
+.geobar .may,.geomay{background:color-mix(in oklab,var(--co2) 32%,var(--zone))}
+.geosure{background:var(--co2)}
+.geotable .pfname{white-space:normal;min-width:10em}
+.geotable td.bar{width:26%;min-width:90px;vertical-align:middle}
+.geotable .geoarea{text-align:left;white-space:normal}
+.geomix{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:7px;font-size:14px}
+.geomix li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 6.4em;gap:10px;align-items:center}
+.geomix .num{text-align:right;white-space:nowrap}
+.geomix.wide{max-width:640px}
+.geotable a,.geomix a,.geostrip a{color:inherit;text-decoration:none}.geotable a:hover,.geomix a:hover,.geostrip a:hover{color:var(--co2);text-decoration:underline}
+.geostrip .note a{color:var(--co2)}
+.geotab{display:grid;gap:18px}
+.geostrip{margin-bottom:14px}
+.geostrip h3{margin:0 0 8px;font-size:16px}
+.geoquote{margin:0 0 12px;padding:0 0 0 12px;border-left:2px solid var(--line);color:var(--mute)}
+@media(max-width:600px){.geotable td.bar{display:none}.geotable th.bar{display:none}}

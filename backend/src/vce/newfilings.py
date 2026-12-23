@@ -16,7 +16,7 @@ from typing import Any
 
 from finkit.edgar import EdgarClient, EdgarError
 
-from . import customers, filings, ingest, segments
+from . import customers, exposure, filings, ingest, segments
 
 DAYS = 30  # how far back the first scan goes
 TRIES = 5  # runs that try to load a report's figures before giving up (the data check lists what failed)
@@ -217,7 +217,8 @@ def load_figures(
     predecessors: dict[str, list[int]] | None = None,
     progress: Callable[[str], None] = print,
 ) -> tuple[list[str], dict[str, str]]:
-    """Reload the companies `pending` names: annual and quarterly figures, then reported segments and customers.
+    """Reload the companies `pending` names: annual and quarterly figures, then reported segments, customers
+    and revenue by place.
     Returns (companies loaded, {ticker: error})."""
     predecessors = ingest.load_predecessors() if predecessors is None else predecessors
     todo = pending(con)
@@ -238,11 +239,12 @@ def load_figures(
     failed = ingest.ingest_sec(con, client, todo, progress=progress, predecessors=predecessors)
     done = [t for t in todo if t not in failed]
     split = set(ingest.split_tickers(con))
-    # these two only add to a loaded company, and some companies have nothing to add: their failures are not errors
+    # these only add to a loaded company, and some companies have nothing to add: their failures are not errors
     if tickers := [t for t in done if t in split]:
         ingest.ingest_segments(con, client, tickers, progress=progress, predecessors=predecessors)
     if tickers := [t for t in done if t in yearly]:
         customers.fetch(con, client, tickers, progress=progress, predecessors=predecessors)
+        exposure.fetch(con, client, tickers, progress=progress, predecessors=predecessors)
     for t, accession in reports:
         if t in failed:
             con.execute("UPDATE filing SET tries=tries+1 WHERE ticker=? AND accession=?", (t, accession))

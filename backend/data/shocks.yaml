@@ -13,6 +13,12 @@
 #               their own change for a size of 1 (per is then the average over everything the segment sells)
 #     cost      its costs change by this share of its revenue
 #     supply    it can deliver that much less (negative only)
+#             Two settings use what the companies report about where they sell (regions.yaml `views`, exposure.py):
+#     region    demand only: `per` is of the sales in that region, so the segment is hit by its share of sales there, and
+#               each company by its own
+#     by        cost only: `per` is the segment's average, and a company with more of its sales in that region pays more
+#   pick      the region such an event starts with; the page lets you choose another. It hits every segment of every chain by its
+#             share of sales there, without hits
 # inputs: a buyer's purchases from a seller as a share of the buyer's revenue, where a typical figure is well known. All other
 #   purchases are estimated from the sizes of the two segments. With an optional mediator, half of it goes through there.
 # pass_through: the part of a cost change a segment passes on in its prices, where it is far from the page's setting.
@@ -238,20 +244,59 @@ events:
   min: 0
   max: 0.5
   step: 0.05
-  text: "An extra duty on imports. Importers pay it first and pass part of it on."
+  text: "An extra duty on imports into the United States. Importers pay it first and pass part of it on; a company that sells more of its goods in the United States pays more."
   hits:
     market:
-    - {at: ms-footwear-and-accessories, kind: cost, per: 0.35, why: "Nearly all shoes are imported; duty is on the import price"}
-    - {at: [ms-apparel-and-textiles, ms-toys-sporting-goods-and-leisure, ms-consumer-electronics], kind: cost, per: 0.3, why: "Mostly made in Asia; duty is on the import price"}
-    - {at: [ms-solar-equipment-and-installers, ms-home-furnishings, ms-appliances-and-housewares], kind: cost, per: 0.2, why: "Imported modules, furniture and parts"}
-    - {at: ms-computers-phones-and-storage, kind: cost, per: 0.15, why: "Assembled in Asia, with under half sold in the US"}
-    - {at: [ms-automakers, ms-auto-parts-and-tires], kind: cost, per: 0.1, why: "Imported vehicles and parts"}
-    - {at: [ms-construction-mining-and-farm, ms-industrial-machinery, ms-power-and-grid-equipment, ms-tools-and-fabricated-metal], kind: cost, per: 0.05, why: "Imported parts"}
-    - {at: [ms-broadline-and-department-stores, ms-warehouse-clubs-and-mass-merchants, ms-home-improvement-and-specialty, ms-e-commerce-and-direct-retail, ms-apparel-and-footwear-retail], kind: cost, per: 0.06, why: "Goods that retailers import themselves"}
+    - {at: ms-footwear-and-accessories, kind: cost, per: 0.35, by: us, why: "Nearly all shoes are imported; duty is on the import price"}
+    - {at: [ms-apparel-and-textiles, ms-toys-sporting-goods-and-leisure, ms-consumer-electronics], kind: cost, per: 0.3, by: us, why: "Mostly made in Asia; duty is on the import price"}
+    - {at: [ms-solar-equipment-and-installers, ms-home-furnishings, ms-appliances-and-housewares], kind: cost, per: 0.2, by: us, why: "Imported modules, furniture and parts"}
+    - {at: ms-computers-phones-and-storage, kind: cost, per: 0.15, by: us, why: "Assembled in Asia, with under half sold in the US"}
+    - {at: [ms-automakers, ms-auto-parts-and-tires], kind: cost, per: 0.1, by: us, why: "Imported vehicles and parts"}
+    - {at: [ms-construction-mining-and-farm, ms-industrial-machinery, ms-power-and-grid-equipment, ms-tools-and-fabricated-metal], kind: cost, per: 0.05, by: us, why: "Imported parts"}
+    - {at: [ms-broadline-and-department-stores, ms-warehouse-clubs-and-mass-merchants, ms-home-improvement-and-specialty, ms-e-commerce-and-direct-retail, ms-apparel-and-footwear-retail], kind: cost, per: 0.06, by: us, why: "Goods that retailers import themselves"}
     - {at: ms-steel-and-iron-ore, kind: price, per: 0.3, why: "Domestic mills can raise prices behind the duty"}
     ev:
-    - {at: ev-s-battery-cells-and-storage, kind: cost, per: 0.25, why: "Most cells and their materials come from Asia"}
-    - {at: [ev-s-ev-makers, ev-s-drivetrain-electronics-and-adas], kind: cost, per: 0.1, why: "Imported vehicles and parts"}
+    - {at: ev-s-battery-cells-and-storage, kind: cost, per: 0.25, by: us, why: "Most cells and their materials come from Asia"}
+    - {at: [ev-s-ev-makers, ev-s-drivetrain-electronics-and-adas], kind: cost, per: 0.1, by: us, why: "Imported vehicles and parts"}
+- id: region
+  name: Sales to one region
+  group: Policy
+  unit: pct
+  default: -0.25
+  min: -1
+  max: 0.5
+  step: 0.05
+  text: "Customers in one region buy less: retaliation, a boycott, sanctions or a recession there. Each segment and company is hit by the share of its sales there, as annual reports give it."
+  pick: china
+  hits: {}
+- id: export-ban
+  name: Chip export ban on China
+  group: Policy
+  unit: pct
+  default: -1
+  min: -1
+  max: 0
+  step: 0.1
+  text: "Advanced chips, and the tools and software to make them, can no longer be sold to China. Older chips and consumer goods still can. 100% is a complete ban on the advanced part."
+  hits:
+    ai:
+    - {at: f-ai-compute-silicon-gpus-asics, kind: demand, region: china, per: 0.6, why: "AI accelerators and server processors are covered; the phone, PC and game chips these companies also sell there are not"}
+    - {at: f-high-bandwidth-memory-hbm, kind: demand, region: china, per: 0.5, why: "High-bandwidth memory is controlled; ordinary memory is not"}
+    - {at: f-lithography-systems, kind: demand, region: china, per: 0.6, why: "A full ban would cover immersion tools, not the older ones"}
+    - {at: f-deposition-etch-metrology, kind: demand, region: china, per: 0.6, why: "Tools for advanced logic and memory; tools for mature chips stay allowed"}
+    - {at: f-test-subsystems-and-components, kind: demand, region: china, per: 0.3, why: "Parts for controlled tools"}
+    - {at: f-eda-software-and-silicon-ip, kind: demand, region: china, per: 0.5, why: "Design software for advanced chips, as in the 2025 ban"}
+    - {at: f-leading-edge-logic-foundries, kind: demand, region: china, per: 0.6, why: "Advanced wafers for Chinese AI chip designers"}
+    - {at: f-rack-scale-ai-servers-and-odm, kind: demand, region: china, per: 0.6, why: "Servers built around controlled accelerators"}
+    semis:
+    - {at: semis-s-compute-and-networking-chips, kind: demand, region: china, per: 0.4, why: "AI accelerators and server processors, not phone or PC chips"}
+    - {at: semis-s-wafer-fab-equipment, kind: demand, region: china, per: 0.6, why: "Tools for advanced logic and memory; tools for mature chips stay allowed"}
+    - {at: semis-s-memory-and-storage, kind: demand, region: china, per: 0.2, why: "High-bandwidth memory is controlled; ordinary memory is not"}
+    - {at: semis-s-eda-software-and-ip, kind: demand, region: china, per: 0.5, why: "Design software for advanced chips, as in the 2025 ban"}
+    - {at: semis-s-foundries, kind: demand, region: china, per: 0.4, why: "Advanced wafers for Chinese chip designers"}
+    market:
+    - {at: ms-semiconductors, kind: demand, region: china, per: 0.4, why: "AI accelerators and server processors, not phone or PC chips"}
+    - {at: ms-semiconductor-equipment, kind: demand, region: china, per: 0.6, why: "Tools for advanced logic and memory; tools for mature chips stay allowed"}
 - id: drugs
   name: Drug prices
   group: Policy

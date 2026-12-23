@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from . import customers, flows, segprofit
+from . import customers, exposure, flows, segprofit
 from .metrics import LATEST_ONLY, MARKET
 
 
@@ -728,6 +728,7 @@ def company_view(
         "reported_revenue": reported_revenue(con, [t]).get(t),
         "segment_profit": segprofit.load(con, [t]).get(t),
         "customers": customers.of_company(con, t, data.fx),
+        "geography": exposure.of_company(con, t),
     }
 
 

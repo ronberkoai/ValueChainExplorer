@@ -44,7 +44,7 @@ are computed from SEC filings through [finkit](https://github.com/ronberkoai/fin
   arrow keys move along the chain and Esc zooms out.
 
 - **Company pages and valuation**: clicking a company opens its page (`/company/MSFT`) with tabs for Overview, Value
-  chain, Customers, Financials (five 10-K years), Trends (quarters and share price), Valuation and Peers. The Valuation tab runs QuickVal's Damodaran-style FCFF
+  chain, Customers, Regions, Financials (five 10-K years), Trends (quarters and share price), Valuation and Peers. The Valuation tab runs QuickVal's Damodaran-style FCFF
   DCF, or a return-on-equity model for banks, insurers and property companies (see below). Valuations can be saved in the browser (Saved valuations).
 
 ## Customer links
@@ -65,6 +65,28 @@ the filed names are.
   lists filers whose segment-tagged figures were checked to be of total revenue.
 - **Limits**: a missing link does not mean two companies don't trade. Most large customers are unnamed, and foreign
   filers rarely tag them.
+
+## Revenue by region
+
+Companies report revenue from their home country, from abroad and from single countries that are material to them. `vce geography` reads it from
+the XBRL of each company's latest annual report (`geography.py`), for up to three years. Of 1,484 reports read in December 2026, 1,019 (69%)
+have a breakdown that adds up; the others have one market, give percentages only in prose, or don't say.
+
+- **Where to see it**: `/chain/ai/geography?region=china` ranks a chain's segments and companies by their share of sales in a region; the
+  Regions tab of a company page shows what the report says; a segment's panel has its main regions. The shares for the United States,
+  Europe with the Middle East and Africa, Asia-Pacific and China are also metrics, so the screener, comparisons and map colours have them.
+- **Places**: each filer names its own ("Rest of Asia", "EMEA excluding Germany"). `backend/data/regions.yaml` turns names into countries; a name that is
+  not understood is left open, not guessed. After editing it, `vce geography` reads the reports again (from the cache when they are recent);
+  `--recompute` is enough when only the regions shown (`views`) changed.
+- **Nothing counted twice**: tables mix regions and countries within them. The reading that adds up to the company's revenue is used, and
+  a table that doesn't add up is not used at all.
+- **Ranges**: a company that reports "Asia 30%" has between 0% and 30% in China. A share is a single figure only when the report breaks the
+  region out; the metrics hold only those, so their medians are of companies that do.
+- **Segments** are their companies' revenue there times their share. A company's split is that of its last fiscal year and is applied to every segment
+  it is in, unless the report crosses segments with places. *Covered* says how much of the revenue has a breakdown.
+- **Limits**: each company decides whether a sale counts where the customer is based, is billed or gets the goods. Chips billed in Taiwan or Hong Kong
+  often end up elsewhere. China includes Hong Kong and Macau, and Taiwan where a report only gives Greater China.
+- **API**: `GET /api/chains/{id}/geography` (`exposure.py`); the browser rolls it up (`web/src/geography.ts`).
 
 ## Screener and comparison
 
@@ -155,8 +177,8 @@ a company's *Value chain* tab lists it as filed.
 
 ## Shocks
 
-`/chain/market/shock` picks an event and shows which segments and companies up and down the chain feel it. Twenty events are
-ready-made (oil, gas, metals, AI investment, advanced chip supply, tariffs, interest rates, consumer spending...), each with a size
+`/chain/market/shock` picks an event and shows which segments and companies up and down the chain feel it. Twenty-two events are
+ready-made (oil, gas, metals, AI investment, advanced chip supply, tariffs, a chip export ban, sales to one region, interest rates, consumer spending...), each with a size
 slider; several can be combined, and any segment can be given a change of its own. The page is its URL
 (`?e=aispend:-0.3,rates:0.01&x=mi-semiconductors:demand:-0.1`), so a link shares it.
 
@@ -169,6 +191,9 @@ slider; several can be combined, and any segment can be given a change of its ow
   a segment's cost of revenue and capital spending goes to its drawn suppliers, split by their size. Well-known shares
   (`inputs` in `backend/data/shocks.yaml`) and customers named in annual reports replace the estimate where there are any, and nobody sells
   more than its revenue. A company with a named customer follows that customer's change for that share of its sales.
+- **Where companies sell** sizes three events (see Revenue by region). *Sales to one region* and *Chip export ban on China* hit each segment by the share
+  of its sales there that annual reports give, and each company by its own, so they are lower bounds. *Tariffs* keep the segment's average and fall more on
+  companies that sell more of it in the United States. Which part of the sales to China a ban covers is an estimate, by segment.
 - **Settings** (under *Assumptions*): how much of a cost change is passed on in prices (60%), how much of the costs stays when sales change
   (30%), and how much of a missing input is covered (50%). Refiners, utilities, retailers and airlines have their own pass-through.
 - **What history says**: for oil, gas, copper, rates and housing, how often a move that large happened within a year, and what sector share
@@ -397,6 +422,7 @@ SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce segments # revenue by r
 # to re-place the whole-market companies (rewrites market.yaml's companies; review the diff):
 SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce place market --per-segment 10
 SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce customers # customers named in annual reports
+SEC_USER_AGENT="Your Name you@yourdomain.com" uv run vce geography # revenue by country and region
 uv run vce damodaran                 # Damodaran's datasets for valuations
 MASSIVE_API_KEY=... uv run vce prices  # closes, market cap, EV and multiples (free key from massive.com)
 MASSIVE_API_KEY=... uv run vce closes  # daily closes, for price history (the first run takes about 1 h 45 min)
@@ -447,7 +473,7 @@ When the computer was off at that time, it catches up as soon as it runs again. 
 
 | Step | What it brings | Asked for |
 | --- | --- | --- |
-| SEC filings | The SEC's index of each day, and on the same day those of the companies you follow. Companies with a new annual or quarterly report are loaded again, with their segments and customers | every time |
+| SEC filings | The SEC's index of each day, and on the same day those of the companies you follow. Companies with a new annual or quarterly report are loaded again, with their segments, customers and revenue by region | every time |
 | Share prices | The closes of the days missing, splits, market caps and multiples | every time |
 | Macro series | FRED and Damodaran's monthly premium | once a day |
 | Damodaran's datasets | Industry averages and ratings | every 30 days |

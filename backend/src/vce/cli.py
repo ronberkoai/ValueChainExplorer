@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import chains, config, customers, db, flows, health, ingest
+from . import chains, config, customers, db, exposure, flows, health, ingest
 
 
 def cmd_load(args) -> None:
@@ -17,6 +17,7 @@ def cmd_load(args) -> None:
     counts = flows.load_dir(con, config.flows_dir())
     print(f"Flows between segments: {sum(counts.values())} in {len(counts)} chains")
     print(f"Customer links: {_counts(customers.resolve(con))}")
+    print(f"Companies with revenue by region: {exposure.derive(con) or 'none (run vce geography)'}")
     print(f"FX rates: {chains.load_fx(con, config.fx_file())}")
     if not args.no_sample:
         n = ingest.load_sample(con, config.sample_file())
@@ -76,6 +77,24 @@ def cmd_customers(args) -> None:
             print(f"{r['seller']:8} {r['member']}  '{r['name']}'  {share}")
     elif left:
         print(f"{len(left)} filed names are not in data/customers.yaml yet and stay hidden: vce customers --review")
+
+
+def cmd_geography(args) -> None:
+    from finkit.edgar import EdgarClient, EdgarError
+
+    con = db.connect(config.db_path())
+    if not args.recompute:
+        agent = args.user_agent or config.sec_user_agent()
+        try:
+            client = EdgarClient(agent or "", cache_dir=config.cache_dir())
+        except EdgarError as e:
+            sys.exit(f"{e}. Set SEC_USER_AGENT='Your Name you@domain' or pass --user-agent.")
+        failed = exposure.fetch(con, client, [t.upper() for t in args.tickers] or None)
+        print(f"Done. {len(failed)} failed" + (": " + ", ".join(failed) if failed else ""))
+    known = exposure.derive(con)
+    found = exposure.load(con)
+    print(f"{sum(bool(g['years']) for g in found.values())} of {len(found)} annual reports break revenue down by place")
+    print(f"{known} companies have a known share for at least one region")
 
 
 def cmd_place(args) -> None:
@@ -308,6 +327,13 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--review", action="store_true", help="list the filed names data/customers.yaml doesn't cover yet")
     s.add_argument("--user-agent", help="SEC User-Agent, 'Name you@domain' (default: $SEC_USER_AGENT)")
     s.set_defaults(fn=cmd_customers)
+    s = sub.add_parser("geography", help="revenue by country and region from each company's latest annual report")
+    s.add_argument("tickers", nargs="*", help="default: every company")
+    s.add_argument(
+        "--recompute", action="store_true", help="only work out the shares again (after editing data/regions.yaml)"
+    )
+    s.add_argument("--user-agent", help="SEC User-Agent, 'Name you@domain' (default: $SEC_USER_AGENT)")
+    s.set_defaults(fn=cmd_geography)
     s = sub.add_parser("place", help="place listed companies in a chain's segments by SIC code (writes the YAML)")
     s.add_argument("chain", help="chain id, e.g. market")
     s.add_argument("--per-segment", type=int, default=10, help="companies per segment, largest by revenue")

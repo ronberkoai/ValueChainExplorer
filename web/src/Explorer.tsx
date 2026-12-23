@@ -18,6 +18,8 @@ import { chainUrl, useShell, usePageLabel } from "./shell";
 import FlowStrip from "./FlowStrip";
 import History from "./History";
 import { MacroStrip } from "./Macro";
+import { GeoStrip } from "./Geography";
+import { geographyUrl } from "./geography";
 import { profitUrl } from "./profit";
 import { shockUrl } from "./shock";
 import Scatter from "./Scatter";
@@ -188,6 +190,7 @@ export default function Explorer() {
           {lv && defs.data && ix ? (
             <SegmentPanel
               link={lv}
+              links={model.data?.links}
               defs={figures}
               lead={own ? own[1] : undefined}
               color={ix.color(lv.id)}
@@ -303,6 +306,8 @@ function Rail(p: {
 
 function SegmentPanel(p: {
   link: LinkView;
+  /** every segment of its chain, for the roll-up by region */
+  links?: ModelLink[];
   defs: MetricDef[];
   /** the figure the history opens on, when it isn't the operating margin */
   lead?: string;
@@ -366,6 +371,9 @@ function SegmentPanel(p: {
         <Link className="chip" to={profitUrl(l.chain.id, { link: l.id })}>
           Profit pool
         </Link>
+        <Link className="chip" to={geographyUrl(l.chain.id, { link: l.id })}>
+          Regions
+        </Link>
         <Link className="chip" to={shockUrl(l.chain.id, { link: l.id })}>
           Shocks
         </Link>
@@ -397,6 +405,7 @@ function SegmentPanel(p: {
           );
         })}
       </div>
+      {p.links && <GeoStrip chainId={l.chain.id} linkId={l.id} links={p.links} />}
       <History key={p.lead ?? ""} linkId={l.id} defs={p.defs} defaultMetric={p.lead} />
       {l.others.length > 0 && (
         <p className="others">

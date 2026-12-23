@@ -16,6 +16,7 @@ from typing import Any
 from . import (
     closes,
     config,
+    exposure,
     health,
     macro,
     metrics,
@@ -112,6 +113,7 @@ def build(
             "scenarios": {"table": scenario.table(con, market, live)} if market is not None else {},
             "models": models,
             "profits": {cid: profit.pools(con, cid, ctx) for cid in models},
+            "geographies": {cid: exposure.of_chain(con, cid, ctx) for cid in models},
             "shocks": {cid: shock.base(con, cid, shocks, ctx) for cid in models},
             "signals": {k: signals.view(con, k) for k in (*models, signals.CUSTOMERS)},
             "links": links,
@@ -142,6 +144,7 @@ SPLIT: dict[str, tuple[tuple[str, ...], int]] = {
     "t": (("link_quarters", "link_closes"), 32),
     "p": (("profits", "shocks"), 16),
     "e": (("signals",), 16),
+    "g": (("geographies",), 16),
     "m": (("macro",), 16),
     "s": (("macro_sectors",), 1),
     "h": (("health",), 1),

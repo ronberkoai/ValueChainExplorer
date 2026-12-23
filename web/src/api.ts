@@ -2,6 +2,7 @@
 import { revalue, type ValuationBase } from "./engine";
 import type { HealthReport } from "./health";
 import type { ScenarioTable } from "./scenario";
+import type { Geography, GeoView, Share } from "./geography";
 import type { Pools } from "./profit";
 import type { Signals } from "./signals";
 import type { ScreenTable } from "./screen";
@@ -60,6 +61,21 @@ export type Flow = {
 };
 /** named: a company; government: an agency or public programme; unnamed: "Customer One"; group: "Ten Largest Customers" */
 export type CustomerKind = "named" | "government" | "unnamed" | "group";
+/** One place in an annual report's breakdown of revenue (backend exposure.py). area: which part of the world it counts in */
+export type GeoItem = { label: string; share: number; area: "us" | "north_america" | "americas" | "emea" | "china" | "asia" | "abroad" | "open" };
+export type CompanyGeography = {
+  filing: { form: string; period: string; filed: string; url: string };
+  /** null when the report has no breakdown that adds up */
+  basis: "table" | "crossed" | "segments" | "percent" | "stated" | null;
+  basis_text: string | null;
+  /** the sentence a "stated" breakdown rests on */
+  quote: string | null;
+  views: GeoView[];
+  /** newest first; `views` has a share per region in the order above */
+  years: { period: string; items: GeoItem[]; views: Share[] }[];
+  /** reported segments or products with a breakdown of their own */
+  parts: { label: string; items: GeoItem[]; views: Share[] }[];
+};
 /** One company's customer as its annual report says (backend customers.py), between the two companies' main segments here. */
 export type FiledLink = {
   seller: string;
@@ -254,6 +270,7 @@ export type CompanyView = {
   reported_revenue?: ReportedRevenue | null;
   segment_profit?: SegmentProfit | null;
   customers?: CompanyCustomers | null; // missing in older snapshots
+  geography?: CompanyGeography | null;
 };
 
 /** One company's fiscal quarters as columns (backend quarters.py). `prior` is the same quarter a year earlier as given in
@@ -512,6 +529,7 @@ const live = {
   model: (id: string, r: Rules) => get<Model>(`/api/chains/${enc(id)}?${rulesQuery(r)}`),
   profit: (id: string) => get<Pools>(`/api/chains/${enc(id)}/profit`),
   shock: (id: string) => get<ShockBase>(`/api/chains/${enc(id)}/shock`),
+  geography: (id: string) => get<Geography>(`/api/chains/${enc(id)}/geography`),
   signals: (scope: string) => get<Signals>(`/api/signals/${enc(scope)}`),
   link: (id: string, r: Rules) => get<LinkView>(`/api/links/${enc(id)}?${rulesQuery(r)}`),
   linkHistory: (id: string, r: Rules) => get<LinkHistory>(`/api/links/${enc(id)}/history?${rulesQuery(r)}`),
@@ -548,6 +566,11 @@ const fromSnapshot: typeof live = {
     stat.part<ShockBase>("shocks", id).then((b) => {
       if (!b) throw new Error("This snapshot was made before the shock simulator existed");
       return b;
+    }),
+  geography: (id) =>
+    stat.part<Geography>("geographies", id).then((g) => {
+      if (!g) throw new Error("This snapshot was made before revenue by region existed");
+      return g;
     }),
   signals: (scope) =>
     stat.part<Signals>("signals", scope).then((s) => {

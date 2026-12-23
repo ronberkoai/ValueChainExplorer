@@ -375,6 +375,7 @@ export const GROUPS: { label: string; keys: string[] }[] = [
   { label: "Returns and capital", keys: ["roic", "roe", "net_debt_ebitda", "capex_pct_revenue", "capex_to_depreciation", "owc_pct_revenue", "inventory_days"] },
   { label: "Multiples", keys: ["ev_revenue", "ev_ebitda", "ev_ebit", "pe", "pb", "p_ffo"] },
   { label: "Banks, insurers and property", keys: ["nim", "efficiency_ratio", "combined_ratio", "loss_ratio", "ffo_margin"] },
+  { label: "Where it sells", keys: ["geo_us", "geo_emea", "geo_asia", "geo_china"] },
   { label: "Spending", keys: ["rd_pct_revenue", "sbc_pct_revenue"] },
 ];
 
