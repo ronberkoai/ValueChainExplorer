@@ -1,9 +1,11 @@
 // The valuation engine in the browser: the same Damodaran-style FCFF DCF, sensitivity grid, tornado and Monte Carlo
-// that the backend runs through finkit (finkit.dcf, finkit.valuation, finkit.montecarlo), ported line for line.
+// that the backend runs through finkit (finkit.dcf, finkit.valuation, finkit.montecarlo), ported line for line. Banks,
+// insurers and property companies run on equity.ts instead, with the same Monte Carlo.
 // A static snapshot (no server) carries one compact `ValuationBase` per company (backend `valuation.base`), and
 // `revalue` turns it into the same answer the server gives for any price, overrides and Monte Carlo settings.
 // engine.test.ts checks it against backend answers in engine.cases.json (see backend/tests/engine_cases.py).
-import type { InputUnit, MarketInputs, McSpec, MonteCarlo, ValInput, Valuation, ValuationRequest } from "./api";
+import type { DcfValuation, EquityValuation, InputUnit, MarketInputs, McSpec, MonteCarlo, ValInput, Valuation, ValuationRequest } from "./api";
+import { EQUITY_LINKED, equitySensitivity, resolveEquity, runEquity, toEquityInputs, type EquityInputs } from "./equity";
 
 export const YEARS = 10;
 const HIGH = 5;
@@ -154,7 +156,7 @@ export function runDcf(a: DcfInputs, lag = 1): DcfResult {
 
 // ---- linked inputs (finkit.valuation.cost_of_capital / resolve)
 
-export type CostOfCapital = Valuation["cost_of_capital"];
+export type CostOfCapital = DcfValuation["cost_of_capital"];
 export type Values = Record<string, number | null>;
 const LINKED = ["initial_wacc", "terminal_growth", "terminal_wacc", "terminal_roic"];
 
@@ -246,7 +248,7 @@ export const KINDS: Record<string, string[]> = {
   Lognormal: ["mean", "sd"],
 };
 /** Inputs that can be uncertain, in finkit's order, with the range draws are clipped to. */
-export const VARIABLES: [keyof DcfInputs, number, number][] = [
+const DCF_VARIABLES: [keyof DcfInputs, number, number][] = [
   ["growth_y1", -0.9, 3.0],
   ["growth_y2_5", -0.9, 3.0],
   ["terminal_growth", -0.05, 0.1],
@@ -259,7 +261,7 @@ export const VARIABLES: [keyof DcfInputs, number, number][] = [
   ["terminal_wacc", 0.01, 0.4],
   ["failure_prob", 0.0, 1.0],
 ];
-const SPREAD: Record<string, number> = {
+const DCF_SPREAD: Record<string, number> = {
   growth_y1: 0.03,
   growth_y2_5: 0.05,
   terminal_growth: 0.005,
@@ -273,20 +275,46 @@ const SPREAD: Record<string, number> = {
   failure_prob: 0.05,
 };
 const RELATIVE = new Set(["sales_to_capital", "sales_to_capital_6_10"]);
-const DEFAULT_KINDS: Record<string, string> = {
+const DCF_KINDS: Record<string, string> = {
   growth_y2_5: "Triangular",
   target_margin: "Normal",
   sales_to_capital: "Uniform",
   initial_wacc: "Normal",
 };
 
-const clip = (key: string, x: number) => {
-  const [, lo, hi] = VARIABLES.find((v) => v[0] === key)!;
-  return Math.min(Math.max(x, lo), hi);
+/** What the simulation needs to know of a model: how to run it, and which inputs can be uncertain and by how much. */
+type Model<I> = {
+  run: (i: I) => { valid: boolean; value_per_share: number };
+  variables: [keyof I & string, number, number][];
+  spread: Record<string, number>;
+  kinds: Record<string, string>;
+};
+const DCF: Model<DcfInputs> = { run: runDcf, variables: DCF_VARIABLES, spread: DCF_SPREAD, kinds: DCF_KINDS };
+const EQUITY: Model<EquityInputs> = {
+  run: runEquity,
+  variables: [
+    ["growth_y1", -0.9, 3.0],
+    ["growth_y2_5", -0.9, 3.0],
+    ["terminal_growth", -0.05, 0.1],
+    ["target_roe", -1.0, 2.0],
+    ["roe_convergence_year", 1.0, 10.0],
+    ["cost_of_equity", 0.01, 0.4],
+    ["terminal_cost_of_equity", 0.01, 0.4],
+  ],
+  spread: {
+    growth_y1: 0.03,
+    growth_y2_5: 0.03,
+    terminal_growth: 0.005,
+    target_roe: 0.03,
+    roe_convergence_year: 2.0,
+    cost_of_equity: 0.0075,
+    terminal_cost_of_equity: 0.0075,
+  },
+  kinds: { growth_y2_5: "Triangular", target_roe: "Normal", cost_of_equity: "Normal" },
 };
 
-export function suggestParams(kind: string, key: string, base: number): number[] {
-  const d = SPREAD[key] * (RELATIVE.has(key) ? Math.abs(base) : 1);
+function suggestParams<I>(m: Model<I>, kind: string, key: string, base: number): number[] {
+  const d = m.spread[key] * (RELATIVE.has(key) ? Math.abs(base) : 1);
   if (kind === "Normal") return [base, d];
   if (kind === "Triangular") return [base - d, base, base + d];
   if (kind === "Uniform") return [base - d, base + d];
@@ -294,13 +322,13 @@ export function suggestParams(kind: string, key: string, base: number): number[]
   return [base];
 }
 
-export function defaultSpecs(base: Partial<Record<string, number | null>>): Record<string, McSpec> {
+function defaultSpecs<I>(m: Model<I>, base: Partial<Record<string, number | null>>): Record<string, McSpec> {
   const out: Record<string, McSpec> = {};
-  for (const [k] of VARIABLES) {
+  for (const [k] of m.variables) {
     const b = base[k];
     if (b == null) continue;
-    const kind = DEFAULT_KINDS[k] ?? "Fixed";
-    out[k] = { kind, params: suggestParams(kind, k, b) };
+    const kind = m.kinds[k] ?? "Fixed";
+    out[k] = { kind, params: suggestParams(m, kind, k, b) };
   }
   return out;
 }
@@ -426,21 +454,24 @@ function histogram(sorted: Float64Array, bins = 30) {
 
 export const PERCENTILES = [5, 10, 25, 50, 75, 90, 95];
 
-export function simulate(
-  base: DcfInputs,
+const within = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), hi);
+
+function simulate<I>(
+  model: Model<I>,
+  base: I,
   specs: Record<string, McSpec>,
   n: number,
   price: number | null,
   seed = 42,
 ): Omit<MonteCarlo, "kinds"> {
   const r = rng(seed);
-  const draws: Partial<Record<keyof DcfInputs, Float64Array>> = {};
-  for (const [k] of VARIABLES) if (specs[k]) draws[k] = sample(specs[k], n, r).map((x) => clip(k, x));
+  const draws: Record<string, Float64Array> = {};
+  for (const [k, lo, hi] of model.variables) if (specs[k]) draws[k] = sample(specs[k], n, r).map((x) => within(x, lo, hi));
   const vals: number[] = [];
   for (let i = 0; i < n; i++) {
     const inp = { ...base };
-    for (const k in draws) (inp as Record<string, number | null>)[k] = draws[k as keyof DcfInputs]![i];
-    const res = runDcf(inp);
+    for (const k in draws) (inp as Record<string, number | null>)[k] = draws[k][i];
+    const res = model.run(inp);
     if (res.valid) vals.push(res.value_per_share);
   }
   const sorted = Float64Array.from(vals).sort();
@@ -456,24 +487,24 @@ export function simulate(
     p_above_price: price ? (m ? vals.filter((v) => v > price).length / m : null) : null,
     histogram: histogram(sorted),
     specs,
-    tornado: tornado(base, specs),
+    tornado: tornado(model, base, specs),
   };
 }
 
 /** One-at-a-time sensitivity at each uncertain input's 10th and 90th percentile, largest swing first. */
-export function tornado(base: DcfInputs, specs: Record<string, McSpec>, lowQ = 0.1, highQ = 0.9) {
-  const keys = VARIABLES.map((v) => v[0]).filter((k) => specs[k] && specs[k].kind !== "Fixed");
+function tornado<I>(model: Model<I>, base: I, specs: Record<string, McSpec>, lowQ = 0.1, highQ = 0.9) {
+  const free = model.variables.filter(([k]) => specs[k] && specs[k].kind !== "Fixed");
   const start = { ...base };
-  for (const [k] of VARIABLES) if (specs[k]?.kind === "Fixed") (start as Record<string, number | null>)[k] = specs[k].params[0];
-  const rows = keys.map((k) => {
-    const lo = clip(k, quantile(specs[k], lowQ));
-    const hi = clip(k, quantile(specs[k], highQ));
+  for (const [k] of model.variables) if (specs[k]?.kind === "Fixed") (start as Record<string, number | null>)[k] = specs[k].params[0];
+  const rows = free.map(([k, min, max]) => {
+    const lo = within(quantile(specs[k], lowQ), min, max);
+    const hi = within(quantile(specs[k], highQ), min, max);
     return {
       input: k as string,
       low_input: lo,
       high_input: hi,
-      low_value: runDcf({ ...start, [k]: lo }).value_per_share,
-      high_value: runDcf({ ...start, [k]: hi }).value_per_share,
+      low_value: model.run({ ...start, [k]: lo }).value_per_share,
+      high_value: model.run({ ...start, [k]: hi }).value_per_share,
     };
   });
   return rows
@@ -485,40 +516,126 @@ export function tornado(base: DcfInputs, specs: Record<string, McSpec>, lowQ = 0
 // ---- the whole answer from a snapshot's compact base
 
 /** What a static snapshot keeps per company (backend `valuation.base`). */
-export type ValuationBase = Pick<
-  Valuation,
-  "ticker" | "name" | "currency" | "base_year" | "industry" | "suggested_industry" | "suggested_from" | "damodaran" | "history"
-> & {
+type BaseShared = Pick<Valuation, "ticker" | "name" | "currency" | "base_year" | "industry" | "suggested_industry" | "suggested_from" | "damodaran"> & {
   inputs: { key: string; label: string; group: string; unit: InputUnit; source: string; default: number | null; linked: boolean }[];
-  lease_debt: { default: number | null; source: string };
-  book_equity_m: number;
   notes: string[];
   /** the inputs today's markets replace, and where they came from (snapshots made with macro series only) */
   live?: { inputs: Record<string, { default: number | null; source: string }>; used: MarketInputs["used"] };
 };
+export type DcfBase = BaseShared & {
+  method?: "fcff";
+  history: DcfValuation["history"];
+  lease_debt: { default: number | null; source: string };
+  book_equity_m: number;
+};
+export type EquityBase = BaseShared & { method: "equity" | "ffo"; history: EquityValuation["equity"]["history"] };
+export type ValuationBase = DcfBase | EquityBase;
+const isEquityBase = (b: ValuationBase): b is EquityBase => b.method === "equity" || b.method === "ffo";
 
 export const BOOK_NOTE = "No price typed: debt-to-equity uses book equity. Type a price for market weights.";
 export const INVALID_NOTE = "No valid value: check that terminal cost of capital stays above terminal growth.";
+export const INVALID_EQUITY_NOTE = "No valid value: check that the terminal cost of equity stays above terminal growth.";
 export const MAX_RUNS = 50_000;
 export const STATIC_INDUSTRY =
   "Changing the industry needs the app's server: this snapshot was valued at its suggested industry.";
 
 const num = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? null : x);
 
-/** Everything the server's valuation endpoint returns, computed here from a snapshot's base. */
-export function revalue(b: ValuationBase, req: ValuationRequest, seed = 42): Valuation {
+/** The request laid over a base: which inputs hold, and the parts of the answer both models share. */
+function begin(b: ValuationBase, req: ValuationRequest, leases: { default: number | null; source: string } | null) {
   if (req.industry && req.industry !== b.industry) throw new Error(STATIC_INDUSTRY);
-  const leases = !!req.include_operating_leases;
   const requested = req.market_inputs ?? "live";
   const live = requested === "live" ? b.live : undefined;
-  const inputs = b.inputs.map((i) => (i.key === "debt" && leases ? { ...i, ...b.lease_debt } : { ...i, ...live?.inputs[i.key] }));
+  const inputs = b.inputs.map((i) => (i.key === "debt" && leases ? { ...i, ...leases } : { ...i, ...live?.inputs[i.key] }));
   const overrides = Object.fromEntries(Object.entries(req.overrides ?? {}).filter(([, v]) => v != null)) as Record<string, number>;
   const unknown = Object.keys(overrides).filter((k) => !inputs.some((i) => i.key === k));
   if (unknown.length) throw new Error(`Unknown inputs: ${unknown.sort().join(", ")}`);
-
   const values: Values = Object.fromEntries(inputs.map((i) => [i.key, i.linked ? null : i.default]));
   Object.assign(values, overrides);
   const price = req.price && req.price > 0 ? req.price : null;
+  return {
+    values,
+    price,
+    /** the inputs with what the model fills in (`auto`) and what it used (`value`) */
+    show: (auto: Values, value: (key: string) => number | null | undefined) =>
+      inputs.map((i): ValInput => ({ ...i, default: i.linked ? num(auto[i.key]) : num(i.default), value: num(value(i.key)), overridden: i.key in overrides })),
+    shared: {
+      ticker: b.ticker,
+      name: b.name,
+      currency: b.currency,
+      base_year: b.base_year,
+      industry: b.industry,
+      suggested_industry: b.suggested_industry,
+      suggested_from: b.suggested_from,
+      industries: [b.industry],
+      damodaran: b.damodaran,
+      market_inputs: { mode: live ? "live" : "damodaran", requested, live_available: !!b.live, used: live?.used ?? {} } as MarketInputs,
+      price,
+      include_operating_leases: !!leases,
+      monte_carlo: null,
+    },
+  };
+}
+
+function monteCarlo<I>(model: Model<I>, inp: I, resolved: Values, req: ValuationRequest, price: number | null, seed: number): MonteCarlo {
+  const specs = defaultSpecs(model, Object.fromEntries(model.variables.map(([k]) => [k, resolved[k] ?? null])));
+  for (const [k, s] of Object.entries(req.specs ?? {})) {
+    if (!model.variables.some((v) => v[0] === k)) throw new Error(`'${k}' can't be uncertain`);
+    checkSpec(s);
+    specs[k] = { kind: s.kind, params: s.params.map(Number) };
+  }
+  const n = Math.max(100, Math.min(Math.round(req.runs ?? 10_000), MAX_RUNS));
+  return { ...simulate(model, inp, specs, n, price, seed), kinds: KINDS };
+}
+
+/** Everything the server's valuation endpoint returns, computed here from a snapshot's base. */
+export const revalue = (b: ValuationBase, req: ValuationRequest, seed = 42): Valuation =>
+  isEquityBase(b) ? revalueEquity(b, req, seed) : revalueDcf(b, req, seed);
+
+function revalueEquity(b: EquityBase, req: ValuationRequest, seed: number): EquityValuation {
+  const { values, price, show, shared } = begin(b, req, null);
+  const auto = resolveEquity({ ...values, ...Object.fromEntries(EQUITY_LINKED.map((k) => [k, null])) });
+  auto.terminal_roe = auto.terminal_cost_of_equity;
+  const resolved = resolveEquity(values);
+  const inp = toEquityInputs(resolved);
+  const res = runEquity(inp);
+  const vps = res.valid ? num(res.value_per_share) : null;
+  return {
+    ...shared,
+    method: b.method,
+    inputs: show(auto, (k) => (k === "terminal_roe" ? (inp.terminal_roe ?? inp.terminal_cost_of_equity) : resolved[k])),
+    result: {
+      valid: res.valid,
+      value_per_share: vps,
+      equity_value: num(res.equity_value),
+      shares: inp.shares,
+      upside: vps != null && price ? vps / price - 1 : null,
+    },
+    equity: {
+      book: inp.book,
+      pv_excess: num(res.pv_excess),
+      pv_terminal: num(res.pv_terminal),
+      projection: {
+        years: T,
+        growth: res.growth.map(num),
+        opening: res.opening.map(num),
+        roe: res.roe.map(num),
+        income: res.income.map(num),
+        paid_out: res.paid_out.map(num),
+        cost: res.cost.map(num),
+        excess: res.excess.map(num),
+        pv_excess: res.excess.map((x, j) => num(x * res.discount_factor[j])),
+      },
+      history: b.history,
+      sensitivity: res.valid ? equitySensitivity(inp) : null,
+    },
+    monte_carlo: req.monte_carlo && res.valid ? monteCarlo(EQUITY, inp, resolved, req, price, seed) : null,
+    notes: res.valid ? b.notes : [...b.notes, INVALID_EQUITY_NOTE],
+  };
+}
+
+function revalueDcf(b: DcfBase, req: ValuationRequest, seed: number): DcfValuation {
+  const { values, price, show, shared } = begin(b, req, req.include_operating_leases ? b.lease_debt : null);
   const [auto] = resolve({ ...values, ...Object.fromEntries(LINKED.map((k) => [k, null])) }, price, b.book_equity_m);
   auto.terminal_roic = auto.terminal_wacc;
   const [resolved, coc] = resolve(values, price, b.book_equity_m);
@@ -531,27 +648,10 @@ export function revalue(b: ValuationBase, req: ValuationRequest, seed = 42): Val
   if (coc.equity_basis === "book") notes.push(BOOK_NOTE);
   if (!valid) notes.push(INVALID_NOTE);
 
-  const out: Valuation = {
-    ticker: b.ticker,
-    name: b.name,
-    currency: b.currency,
-    base_year: b.base_year,
-    industry: b.industry,
-    suggested_industry: b.suggested_industry,
-    suggested_from: b.suggested_from,
-    industries: [b.industry],
-    damodaran: b.damodaran,
-    market_inputs: { mode: live ? "live" : "damodaran", requested, live_available: !!b.live, used: live?.used ?? {} },
-    price,
-    include_operating_leases: leases,
-    inputs: inputs.map(
-      (i): ValInput => ({
-        ...i,
-        default: i.linked ? num(auto[i.key]) : num(i.default),
-        value: i.key === "terminal_roic" ? num(inp.terminal_roic ?? inp.terminal_wacc) : num(resolved[i.key]),
-        overridden: i.key in overrides,
-      }),
-    ),
+  return {
+    ...shared,
+    method: "fcff",
+    inputs: show(auto, (k) => (k === "terminal_roic" ? (inp.terminal_roic ?? inp.terminal_wacc) : resolved[k])),
     cost_of_capital: coc,
     result: {
       valid,
@@ -584,18 +684,7 @@ export function revalue(b: ValuationBase, req: ValuationRequest, seed = 42): Val
     },
     history: b.history,
     sensitivity: valid ? sensitivity(inp) : null,
-    monte_carlo: null,
+    monte_carlo: req.monte_carlo && valid ? monteCarlo(DCF, inp, resolved, req, price, seed) : null,
     notes,
   };
-  if (req.monte_carlo && valid) {
-    const specs = defaultSpecs(Object.fromEntries(VARIABLES.map(([k]) => [k, resolved[k] ?? null])));
-    for (const [k, s] of Object.entries(req.specs ?? {})) {
-      if (!VARIABLES.some((v) => v[0] === k)) throw new Error(`'${k}' can't be uncertain`);
-      checkSpec(s);
-      specs[k] = { kind: s.kind, params: s.params.map(Number) };
-    }
-    const n = Math.max(100, Math.min(Math.round(req.runs ?? 10_000), MAX_RUNS));
-    out.monte_carlo = { ...simulate(inp, specs, n, price, seed), kinds: KINDS };
-  }
-  return out;
 }

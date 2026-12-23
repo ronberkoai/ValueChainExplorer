@@ -7,8 +7,11 @@ database is decided here:
 
 - Market cap is the one at the latest close. A company without a close in the last MAX_CLOSE_LAG days (delisted, or
   never priced) can't be compared with a price, so it is left out.
-- Banks, insurers and other financials are left out: an FCFF DCF does not fit them. So are companies whose latest
-  figures ended more than 18 months before that close (`queries.STALE_DAYS`): they say little about today's price.
+- Banks, insurers, lenders and property companies are valued from their return on equity (equity.py). They have other
+  inputs than the DCF's, so they are in a table of their own, `equity`, with the revenue and tax rate that turn a shift in
+  margins or taxes into one in the return on equity.
+- Companies whose latest figures ended more than 18 months before that close (`queries.STALE_DAYS`) are left out: they
+  say little about today's price.
 - `skipped` lists every company left out, by reason, so that the page can say what a segment's total misses.
 
 Money is in millions of the reporting currency, market cap in millions of US dollars; `fx` is US dollars per unit.
@@ -25,11 +28,12 @@ from typing import Any
 from finkit import damodaran
 from finkit import valuation as fv
 
-from . import filings, macro, metrics, queries, valuation
+from . import equity, filings, macro, metrics, queries, valuation
 
 MAX_CLOSE_LAG = 35  # days a company's last close may be older than the newest close on file
 FINANCIAL, NO_PRICE, NO_INPUTS, NO_FX, NO_SHARE, STALE = "financial", "price", "inputs", "fx", "security", "stale"
 FIELDS = ("cap", "fx", "book")  # before the DCF inputs in every row
+EQUITY_FIELDS = ("cap", "fx", "revenue", "tax")  # before the equity model's
 
 
 def _caps(con: sqlite3.Connection) -> dict[str, tuple[str, float]]:
@@ -61,6 +65,7 @@ def table(
         fx = queries.Fx(con)
         tickers = [r[0] for r in con.execute("SELECT DISTINCT ticker FROM membership ORDER BY ticker")]
     rows: dict[str, tuple[valuation.Start, dict[str, float]]] = {}
+    own: dict[str, tuple[valuation.Start, dict[str, float]]] = {}
     skipped: dict[str, str] = {}
     for t in tickers:
         with lock:
@@ -68,27 +73,34 @@ def table(
         if row is None:
             skipped[t] = why
         else:
-            rows[t] = row
+            (rows if row[0].method == equity.FCFF else own)[t] = row
     keys = [k for k in next(iter(rows.values()))[1] if k not in FIELDS] if rows else []
     common = {k: v for k in keys if len({r[1][k] for r in rows.values()}) == 1 for v in [_first(rows)[k]]}
     fields = [*FIELDS, *(k for k in keys if k not in common)]
-    used = next((s.live_used for s, _ in rows.values() if s.live_used), {})
+    own_fields = [*next(iter(own.values()))[1]] if own else [*EQUITY_FIELDS]
+    every = {**rows, **own}
+    used = next((s.live_used for s, _ in every.values() if s.live_used), {})
     return {
         "as_of": max((d for d, _ in caps.values()), default=None),
         "dataset": fv.dataset_label(market.market),
         # where the market-wide inputs come from; the date is null for Damodaran's January figures
         "market": {
-            "risk_free": {"value": _market(rows, "risk_free"), "date": used.get("risk_free", {}).get("date")},
-            "erp": {"value": _market(rows, "erp"), "date": used.get("erp", {}).get("date")},
+            "risk_free": {"value": _market(every, "risk_free"), "date": used.get("risk_free", {}).get("date")},
+            "erp": {"value": _market(every, "erp"), "date": used.get("erp", {}).get("date")},
         },
         "fields": fields,
         "common": common,
-        "companies": {
-            t: {"cur": s.currency or "USD", "base": s.table.index[-1].date().isoformat(), "v": [v[k] for k in fields]}
-            for t, (s, v) in rows.items()
+        "companies": {t: _packed(s, v, fields) for t, (s, v) in rows.items()},
+        "equity": {
+            "fields": own_fields,
+            "companies": {t: {"m": s.method, **_packed(s, v, own_fields)} for t, (s, v) in own.items()},
         },
         "skipped": skipped,
     }
+
+
+def _packed(s: valuation.Start, v: dict[str, float], fields: list[str]) -> dict[str, Any]:
+    return {"cur": s.currency or "USD", "base": s.table.index[-1].date().isoformat(), "v": [v[k] for k in fields]}
 
 
 def _first(rows: dict[str, tuple[valuation.Start, dict[str, float]]]) -> dict[str, float]:
@@ -116,8 +128,6 @@ def _row(
         sic = con.execute("SELECT sic FROM company WHERE ticker = ?", (ticker,)).fetchone()[0]
         industry, _ = valuation.suggested_industry(con, ticker, sic)  # banks report no operating income
         return (FINANCIAL if industry in damodaran.FINANCIAL_INDUSTRIES else NO_INPUTS), None
-    if s.industry in damodaran.FINANCIAL_INDUSTRIES:
-        return FINANCIAL, None
     if cap is None:
         return NO_PRICE, None
     if (date.fromisoformat(cap[0]) - s.table.index[-1].date()).days > queries.STALE_DAYS:
@@ -125,9 +135,21 @@ def _row(
     rate, _ = fx.to_usd(1.0, s.currency, cap[0])
     if not rate:
         return NO_FX, None
-    values = {k: d.value for k, d in s.defaults.items() if k not in fv.LINKED}
+    linked = fv.LINKED if s.method == equity.FCFF else equity.LINKED
+    values = {k: d.value for k, d in s.defaults.items() if k not in linked}
     if any(v is None or valuation._num(v) is None for v in values.values()):
         return NO_INPUTS, None
+    if s.method != equity.FCFF:
+        last = s.table.iloc[-1]
+        # a REIT pays no tax on what it hands out
+        tax = 0.0 if s.method == equity.FFO else fv._clean_rate(last["effective_tax"], fv.MARGINAL_TAX)
+        size = {
+            "cap": cap[1] / valuation.MILLION,
+            "fx": rate,
+            "revenue": last["revenue"] / valuation.MILLION,
+            "tax": tax,
+        }
+        return "", (s, {**size, **values})
     return "", (s, {"cap": cap[1] / valuation.MILLION, "fx": rate, "book": s.book_equity_m, **values})
 
 

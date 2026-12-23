@@ -261,24 +261,27 @@ def _row_values(fin: dict[str, float], price: float, shares: float, own: float =
     out: dict[str, float] = {}
     mcap = price * shares
     out["market_cap"] = mcap
-    nd = net_debt(fin)
+    ni, book = fin.get("common_income", fin.get("net_income")), fin.get("common_equity", fin.get("book_equity"))
+    ffo = fin.get("ffo_common")
+    if _ok(ni) and ni > 0:
+        out["pe"] = mcap * own / ni
+    if _ok(book) and book > 0:
+        out["pb"] = mcap * own / book
+    if _ok(ffo) and ffo > 0:
+        out["p_ffo"] = mcap * own / ffo
+    nd = net_debt(fin)  # what follows needs it; many banks and insurers report no debt total
     if nd is None:
         return out
     minority = fin.get("minority_interests")
     ev = mcap + nd + (minority if _ok(minority) else 0.0)
     out["enterprise_value"] = ev
     rev, ebit, da = fin.get("revenue"), fin.get("operating_income"), fin.get("depreciation_amortization")
-    ni, book = fin.get("net_income"), fin.get("book_equity")
     if _ok(rev) and rev > 0:
         out["ev_revenue"] = ev / rev
     if _ok(ebit) and ebit > 0:
         out["ev_ebit"] = ev / ebit
     if _ok(ebit) and _ok(da) and ebit + da > 0:
         out["ev_ebitda"] = ev / (ebit + da)
-    if _ok(ni) and ni > 0:
-        out["pe"] = mcap * own / ni
-    if _ok(book) and book > 0:
-        out["pb"] = mcap * own / book
     return out
 
 

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, rulesQuery, type Model, type ModelLink, type SubName } from "./api";
 import { modelIndex } from "./Explorer";
-import { aggValue, chainNoun, heat, heatInk, pct, usd } from "./format";
+import { earns, chainNoun, heat, heatInk, pct, usd } from "./format";
 import { chainUrl, useShell, usePageLabel } from "./shell";
 import { useData } from "./useData";
 
@@ -22,7 +22,7 @@ export default function Tree() {
   const open = (id: string) => navigate(chainUrl(chainId, { link: id }));
   const count = m.links.reduce((s, l) => s + l.subsegment_count, 0);
   const Row = ({ l, cls }: { l: ModelLink; cls: string }) => {
-    const om = aggValue(l.metrics.operating_margin, avg);
+    const { roe, value } = earns(l.metrics, avg);
     return (
       <button className={cls} onClick={() => open(l.id)} title={l.description}>
         <span className="tn">{l.name}</span>
@@ -30,8 +30,8 @@ export default function Tree() {
           <span className="muted">
             {l.company_count} {"·"} {l.pool_usd > 0 ? usd(l.pool_usd) : "–"}
           </span>
-          <span className="hm" style={{ background: heat(om), color: heatInk(om) }} title="Median operating margin">
-            {om == null ? "n/a" : pct(om)}
+          <span className="hm" style={{ background: heat(value), color: heatInk(value) }} title={roe ? "Median return on equity" : "Median operating margin"}>
+            {value == null ? "n/a" : `${roe ? "ROE " : ""}${pct(value)}`}
           </span>
         </span>
       </button>

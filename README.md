@@ -45,7 +45,7 @@ are computed from SEC filings through [finkit](https://github.com/ronberkoai/fin
 
 - **Company pages and valuation**: clicking a company opens its page (`/company/MSFT`) with tabs for Overview, Value
   chain, Customers, Financials (five 10-K years), Trends (quarters and share price), Valuation and Peers. The Valuation tab runs QuickVal's Damodaran-style FCFF
-  DCF (see below). Valuations can be saved in the browser (Saved valuations).
+  DCF, or a return-on-equity model for banks, insurers and property companies (see below). Valuations can be saved in the browser (Saved valuations).
 
 ## Customer links
 
@@ -70,7 +70,7 @@ the filed names are.
 
 - **Screener** (`/screener`): filters every company by where it sits (any chain, sector, industry or segment) and by size,
   growth, margins, return on capital, leverage, spending and multiples, with a minimum and maximum each, or starts from a
-  ready-made screen. The table shows figures or percentiles among peers, sorts on any column and downloads as CSV. The
+  ready-made screen (banks, insurers and property companies have their own). The table shows figures or percentiles among peers, sorts on any column and downloads as CSV. The
   whole screen is in the URL (`?in=mk-technology&f=roic:0.15:,pe::20&sort=-roic`). Companies left out only because they
   don't report a filtered figure (or have no meaningful one, like a P/E in a loss year) are counted.
 - **Compare** (`/compare?c=NVDA,AMD,s:ms-semiconductors`): 2 to 5 companies or segments side by side, each figure with its
@@ -94,15 +94,19 @@ margin squeeze...) sit next to the sliders. The page is its URL (`?in=ms-semicon
   market cap, then applies the scenario, so the result reads as an effect on today's price. Where no growth between -10%
   and 60% a year does, it sets the margin, or both. *Model defaults* (`&from=model`) starts from the Valuation tab's inputs and
   shows the gap to the price.
+- **Banks, insurers and property companies** run on the return-on-equity model (see *Valuation*). Growth is that of their
+  equity; a point of margin or tax becomes the return on equity it is worth after tax; credit spreads and revenue per dollar
+  invested do nothing. What a change in rates does to a bank's own lending margin is not modelled. Their prices are read as a
+  return on equity instead of growth, also for a segment with at least three quarters of its value in them.
 - **What prices imply**: the even revenue growth over five years (the same points added to every company), or the long-run
   margin, that makes value equal price. A company's Valuation tab shows both for that company.
 - **Rates**: a rise is a rise in real rates, so long-run growth stays; `follow` moves it with rates (inflation). A fall always
   lowers it, because it can't exceed the risk-free rate.
 - **Totals** add the part of each company's market cap and value that is in the segment (by reported segment profit, else revenue), in US dollars; equity
-  below zero counts as zero. Left out, and listed with the reason: financials, companies without a recent price, usable
+  below zero counts as zero. Left out, and listed with the reason: banks and insurers with negative or no equity, companies without a recent price, usable
   figures or figures from the last 18 months, those the data check doubts, and those whose price nothing explains.
 - **Limits**: default inputs are mechanical, so one company near a cyclical peak can carry a segment's total in *model
-  defaults*. The model fits utilities, property companies and thin-margin businesses poorly; the page says so where growth can't
+  defaults*. The model fits utilities and thin-margin businesses poorly; the page says so where growth can't
   explain the prices.
 - **How it runs**: `GET /api/scenarios` is one table of every company's default inputs (`scenario.py`; the first call takes
   about ten seconds, later ones are cached until the data changes). The browser does the rest (`web/src/scenario.ts`,
@@ -259,7 +263,16 @@ top of `finkit.dcf`), so a company gets the same defaults and value in both apps
   were used and switches back to Damodaran's January data (`&mkt=jan`; API body `"market_inputs": "damodaran"`). A static snapshot
   carries both sets.
 - **Limits**: foreign filers are valued in their reporting currency, per depositary share when that is what is listed;
-  convert before comparing with the dollar price, which is why the tab offers the latest close to dollar filers only. Banks and insurers get a warning (FCFF does not fit).
+  convert before comparing with the dollar price, which is why the tab offers the latest close to dollar filers only.
+- **Banks, insurers and property companies** (`equity.py`, `web/src/equity.ts`): a cash-flow DCF takes debt off the value of
+  the firm, which says little about a bank or an insurer. These are valued on their equity with Damodaran's excess return model:
+  common equity today + the present value of (return on equity - cost of equity) x opening equity for 10 years. The return
+  goes to the company's five-year median, then to the cost of equity by year 10; equity grows as in the past, but no faster than the
+  return can pay for. Property companies use funds from operations (FFO) on equity before property depreciation, so
+  upkeep of the buildings isn't taken off. Mortgage REITs and lenders count as banks. Exchanges, payment firms, brokers and
+  asset managers that report an operating income keep the DCF, with the whole market's sales-to-capital, because the
+  industry's ratio counts loans as capital. Against market caps on 11 December 2026 the median bank came out at 1.1x its price,
+  insurers at 0.9x, property companies at 0.9x and brokers at 0.6x; single companies differ far more.
 - **Static snapshots**: a snapshot carries each company's valuation inputs (`valuation.base`), and the browser runs the
   same DCF, sensitivity and Monte Carlo (`web/src/engine.ts`, checked against the backend by `engine.test.ts` with
   `engine.cases.json`; regenerate it with `uv run python tests/engine_cases.py` after a finkit change). Changing the
@@ -523,6 +536,23 @@ A value entered for a link wins over the median of its companies.
 | Return on invested capital | Operating income x (1 - tax rate) / (debt + equity - cash) | Materials, energy, data centers |
 | Net debt / EBITDA | (Debt - cash - short-term investments) / (operating income + D&A) | Materials, energy |
 | Capex / depreciation | Capex / depreciation and amortization | Data centers |
+
+Banks, insurers and property companies get figures of their own (`sectors.py`), which take the place of margins on their
+pages, segments and screens:
+
+| Metric | Formula | How close it gets |
+| --- | --- | --- |
+| Return on equity (every company) | Net income to common / average common equity | As filed; preferred stock without a filed value is estimated from its dividends |
+| Net interest margin (banks) | Net interest income / average assets that earn interest (year-end assets less goodwill, premises, cash due and other assets) | Median 0.1 point from what 19 banks print; card lenders up to 1.6 points off |
+| Efficiency ratio (banks, brokers) | Noninterest expense / (net interest + noninterest income) | Exact or within 1.5 points for the 8 banks checked |
+| Combined ratio (property and casualty) | (Claims + acquisition + underwriting costs) / premiums; without a tag for those costs, from pre-tax income less investment income and gains | Median 1 point from what 10 insurers print, up to 5 for groups with other businesses. None for CNA, Loews, Berkshire and the title insurers |
+| Loss ratio (insurers, health plans) | Claims and benefits / premiums | As filed |
+| FFO margin (property companies) | (Profit + depreciation - gains on property + impairments - preferred dividends) / revenue | FFO within 10% of what 33 of 42 REITs print, median 3% off |
+| Price / FFO | Market cap / FFO of the common shareholders | As above |
+
+They are estimates because the printed ratios use daily averages and joint-venture figures that no XBRL tag holds. A figure that
+would be wrong is left out: no gain tagged on large property sales, FFO above revenue, or a company listed under `without` in
+`corrections.yaml` (Equinix, Iron Mountain, Douglas Emmett and others).
 
 Each pillar lists its extra metrics under `attributes.metrics` in the chain YAML. Revenue is the larger of
 contract revenue and total revenue, so lessors (tower and data center REITs) count their rental income.

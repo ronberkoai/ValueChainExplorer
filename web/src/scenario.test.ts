@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import cases from "./engine.cases.json";
-import { resolve, revalue, runDcf, toInputs, type ValuationBase } from "./engine";
+import { resolve, revalue, runDcf as dcf, toInputs, type DcfBase, type DcfInputs, type EquityBase } from "./engine";
+import { runEquity, type EquityInputs } from "./equity";
 import {
   Book, companyOverrides, decodeScenario, describe as words, encodeScenario, implied, impliedBy, impliedOne, inputsFor, isBase, membersOf, overridesFor, PRESETS,
-  priced, rowsOf, scenarioCsv, showShift, SHIFTS, total, valueParts, type ScenarioTable,
+  priced, rowsOf, scenarioCsv, showShift, SHIFTS, speaking, total, valueParts, type ModelInputs, type ScenarioTable,
 } from "./scenario";
 import { Screen, type ScreenTable } from "./screen";
 
-const base = cases.base as unknown as ValuationBase;
+const base = cases.base as unknown as DcfBase;
+const runDcf = (i: ModelInputs) => dcf(i as DcfInputs);
 const common = { margin_convergence_year: 5, marginal_tax: 0.25, risk_free: 0.04, erp: 0.05, failure_prob: 0, distress_proceeds: 0.5, nol: 0, non_operating_assets: 0, options_value: 0 };
 const fields = ["cap", "fx", "book", "revenue", "operating_income", "growth_y1", "growth_y2_5", "target_margin", "sales_to_capital", "sales_to_capital_6_10", "effective_tax", "unlevered_beta", "default_spread", "cash", "debt", "minority_interests", "shares"];
 const co = (cap: number, fx = 1, over: Record<string, number> = {}, cur = "USD") => {
@@ -175,7 +177,7 @@ describe("a segment", () => {
     const rows = rowsOf(screen, valueParts(m.parts, {}, "price"), valueParts(m.parts, s, "price"));
     expect(rows[0].change).toBeLessThan(0);
     const csv = scenarioCsv(rows, s, "price").split("\n");
-    expect(csv[0].split(",")).toHaveLength(13);
+    expect(csv[0].split(",")).toHaveLength(15);
     expect(csv[1]).toMatch(/^A,A Inc,1,1,4000,4000,.*,rates:1,price$/);
   });
 });
@@ -183,4 +185,62 @@ describe("a segment", () => {
 it("resolves the linked inputs like the engine", () => {
   const c = get("A");
   expect(inputsFor(c, {}, "model")).toEqual(toInputs(resolve(c.v, 40, 900)[0]));
+});
+
+describe("banks, insurers and property companies", () => {
+  const ownFields = ["cap", "fx", "revenue", "tax", "book", "base_roe", "shares", "growth_y1", "growth_y2_5", "target_roe", "roe_convergence_year", "risk_free", "erp", "beta"];
+  const own = (m: "equity" | "ffo", over: Record<string, number> = {}) => {
+    const v: Record<string, number> = {
+      cap: 1500, fx: 1, revenue: 400, tax: 0.2, book: 1000, base_roe: 0.12, shares: 100, growth_y1: 0.05, growth_y2_5: 0.05, target_roe: 0.12, roe_convergence_year: 5,
+      risk_free: 0.04, erp: 0.05, beta: 0.8, ...over,
+    };
+    return { cur: "USD", base: "2026-09-30", m, v: ownFields.map((k) => v[k]) };
+  };
+  const b = new Book({ ...table, equity: { fields: ownFields, companies: { BNK: own("equity"), REIT: own("ffo", { tax: 0 }), SMALL: own("equity", { cap: 900 }) } } });
+  const bank = b.companies.get("BNK")!;
+  const reit = b.companies.get("REIT")!;
+  const worth = (c: typeof bank, s = {}, from: "price" | "model" = "model") => runEquity(inputsFor(c, s, from) as EquityInputs).equity_value;
+
+  it("agrees with the Valuation tab's engine", () => {
+    for (const k of ["equity", "ffo"] as const) {
+      const eb = cases[k].base as unknown as EquityBase;
+      const at = Object.fromEntries(eb.inputs.map((i) => [i.key, i.default]));
+      const co = own(k, Object.fromEntries(ownFields.filter((f) => at[f] != null).map((f) => [f, at[f]!])));
+      const c = new Book({ ...table, equity: { fields: ownFields, companies: { X: co } } }).companies.get("X")!;
+      for (const s of [{}, ...PRESETS.map((p) => p.s), { tax: 0.05 }])
+        expect(worth(c, s)).toBeCloseTo(revalue(eb, { market_inputs: "damodaran", overrides: companyOverrides(c, s, "model") }).result.equity_value!, 6);
+    }
+  });
+  it("starts at the price through the return on equity, not growth", () => {
+    expect(Object.keys(priced(bank)!)).toEqual(["target_roe"]);
+    expect(worth(bank, {}, "price")).toBeCloseTo(1500, 3);
+  });
+  it("takes fast growth as well where no return explains the price", () => {
+    const c = new Book({ ...table, equity: { fields: ownFields, companies: { X: own("ffo", { cap: 3800, growth_y1: 0, growth_y2_5: 0, base_roe: 0.04, target_roe: 0.04 }) } } }).companies.get("X")!;
+    expect(priced(c)).toMatchObject({ growth_y1: 0.15 });
+    expect(worth(c, {}, "price")).toBeCloseTo(3800, 2);
+  });
+  it("turns margins and taxes into return on equity", () => {
+    // a point of margin on 400 of revenue, after 20% tax, on 1,000 of equity
+    expect(companyOverrides(bank, { margin: 0.01 }, "model").target_roe).toBeCloseTo(0.12 + 0.0032);
+    expect(companyOverrides(bank, { tax: 0.08 }, "model").target_roe).toBeCloseTo(0.12 * (0.72 / 0.8));
+    expect(companyOverrides(reit, { tax: 0.08 }, "model")).toEqual({}); // REITs pay none
+    expect(companyOverrides(bank, { spread: 0.02, capital: 0.2 }, "model")).toEqual({});
+    expect(worth(bank, { rates: 0.01 })).toBeLessThan(worth(bank));
+  });
+  it("reads a return on equity from the prices of banks, and a margin where they are mixed with others", () => {
+    const parts = valueParts([bank, b.companies.get("SMALL")!].map((c) => ({ c, share: 1, weight: 1 })), {}, "model");
+    const roe = impliedBy("margin", parts)!;
+    expect([roe.of, roe.kind, roe.model]).toEqual(["roe", "found", expect.closeTo(0.12)]);
+    const shiftedTo = parts.reduce((t, p) => t + runEquity({ ...(p.inputs as EquityInputs), target_roe: 0.12 + roe.shift }).equity_value, 0);
+    expect(shiftedTo).toBeCloseTo(2400, 2);
+    const mixed = [...parts, ...valueParts([{ c: b.companies.get("A")!, share: 1, weight: 1 }], {}, "model")];
+    const m = impliedBy("margin", mixed)!;
+    expect(m.of).toBe("margin");
+    // the bank's 12% on 1,000 of equity is 37.5% of 400 before a 20% tax
+    expect(m.model).toBeGreaterThan(0.2);
+    expect(m.model).toBeLessThan(0.375);
+    expect(speaking(mixed)).toHaveLength(3); // A is most of the value
+    expect(speaking([...parts, { ...mixed[2], weight: 0.05 }])).toHaveLength(2);
+  });
 });

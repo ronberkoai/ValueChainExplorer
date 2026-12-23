@@ -23,9 +23,11 @@ export function compact(v: number | null | undefined, unit?: string | null): str
 export const usd = (v: number | null | undefined) => compact(v, "USD");
 
 /** A metric value in its unit: 42% for ratios, +1.5 pts for changes in a ratio, 73d for days, 1.5x for multiples. */
+const FINE = new Set(["nim", "combined_ratio", "loss_ratio"]); // where a tenth of a point matters
+const places = (def: MetricDef) => (FINE.has(def.key) ? 1 : 0);
 export function fmt(def: MetricDef, v: number | null | undefined, unit?: string | null): string {
   if (v == null || Number.isNaN(v)) return "–";
-  if (def.unit === "ratio") return pct(v);
+  if (def.unit === "ratio") return pct(v, places(def));
   if (def.unit === "points") return `${v < 0 ? MINUS : "+"}${Math.abs(v * 100).toFixed(1)} pts`;
   if (def.unit === "days") return `${Math.round(v)}d`;
   if (def.unit === "multiple") return `${v < 0 ? MINUS : ""}${Math.abs(v).toFixed(1)}x`;
@@ -36,7 +38,7 @@ export function fmt(def: MetricDef, v: number | null | undefined, unit?: string 
 export function delta(def: MetricDef, a: number, b: number): string {
   const d = a - b;
   const sign = d >= 0 ? "+" : MINUS;
-  if (def.unit === "ratio" || def.unit === "points") return `${sign}${Math.abs(Math.round(d * 100))} pts`;
+  if (def.unit === "ratio" || def.unit === "points") return `${sign}${Math.abs(d * 100).toFixed(places(def))} pts`;
   if (def.unit === "days") return `${sign}${Math.abs(Math.round(d))}d`;
   return `${sign}${Math.abs(d).toFixed(1)}x`;
 }
@@ -100,6 +102,15 @@ export function aggValue(a: Aggregate | undefined, avg: Avg = "median"): number 
   if (a.mode !== "median") return null;
   if (avg === "median") return a.value;
   return a[AVG_FIELD[avg]] ?? null;
+}
+
+/** What a segment earns, in one figure: its operating margin, or its return on equity where most companies report no
+ *  operating income (banks and insurers; the few that do, such as insurance brokers, would speak for all). */
+export function earns(metrics: Record<string, Aggregate> | undefined, avg: Avg = "median"): { roe: boolean; value: number | null } {
+  const [om, roe] = [metrics?.operating_margin, metrics?.roe];
+  const n = (a: Aggregate | undefined) => (a?.mode === "median" ? a.n : 0);
+  const own = aggValue(roe, avg) != null && (aggValue(om, avg) == null || n(roe) > 2 * n(om));
+  return { roe: own, value: aggValue(own ? roe : om, avg) };
 }
 
 /** Fill colour for an operating-margin style value: red for losses, then a teal ramp from pale (0) through the brand

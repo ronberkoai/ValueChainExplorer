@@ -9,7 +9,7 @@ import { fiscalYear, fmt, LTM_SOURCE, marginSource, pct, periodLabel, usd } from
 import { chainUrl, usePageLabel, useShell } from "./shell";
 import FlowStrip from "./FlowStrip";
 import Follow from "./Follow";
-import { compareUrl } from "./screen";
+import { compareUrl, sectorKeys, sectorMultiples } from "./screen";
 import Trends from "./Trends";
 import { useData } from "./useData";
 import Valuation from "./Valuation";
@@ -28,9 +28,10 @@ export type Tab = (typeof TABS)[number][0];
 
 export const companyUrl = (ticker: string, tab?: Tab) => `/company/${encodeURIComponent(ticker)}${tab && tab !== "overview" ? `?tab=${tab}` : ""}`;
 
+const own = (c: Pick<CompanyView, "metrics">) => sectorKeys((k) => (c.metrics[k]?.value != null ? 1 : 0));
 const HEAD_METRICS = ["revenue_growth", "gross_margin", "operating_margin", "roic", "fcf_margin"];
 /** Market values (backend market.py): from end-of-day closes and the 10-K figures, shown in their own panel. */
-export const MARKET_KEYS = ["market_cap", "enterprise_value", "net_debt", "ev_revenue", "ev_ebitda", "ev_ebit", "pe", "pb"];
+export const MARKET_KEYS = ["market_cap", "enterprise_value", "net_debt", "ev_revenue", "ev_ebitda", "ev_ebit", "pe", "pb", "p_ffo"];
 
 export default function Company() {
   const { ticker = "" } = useParams();
@@ -94,7 +95,7 @@ export default function Company() {
               <dt>Revenue{c.period ? ` ${periodLabel(c.period, c.ltm)}` : ""}</dt>
               <dd>{usd(c.revenue_usd)}</dd>
             </div>
-            {HEAD_METRICS.filter((k) => byKey[k] && c.metrics[k]).map((k) => (
+            {(own(c) ?? HEAD_METRICS).filter((k) => byKey[k] && c.metrics[k]).map((k) => (
               <div key={k}>
                 <dt>{byKey[k].label}</dt>
                 <dd className={c.metrics[k].value != null && c.metrics[k].value! < 0 ? "bad" : ""}>{fmt(byKey[k], c.metrics[k].value)}</dd>
@@ -392,6 +393,11 @@ const FIN_ROWS = [
   "operating_lease_liabilities",
   "minority_interests",
   "book_equity",
+  "common_equity",
+  "common_income",
+  "property_equity",
+  "ffo",
+  "ffo_common",
   "shares_outstanding",
   "sales_to_capital",
 ];
@@ -458,7 +464,8 @@ function Peers({ c, defs }: { c: CompanyView; defs: MetricDef[] }) {
   const link = useData(leaf ? `link:${leaf}:${rulesQuery(rules)}` : null, () => api.link(leaf!, rules));
   if (!leaf) return <div className="panel z">Not placed in a value chain segment.</div>;
   if (!link.data) return <div className="panel z skeleton tall" />;
-  const want = ["revenue_growth", "gross_margin", "operating_margin", "roic", "ev_revenue", "ev_ebitda", "pe"];
+  const sector = own(c);
+  const want = sector ? [...sector, ...sectorMultiples(sector)] : ["revenue_growth", "gross_margin", "operating_margin", "roic", "ev_revenue", "ev_ebitda", "pe"];
   const cols = want.map((k) => defs.find((d) => d.key === k)).filter((d): d is MetricDef => !!d && link.data!.companies.some((x) => x.metrics[d.key]));
   const cos = link.data.companies.slice().sort((a, b) => (b.revenue_usd ?? 0) - (a.revenue_usd ?? 0));
   return (

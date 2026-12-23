@@ -2,7 +2,7 @@
 // groups and percentiles. The comparison page uses the same peer groups. Everything runs in the browser, so a static
 // snapshot screens exactly like the server.
 import { aggValue, type Avg } from "./format";
-import type { MetricDef, Model } from "./api";
+import type { Aggregate, MetricDef, Model } from "./api";
 
 export type ScreenLink = { chain: string; id: string; name: string; level: number; parent: string | null };
 export type ScreenCompany = {
@@ -315,7 +315,54 @@ export const PRESETS: Preset[] = [
     f: { quarter_growth: min(0.1), quarter_acceleration: min(0.01), quarter_margin_change: min(0) },
     sort: { key: "quarter_acceleration", desc: true },
   },
+  {
+    id: "banks",
+    label: "Profitable banks",
+    about: "Return on equity of at least 12% on a net interest margin of at least 3%, cheapest against book value first",
+    f: { roe: min(0.12), nim: min(0.03) },
+    sort: { key: "pb", desc: false },
+  },
+  {
+    id: "insurers",
+    label: "Disciplined insurers",
+    about: "Combined ratio of at most 95% and a return on equity of at least 12%, cheapest against book value first",
+    f: { combined_ratio: max(0.95), roe: min(0.12) },
+    sort: { key: "pb", desc: false },
+  },
+  {
+    id: "property",
+    label: "Property at a low price",
+    about: "Property companies at no more than 15x funds from operations (FFO), with at least 35% of revenue left as FFO",
+    f: { p_ffo: max(15), ffo_margin: min(0.35) },
+    sort: { key: "p_ffo", desc: false },
+  },
 ];
+
+// ---- the figures that fit a sector
+
+/** The figures that say most about banks, insurers and property companies, or null for everyone else. `n`: how many
+ *  companies of the group report a figure (1 or 0 for one company). */
+export function sectorKeys(n: (key: string) => number): string[] | null {
+  const margin = n("operating_margin");
+  const lends = Math.max(n("nim"), n("efficiency_ratio"));
+  const insures = n("combined_ratio");
+  const lets = n("ffo_margin");
+  const out = new Set<string>();
+  const add = (...keys: string[]) => keys.filter((k) => n(k) > 0).forEach((k) => out.add(k));
+  if (lends + insures > 0 && lends + insures >= margin) add("revenue_growth", "roe", "nim", "efficiency_ratio", "combined_ratio", "loss_ratio");
+  if (lets > 0 && lets * 2 >= margin) add("revenue_growth", "ffo_margin", "operating_margin", "roe");
+  if (!out.size && n("loss_ratio") > 0 && n("loss_ratio") * 2 >= margin) add("revenue_growth", "loss_ratio", "operating_margin", "roe"); // health plans
+  if (!out.size && n("roe") > 2 * margin) add("revenue_growth", "roe", "loss_ratio"); // life insurers, lenders without deposits
+  return out.size ? [...out] : null;
+}
+/** The same for a segment, from the figures it has a median for. */
+export const segmentKeys = (metrics: Record<string, Aggregate>) =>
+  sectorKeys((k) => {
+    const a = metrics[k];
+    return a?.mode === "median" ? a.n : 0;
+  });
+/** Price multiples that suit those companies: enterprise value means little where debt is raw material. */
+export const sectorMultiples = (keys: string[]) => (keys.includes("ffo_margin") ? ["p_ffo", "pb", "ev_ebitda"] : ["pe", "pb"]);
 
 // ---- table and comparison
 
@@ -325,8 +372,9 @@ export const GROUPS: { label: string; keys: string[] }[] = [
   { label: "Growth and margins", keys: ["revenue_growth", "gross_margin", "operating_margin", "fcf_margin"] },
   { label: "Latest quarter", keys: ["quarter_growth", "quarter_acceleration", "quarter_margin_change"] },
   { label: "Share price", keys: ["return_3m", "return_12m"] },
-  { label: "Returns and capital", keys: ["roic", "net_debt_ebitda", "capex_pct_revenue", "capex_to_depreciation", "owc_pct_revenue", "inventory_days"] },
-  { label: "Multiples", keys: ["ev_revenue", "ev_ebitda", "ev_ebit", "pe", "pb"] },
+  { label: "Returns and capital", keys: ["roic", "roe", "net_debt_ebitda", "capex_pct_revenue", "capex_to_depreciation", "owc_pct_revenue", "inventory_days"] },
+  { label: "Multiples", keys: ["ev_revenue", "ev_ebitda", "ev_ebit", "pe", "pb", "p_ffo"] },
+  { label: "Banks, insurers and property", keys: ["nim", "efficiency_ratio", "combined_ratio", "loss_ratio", "ffo_margin"] },
   { label: "Spending", keys: ["rd_pct_revenue", "sbc_pct_revenue"] },
 ];
 

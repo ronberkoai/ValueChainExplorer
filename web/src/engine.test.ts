@@ -20,23 +20,26 @@ function close(a: unknown, b: unknown, path = ""): void {
 }
 
 describe("browser valuation engine matches the backend (finkit)", () => {
-  (cases.cases as unknown as Case[]).forEach(({ request, expected }, n) => {
-    it(`case ${n}: ${JSON.stringify(request)}`, () => {
-      const got = revalue(base, { ...request, monte_carlo: true, runs: 20_000 });
-      const { monte_carlo: mc, industries: _i, ...deterministic } = expected;
-      close(got.inputs, expected.inputs, "inputs");
-      close({ ...got, monte_carlo: null, industries: null }, { ...deterministic, monte_carlo: null, industries: null });
-      if (!mc) return expect(got.monte_carlo).toBeNull();
-      const g = got.monte_carlo!;
-      close(g.specs, mc.specs, "specs");
-      close(g.tornado, mc.tornado, "tornado");
-      // different random draws, same distribution: within a few standard errors
-      const se = (mc.sd ?? 0) / Math.sqrt(mc.runs);
-      expect(Math.abs((g.mean ?? 0) - (mc.mean ?? 0))).toBeLessThan(6 * se + 1e-9);
-      expect(Math.abs((g.percentiles["50"] ?? 0) - (mc.percentiles["50"] ?? 0))).toBeLessThan(0.02 * Math.abs(mc.percentiles["50"] ?? 1) + 1e-9);
-      expect(Math.abs((g.sd ?? 0) - (mc.sd ?? 0))).toBeLessThan(0.05 * (mc.sd ?? 0) + 1e-9);
-      expect(g.valid_share).toBeCloseTo(mc.valid_share, 2);
-      if (mc.p_above_price != null) expect(Math.abs((g.p_above_price ?? 0) - mc.p_above_price)).toBeLessThan(0.02);
+  ([["DCF", cases], ["return on equity", cases.equity], ["FFO", cases.ffo]] as [string, unknown][]).forEach(([model, set]) => {
+    const { base, cases: list } = set as { base: ValuationBase; cases: Case[] };
+    list.forEach(({ request, expected }, n) => {
+      it(`${model} ${n}: ${JSON.stringify(request)}`, () => {
+        const got = revalue(base, { ...request, monte_carlo: true, runs: 20_000 });
+        const { monte_carlo: mc, industries: _i, ...deterministic } = expected;
+        close(got.inputs, expected.inputs, "inputs");
+        close({ ...got, monte_carlo: null, industries: null }, { ...deterministic, monte_carlo: null, industries: null });
+        if (!mc) return expect(got.monte_carlo).toBeNull();
+        const g = got.monte_carlo!;
+        close(g.specs, mc.specs, "specs");
+        close(g.tornado, mc.tornado, "tornado");
+        // different random draws, same distribution: within a few standard errors
+        const se = (mc.sd ?? 0) / Math.sqrt(mc.runs);
+        expect(Math.abs((g.mean ?? 0) - (mc.mean ?? 0))).toBeLessThan(6 * se + 1e-9);
+        expect(Math.abs((g.percentiles["50"] ?? 0) - (mc.percentiles["50"] ?? 0))).toBeLessThan(0.02 * Math.abs(mc.percentiles["50"] ?? 1) + 1e-9);
+        expect(Math.abs((g.sd ?? 0) - (mc.sd ?? 0))).toBeLessThan(0.05 * (mc.sd ?? 0) + 1e-9);
+        expect(g.valid_share).toBeCloseTo(mc.valid_share, 2);
+        if (mc.p_above_price != null) expect(Math.abs((g.p_above_price ?? 0) - mc.p_above_price)).toBeLessThan(0.02);
+      });
     });
   });
 

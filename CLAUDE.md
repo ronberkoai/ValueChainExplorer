@@ -27,6 +27,9 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 - `backend/data/corrections.yaml` (`corrections.py`) - values no filing gives in a usable form (ADS ratios, share counts),
   each with a reason and source, and data-check findings that were `reviewed`.
 - `backend/src/vce/metrics.py` - metric registry and XBRL calculators. New data point = new `Metric` entry.
+- `backend/src/vce/sectors.py` - bank, insurer and property figures (ROE, NIM, efficiency, combined and loss ratio, FFO): concepts, formulas and
+  which company gets which (`applies`). A REIT with its own tag for gains, or a company a figure misleads: `corrections.yaml`
+  (`property_gains`, `without`). `web/src/screen.ts` `sectorKeys` decides where they replace margins.
 - `backend/src/vce/db.py` - SQLite schema; values are rows in `observation`, never new columns.
 - `backend/src/vce/queries.py` - read side: revenue pools, core companies (`Rules`), medians, search.
 - `backend/src/vce/ingest.py` - SEC ingest through finkit, and the sample-data loader.
@@ -36,6 +39,8 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 - `backend/src/vce/valuation.py` - company valuation: stores base-year `fin_*` financials at ingest, runs QuickVal's
   DCF and Monte Carlo through `finkit.valuation` / `finkit.montecarlo`. Valuation logic changes go in finkit, then
   in `web/src/engine.ts` (the browser copy static snapshots use) with `tests/engine_cases.py` regenerated.
+- `backend/src/vce/equity.py` - the return-on-equity model for banks, insurers, lenders (`equity`) and property companies (`ffo`); `method` picks
+  the model, `valuation.run` and `scenario.py` dispatch on it. `web/src/equity.ts` is its copy, checked by the same parity cases.
 - `backend/src/vce/market.py` - share prices (`vce prices`) and market cap, net debt, EV and multiples.
 - `backend/src/vce/quarters.py` - fiscal quarters from the filings (as first reported, `prior` = a year earlier in the same
   reports), segment view by calendar quarter; `closes.py` - daily closes, price returns against segment and S&P 500.

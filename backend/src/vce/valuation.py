@@ -27,7 +27,7 @@ from finkit import damodaran, dcf, xbrl
 from finkit import montecarlo as mc
 from finkit import valuation as fv
 
-from . import macro, metrics
+from . import equity, macro, metrics
 from .corrections import Correction
 from .filings import NOT_COMMON, Filed
 
@@ -96,11 +96,17 @@ def store_base(
     *,
     financial: bool = False,
     fix: Correction | None = None,
+    extra: dict[str, dict[date, metrics.Result]] | None = None,
 ) -> int:
     """Write the valuation's base-year financials for one company (after `ingest.store_company`).
 
+    `extra` holds the equity and FFO figures (`metrics.sector_base`), kept for the periods the other figures have.
     The last-twelve-months row, if any, is stored with source 'sec-ltm'."""
     rows, _, ltm_end = base_rows(filed, years, financial=financial, fix=fix)
+    dates = {end for by_end in rows.values() for end in by_end}
+    for col, results in (extra or {}).items():
+        kept = {e.isoformat(): r for e, r in results.items() if e.isoformat() in dates}
+        rows[col] = {end: (float(r.value), "\n".join(f.quote() for f in r.facts)) for end, r in kept.items()}
     con.execute(
         "DELETE FROM observation WHERE entity_type='company' AND entity_id=? AND metric_key LIKE 'fin\\_%' ESCAPE '\\'",
         (ticker,),
@@ -316,15 +322,32 @@ def suggested_industry(con: sqlite3.Connection, ticker: str, sic: int | None) ->
 
 BOOK_NOTE = "No price typed: debt-to-equity uses book equity. Type a price for market weights."
 INVALID_NOTE = "No valid value: check that terminal cost of capital stays above terminal growth."
+INVALID_EQUITY_NOTE = "No valid value: check that the terminal cost of equity stays above terminal growth."
 
 
-def fixed_notes(industry: str, currency: str | None, info: dict[str, Any] | None = None) -> list[str]:
+METHOD_NOTES = {
+    equity.EQUITY: "Valued from its return on equity, not from cash flows: for a bank, lender or insurer, debt is raw "
+    "material rather than financing.",
+    equity.FFO: "Valued from funds from operations on shareholders' equity before property depreciation, because buildings "
+    "seldom lose value the way accounts say. Upkeep of the buildings is not taken off, so the value is on the high side.",
+}
+
+
+def fixed_notes(
+    industry: str, currency: str | None, info: dict[str, Any] | None = None, method: str = equity.FCFF
+) -> list[str]:
     """Notes that depend on the company and industry only, not on the request."""
-    notes = []
-    if industry in damodaran.FINANCIAL_INDUSTRIES:
+    notes = [METHOD_NOTES[method]] if method in METHOD_NOTES else []
+    if method == equity.EQUITY and industry == "R.E.I.T.":
+        notes = [
+            "Valued from its return on equity, like a lender: it holds mortgages, or its filings give no usable funds "
+            "from operations."
+        ]
+    if method == equity.FCFF and industry in damodaran.FINANCIAL_INDUSTRIES:
         notes.append(
-            f"{industry} is a financial industry: for banks and insurers debt is raw material, not financing, so an "
-            "FCFF DCF does not fit. Treat the result with great caution."
+            f"{industry} is a financial industry. This company reports an operating income and earns fees more than "
+            "interest, so it is valued on cash flows like other companies; client money on its balance sheet can blur "
+            "its cash and debt."
         )
     info = info or {}
     ads = info.get("ads", 1)
@@ -347,7 +370,17 @@ def fixed_notes(industry: str, currency: str | None, info: dict[str, Any] | None
 
 # The keys of `run`'s answer that `base` keeps: everything the browser engine (web/src/engine.ts) needs to rebuild
 # the full answer for any price, overrides and Monte Carlo settings, at the default industry.
-BASE_KEYS = ("ticker", "name", "currency", "base_year", "industry", "suggested_industry", "suggested_from", "damodaran")
+BASE_KEYS = (
+    "ticker",
+    "name",
+    "method",
+    "currency",
+    "base_year",
+    "industry",
+    "suggested_industry",
+    "suggested_from",
+    "damodaran",
+)
 
 
 def base(con: sqlite3.Connection, ticker: str, market: Market, live: macro.Live | None = None) -> dict[str, Any]:
@@ -358,6 +391,8 @@ def base(con: sqlite3.Connection, ticker: str, market: Market, live: macro.Live 
     `inputs` are Damodaran's January defaults; with stored macro series, `live` holds the inputs today's markets
     replace and where they came from, so the page can switch between the two."""
     out = run(con, ticker, market, Request(monte_carlo=False))
+    if out["method"] != equity.FCFF:
+        return _equity_base(con, out, run(con, ticker, market, Request(monte_carlo=False), live) if live else out)
     leases = run(con, ticker, market, Request(monte_carlo=False, include_operating_leases=True))
     debt = next(i for i in leases["inputs"] if i["key"] == "debt")
     table, _, currency = load_table(con, out["ticker"])
@@ -373,6 +408,21 @@ def base(con: sqlite3.Connection, ticker: str, market: Market, live: macro.Live 
         "book_equity_m": float(table[table["revenue"].notna()]["book_equity"].iloc[-1]) / MILLION,  # as `run`
         "history": out["history"],
         "notes": fixed_notes(out["industry"], currency, share_info(con, out["ticker"])),
+        **({"live": {"inputs": replaced, "used": used}} if used else {}),
+    }
+
+
+def _equity_base(con: sqlite3.Connection, out: dict[str, Any], today: dict[str, Any]) -> dict[str, Any]:
+    """`base` for a company valued from its return on equity."""
+    used = today["market_inputs"]["used"]
+    replaced = {i["key"]: {"default": i["default"], "source": i["source"]} for i in today["inputs"] if i["key"] in used}
+    return {
+        **{k: out[k] for k in BASE_KEYS},
+        "inputs": [
+            {k: i[k] for k in ("key", "label", "group", "unit", "source", "default", "linked")} for i in out["inputs"]
+        ],
+        "history": out["equity"]["history"],
+        "notes": fixed_notes(out["industry"], out["currency"], share_info(con, out["ticker"]), out["method"]),
         **({"live": {"inputs": replaced, "used": used}} if used else {}),
     }
 
@@ -402,6 +452,8 @@ def apply_live(
             defaults["erp"], value=v, source=f"Damodaran monthly implied ERP, {d}; {jan}: {market.market.erp:.2%}"
         )
         used["erp"] = {"date": d, "value": v, "damodaran": market.market.erp}
+    if "default_spread" not in defaults:  # the equity model has no debt
+        return used
     cov = table["interest_coverage"].iloc[-1] if "interest_coverage" in table else None
     cov = float(cov) if cov is not None and np.isfinite(cov) else np.inf
     rating, spread = damodaran.synthetic_rating(cov, market.ratings)
@@ -443,10 +495,62 @@ class Start:
     is_ltm: bool
     defaults: dict[str, fv.Default]
     live_used: dict[str, Any]
+    method: str = equity.FCFF
 
     @property
     def book_equity_m(self) -> float:
         return float(self.table["book_equity"].iloc[-1]) / MILLION
+
+
+# In these industries the capital behind a dollar of sales is mostly loans and client money. The companies the DCF values
+# there (exchanges, payment firms, asset managers) don't need that much, so the ratio of the market takes its place.
+LENDERS = {
+    "Bank (Money Center)",
+    "Banks (Regional)",
+    "Brokerage & Investment Banking",
+    "Financial Svcs. (Non-bank & Insurance)",
+}
+
+
+def _own_capital(defaults: dict[str, fv.Default], market: Market) -> None:
+    ratio = float(market.industries.loc[damodaran.MARKET_ROW]["sales_to_capital"])
+    source = f"Damodaran, {damodaran.MARKET_ROW}, {fv.dataset_label(market.market)} (the industry's includes loans)"
+    for key in ("sales_to_capital", "sales_to_capital_6_10"):
+        defaults[key] = replace(defaults[key], value=ratio, source=source)
+
+
+def _equity_start(
+    con: sqlite3.Connection,
+    ticker: str,
+    table: pd.DataFrame,
+    method: str,
+    shares: float | None,
+    industry: str,
+    market: Market,
+    ltm: date | None,
+) -> tuple[pd.DataFrame, dict[str, fv.Default]]:
+    """The table up to the last period the equity model has figures for, and the model's default inputs."""
+    f = equity.figures(table, method)
+    income, own = equity.WORDS[method][:2]
+    if not len(f):
+        raise Unavailable(f"{ticker}'s filings give no {income} or no {own}, so it can't be valued.")
+    if f["equity"].iloc[-1] <= 0:
+        raise Unavailable(f"{ticker}'s {own} is negative, so its return on equity says nothing about its value.")
+    table = table.loc[: f.index[-1]]
+    if ltm and ltm != table.index[-1].date():
+        ltm = None
+    defaults = equity.defaults(
+        table,
+        method,
+        shares or float(table["shares_outstanding"].iloc[-1]),
+        ticker,
+        industry,
+        market.industries.loc[industry],
+        market.market,
+        lambda d: ltm_label(d) if ltm and d.date() == ltm else fv.fiscal_label(d),
+        ltm is not None,
+    )
+    return table, defaults
 
 
 def start(con: sqlite3.Connection, ticker: str, market: Market, req: Request, live: macro.Live | None = None) -> Start:
@@ -459,7 +563,10 @@ def start(con: sqlite3.Connection, ticker: str, market: Market, req: Request, li
     if table.empty or table["revenue"].isna().all():
         raise Unavailable(f"No filed financials for {t} yet: run `vce ingest {t}` (sample values are not valued).")
     table = table[table["revenue"].notna()]
-    for col in ("operating_income", "cash_and_securities", "total_debt", "book_equity"):
+    suggested, suggested_from = suggested_industry(con, t, row["sic"])
+    method = equity.method(table, suggested, row["sic"])
+    needed = () if method != equity.FCFF else ("operating_income", "cash_and_securities", "total_debt", "book_equity")
+    for col in needed:
         if pd.isna(table[col].iloc[-1]):
             raise Unavailable(f"{t}'s latest 10-K has no {BASE_FIELDS[col][0].lower()} figure, so it can't be valued.")
     info = share_info(con, t)
@@ -470,13 +577,31 @@ def start(con: sqlite3.Connection, ticker: str, market: Market, req: Request, li
     if not shares and pd.isna(table["shares_outstanding"].iloc[-1]) and not req.overrides.get("shares"):
         raise Unavailable(f"{t}'s filings give no usable share count, so it can't be valued per share.")
 
-    suggested, suggested_from = suggested_industry(con, t, row["sic"])
     industry = req.industry or suggested
     if industry not in market.industries.index:
         if req.industry:
             raise ValueError(f"Unknown Damodaran industry '{req.industry}'")
         industry = damodaran.MARKET_ROW
-    is_ltm = ltm_end(con, t) == table.index[-1].date()
+    ltm = ltm_end(con, t)
+    if method != equity.FCFF:
+        table, defaults = _equity_start(con, t, table, method, shares, industry, market, ltm)
+        live_used = apply_live(defaults, table, market, live) if live and req.market_inputs == "live" else {}
+        is_ltm = ltm == table.index[-1].date()
+        return Start(
+            t,
+            row["name"],
+            table,
+            currency,
+            info,
+            industry,
+            suggested,
+            suggested_from,
+            is_ltm,
+            defaults,
+            live_used,
+            method,
+        )
+    is_ltm = ltm == table.index[-1].date()
     defaults = fv.company_defaults(
         table,
         shares,
@@ -488,6 +613,8 @@ def start(con: sqlite3.Connection, ticker: str, market: Market, req: Request, li
         include_operating_leases=req.include_operating_leases,
         ltm=is_ltm,
     )
+    if industry in LENDERS:
+        _own_capital(defaults, market)
     live_used: dict[str, Any] = {}
     if live is not None and req.market_inputs == "live":
         live_used = apply_live(defaults, table, market, live)
@@ -507,7 +634,9 @@ def run(
     if req.market_inputs not in ("live", "damodaran"):
         raise ValueError("market_inputs must be 'live' or 'damodaran'")
     s = start(con, ticker, market, req, live)
-    t, table, currency, defaults, live_used = s.ticker, s.table, s.currency, s.defaults, s.live_used
+    if s.method != equity.FCFF:
+        return _run_equity(s, market, req, live)
+    table, currency, defaults = s.table, s.currency, s.defaults
     industry, is_ltm = s.industry, s.is_ltm
     unknown = set(req.overrides) - set(defaults)
     if unknown:
@@ -536,25 +665,8 @@ def run(
     years = [d.year for d in table.index]
     labels = [ltm_label(d) if is_ltm and i == len(table) - 1 else fv.fiscal_label(d) for i, d in enumerate(table.index)]
     out: dict[str, Any] = {
-        "ticker": t,
-        "name": s.name,
-        "currency": currency or "USD",
         "base_year": labels[-1],
-        "industry": industry,
-        "suggested_industry": s.suggested,
-        "suggested_from": s.suggested_from,
-        "industries": sorted(market.industries.index),
-        "damodaran": {
-            "as_of": market.market.as_of,
-            "dataset": fv.dataset_label(market.market),
-            "downloaded": market.vintage,
-        },
-        "market_inputs": {
-            "mode": "live" if live_used else "damodaran",
-            "requested": req.market_inputs,
-            "live_available": bool(live and (live.risk_free or live.erp)),
-            "used": live_used,
-        },
+        **_setting(s, market, req, live),
         "price": price,
         "include_operating_leases": req.include_operating_leases,
         "inputs": [
@@ -621,6 +733,120 @@ def run(
     return out
 
 
+def _setting(s: Start, market: Market, req: Request, live: macro.Live | None) -> dict[str, Any]:
+    """The part of the answer that both models share: the company, its industry and where market inputs come from."""
+    return {
+        "ticker": s.ticker,
+        "name": s.name,
+        "method": s.method,
+        "currency": s.currency or "USD",
+        "industry": s.industry,
+        "suggested_industry": s.suggested,
+        "suggested_from": s.suggested_from,
+        "industries": sorted(market.industries.index),
+        "damodaran": {
+            "as_of": market.market.as_of,
+            "dataset": fv.dataset_label(market.market),
+            "downloaded": market.vintage,
+        },
+        "market_inputs": {
+            "mode": "live" if s.live_used else "damodaran",
+            "requested": req.market_inputs,
+            "live_available": bool(live and (live.risk_free or live.erp)),
+            "used": s.live_used,
+        },
+    }
+
+
+def _run_equity(s: Start, market: Market, req: Request, live: macro.Live | None) -> dict[str, Any]:
+    """`run` for a company valued from its return on equity (equity.py). Its projection, history and
+    sensitivity are under `equity`."""
+    defaults, table = s.defaults, s.table
+    if unknown := set(req.overrides) - set(defaults):
+        raise ValueError("Unknown inputs: " + ", ".join(sorted(unknown)))
+    values = {k: d.value for k, d in defaults.items()}
+    values.update({k: _num(v) for k, v in req.overrides.items()})
+    for k, v in values.items():
+        if v is None and k not in equity.LINKED:
+            raise ValueError(f"'{k}' needs a number")
+    price = req.price if req.price and req.price > 0 else None
+    auto = equity.resolve({**values, **dict.fromkeys(equity.LINKED)})
+    resolved = equity.resolve(values)
+    for v in (auto, resolved):
+        if v["terminal_roe"] is None:
+            v["terminal_roe"] = v["terminal_cost_of_equity"]
+    # left empty, the terminal return follows the terminal cost of equity in every run of the simulation
+    inp = equity.to_inputs({**resolved, "terminal_roe": values["terminal_roe"]})
+    res = equity.run_equity(inp)
+    valid = bool(res.valid[0])
+    vps = _num(res.value_per_share[0]) if valid else None
+    f = equity.figures(table, s.method)
+    label = lambda d: ltm_label(d) if s.is_ltm and d == table.index[-1] else fv.fiscal_label(d)  # noqa: E731
+    notes = fixed_notes(s.industry, s.currency, s.info, s.method)
+    if not valid:
+        notes.append(INVALID_EQUITY_NOTE)
+    out: dict[str, Any] = {
+        "base_year": label(table.index[-1]),
+        **_setting(s, market, req, live),
+        "price": price,
+        "include_operating_leases": False,
+        "inputs": [
+            {
+                "key": d.key,
+                "label": d.label,
+                "group": d.group,
+                "unit": d.unit,
+                "source": d.source,
+                "default": _num(auto[d.key]) if d.key in equity.LINKED else _num(d.value),
+                "value": _num(resolved[d.key]),
+                "linked": d.key in equity.LINKED,
+                "overridden": d.key in req.overrides and req.overrides[d.key] is not None,
+            }
+            for d in defaults.values()
+        ],
+        "result": {
+            "valid": valid,
+            "value_per_share": vps,
+            "equity_value": _num(res.equity_value[0]),
+            "shares": resolved["shares"],
+            "upside": _num(vps / price - 1) if vps is not None and price else None,
+        },
+        "equity": {
+            "book": resolved["book"],
+            "pv_excess": _num(res.pv_excess[0]),
+            "pv_terminal": _num(res.pv_terminal[0]),
+            "projection": {
+                "years": list(range(1, equity.YEARS + 1)),
+                **{
+                    k: _arr(getattr(res, k))
+                    for k in ("growth", "opening", "roe", "income", "paid_out", "cost", "excess")
+                },
+                "pv_excess": _arr(res.excess * res.discount_factor),
+            },
+            "history": {
+                "labels": [label(d) for d in f.index],
+                "equity": [_num(v / MILLION) for v in f["equity"]],
+                "income": [_num(v / MILLION) for v in f["income"]],
+                "roe": [_num(v) for v in f["roe"]],
+            },
+            "sensitivity": equity.sensitivity(inp) if valid else None,
+        },
+        "monte_carlo": None,
+        "notes": notes,
+    }
+    if req.monte_carlo and valid:
+        specs = equity.default_specs(resolved)
+        for k, sp in req.specs.items():
+            if k not in equity.VARIABLES:
+                raise ValueError(f"'{k}' can't be uncertain; choose from {', '.join(equity.VARIABLES)}")
+            specs[k] = mc.Spec(sp["kind"], tuple(float(p) for p in sp["params"]))
+        n = max(100, min(int(req.runs), MAX_RUNS))
+        out["monte_carlo"] = _simulated(
+            equity.simulate(inp, specs, n, req.seed), equity.tornado(inp, specs), specs, price
+        )
+    return out
+
+
 def simulate(inp: dcf.DCFInputs, resolved: dict, req: Request, price: float | None) -> dict[str, Any]:
     base = {k: resolved.get(k) for k in mc.VARIABLES}
     specs = mc.default_specs(base)
@@ -629,9 +855,15 @@ def simulate(inp: dcf.DCFInputs, resolved: dict, req: Request, price: float | No
             raise ValueError(f"'{k}' can't be uncertain; choose from {', '.join(mc.VARIABLES)}")
         specs[k] = mc.Spec(s["kind"], tuple(float(p) for p in s["params"]))
     n = max(100, min(int(req.runs), MAX_RUNS))
-    sim = mc.simulate(inp, specs, n=n, seed=req.seed)
+    return _simulated(
+        mc.simulate(inp, specs, n=n, seed=req.seed), mc.tornado(inp, specs).to_dict("records"), specs, price
+    )
+
+
+def _simulated(
+    sim: mc.Simulation, torn: list[dict[str, Any]], specs: dict[str, mc.Spec], price: float | None
+) -> dict[str, Any]:
     s = mc.summary(sim, price)
-    torn = mc.tornado(inp, specs)
     return {
         "runs": s["runs"],
         "valid_share": s["valid_share"],
@@ -647,6 +879,6 @@ def simulate(inp: dcf.DCFInputs, resolved: dict, req: Request, price: float | No
                 k: (_num(r[k]) if k != "input" else r[k])
                 for k in ("input", "low_input", "high_input", "low_value", "high_value")
             }
-            for r in torn.to_dict("records")
+            for r in torn
         ],
     }

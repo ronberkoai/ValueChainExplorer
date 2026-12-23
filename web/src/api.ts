@@ -383,7 +383,7 @@ export type MonteCarlo = {
   kinds: Record<string, string[]>;
   tornado: { input: string; low_input: number; high_input: number; low_value: number; high_value: number }[];
 };
-export type Valuation = {
+type ValuationShared = {
   ticker: string;
   name: string;
   currency: string;
@@ -398,6 +398,13 @@ export type Valuation = {
   price: number | null;
   include_operating_leases: boolean;
   inputs: ValInput[];
+  monte_carlo: MonteCarlo | null;
+  notes: string[];
+};
+/** A company valued on its cash flows to the firm. */
+export type DcfValuation = ValuationShared & {
+  /** absent in snapshots made before other methods */
+  method?: "fcff";
   cost_of_capital: {
     debt_to_equity: number;
     equity_weight: number;
@@ -427,9 +434,23 @@ export type Valuation = {
   projection: Record<"years" | "growth" | "revenue" | "margin" | "ebit" | "tax_rate" | "nopat" | "reinvestment" | "fcff" | "wacc" | "pv_fcff", (number | null)[]>;
   history: { years: number[]; labels?: string[]; revenue: (number | null)[]; operating_margin: (number | null)[]; fcff: (number | null)[] };
   sensitivity: { wacc: number[]; growth: number[]; values: (number | null)[][] } | null;
-  monte_carlo: MonteCarlo | null;
-  notes: string[];
 };
+type Path = (number | null)[];
+/** A bank, insurer or lender valued on its return on equity, or a property company on its FFO (`equity.ts`). */
+export type EquityValuation = ValuationShared & {
+  method: "equity" | "ffo";
+  result: { valid: boolean; value_per_share: number | null; equity_value: number | null; shares: number; upside: number | null };
+  equity: {
+    book: number;
+    pv_excess: number | null;
+    pv_terminal: number | null;
+    projection: { years: number[] } & Record<"growth" | "opening" | "roe" | "income" | "paid_out" | "cost" | "excess" | "pv_excess", Path>;
+    history: { labels: string[]; equity: Path; income: Path; roe: Path };
+    sensitivity: { cost: number[]; roe: number[]; values: Path[] } | null;
+  };
+};
+export type Valuation = DcfValuation | EquityValuation;
+export const onEquity = (v: Valuation): v is EquityValuation => v.method === "equity" || v.method === "ffo";
 export type ValuationRequest = {
   price?: number | null;
   industry?: string | null;

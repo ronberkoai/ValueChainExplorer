@@ -235,12 +235,13 @@ def test_browser_engine_cases_are_current():
 
     committed = json.loads(OUT.read_text(encoding="utf-8"))
     fresh = build_cases()
-    assert close(fresh["base"], committed["base"])
-    for f, c in zip(fresh["cases"], committed["cases"], strict=True):
-        for case in (f, c):  # histogram bin counts can move by one run at a bin edge
-            if case["expected"]["monte_carlo"]:
-                case["expected"]["monte_carlo"].pop("histogram")
-        assert close(f, c), f["request"]
+    for new, old in ((fresh, committed), *((fresh[k], committed[k]) for k in ("equity", "ffo"))):
+        assert close(new["base"], old["base"])
+        for f, c in zip(new["cases"], old["cases"], strict=True):
+            for case in (f, c):  # histogram bin counts can move by one run at a bin edge
+                if case["expected"]["monte_carlo"]:
+                    case["expected"]["monte_carlo"].pop("histogram")
+            assert close(f, c), f["request"]
 
 
 def test_base_rows_derive_operating_income_except_for_financials():

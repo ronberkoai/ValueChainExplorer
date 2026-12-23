@@ -22,7 +22,7 @@ import { profitUrl } from "./profit";
 import { shockUrl } from "./shock";
 import Scatter from "./Scatter";
 import Follow from "./Follow";
-import { compareUrl } from "./screen";
+import { compareUrl, sectorKeys, segmentKeys } from "./screen";
 import { STATIC } from "./static";
 import { useData } from "./useData";
 
@@ -156,7 +156,10 @@ export default function Explorer() {
     );
   const byKey = new Map((defs.data ?? []).map((d) => [d.key, d]));
   const pick = (keys: string[]) => keys.map((k) => byKey.get(k)).filter((d): d is MetricDef => !!d);
-  const rail = pick(CORE_METRICS);
+  const rail = (l: ModelLink) => pick(segmentKeys(l.metrics)?.slice(0, 4) ?? CORE_METRICS);
+  // a segment of banks, insurers or property companies shows their figures in place of margins and capital needs
+  const own = lv && sectorKeys((k) => lv.companies.filter((c) => c.metrics[k]?.value != null).length);
+  const figures = lv ? pick([...new Set([...(own ?? COMMON), ...lv.metric_set])]) : [];
   const sample = m?.links.some((l) => Object.values(l.metrics).some((a) => a.mode === "median" && a.sample));
 
   return (
@@ -185,7 +188,8 @@ export default function Explorer() {
           {lv && defs.data && ix ? (
             <SegmentPanel
               link={lv}
-              defs={pick([...COMMON, ...lv.metric_set.filter((k) => !COMMON.includes(k))])}
+              defs={figures}
+              lead={own ? own[1] : undefined}
               color={ix.color(lv.id)}
               co={co}
               onCompany={(t) => go({ co: t })}
@@ -198,7 +202,7 @@ export default function Explorer() {
             <CompanyPanel
               company={company.data}
               link={lv}
-              defs={pick([...COMMON, ...lv.metric_set.filter((k) => !COMMON.includes(k))])}
+              defs={figures}
               chainId={chainId}
               color={(id) => ix.color(id)}
               onPlacement={(leaf) => {
@@ -224,7 +228,7 @@ export default function Explorer() {
 
 function pickDefault(l: LinkView): string | undefined {
   const score = (c: LinkView["companies"][number]) =>
-    (c.core ? 1000 : 0) + (c.metrics.operating_margin?.value ?? -100);
+    (c.core ? 1000 : 0) + (c.metrics.operating_margin?.value ?? c.metrics.roe?.value ?? -100);
   return l.companies.slice().sort((a, b) => score(b) - score(a))[0]?.ticker;
 }
 
@@ -232,7 +236,7 @@ function Rail(p: {
   m: Model;
   ix: ReturnType<typeof modelIndex>;
   level: number;
-  defs: MetricDef[];
+  defs: (l: ModelLink) => MetricDef[];
   selected: string | null;
   co: string | null;
   company?: CompanyView;
@@ -269,14 +273,14 @@ function Rail(p: {
                     </span>
                   </div>
                   <h3>{l.name}</h3>
-                  {p.defs.every((d) => aggValue(l.metrics[d.key], avg) == null) ? (
+                  {p.defs(l).every((d) => aggValue(l.metrics[d.key], avg) == null) ? (
                     <div className="qualnote">
                       {l.company_count
                         ? `${l.company_count} listed ${l.company_count > 1 ? "companies" : "company"}, too few for a median`
                         : "No listed pure play. Qualitative only"}
                     </div>
                   ) : (
-                    p.defs.map((d) => {
+                    p.defs(l).map((d) => {
                       const v = aggValue(l.metrics[d.key], avg);
                       return (
                         <div className="mrow" key={d.key}>
@@ -300,6 +304,8 @@ function Rail(p: {
 function SegmentPanel(p: {
   link: LinkView;
   defs: MetricDef[];
+  /** the figure the history opens on, when it isn't the operating margin */
+  lead?: string;
   color: string;
   co: string | null;
   onCompany: (t: string) => void;
@@ -391,7 +397,7 @@ function SegmentPanel(p: {
           );
         })}
       </div>
-      <History linkId={l.id} defs={p.defs} />
+      <History key={p.lead ?? ""} linkId={l.id} defs={p.defs} defaultMetric={p.lead} />
       {l.others.length > 0 && (
         <p className="others">
           <b>Also leading, no SEC figures:</b> {l.others.join(", ")}

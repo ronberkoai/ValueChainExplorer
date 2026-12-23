@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Valuation } from "./api";
-import { addSaved, bridge, decodeOverrides, encodeOverrides, fromField, perShare, shareBelow, showInput, toField } from "./valuation";
+import type { DcfValuation, EquityValuation } from "./api";
+import { addSaved, bridge, equityBridge, decodeOverrides, encodeOverrides, fromField, perShare, shareBelow, showInput, toField } from "./valuation";
 
-const result = (over: Partial<Valuation["result"]> = {}): Valuation["result"] => ({
+const result = (over: Partial<DcfValuation["result"]> = {}): DcfValuation["result"] => ({
   valid: true,
   value_per_share: 389.2,
   equity_value: 2892,
@@ -71,6 +71,13 @@ describe("bridge", () => {
     const s = bridge(result({ value_of_operations: 2500 }));
     expect(s.find((x) => x.label.startsWith("Adjustment"))?.value).toBeCloseTo(-358);
     expect(bridge(result({ valid: false }))).toEqual([]);
+  });
+});
+
+describe("equity bridge", () => {
+  it("adds up from today's equity to its value", () => {
+    const v = { method: "equity", result: { valid: true, equity_value: 90 }, equity: { book: 100, pv_excess: -15, pv_terminal: 5 } } as unknown as EquityValuation;
+    expect(equityBridge(v).map((s) => [s.kind, s.from, s.to])).toEqual([["part", 0, 100], ["minus", 100, 85], ["part", 85, 90], ["total", 0, 90]]);
   });
 });
 

@@ -4,12 +4,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, rulesQuery, type MetricDef, type Model, type ModelLink } from "./api";
 import { modelIndex } from "./Explorer";
-import { aggValue, AVGS, chainNoun, axisPos, fmt, heat, heatInk, pct, usd, type Avg } from "./format";
+import { earns, aggValue, AVGS, chainNoun, axisPos, fmt, heat, heatInk, pct, usd, type Avg } from "./format";
 import { AvgPicker } from "./components";
 import { chainUrl, useShell, usePageLabel } from "./shell";
 import { useData } from "./useData";
 
-const COLOR_BY = ["operating_margin", "gross_margin", "revenue_growth", "fcf_margin", "capex_pct_revenue"];
+const COLOR_BY = ["operating_margin", "gross_margin", "roe", "revenue_growth", "fcf_margin", "capex_pct_revenue"];
 
 /** Colour scale top for a metric: about two thirds of its display axis. */
 const topOf = (d: MetricDef) => Math.max(0.05, (d.axis_max ?? 1) * 0.65);
@@ -119,7 +119,7 @@ export default function MarketMap() {
       <section className="band tight">
         <div className="kpis six">
           {ix.pillars.map((p) => {
-            const om = aggValue(p.metrics.operating_margin, avg);
+            const { roe, value } = earns(p.metrics, avg);
             return (
               <button key={p.id} className="kpi pk" onClick={() => open(p.id)}>
                 <div className="l">
@@ -128,7 +128,7 @@ export default function MarketMap() {
                 </div>
                 <div className="fig-n">{usd(p.pool_usd)}</div>
                 <div className="r">
-                  {pct(total ? p.pool_usd / total : 0)} of revenue {"·"} op. margin {pct(om)} {"·"} {p.company_count} companies
+                  {pct(total ? p.pool_usd / total : 0)} of revenue {"·"} {roe ? "ROE" : "op. margin"} {pct(value)} {"·"} {p.company_count} companies
                 </div>
               </button>
             );
