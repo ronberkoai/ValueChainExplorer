@@ -50,6 +50,20 @@ export function axisPos(def: MetricDef, v: number): number {
   return Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100));
 }
 
+/** How far a multiple is above or below a reference: "+35%". Falls back to the plain difference when either is not above
+ *  zero (enterprise value is negative where cash exceeds market cap), as a percentage would mean nothing. */
+export function premium(def: MetricDef, v: number, ref: number): string {
+  if (v <= 0 || ref <= 0) return delta(def, v, ref);
+  const p = Math.round((v / ref - 1) * 100);
+  return `${p < 0 ? MINUS : "+"}${Math.abs(p)}%`;
+}
+
+/** The metric with an axis that fits this segment's multiples: zero to 2.5 times the top of the middle half. One axis can't
+ *  serve both EV / revenue at 2x and P/E at 30x, and one set by the segment stays put when the focus company changes. */
+export function multipleAxis(def: MetricDef, a: Aggregate | undefined): MetricDef {
+  return a?.mode === "median" && a.p75 > 0 ? { ...def, axis_min: 0, axis_max: a.p75 * 2.5 } : def;
+}
+
 /** Bar length for a value, measured from zero, as % of the axis span. */
 export function barWidth(def: MetricDef, v: number): number {
   const lo = Math.min(def.axis_min ?? 0, 0);
