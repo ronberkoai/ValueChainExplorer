@@ -7,11 +7,17 @@
 //   price     a dearer input raises the buyer's costs; it passes part on in its own prices (downstream)
 //   shortage  a buyer that can't get an input makes less, as far as stocks and substitutes don't cover it (downstream)
 import type { AlignedSeries, FiledLink, MacroAligned, MacroUnit, ModelLink } from "./api";
+import type { Reach } from "./geography";
 import { changes, fit, isClear, relative } from "./correlate";
 import { ancestorAt } from "./flows";
 
 export type Kind = "demand" | "spending" | "price" | "cost" | "supply";
-export type EventHit = { at: string; kind: Kind; per: number; product: number; what: string[] | null; why: string };
+export type EventHit = { at: string; kind: Kind; per: number; product: number; what: string[] | null; why: string;
+  /** demand: `per` is of the sales in this region; each segment and company is hit by its own share of sales there */
+  region?: string;
+  /** cost: `per` is the segment's average; companies with more of their sales in this region pay more */
+  by?: string;
+};
 export type ShockEvent = {
   id: string;
   name: string;
@@ -24,6 +30,8 @@ export type ShockEvent = {
   text: string;
   series: string | null;
   hits: EventHit[];
+  /** the region it starts with: it hits every segment by the share of its sales in the region picked */
+  pick?: string;
 };
 export type ShockNode = {
   pool: number;
@@ -54,15 +62,35 @@ const FLOOR = -0.95;
 const SEEN = 0.0005; // a change under 0.05% of revenue doesn't count as reaching a segment
 
 /** One change to a leaf segment, sized. */
-export type Hit = { at: string; kind: Kind; size: number; product: number; what: string[] | null; why: string; from: string };
+export type Hit = { at: string; kind: Kind; size: number; product: number; what: string[] | null; why: string; from: string;
+  /** set when it depends on where the segment sells: the region, the segment's share of sales there, and the change of those sales */
+  reach?: { region: string; share: number; of: number };
+};
 /** What the page's URL holds: events with sizes, and changes to single segments. */
-export type Picked = { events: { id: string; size: number }[]; own: { at: string; kind: Kind; size: number }[] };
+export type Picked = { events: { id: string; size: number; region?: string }[]; own: { at: string; kind: Kind; size: number }[] };
 
-export function hitsOf(b: ShockBase, picked: Picked, leaves: (id: string) => string[]): Hit[] {
+/** The events a chain can offer: the ones about a region need to know who sells there. */
+export const offered = (b: ShockBase, r: Reach | null): ShockBase =>
+  r ? b : { ...b, events: b.events.filter((e) => !e.pick && !(e.hits.length && e.hits.every((h) => h.region))) };
+
+export function hitsOf(b: ShockBase, picked: Picked, leaves: (id: string) => string[], where: Reach | null = null): Hit[] {
   const out: Hit[] = [];
+  // a segment whose companies don't say where they sell is left out, not guessed
+  const regional = (at: string, region: string, of: number, why: string, from: string) => {
+    const share = where?.segment(at, region);
+    if (share && Math.abs(share * of) >= SEEN) out.push({ at, kind: "demand", size: share * of, product: share * of, what: null, why, from, reach: { region, share, of } });
+  };
   for (const p of picked.events) {
     const e = b.events.find((x) => x.id === p.id);
-    for (const h of e?.hits ?? []) out.push({ at: h.at, kind: h.kind, size: h.per * p.size, product: h.product * p.size, what: h.what, why: h.why, from: e!.name });
+    if (e?.pick) for (const at of Object.keys(b.nodes)) regional(at, p.region ?? e.pick, p.size, "", e.name);
+    for (const h of e?.hits ?? []) {
+      if (h.region) {
+        regional(h.at, h.region, h.per * p.size, h.why, e!.name);
+        continue;
+      }
+      const share = h.by ? where?.segment(h.at, h.by, true) : null;
+      out.push({ at: h.at, kind: h.kind, size: h.per * p.size, product: h.product * p.size, what: h.what, why: h.why, from: e!.name, ...(h.by && share ? { reach: { region: h.by, share, of: h.per * p.size } } : {}) });
+    }
   }
   for (const o of picked.own)
     for (const at of leaves(o.at)) if (b.nodes[at]) out.push({ at, kind: o.kind, size: o.size, product: o.size, what: null, why: "Your own change", from: "Your own change" });
@@ -293,13 +321,32 @@ export type CompanyEffect = {
   /** customers its report names whose segment's purchases changed, largest share first */
   named: { buyer: string; share: number; change: number }[];
   parts: string[];
+  /** its own shares of sales in the regions the events are about, where they replaced its segments' */
+  regions: { region: string; share: number }[];
 };
+/** What a company's own sales in a region add to its segment's average: to its volume, and to its costs. Costs are shared out by exact
+ *  figures only: a carmaker that reports "North America" would otherwise count as selling nothing in the United States. */
+function ownReach(ticker: string, leaf: string, hits: Hit[], where: Reach | null) {
+  const out = { volume: 0, cost: 0, regions: [] as CompanyEffect["regions"] };
+  for (const h of hits) {
+    const share = h.at === leaf && h.reach ? where?.company(ticker, leaf, h.reach.region, h.kind === "cost") : null;
+    if (share == null) continue;
+    if (h.kind === "demand") out.volume += h.reach!.of * share - h.size;
+    else out.cost += h.size * (share / h.reach!.share - 1);
+    out.regions.push({ region: h.reach!.region, share });
+  }
+  return out;
+}
+
 /** Every company's result: its segments' effects on its revenue there, at its margin there. A customer named in its annual report
  *  replaces the segment's average customer for that part of its sales. Only the revenue placed in this chain is counted. */
-export function companyEffects(b: ShockBase, r: Run, set: Settings, filed: FiledLink[] = []): CompanyEffect[] {
+export function companyEffects(b: ShockBase, r: Run, set: Settings, filed: FiledLink[] = [], hits: Hit[] = [], where: Reach | null = null): CompanyEffect[] {
   const by = new Map<string, FiledLink[]>();
   for (const f of filed) if (!f.scope) by.set(f.seller, [...(by.get(f.seller) ?? []), f]);
+  const reached = new Map<string, Hit[]>();
+  for (const h of hits) if (h.reach) reached.set(h.at, [...(reached.get(h.at) ?? []), h]);
   return b.companies.map((c) => {
+    const regions = new Map<string, number>();
     let sales = 0;
     let after = 0;
     let earned = 0; // operating profit now, over the company's revenue
@@ -309,6 +356,13 @@ export function companyEffects(b: ShockBase, r: Run, set: Settings, filed: Filed
     const parts = Object.entries(c.parts).sort((x, y) => y[1] - x[1]);
     for (const [leaf, share] of parts) {
       let s = r.at[leaf];
+      if (reached.has(leaf)) {
+        const mine = ownReach(c.ticker, leaf, reached.get(leaf)!, where);
+        // it raises its prices by its own costs: one that sells elsewhere neither pays the duty nor gains from it
+        const price = s.price + (b.nodes[leaf].pass?.part ?? set.pass) * mine.cost;
+        s = { ...s, volume: s.short ? s.volume : Math.max(FLOOR, s.volume + mine.volume), cost: s.cost + mine.cost, price: Math.max(FLOOR, price) };
+        for (const x of mine.regions) if (!regions.has(x.region)) regions.set(x.region, x.share);
+      }
       const mine = (by.get(c.ticker) ?? []).filter((f) => f.from === leaf && r.at[f.to]);
       if (mine.length && !s.short) {
         const total = mine.reduce((x, f) => x + f.share, 0) / share;
@@ -332,6 +386,7 @@ export function companyEffects(b: ShockBase, r: Run, set: Settings, filed: Filed
       ticker: c.ticker, name: c.name, revenue: c.revenue * placed, sales: placed ? sales / placed : 0,
       before, after: before == null ? null : c.revenue * after, weight: before == null || !placed ? null : (after - earned) / placed,
       named: named.sort((x, y) => y.share - x.share), parts: parts.map(([leaf]) => leaf),
+      regions: [...regions].map(([region, share]) => ({ region, share })),
     };
   });
 }
@@ -383,16 +438,16 @@ export function evidence(m: MacroAligned, e: Pick<ShockEvent, "series" | "unit">
 
 const KINDS: Kind[] = ["demand", "spending", "price", "cost", "supply"];
 const num = (v: number) => String(Number(v.toFixed(4)));
-/** e=oil:0.3,rates:0.01 & x=<segment>:demand:-0.2; without either the page opens on the chain's first event. */
-export function readPicked(q: URLSearchParams, b: ShockBase, known: (id: string) => boolean): Picked {
-  if (!q.has("e") && !q.has("x")) return { events: b.events.slice(0, 1).map((e) => ({ id: e.id, size: e.default })), own: [] };
+/** e=oil:0.3,rates:0.01,region:-0.25:japan & x=<segment>:demand:-0.2; without either the page opens on the chain's first event. */
+export function readPicked(q: URLSearchParams, b: ShockBase, known: (id: string) => boolean, regions: string[] = []): Picked {
+  if (!q.has("e") && !q.has("x")) return { events: b.events.filter((e) => !e.pick).slice(0, 1).map((e) => ({ id: e.id, size: e.default })), own: [] };
   const events: Picked["events"] = [];
   for (const p of (q.get("e") ?? "").split(",")) {
-    const [id, v] = p.split(":");
+    const [id, v, region] = p.split(":");
     const e = b.events.find((x) => x.id === id);
     if (!e || events.some((x) => x.id === id)) continue;
     const size = v === undefined || v === "" || !Number.isFinite(Number(v)) ? e.default : Number(v);
-    events.push({ id, size: Math.max(e.min, Math.min(e.max, size)) });
+    events.push({ id, size: Math.max(e.min, Math.min(e.max, size)), ...(e.pick && regions.includes(region) ? { region } : {}) });
   }
   const own: Picked["own"] = [];
   for (const p of (q.get("x") ?? "").split(",")) {
@@ -410,7 +465,7 @@ export type ShockQuery = { picked?: Picked; link?: string | null; level?: number
 export function shockUrl(chainId: string, q: ShockQuery) {
   const s: string[] = [];
   if (q.picked) {
-    s.push("e=" + q.picked.events.map((e) => `${e.id}:${num(e.size)}`).join(","));
+    s.push("e=" + q.picked.events.map((e) => `${e.id}:${num(e.size)}${e.region ? `:${e.region}` : ""}`).join(","));
     if (q.picked.own.length) s.push("x=" + q.picked.own.map((o) => `${o.at}:${o.kind}:${num(o.size)}`).join(","));
   }
   if (q.link) s.push("link=" + encodeURIComponent(q.link));

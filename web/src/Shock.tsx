@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { api, rulesQuery, type Model } from "./api";
 import { companyUrl } from "./Company";
 import { modelFor, modelIndex } from "./Explorer";
+import { geographyUrl, reach, type Geography, type GeoView } from "./geography";
 import { graph, networkLayout, type Graph } from "./flows";
 import { chainNoun, pct, usd } from "./format";
 import { curve, Hex } from "./Hex";
@@ -13,7 +14,7 @@ import { showMacro } from "./macro";
 import { encodeScenario } from "./scenario";
 import { chainUrl, usePageLabel, useShell } from "./shell";
 import {
-  change, companyEffects, effects, evidence, handovers, hitsOf, leavesOf, readPicked, readSettings, run, SETTINGS, shockUrl,
+  change, companyEffects, effects, evidence, handovers, hitsOf, leavesOf, offered, readPicked, readSettings, run, SETTINGS, shockUrl,
   type CompanyEffect, type Effect, type Kind, type Picked, type Reason, type Settings, type ShockBase, type ShockEvent, type ShockQuery,
 } from "./shock";
 import { useData } from "./useData";
@@ -56,7 +57,10 @@ export default function Shock() {
   const { rules } = useShell();
   const model = useData(`model:${chainId}:${rulesQuery(rules)}`, () => api.model(chainId, rules));
   const data = useData(`shock:${chainId}`, () => api.shock(chainId));
+  // where companies sell sizes the events about a region; without it (an older snapshot) those are not offered
+  const geo = useData(`geography:${chainId}`, () => api.geography(chainId));
   const m = modelFor(chainId, model.data, model.stale as Model | undefined);
+  const g = modelFor(chainId, geo.data, geo.stale as Geography | undefined);
   const b = modelFor(chainId, data.data, data.stale as ShockBase | undefined);
   usePageLabel(m ? `${m.name} shocks` : null);
   const err = model.error || data.error;
@@ -69,7 +73,7 @@ export default function Shock() {
         </div>
       </div>
     );
-  if (!m || !b) return <section className="band"><div className="panel skeleton tall" /></section>;
+  if (!m || !b || (!g && !geo.error)) return <section className="band"><div className="panel skeleton tall" /></section>;
   if (!b.trade.length)
     return (
       <section className="band">
@@ -79,10 +83,13 @@ export default function Shock() {
         </div>
       </section>
     );
-  return <Simulator key={chainId} m={m} b={b} />;
+  return <Simulator key={chainId} m={m} base={b} geo={g?.companies.some((c) => c.views) ? g : null} />;
 }
 
-function Simulator({ m, b }: { m: Model; b: ShockBase }) {
+function Simulator({ m, base, geo }: { m: Model; base: ShockBase; geo: Geography | null }) {
+  const where = useMemo(() => (geo ? reach(geo) : null), [geo]);
+  const b = useMemo(() => offered(base, where), [base, where]);
+  const regions = geo?.views ?? [];
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { setLevelControl } = useShell();
@@ -93,18 +100,18 @@ function Simulator({ m, b }: { m: Model; b: ShockBase }) {
   const level = (link && ix.byId.get(link)!.level) || Number(params.get("level")) || 2;
   const show: Show = SHOW.find(([k]) => k === params.get("show"))?.[0] ?? "profit";
   const steps = params.has("n") ? Math.max(0, Math.min(9, Number(params.get("n")) || 0)) : null;
-  const picked = useMemo(() => readPicked(params, b, (id) => ix.byId.has(id)), [key, b, ix]); // eslint-disable-line react-hooks/exhaustive-deps
+  const picked = useMemo(() => readPicked(params, b, (id) => ix.byId.has(id), regions.map((v) => v.id)), [key, b, ix]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = useMemo(() => readSettings(params), [key]); // eslint-disable-line react-hooks/exhaustive-deps
   // sliders replace the page in the history, so Back leaves the simulator instead of undoing one notch at a time
   const go = (q: ShockQuery, replace = false) => navigate(shockUrl(m.id, { picked, link, level, steps, set, show, ...q }), { replace });
 
   const g = useMemo(() => graph(m, level), [m, level]);
-  const hits = useMemo(() => hitsOf(b, picked, leavesOf(m.links)), [b, picked, m]);
+  const hits = useMemo(() => hitsOf(b, picked, leavesOf(m.links), where), [b, picked, m, where]);
   const full = useMemo(() => run(b, hits, set), [b, hits, set]);
   const r = useMemo(() => (steps == null ? full : run(b, hits, set, steps)), [b, hits, set, steps, full]);
   const list = useMemo(() => effects(b, r, m.links, level, set), [b, r, m, level, set]);
   const why = useMemo(() => handovers(b, r, m.links, level), [b, r, m, level]);
-  const companies = useMemo(() => companyEffects(b, r, set, m.customers?.links), [b, r, set, m]);
+  const companies = useMemo(() => companyEffects(b, r, set, m.customers?.links, hits, where), [b, r, set, m, hits, where]);
 
   useEffect(() => {
     setLevelControl({
@@ -125,8 +132,9 @@ function Simulator({ m, b }: { m: Model; b: ShockBase }) {
   const byProfit = reached.filter((e) => change(e) != null && Math.abs(e.weight!) >= SEEN).sort((x, y) => change(x)! - change(y)!);
   const worst = byProfit[0] && change(byProfit[0])! < 0 ? byProfit[0] : null;
   const best = byProfit.length && change(byProfit[byProfit.length - 1])! > 0 ? byProfit[byProfit.length - 1] : null;
-  const events = picked.events.map((p) => ({ e: b.events.find((x) => x.id === p.id)!, size: p.size }));
-  const what = [...events.map((x) => `${x.e.name} ${sizeText(x.e, x.size)}`), ...picked.own.map((o) => `${name(o.at)}: ${KINDS.find((k) => k.id === o.kind)!.label.toLowerCase()} ${signed(o.size, 0)}`)].join(", ");
+  const events = picked.events.map((p) => ({ e: b.events.find((x) => x.id === p.id)!, size: p.size, region: p.region }));
+  const regionName = (id: string) => regions.find((v) => v.id === id)?.name ?? id;
+  const what = [...events.map((x) => `${x.e.pick ? `Sales to ${regionName(x.region ?? x.e.pick)}` : x.e.name} ${sizeText(x.e, x.size)}`), ...picked.own.map((o) => `${name(o.at)}: ${KINDS.find((k) => k.id === o.kind)!.label.toLowerCase()} ${signed(o.size, 0)}`)].join(", ");
   const total = byProfit.reduce((s, e) => s + change(e)!, 0);
   const sel = link ? list.find((e) => e.id === link) : undefined;
   return (
@@ -145,7 +153,7 @@ function Simulator({ m, b }: { m: Model; b: ShockBase }) {
                 </>}
         </p>
       </div>
-      <Controls b={b} ix={ix} picked={picked} level={level} onChange={(p, replace) => go({ picked: p }, replace)} />
+      <Controls regions={regions} b={b} ix={ix} picked={picked} level={level} onChange={(p, replace) => go({ picked: p }, replace)} />
       <div className="sk-bar">
         <div className="seg" role="group" aria-label="How far it has spread">
           {([[0, "Direct hit"], [1, "1 step"], [2, "2 steps"], [3, "3 steps"], [null, "Full effect"]] as const).map(([n, label]) => (
@@ -166,7 +174,7 @@ function Simulator({ m, b }: { m: Model; b: ShockBase }) {
         <NetMap g={g} list={list} why={why} show={show} link={link} level={level} direct={new Set(list.filter((e) => e.step === 0).map((e) => e.id))} ix={ix} onLink={(id) => go({ link: id === link ? null : id, level })} />
         <aside className="panel z netside">
           {sel ? (
-            <Detail key={sel.id} e={sel} m={m} b={b} set={set} hits={hits} why={why.get(sel.id) ?? []} companies={companies} rates={events.find((x) => x.e.id === "rates")?.size} name={name} onLink={(id) => go({ link: id })} onClose={() => go({ link: null, level })} />
+            <Detail key={sel.id} regionName={regionName} e={sel} m={m} b={b} set={set} hits={hits} why={why.get(sel.id) ?? []} companies={companies} rates={events.find((x) => x.e.id === "rates")?.size} name={name} onLink={(id) => go({ link: id })} onClose={() => go({ link: null, level })} />
           ) : (
             <Guide events={events.map((x) => x.e)} byProfit={byProfit} onLink={(id) => go({ link: id })} />
           )}
@@ -182,7 +190,7 @@ function Simulator({ m, b }: { m: Model; b: ShockBase }) {
 // ---- what happens
 
 type Index = ReturnType<typeof modelIndex>;
-function Controls({ b, ix, picked, level, onChange }: { b: ShockBase; ix: Index; picked: Picked; level: number; onChange: (p: Picked, replace?: boolean) => void }) {
+function Controls({ regions, b, ix, picked, level, onChange }: { regions: GeoView[]; b: ShockBase; ix: Index; picked: Picked; level: number; onChange: (p: Picked, replace?: boolean) => void }) {
   const groups = [...new Set(b.events.map((e) => e.group))];
   const left = b.events.filter((e) => !picked.events.some((p) => p.id === e.id));
   const segments = [...ix.byId.values()].filter((l) => l.level === level).sort((x, y) => x.name.localeCompare(y.name));
@@ -194,6 +202,11 @@ function Controls({ b, ix, picked, level, onChange }: { b: ShockBase; ix: Index;
           <div className="sk-row" key={p.id}>
             <div>
               <b>{e.name}</b>
+              {e.pick && (
+                <select aria-label="Region" value={p.region ?? e.pick} onChange={(ev) => onChange({ ...picked, events: picked.events.map((q, j) => (j === i ? { ...q, region: ev.target.value } : q)) })}>
+                  {regions.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+                </select>
+              )}
               <small>{e.text}</small>
             </div>
             <Slider label={e.name} min={e.min} max={e.max} step={e.step} value={p.size} text={sizeText(e, p.size)}
@@ -369,8 +382,8 @@ const CHANNEL: Record<Reason["channel"], (up: boolean) => string> = {
   shortage: () => "Inputs it can't get",
 };
 
-function Detail({ e, m, b, set, hits, why, companies, rates, name, onLink, onClose }: {
-  e: Effect; m: Model; b: ShockBase; set: Settings; hits: ReturnType<typeof hitsOf>; why: Reason[]; companies: CompanyEffect[]; rates?: number; name: (id: string) => string; onLink: (id: string) => void; onClose: () => void;
+function Detail({ regionName, e, m, b, set, hits, why, companies, rates, name, onLink, onClose }: {
+  regionName: (id: string) => string; e: Effect; m: Model; b: ShockBase; set: Settings; hits: ReturnType<typeof hitsOf>; why: Reason[]; companies: CompanyEffect[]; rates?: number; name: (id: string) => string; onLink: (id: string) => void; onClose: () => void;
 }) {
   const leaves = new Set(leavesOf(m.links)(e.id));
   const direct = hits.filter((h) => leaves.has(h.at) && h.size);
@@ -403,7 +416,13 @@ function Detail({ e, m, b, set, hits, why, companies, rates, name, onLink, onClo
           <ul className="sk-why">
             {direct.map((h, i) => (
               <li key={i}>
-                <span>{h.why}<small>{KINDS.find((k) => k.id === h.kind)!.label}{leaves.size > 1 ? `, ${name(h.at)}` : ""}</small></span>
+                <span>
+                  {h.why || `Its sales to ${regionName(h.reach!.region)} change by ${signed(h.reach!.of, 0)}`}
+                  <small>
+                    {KINDS.find((k) => k.id === h.kind)!.label}{leaves.size > 1 ? `, ${name(h.at)}` : ""}
+                    {h.reach && h.kind === "demand" && <>. <Link to={geographyUrl(m.id, { region: h.reach.region, link: h.at })}>{pct(h.reach.share, 1)} of its sales</Link> are there{h.why ? `, cut by ${pct(Math.abs(h.reach.of))}` : ""}</>}
+                  </small>
+                </span>
                 <span className="num">{signed(h.size)}</span>
               </li>
             ))}
@@ -440,7 +459,7 @@ function Detail({ e, m, b, set, hits, why, companies, rates, name, onLink, onClo
               <li key={c.ticker}>
                 <span>
                   <Link to={companyUrl(c.ticker)} title={c.name}>{c.ticker}</Link>
-                  <small>{c.named.length ? `${c.named.map((n) => `${pct(n.share)} of sales to ${n.buyer}`).slice(0, 2).join(", ")}` : c.name}</small>
+                  <small>{c.named.length ? `${c.named.map((n) => `${pct(n.share)} of sales to ${n.buyer}`).slice(0, 2).join(", ")}` : c.regions.length ? c.regions.map((x) => `${pct(x.share)} of sales in ${regionName(x.region)}`).join(", ") : c.name}</small>
                 </span>
                 <span className={`num ${tone(c.weight ?? c.sales, SEEN)}`}>{c.weight == null ? `${signed(c.sales)} sales` : dollars(c.after! - c.before!)}</span>
               </li>
@@ -651,6 +670,13 @@ function Method({ b, hits, set, onSet, name }: { b: ShockBase; hits: ReturnType<
         {count("size")} come from the sizes of the two segments and what their companies spend, {count("known")} start from typical shares, and {count("filed")} are
         raised to what companies report selling to customers they name. Not in here: prices reacting to shortages, currency moves, interest bills, and policy responses.
       </p>
+      {hits.some((h) => h.reach) && (
+        <p className="desc">
+          <b>Where companies sell comes from their annual reports.</b> A segment's share of sales in a region is that of its companies that break it out, and only what they
+          report there counts, so the effect is at least this large. Segments whose companies don't say are left out. Each company is hit by its own share; one
+          whose report has no breakdown gets its segment's average. Sales count where the company books them, which for chips can be a distributor's or a contract maker's country.
+        </p>
+      )}
       {hits.length > 0 && (
         <>
           <h3>Where the shock lands first</h3>
@@ -663,7 +689,7 @@ function Method({ b, hits, set, onSet, name }: { b: ShockBase; hits: ReturnType<
                     <td className="pfname">{name(h.at)}</td>
                     <td className="l">{KINDS.find((k) => k.id === h.kind)!.label}</td>
                     <td>{signed(h.size)}</td>
-                    <td className="l why">{h.why}</td>
+                    <td className="l why">{h.why || `${pct(h.reach!.share, 1)} of its sales are there`}</td>
                   </tr>
                 ))}
               </tbody>

@@ -1,4 +1,4 @@
-// Company page: /company/:ticker?tab=overview|chain|customers|financials|trends|valuation|peers. The tab and the valuation's
+// Company page: /company/:ticker?tab=overview|chain|customers|geography|financials|trends|valuation|peers. The tab and the valuation's
 // inputs live in the URL, so a valuation can be bookmarked, shared or saved.
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, rulesQuery, type CompanyView, type MetricDef, type SegmentProfit, type Value } from "./api";
@@ -8,6 +8,7 @@ import { ExposureTag, MetricCell, Spark } from "./components";
 import { fiscalYear, fmt, LTM_SOURCE, marginSource, pct, periodLabel, usd } from "./format";
 import { chainUrl, usePageLabel, useShell } from "./shell";
 import FlowStrip from "./FlowStrip";
+import { GeographyTab } from "./Geography";
 import Follow from "./Follow";
 import { compareUrl, sectorKeys, sectorMultiples } from "./screen";
 import Trends from "./Trends";
@@ -19,6 +20,7 @@ export const TABS = [
   ["overview", "Overview"],
   ["chain", "Value chain"],
   ["customers", "Customers"],
+  ["geography", "Regions"],
   ["financials", "Financials"],
   ["trends", "Trends"],
   ["valuation", "Valuation"],
@@ -129,6 +131,7 @@ export default function Company() {
         {tab === "overview" && <Overview c={c} defs={defs.data} onTab={setTab} />}
         {tab === "chain" && <ChainTab c={c} />}
         {tab === "customers" && <CustomersTab key={c.ticker} c={c} />}
+        {tab === "geography" && <GeographyTab key={c.ticker} c={c} />}
         {tab === "financials" && <Financials c={c} byKey={byKey} />}
         {tab === "trends" && <Trends key={c.ticker} c={c} defs={defs.data} home={primary} />}
         {tab === "valuation" && <Valuation ticker={c.ticker} close={valuationClose(c)} />}

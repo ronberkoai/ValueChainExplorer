@@ -5,6 +5,7 @@ import Company from "./Company";
 import Compare from "./Compare";
 import DataHealth from "./DataHealth";
 import Explorer from "./Explorer";
+import Geography from "./Geography";
 import Macro from "./Macro";
 import MarketMap from "./MarketMap";
 import Network from "./Network";
@@ -33,6 +34,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/chain/:chainId" element={<Explorer />} />
           <Route path="/chain/:chainId/network" element={<Network />} />
           <Route path="/chain/:chainId/profit" element={<Profit />} />
+          <Route path="/chain/:chainId/geography" element={<Geography />} />
           <Route path="/chain/:chainId/shock" element={<Shock />} />
           <Route path="/chain/:chainId/signals" element={<Signals />} />
           <Route path="/chain/:chainId/tree" element={<Tree />} />
