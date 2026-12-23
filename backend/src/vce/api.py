@@ -5,15 +5,18 @@ from __future__ import annotations
 import sqlite3
 import threading
 from collections.abc import Callable
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import (
+    auth,
     closes,
     config,
     db,
@@ -22,11 +25,14 @@ from . import (
     profit,
     quarters,
     queries,
+    refresh,
     scenario,
     screen,
     shock,
     signals,
+    user,
     valuation,
+    watch,
 )
 
 
@@ -49,21 +55,44 @@ class ValuationBody(BaseModel):
     market_inputs: Literal["live", "damodaran"] = "live"
 
 
+class ListBody(BaseModel):
+    name: str
+
+
 def create_app(
     con: sqlite3.Connection | None = None,
     web_dist: Path | None = None,
     market: Callable[[], valuation.Market] | None = None,
     catalogue: macro.Catalogue | None = None,
+    mine: sqlite3.Connection | None = None,
+    password: str | None = None,
+    schedule: Callable[[sqlite3.Connection, threading.Lock], refresh.Scheduler] | None = None,
 ) -> FastAPI:
+    """`mine` holds the user's watchlists; `password` puts a login before everything; `schedule` keeps the data up to
+    date while the app runs."""
+    if mine is None:
+        mine = user.connect(":memory:" if con else config.user_db_path())
     con = con or db.connect(config.db_path())
     cat = catalogue or macro.load_catalogue(config.macro_file())
     shocks = shock.load(config.shocks_file())
     macro.ensure(con)
     market = market or valuation.MarketCache(config.damodaran_dir()).get
-    app = FastAPI(title="Value Chain Explorer", version="0.2.0")
 
     # One SQLite connection is shared by the worker threads; reads are quick, so they take turns.
     lock = threading.Lock()
+    scheduler = schedule(con, lock) if schedule else None
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        if scheduler:
+            scheduler.start()
+        yield
+        if scheduler:
+            scheduler.stop()
+
+    app = FastAPI(title="Value Chain Explorer", version="0.3.0", lifespan=lifespan)
+    app.add_middleware(GZipMiddleware, minimum_size=2000, compresslevel=5)
+    auth.install(app, auth.Login(password, mine) if password else None)
 
     def guard(fn, *args, **kw):
         try:
@@ -71,6 +100,8 @@ def create_app(
                 return fn(con, *args, **kw)
         except queries.NotFound as e:
             raise HTTPException(404, f"Not found: {e}") from e
+        except user.Invalid as e:
+            raise HTTPException(422, str(e)) from e
 
     @app.get("/api/metrics")
     def metrics():
@@ -180,6 +211,69 @@ def create_app(
     @app.get("/api/health")
     def data_health():
         return guard(health.latest)
+
+    # ---- watchlists: every change answers with all lists, so the browser never has to guess
+
+    def answer(ok: bool = True):
+        if not ok:
+            raise HTTPException(404, "Not found: that list")
+        return guard(watch.lists, mine)
+
+    @app.get("/api/watch")
+    def watchlists():
+        return answer()
+
+    @app.post("/api/watch/lists")
+    def new_list(body: ListBody):
+        return {"id": guard(lambda _: user.add_list(mine, body.name)), **answer()}
+
+    @app.patch("/api/watch/lists/{list_id}")
+    def rename_list(list_id: int, body: ListBody):
+        return answer(guard(lambda _: user.rename_list(mine, list_id, body.name)))
+
+    @app.delete("/api/watch/lists/{list_id}")
+    def delete_list(list_id: int):
+        return answer(guard(lambda _: user.delete_list(mine, list_id)))
+
+    @app.put("/api/watch/lists/{list_id}/{kind}/{item}")
+    def follow(list_id: int, kind: Literal["company", "segment"], item: str):
+        table, key = ("company", "ticker") if kind == user.COMPANY else ("link", "id")
+        if not guard(lambda c: c.execute(f"SELECT 1 FROM {table} WHERE {key}=?", (item,)).fetchone()):
+            raise HTTPException(404, f"Not found: {kind} '{item}'")
+        return answer(guard(lambda _: user.follow(mine, list_id, kind, item)))
+
+    @app.delete("/api/watch/lists/{list_id}/{kind}/{item}")
+    def unfollow(list_id: int, kind: Literal["company", "segment"], item: str):
+        guard(lambda _: user.unfollow(mine, list_id, kind, item))
+        return answer()
+
+    @app.get("/api/watch/lists/{list_id}/changes")
+    def watch_changes(list_id: int, since: Literal["seen", "7", "30", "90"] = "seen"):
+        return guard(watch.changes, mine, list_id, since)
+
+    @app.post("/api/watch/seen")
+    def mark_seen():
+        guard(watch.mark_seen, mine)
+        return answer()
+
+    # ---- refreshes of the data
+
+    @app.get("/api/refresh")
+    def refreshes():
+        return {
+            "runs": guard(refresh.runs),
+            "next": scheduler.next() if scheduler else None,
+            "on": bool(scheduler),
+            "login": bool(password),
+        }
+
+    @app.post("/api/refresh", status_code=202)
+    def refresh_now():
+        if not scheduler:
+            raise HTTPException(409, "This server doesn't refresh its data. Start it with: vce live")
+        if not scheduler.trigger("button"):
+            raise HTTPException(409, "A refresh is already running.")
+        return {"started": True}
 
     @app.post("/api/companies/{ticker}/valuation")
     def value_company(ticker: str, body: ValuationBody | None = None):

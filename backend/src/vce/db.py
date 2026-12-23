@@ -151,13 +151,48 @@ CREATE TABLE IF NOT EXISTS signal_result (     -- which stages move first (signa
   stamp TEXT NOT NULL,             -- JSON: the quarters it was made from, to tell when it is out of date
   result TEXT NOT NULL             -- JSON, as the API returns it
 );
+CREATE TABLE IF NOT EXISTS filing (            -- what companies filed with the SEC lately (newfilings.py)
+  ticker TEXT NOT NULL REFERENCES company(ticker) ON DELETE CASCADE,
+  accession TEXT NOT NULL,
+  form TEXT NOT NULL,
+  filed TEXT NOT NULL,             -- the day it was filed
+  found TEXT NOT NULL,             -- when a refresh first saw it (UTC)
+  period TEXT,                     -- the period it reports on
+  items TEXT,                      -- 8-K item numbers, e.g. '2.02,9.01'; NULL until its details are read
+  url TEXT NOT NULL,
+  figures TEXT NOT NULL,           -- 'none' (no figures in this form), 'pending' (to be loaded) or 'loaded'
+  tries INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (ticker, accession)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS filing_filed ON filing(filed);
+CREATE TABLE IF NOT EXISTS filing_day (        -- the SEC daily indexes read
+  day TEXT PRIMARY KEY,
+  filings INTEGER NOT NULL
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS figure_change (     -- a figure as it stood from `at` until its next row (track.py)
+  kind TEXT NOT NULL,              -- 'company' or 'segment'
+  id TEXT NOT NULL,
+  metric TEXT NOT NULL,            -- a metric key, or 'pool_usd'
+  at TEXT NOT NULL,                -- UTC
+  value REAL,
+  period TEXT,
+  PRIMARY KEY (kind, id, metric, at)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS refresh_run (       -- scheduled and manual data refreshes (refresh.py)
+  id INTEGER PRIMARY KEY,
+  cause TEXT NOT NULL,             -- 'schedule', 'button' or 'command'
+  started TEXT NOT NULL,           -- UTC
+  finished TEXT,
+  status TEXT NOT NULL,            -- 'running', 'ok', 'partial' (a step failed) or 'stopped'
+  steps TEXT NOT NULL              -- JSON: [{key, label, status, text}]
+);
 """
 
 
 def connect(path: str | Path) -> sqlite3.Connection:
     if str(path) != ":memory:":
         Path(path).parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(path, check_same_thread=False)
+    con = sqlite3.connect(path, check_same_thread=False, timeout=30)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(SCHEMA)

@@ -6,6 +6,7 @@ __pycache__/
 *.egg-info/
 # Generated data: database and SEC response cache
 backend/data/vce.sqlite3*
+backend/data/user.sqlite3*
 backend/data/cache/
 # Web
 web/node_modules/

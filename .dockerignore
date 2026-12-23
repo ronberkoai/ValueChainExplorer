@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+**/node_modules
+**/dist
+**/dist-static
+**/.venv
+**/__pycache__
+**/*.sqlite3*
+**/*.tsbuildinfo
+backend/data/cache
+backend/tests

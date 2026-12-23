@@ -472,8 +472,16 @@ export class ApiError extends Error {
   }
 }
 
-async function post<T>(path: string, body: unknown): Promise<T> {
-  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+/** The login has run out: go to it, and come back to this page afterwards. */
+function loggedOut(r: Response) {
+  if (r.status === 401) window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+}
+
+const post = <T,>(path: string, body: unknown) => send<T>("POST", path, body);
+
+export async function send<T>(method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<T> {
+  const r = await fetch(path, { method, ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }) });
+  loggedOut(r);
   if (!r.ok) {
     let detail = `Request failed (${r.status})`;
     try {
@@ -487,8 +495,9 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return r.json() as Promise<T>;
 }
 
-async function get<T>(path: string): Promise<T> {
+export async function get<T>(path: string): Promise<T> {
   const r = await fetch(path);
+  loggedOut(r);
   if (r.status === 409) throw new ApiError(409, (await r.json().catch(() => null))?.detail ?? "Not available yet");
   if (!r.ok) throw new Error(r.status === 404 ? "Not found" : `Request failed (${r.status})`);
   return r.json() as Promise<T>;

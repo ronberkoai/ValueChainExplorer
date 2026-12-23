@@ -115,6 +115,29 @@ def store_prices(con: sqlite3.Connection, day: date, closes: dict[str, float], s
     return n
 
 
+def prices_from_closes(con: sqlite3.Connection) -> str | None:
+    """Bring the prices that market values rest on (each month's last close, and the latest) up to date from the daily
+    closes (closes.py), without asking Massive again. Returns the day of the latest close."""
+    days = [r[0] for r in con.execute("SELECT MAX(day) FROM close_fetched WHERE companies>0 GROUP BY substr(day,1,7)")]
+    con.executemany(
+        """INSERT OR IGNORE INTO observation (entity_type, entity_id, metric_key, period_end, value, unit, source, detail)
+           SELECT 'company', ticker, ?, day, close, 'USD', ?, 'close on ' || day || ', not split-adjusted'
+           FROM close_day WHERE day=?""",
+        [(PRICE, SOURCE, d) for d in days],
+    )
+    # a day of the running month gives way to a newer one; a share that has stopped trading keeps its last
+    con.execute(
+        """DELETE FROM observation WHERE entity_type='company' AND metric_key=? AND source=? AND EXISTS (
+             SELECT 1 FROM observation n WHERE n.entity_type='company' AND n.entity_id=observation.entity_id
+             AND n.metric_key=observation.metric_key AND n.source=observation.source
+             AND n.period_end > observation.period_end
+             AND substr(n.period_end,1,7) = substr(observation.period_end,1,7))""",
+        (PRICE, SOURCE),
+    )
+    con.commit()
+    return max(days, default=None)
+
+
 def load_prices(
     con: sqlite3.Connection,
     api_key: str | None,

@@ -424,6 +424,62 @@ Until `vce ingest` runs, the app shows bundled sample margins for 55 companies (
 layout, not taken from filings); the others show dashes, and revenue pools stay empty. They are marked `sample` in the database and the UI shows a notice while any are on screen. A
 successful ingest replaces a company's sample values.
 
+## Watchlist
+
+`/watchlist` shows what changed in the companies and segments you follow (the *Follow* button on a company page and a segment panel,
+or the box on the page itself), on as many lists as you like. It needs the server; a static snapshot leaves it out.
+
+- **Since when**: since you last pressed *Mark all as seen*, or over 7, 30 or 90 days. The header counts new filings since then.
+- **A company**: its share price and largest day, new filings named by what they are about (an 8-K's item numbers), the newest quarter's
+  growth and margin against the quarter and the year before, and which figures changed.
+- **A segment**: the median move of its companies and who moved most, who reported, and how its revenue pool and medians changed.
+- **Filings kept**: annual, quarterly and event reports, proxies, registrations, mergers and tender offers, late-filing and delisting notices.
+  Insiders' trades and fund holdings are left out.
+- **Changed figures** (`track.py`) are known from the first refresh on: the database itself only keeps what a figure is now. Segments
+  are followed under the default exposure rules.
+- **Where it is kept**: lists are in `user.sqlite3` beside the database (`VCE_USER_DB`), so replacing the database keeps them.
+
+## Live app
+
+`uv run vce live` serves the app and keeps its data up to date, at 07:00 and 18:00 New York time (`VCE_REFRESH_AT`, `VCE_REFRESH_TZ`).
+When the computer was off at that time, it catches up as soon as it runs again. *Refresh now* on the Watchlist and Data health pages, or
+`uv run vce refresh`, does it at once. Data health shows what each step did.
+
+| Step | What it brings | Asked for |
+| --- | --- | --- |
+| SEC filings | The SEC's index of each day, and on the same day those of the companies you follow. Companies with a new annual or quarterly report are loaded again, with their segments and customers | every time |
+| Share prices | The closes of the days missing, splits, market caps and multiples | every time |
+| Macro series | FRED and Damodaran's monthly premium | once a day |
+| Damodaran's datasets | Industry averages and ratings | every 30 days |
+| Early signals | Tested again when there are new quarters | once a week |
+| What changed | Figures that differ from before, and the data check | every time |
+
+A step that fails (no internet, a missing key) leaves the others alone, is tried again after an hour, up to three times, and else with the next refresh.
+All sources are free. Massive's plans for individuals are for personal use, so keep the app behind its login.
+
+Settings are environment variables: copy `.env.example` to `.env` and fill it in. `SEC_USER_AGENT` and `MASSIVE_API_KEY` are needed for refreshes.
+A new, empty database loads everything by itself; share prices take about 1 h 45 min of that on Massive's free plan.
+
+**On your own computer**: build the pages once (`npm install && npm run build` in `web/`), then from `backend/`:
+
+```
+uv run --env-file ../.env vce live       # http://127.0.0.1:8000
+```
+
+Only that computer can open it. For other devices add `--host 0.0.0.0` and set `VCE_PASSWORD`; without a password the app refuses to start that way.
+That connection is not encrypted, so use it on a private network only.
+
+**On a server** (any Linux machine with Docker, 1 GB of memory is enough to run it; add 2 GB of swap to build it there):
+
+```
+cp .env.example .env                     # also VCE_PASSWORD, VCE_SITE and FINKIT_TOKEN
+docker compose up -d --build
+docker compose cp vce.sqlite3 app:/data/vce.sqlite3 && docker compose restart app   # optional: start from an existing database
+```
+
+Caddy gets the HTTPS certificate for `VCE_SITE`; ports 80 and 443 must be open. The database is in the volume `data`.
+To update the app: `git pull && docker compose up -d --build`.
+
 ## Data model
 
 Structure and values are separate, so new data points never need a schema change.
@@ -438,6 +494,9 @@ Structure and values are separate, so new data points never need a schema change
 | `quarter`, `quarter_value`, `quarter_source` | A company's fiscal quarters, their figures as first reported with the year-earlier figure from the same reports, and the filing facts they come from |
 | `close_day`, `close_fetched` | A share's close on a day, as traded, and the days fetched |
 | `fx_rate` | Annual average exchange rates to US dollars |
+| `filing`, `filing_day` | What companies filed lately, whether its figures are loaded, and the SEC's daily indexes read |
+| `figure_change` | A company's or segment's figure from when it changed until it changed again |
+| `refresh_run` | The latest refreshes and what each step did |
 | `metric_def` | The metric registry: label, unit, aggregation rule, display range |
 | `observation` | Every value: entity (company or link), metric, period end (fiscal year, or LTM with source `sec-ltm`), value, source, provenance |
 | `attribute` | Free-form facts (JSON) for links and companies |

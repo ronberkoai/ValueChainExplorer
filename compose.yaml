@@ -1,0 +1,27 @@
+# The live app on a server, with HTTPS from Caddy. Settings come from .env (see .env.example):
+#   docker compose up -d --build
+services:
+  app:
+    build:
+      context: .
+      secrets: [finkit_token]
+    env_file: .env
+    environment:
+      VCE_PASSWORD: ${VCE_PASSWORD:?Set VCE_PASSWORD in .env}
+      FINKIT_TOKEN: ""   # only the build needs it
+    volumes: ["data:/data"]
+    restart: unless-stopped
+    logging: { options: { max-size: 10m, max-file: "3" } }
+  caddy:
+    image: caddy:2-alpine
+    command: caddy reverse-proxy --from ${VCE_SITE:?Set VCE_SITE in .env} --to app:8000
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy:/data"]
+    depends_on: [app]
+    restart: unless-stopped
+secrets:
+  finkit_token:
+    environment: FINKIT_TOKEN
+volumes:
+  data:
+  caddy:
