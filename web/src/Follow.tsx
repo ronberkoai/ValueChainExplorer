@@ -1,6 +1,6 @@
 // The star that follows a company or segment, and the count of new filings in the header.
 import { useEffect, useRef, useState } from "react";
-import { STATIC } from "./static";
+import { OWN } from "./static";
 import { addList, follow, listsWith, unfollow, useWatch, type Kind } from "./watch";
 
 export const STAR = "M12 3.5l2.7 5.4 6 .9-4.3 4.2 1 5.9-5.4-2.8-5.4 2.8 1-5.9L3.3 9.8l6-.9z";
@@ -35,7 +35,7 @@ export default function Follow({ kind, id }: { kind: Kind; id: string }) {
       window.removeEventListener("keydown", close);
     };
   }, [open]);
-  if (STATIC || !w) return null;
+  if (!OWN || !w) return null;
   const on = listsWith(w, kind, id);
   const run = (p: Promise<unknown>) => {
     setError(null);

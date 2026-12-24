@@ -1,12 +1,12 @@
 // When the data was last refreshed and will be next, with a button to do it now (backend refresh.py).
 import { useEffect, useRef, useState } from "react";
 import { get, send } from "./api";
-import { STATIC } from "./static";
+import { OWN } from "./static";
 import { when } from "./watch";
 
 type Step = { key: string; label: string; status: "running" | "ok" | "failed" | "skipped"; text: string };
 export type Run = { id: number; cause: string; started: string; finished: string | null; status: "running" | "ok" | "partial" | "stopped"; steps: Step[] };
-type Refreshes = { runs: Run[]; next: string | null; on: boolean; login: boolean };
+type Refreshes = { runs: Run[]; next: string | null; on: boolean; login: boolean; /** where to start one, when the app can't do it itself */ start?: string | null };
 
 /** One line on the latest run. */
 export function runText(r: Run | undefined, now = new Date()): string {
@@ -27,7 +27,7 @@ export default function RefreshStatus({ detail }: { detail?: boolean }) {
   const running = latest?.status === "running";
   const finished = r?.runs.find((x) => x.finished)?.id ?? null;
   useEffect(() => {
-    if (STATIC) return;
+    if (!OWN) return;
     let live = true;
     let timer: number;
     const ask = () => {
@@ -66,7 +66,12 @@ export default function RefreshStatus({ detail }: { detail?: boolean }) {
           Show the new figures
         </button>
       )}
-      {r.on && !running && !newer && (
+      {r.start && !running && !newer && (
+        <a className="chip" href={r.start} target="_blank" rel="noreferrer" title="Opens GitHub: press Run workflow there">
+          Refresh on GitHub
+        </a>
+      )}
+      {r.on && !r.start && !running && !newer && (
         <button className="chip" onClick={start}>
           Refresh now
         </button>

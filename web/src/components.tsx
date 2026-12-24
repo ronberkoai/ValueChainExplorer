@@ -3,7 +3,7 @@ import { NavLink } from "react-router-dom";
 import { api, type Aggregate, type ChainSummary, type MetricDef, type Rules, type SearchHit, type Value } from "./api";
 import { aggValue, AVGS, barWidth, exposure, fmt, isOutlier, LEVEL_NAMES, pct, periodLabel, shareSource, type Avg } from "./format";
 import { NewCount } from "./Follow";
-import { STATIC } from "./static";
+import { OWN, STATIC } from "./static";
 
 const Icon = {
   back: <path d="M15 5l-7 7 7 7" />,
@@ -56,7 +56,7 @@ export function TopBar(p: {
         <NavLink to="/screener">Screener</NavLink>
         <NavLink to="/scenarios">Scenarios</NavLink>
         <NavLink to="/macro">Macro</NavLink>
-        {!STATIC && (
+        {OWN && (
           <NavLink to="/watchlist">
             Watchlist
             <NewCount />
