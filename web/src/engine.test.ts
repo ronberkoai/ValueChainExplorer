@@ -47,7 +47,7 @@ describe("browser valuation engine matches the backend (finkit)", () => {
     const a = revalue(base, { monte_carlo: true, runs: 2000 });
     const b = revalue(base, { monte_carlo: true, runs: 2000 });
     expect(a.monte_carlo!.mean).toBe(b.monte_carlo!.mean);
-    expect(() => revalue(base, { industry: "Banks (Regional)" })).toThrow(/server/);
+    expect(() => revalue(base, { industry: "Banks (Regional)" })).toThrow(/suggested industry/);
     expect(() => revalue(base, { overrides: { nope: 1 } })).toThrow(/Unknown inputs: nope/);
     expect(() => revalue(base, { monte_carlo: true, specs: { target_margin: { kind: "Uniform", params: [0.3, 0.2] } } })).toThrow(/low <= high/);
   });

@@ -427,7 +427,7 @@ successful ingest replaces a company's sample values.
 ## Watchlist
 
 `/watchlist` shows what changed in the companies and segments you follow (the *Follow* button on a company page and a segment panel,
-or the box on the page itself), on as many lists as you like. It needs the server; a static snapshot leaves it out.
+or the box on the page itself), on as many lists as you like. It needs a server (`vce live`, or the app on Cloudflare); a static snapshot to share leaves it out.
 
 - **Since when**: since you last pressed *Mark all as seen*, or over 7, 30 or 90 days. The header counts new filings since then.
 - **A company**: its share price and largest day, new filings named by what they are about (an 8-K's item numbers), the newest quarter's
@@ -479,6 +479,33 @@ docker compose cp vce.sqlite3 app:/data/vce.sqlite3 && docker compose restart ap
 
 Caddy gets the HTTPS certificate for `VCE_SITE`; ports 80 and 443 must be open. The database is in the volume `data`.
 To update the app: `git pull && docker compose up -d --build`.
+
+### On Cloudflare
+
+The free way to have the app always on, on any device. GitHub Actions refreshes the data at 07:05 and 18:05 New York time and publishes the
+result (`.github/workflows/publish.yml`); a small Cloudflare Worker (`cloudflare/`) serves it behind the login and keeps the watchlists.
+Everything fits Cloudflare's free plan, and Actions is free for public repositories.
+
+Set it up once: add these repository secrets on GitHub, then run the *publish* workflow (Actions tab, Run workflow).
+
+| Secret | What |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | A token made from Cloudflare's template *Edit Cloudflare Workers* |
+| `CLOUDFLARE_ACCOUNT_ID` | Shown in the Cloudflare dashboard |
+| `VCE_PASSWORD` | The password for the app's login |
+| `SEC_USER_AGENT`, `MASSIVE_API_KEY`, `FINKIT_TOKEN` | As for `vce live` |
+| `REFRESH_TOKEN` | Optional: a fine-grained GitHub token for this repository with *Actions: read and write*. With it *Refresh now* works in the app; without it the button opens GitHub |
+
+The first run loads everything and takes a few hours, mostly for two years of share prices. A step that fails is tried again with the next refresh.
+A push to `main` publishes the new version of the app with the data as it is. The address is `value-chain-explorer.<your subdomain>.workers.dev`.
+
+How it differs from `vce live`: the pages read a snapshot (`vce snapshot --live`), so the exposure rules are the defaults and a valuation uses
+its suggested industry. The database lives in Workers KV between runs (`vce cloud pull` and `push`, with one earlier copy kept). The browser works out
+what changed in a watchlist (`web/src/watchlocal.ts`, checked against `watch.py`). The Actions log of a public repository is public: it shows
+company tickers and counts, never the watchlists or secrets.
+
+To try it on a computer: `npm run build:cloud` in `web/`, `uv run vce snapshot --live ../web/dist-cloud/data` in `backend/`, a line `VCE_PASSWORD=...` in
+`cloudflare/.dev.vars`, and `npm run dev` in `cloudflare/`.
 
 ## Data model
 

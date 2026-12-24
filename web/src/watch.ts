@@ -2,12 +2,13 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { get, send, type MetricDef } from "./api";
 import { delta, fmt, pct, usd } from "./format";
-import { STATIC } from "./static";
+import { CLOUD, OWN } from "./static";
+import { localChanges, named, newestClose } from "./watchlocal";
 
 export type Kind = "company" | "segment";
 export type WatchItem = { kind: Kind; id: string; added: string; name: string | null; chain?: string | null; chain_id?: string | null };
 export type WatchList = { id: number; name: string; items: WatchItem[] };
-export type Watch = { lists: WatchList[]; seen: string | null; new: number };
+export type Watch = { lists: WatchList[]; seen: string | null; new: number; /** on Cloudflare: the last close known then */ close?: string | null };
 
 export type Filing = { accession: string; form: string; filed: string; period: string | null; url: string; figures: string; items: string[] };
 export type Results = {
@@ -62,7 +63,8 @@ export const WINDOWS = [
   { id: "90", label: "90 days" },
 ] as const;
 
-export const changesOf = (list: number, since: string) => get<Changes>(`/api/watch/lists/${list}/changes?since=${since}`);
+export const changesOf = (list: number, since: string) =>
+  CLOUD && state ? localChanges(state, list, since) : get<Changes>(`/api/watch/lists/${list}/changes?since=${since}`);
 
 // ---- shared state: every page's follow buttons and the count in the header show the same lists
 
@@ -78,14 +80,16 @@ const subscribe = (f: () => void) => {
   return () => void listeners.delete(f);
 };
 
+/** On Cloudflare the server keeps the lists only: the names and the count of new filings come from the app's data. */
+const complete = async (w: Watch) => set(CLOUD ? await named(w) : w);
 export async function reloadWatch() {
-  set(await get<Watch>("/api/watch"));
+  await complete(await get<Watch>("/api/watch"));
 }
 
-/** The lists, loaded once for the session; null until then, and always in a static snapshot. */
+/** The lists, loaded once for the session; null until then, and always in a shared snapshot. */
 export function useWatch(): Watch | null {
   useEffect(() => {
-    if (STATIC || asked) return;
+    if (!OWN || asked) return;
     asked = true;
     reloadWatch().catch(() => (asked = false)); // the next page asks again
   }, []);
@@ -94,16 +98,16 @@ export function useWatch(): Watch | null {
 
 const enc = encodeURIComponent;
 const itemPath = (list: number, kind: Kind, id: string) => `/api/watch/lists/${list}/${kind}/${enc(id)}`;
-export const follow = async (list: number, kind: Kind, id: string) => set(await send<Watch>("PUT", itemPath(list, kind, id)));
-export const unfollow = async (list: number, kind: Kind, id: string) => set(await send<Watch>("DELETE", itemPath(list, kind, id)));
+export const follow = async (list: number, kind: Kind, id: string) => complete(await send<Watch>("PUT", itemPath(list, kind, id)));
+export const unfollow = async (list: number, kind: Kind, id: string) => complete(await send<Watch>("DELETE", itemPath(list, kind, id)));
 export async function addList(name: string): Promise<number> {
   const { id, ...w } = await send<Watch & { id: number }>("POST", "/api/watch/lists", { name });
-  set(w);
+  await complete(w);
   return id;
 }
-export const renameList = async (id: number, name: string) => set(await send<Watch>("PATCH", `/api/watch/lists/${id}`, { name }));
-export const deleteList = async (id: number) => set(await send<Watch>("DELETE", `/api/watch/lists/${id}`));
-export const markSeen = async () => set(await send<Watch>("POST", "/api/watch/seen"));
+export const renameList = async (id: number, name: string) => complete(await send<Watch>("PATCH", `/api/watch/lists/${id}`, { name }));
+export const deleteList = async (id: number) => complete(await send<Watch>("DELETE", `/api/watch/lists/${id}`));
+export const markSeen = async () => complete(await send<Watch>("POST", "/api/watch/seen", CLOUD ? { close: await newestClose() } : undefined));
 
 /** The lists an item is on. */
 export const listsWith = (w: Watch | null, kind: Kind, id: string): number[] =>

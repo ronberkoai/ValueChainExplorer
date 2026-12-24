@@ -1,0 +1,136 @@
+name: publish
+
+# The app on Cloudflare (README, "On Cloudflare"): refreshes the data twice a day and publishes the app with it.
+# A push to main publishes the app with the data as it is. Needs the repository secrets CLOUDFLARE_ACCOUNT_ID,
+# CLOUDFLARE_API_TOKEN, VCE_PASSWORD, SEC_USER_AGENT, MASSIVE_API_KEY and FINKIT_TOKEN; REFRESH_TOKEN is optional.
+on:
+  schedule:
+    - cron: "5 7,18 * * *"
+      timezone: "America/New_York"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: write # GitHub stops the schedule of a public repository after 60 days without a commit; see the last step
+
+concurrency:
+  group: publish # one at a time: two refreshes would overwrite each other's data
+  cancel-in-progress: false
+
+env:
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Are the secrets there?
+        id: ready
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          VCE_PASSWORD: ${{ secrets.VCE_PASSWORD }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+        run: |
+          missing=""
+          for name in CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN VCE_PASSWORD SEC_USER_AGENT MASSIVE_API_KEY; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::notice::Not published. Add these repository secrets first:$missing"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.ready.outputs.ok
+        uses: actions/checkout@v4
+      - if: steps.ready.outputs.ok
+        uses: astral-sh/setup-uv@v6
+        with: { python-version: "3.12" }
+      - if: steps.ready.outputs.ok
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            cloudflare/package-lock.json
+      - name: Install
+        if: steps.ready.outputs.ok
+        run: |
+          git config --global url."https://x-access-token:${{ secrets.FINKIT_TOKEN }}@github.com/".insteadOf "https://github.com/"
+          (cd backend && uv sync --locked --no-dev)
+          (cd web && npm ci)
+          (cd cloudflare && npm ci)
+
+      - name: Bring the data
+        id: pull
+        if: steps.ready.outputs.ok
+        working-directory: backend
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          uv run --no-dev vce cloud pull
+          uv run --no-dev vce load --no-sample
+          # the first time there is nothing to publish before a refresh, which then takes a few hours
+          uv run --no-dev python -c "from vce import config, db; print('empty=' + str(not db.connect(config.db_path()).execute('SELECT 1 FROM refresh_run').fetchone()).lower())" >> "$GITHUB_OUTPUT"
+
+      - name: Refresh
+        id: refresh
+        if: steps.pull.outcome == 'success' && (github.event_name != 'push' || steps.pull.outputs.empty == 'true')
+        working-directory: backend
+        timeout-minutes: 320 # leaves time to store what an interrupted first load brought
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+          CAUSE: ${{ github.event_name == 'schedule' && 'schedule' || 'button' }}
+        run: |
+          uv run --no-dev vce cloud started
+          # a step that failed is shown in the app, and tried again next time: the rest is still worth publishing
+          uv run --no-dev vce refresh --cause "$CAUSE" || echo "::warning::A refresh step failed. Data health in the app says which."
+
+      - name: Store the data
+        id: store
+        if: always() && steps.refresh.outcome != 'skipped' && steps.pull.outcome == 'success'
+        working-directory: backend
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: uv run --no-dev vce cloud push
+
+      - name: Build
+        if: steps.pull.outcome == 'success'
+        run: |
+          (cd web && npm run build:cloud)
+          (cd backend && uv run --no-dev vce snapshot --live ../web/dist-cloud/data)
+
+      - name: Publish
+        id: publish
+        if: steps.pull.outcome == 'success'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          VCE_PASSWORD: ${{ secrets.VCE_PASSWORD }}
+          REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
+        run: |
+          (cd backend && uv run --no-dev vce cloud config)
+          umask 077
+          jq -n 'env | {VCE_PASSWORD} + (if .REFRESH_TOKEN != "" then {REFRESH_TOKEN} else {} end)' > "$RUNNER_TEMP/secrets.json"
+          trap 'rm -f "$RUNNER_TEMP/secrets.json"' EXIT
+          cd cloudflare && npx wrangler deploy --config wrangler.deploy.json --secrets-file "$RUNNER_TEMP/secrets.json"
+
+      - name: Say how it went
+        if: always() && steps.refresh.outcome != 'skipped' && steps.pull.outcome == 'success'
+        working-directory: backend
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: uv run --no-dev vce cloud ${{ steps.publish.outcome == 'success' && 'finished' || 'failed' }}
+
+      - name: Keep the schedule on
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/publish.yml/enable"

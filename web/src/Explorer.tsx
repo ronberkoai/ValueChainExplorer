@@ -23,7 +23,7 @@ import { shockUrl } from "./shock";
 import Scatter from "./Scatter";
 import Follow from "./Follow";
 import { compareUrl, sectorKeys, segmentKeys } from "./screen";
-import { STATIC } from "./static";
+import { OWN } from "./static";
 import { useData } from "./useData";
 
 export const CORE_METRICS = ["gross_margin", "operating_margin", "capex_pct_revenue", "owc_pct_revenue"];
@@ -407,7 +407,7 @@ function SegmentPanel(p: {
         <>
           <Scatter companies={l.companies} co={p.co} onCompany={p.onCompany} />
           <div className="tablebar">
-            {STATIC ? (
+            {!OWN ? (
               <span />
             ) : (
               <button className="chip" onClick={() => downloadCsv(l, p.defs)} title="Download this table as a CSV file">

@@ -12,6 +12,12 @@ backend/data/cache/
 web/node_modules/
 web/dist/
 web/dist-static/
+web/dist-cloud/
+# Cloudflare
+cloudflare/node_modules/
+cloudflare/.wrangler/
+cloudflare/wrangler.deploy.json
+cloudflare/.dev.vars
 *.tsbuildinfo
 # Local settings
 .env
