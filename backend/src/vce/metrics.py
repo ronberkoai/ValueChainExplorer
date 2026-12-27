@@ -629,6 +629,27 @@ REGISTRY += [
     for k, (label, short, unit, desc, axis) in (QUARTERLY | RETURNS).items()
 ]
 
+# Revenue by place from annual reports (exposure.py), for companies that break the region out.
+REGIONS: dict[str, tuple[str, str, str]] = {
+    # key: (label, short, what)
+    "geo_us": ("Revenue from the United States", "US", "in the United States"),
+    "geo_emea": ("Revenue from Europe, Middle East and Africa", "EMEA", "in Europe, the Middle East and Africa"),
+    "geo_asia": ("Revenue from Asia-Pacific", "Asia", "in Asia-Pacific, China included"),
+    "geo_china": ("Revenue from China", "China", "in China, with Hong Kong"),
+}
+REGISTRY += [
+    Metric(
+        k,
+        label,
+        short,
+        "ratio",
+        f"Share of the last fiscal year's revenue {what}, for companies whose annual report breaks it out",
+        None,
+        axis=(0, 1) if k == "geo_us" else (0, 0.6),
+    )
+    for k, (label, short, what) in REGIONS.items()
+]
+
 BY_KEY = {m.key: m for m in REGISTRY}
 
 

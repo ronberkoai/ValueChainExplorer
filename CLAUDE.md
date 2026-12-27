@@ -6,11 +6,11 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 ## Commands
 - Backend (from `backend/`): `uv sync` · tests `uv run pytest -q` · lint `uv run ruff check . && uv run ruff format .`
 - Data: `uv run vce load` (chain YAML + sample values) · `SEC_USER_AGENT="Name you@domain" uv run vce ingest` (then
-  `vce segments`, `vce customers`) · `uv run vce damodaran` (Damodaran datasets for valuations) ·
+  `vce segments`, `vce customers`, `vce geography`) · `uv run vce damodaran` (Damodaran datasets for valuations) ·
   `MASSIVE_API_KEY=... uv run vce prices` (closes, splits, market cap, EV, multiples) · `vce quarters` (quarters alone) ·
   `vce closes` (daily closes; first run 1 h 45 min, later ones only new days) · `vce signals` (early signals, after new quarters) · `uv run vce check` (data check) ·
   `uv run vce macro` (FRED and Damodaran monthly ERP series; `backend/data/macro.yaml` lists them)
-- Live: `uv run vce live` (serve + scheduled refreshes) · `vce refresh [steps]` (once: filings closes macro damodaran signals check)
+- Live: `uv run vce live` (serve + scheduled refreshes) · `vce refresh [steps]` (once: filings regions closes macro damodaran signals check)
 - Cloudflare (from `cloudflare/`): `npm install` · `npm test` · `npm run typecheck` · `npm run dev` (README, On Cloudflare)
 - Serve: `uv run vce serve` (API on :8000, plus `web/dist` when built)
 - Web (from `web/`): `npm install` · dev `npm run dev` (proxies /api to :8000) · `npm test` · `npm run typecheck`
@@ -25,6 +25,10 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 - `backend/src/vce/customers.py` - customers in annual reports (`vce customers`): filed figures in the company attribute `customers`, matched
   through `backend/data/customers.yaml` into the `customer_link` table on every load. Links between two named companies,
   kept apart from the hand-drawn flows; unnamed customers are never links. `web/src/Customers.tsx` is the company tab.
+- `backend/src/vce/geography.py` - revenue by place from an annual report's XBRL: names to countries (`backend/data/regions.yaml`), and the reading of a table that
+  adds up without double counting. `exposure.py` stores it (`vce geography`: company attribute `geography`, metrics `geo_*` for known shares only) and serves
+  `/api/chains/{id}/geography`. A share is a number or a range [at least, at most]; never show a range's end as the figure. `web/src/geography.ts` rolls it up by
+  segment, `Geography.tsx` is the Regions page, segment strip and company tab. Shock events use it through `region`, `by` and `pick` in `shocks.yaml`.
 - `backend/data/corrections.yaml` (`corrections.py`) - values no filing gives in a usable form (ADS ratios, share counts),
   each with a reason and source, and data-check findings that were `reviewed`.
 - `backend/src/vce/metrics.py` - metric registry and XBRL calculators. New data point = new `Metric` entry.

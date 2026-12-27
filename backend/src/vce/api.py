@@ -20,6 +20,7 @@ from . import (
     closes,
     config,
     db,
+    exposure,
     health,
     macro,
     profit,
@@ -127,6 +128,11 @@ def create_app(
     @app.get("/api/chains/{chain_id}/profit")
     def chain_profit(chain_id: str):
         return guard(profit.pools, chain_id)
+
+    # each company's share of revenue by country and region, and the segments it is in
+    @app.get("/api/chains/{chain_id}/geography")
+    def chain_geography(chain_id: str):
+        return guard(exposure.of_chain, chain_id)
 
     # who buys how much from whom, and the events that can hit the chain: the browser runs them
     @app.get("/api/chains/{chain_id}/shock")
