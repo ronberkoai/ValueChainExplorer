@@ -1,6 +1,7 @@
 name: live
 
-# Checks against the real sources the offline tests replace with fixtures: SEC EDGAR and Damodaran's datasets.
+# Checks against the real sources the offline tests replace with fixtures: SEC EDGAR and Damodaran's datasets,
+# and the secrets of the publish workflow.
 # Run it from the Actions tab (Run workflow). Needs the repository secret SEC_USER_AGENT ("Name you@domain").
 on:
   workflow_dispatch:
@@ -9,6 +10,37 @@ permissions:
   contents: read
 
 jobs:
+  # Whether the secrets publish.yml needs are there and accepted. Only reads; prints names and answers, never values.
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          VCE_PASSWORD: ${{ secrets.VCE_PASSWORD }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+          FINKIT_TOKEN: ${{ secrets.FINKIT_TOKEN }}
+        run: |
+          bad=0
+          for name in CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN VCE_PASSWORD SEC_USER_AGENT MASSIVE_API_KEY FINKIT_TOKEN; do
+            if [ -n "${!name}" ]; then echo "$name: set"; else echo "$name: MISSING"; bad=1; fi
+          done
+          case "$SEC_USER_AGENT" in *" "*@*.*) ;; *) echo "SEC_USER_AGENT: should be a name, a space and an email address"; bad=1;; esac
+          ask() { # what, url, authorization
+            code=$(curl -s -o answer.json -w '%{http_code}' -H "Authorization: Bearer $3" "$2") || true
+            echo "$1: $code"
+            if [ "$code" != 200 ]; then bad=1; jq -r '.errors[]?.message? // empty' answer.json 2>/dev/null || true; fi
+          }
+          account="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID"
+          ask "Cloudflare, Workers KV" "$account/storage/kv/namespaces" "$CLOUDFLARE_API_TOKEN"
+          ask "Cloudflare, Workers scripts" "$account/workers/scripts" "$CLOUDFLARE_API_TOKEN"
+          ask "Cloudflare, workers.dev address" "$account/workers/subdomain" "$CLOUDFLARE_API_TOKEN"
+          ask "Massive" "https://api.massive.com/v3/reference/splits?limit=1" "$MASSIVE_API_KEY"
+          rm -f answer.json
+          exit $bad
+
   live:
     runs-on: ubuntu-latest
     timeout-minutes: 15

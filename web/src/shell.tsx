@@ -20,7 +20,7 @@ import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from "re
 import { api, type Rules } from "./api";
 import { ContextBar, TopBar, type View } from "./components";
 import { NewCount, STAR } from "./Follow";
-import { STATIC } from "./static";
+import { OWN } from "./static";
 import * as trail from "./trail";
 import { AVGS, type Avg } from "./format";
 import { useData } from "./useData";
@@ -221,7 +221,7 @@ export default function ShellLayout() {
           </svg>
           Search
         </button>
-        {STATIC ? (
+        {!OWN ? (
           <NavLink to="/saved">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M6 3h12v18l-6-4-6 4z" />

@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "test": "vitest run",
     "typecheck": "tsc -b",
-    "build:static": "tsc -b && vite build --mode static"
+    "build:static": "tsc -b && vite build --mode static",
+    "build:cloud": "tsc -b && vite build --mode cloud"
   },
   "dependencies": {
     "d3-hierarchy": "^3.1.3",

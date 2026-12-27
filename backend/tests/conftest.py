@@ -45,13 +45,18 @@ def company_facts(years: dict[int, dict[str, float]], taxonomy: str = "us-gaap",
     return out
 
 
-@pytest.fixture
-def con():
+def sample_db():
     c = db.connect(":memory:")
     for ch in chains.load_dir(DATA / "chains"):
         chains.store(c, ch)
     flows.load_dir(c, DATA / "flows")
     chains.load_fx(c, DATA / "fx.yaml")
     ingest.load_sample(c, DATA / "sample" / "observations.csv")
+    return c
+
+
+@pytest.fixture
+def con():
+    c = sample_db()
     yield c
     c.close()

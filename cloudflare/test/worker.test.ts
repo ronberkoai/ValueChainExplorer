@@ -1,0 +1,105 @@
+import { DatabaseSync } from "node:sqlite";
+import { beforeEach, describe, expect, it } from "vitest";
+import { all, change, followed, Refused, setUp, type Sql } from "../src/lists";
+import { keyFor, rightPassword, safeNext, sameSite, token, valid } from "../src/login";
+import { asked, next, runs, start, type Run } from "../src/refreshes";
+
+let sql: Sql;
+beforeEach(() => {
+  const db = new DatabaseSync(":memory:");
+  sql = (q, ...args) => db.prepare(q).all(...args) as ReturnType<Sql>;
+  setUp(sql);
+});
+const refused = (status: number, f: () => unknown) => {
+  try {
+    f();
+  } catch (e) {
+    expect(e).toBeInstanceOf(Refused);
+    return expect((e as Refused).status).toBe(status);
+  }
+  throw new Error("not refused");
+};
+
+describe("watchlists", () => {
+  it("follows, renames and deletes as the backend does", () => {
+    const [first] = all(sql).lists;
+    expect(first).toEqual({ id: 1, name: "My watchlist", items: [] });
+    const base = "/api/watch/lists/1";
+    change(sql, "PUT", `${base}/company/BRK-B`, {});
+    const out = change(sql, "PUT", `${base}/segment/f-ai-x`, {});
+    expect(out.lists[0].items.map((i) => [i.kind, i.id])).toEqual([["company", "BRK-B"], ["segment", "f-ai-x"]]);
+    expect(change(sql, "PUT", `${base}/company/BRK-B`, {})).toEqual(out); // twice changes nothing
+    expect(followed(sql)).toEqual(["BRK-B"]);
+    const made = change(sql, "POST", "/api/watch/lists", { name: "  Power  names " });
+    expect(made.lists[1]).toEqual({ id: made.id, name: "Power names", items: [] });
+    refused(422, () => change(sql, "POST", "/api/watch/lists", { name: "power NAMES" }));
+    refused(422, () => change(sql, "PATCH", `/api/watch/lists/${made.id}`, { name: " " }));
+    refused(422, () => change(sql, "PATCH", `/api/watch/lists/${made.id}`, { name: "my watchlist" }));
+    expect(change(sql, "PATCH", `/api/watch/lists/${made.id}`, { name: "Power Names" }).lists[1].name).toBe("Power Names");
+    change(sql, "PUT", `/api/watch/lists/${made.id}/company/VRT`, {});
+    expect(change(sql, "DELETE", `/api/watch/lists/${made.id}`, {}).lists).toHaveLength(1);
+    expect(followed(sql)).toEqual(["BRK-B"]);
+    expect(change(sql, "DELETE", `${base}/company/BRK-B`, {}).lists[0].items).toHaveLength(1);
+  });
+
+  it("refuses what doesn't exist", () => {
+    all(sql);
+    for (const [m, p] of [["PUT", "/api/watch/lists/99/company/NVDA"], ["DELETE", "/api/watch/lists/99"], ["PATCH", "/api/watch/lists/99"], ["PUT", "/api/watch/lists/1/company/<b>"], ["PUT", "/api/watch/lists/1/fund/X"], ["POST", "/api/watch/lists/1"]]) {
+      refused(404, () => change(sql, m, p, { name: "x" }));
+    }
+  });
+
+  it("notes the last look with the close known then", () => {
+    const w = change(sql, "POST", "/api/watch/seen", { close: "2026-12-22" });
+    expect(w.close).toBe("2026-12-22");
+    expect(w.seen).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00$/);
+    expect(change(sql, "POST", "/api/watch/seen", { close: "<b>" }).close).toBeNull();
+  });
+});
+
+describe("the login", () => {
+  it("takes only its own, current cookies", async () => {
+    const key = await keyFor("s", "correct horse");
+    const t = await token(key);
+    expect(await valid(key, t)).toBe(true);
+    for (const bad of [null, "", "9" + t, t.slice(0, -1) + (t.endsWith("0") ? "1" : "0"), "².a", t + ".x"]) expect(await valid(key, bad)).toBe(false);
+    expect(await valid(key, t, Date.now() + 91 * 864e5)).toBe(false);
+    expect(await valid(await keyFor("s", "other"), t)).toBe(false);
+    expect(await rightPassword("correct horse", "correct horse")).toBe(true);
+    expect(await rightPassword("correct hors", "correct horse")).toBe(false);
+  });
+
+  it("never leads to another site, or takes changes from one", () => {
+    for (const bad of [null, "", "https://evil.test", "//evil.test", "/\\evil.test", "/login?next=/", "/a\nb"]) expect(safeNext(bad)).toBe("/");
+    expect(safeNext("/company/NVDA?tab=trends")).toBe("/company/NVDA?tab=trends");
+    const from = (origin?: string) => sameSite(new Request("https://app.test/api", { method: "POST", headers: origin ? { origin } : {} }));
+    expect([from(), from("https://app.test"), from("https://evil.test"), from("null")]).toEqual([true, true, false, false]);
+  });
+});
+
+describe("refreshes", () => {
+  it("knows the next one, in winter and summer time", () => {
+    expect(next(new Date("2026-12-23T12:04:00Z"))).toBe("2026-12-23T12:05:00+00:00");
+    expect(next(new Date("2026-12-23T12:05:00Z"))).toBe("2026-12-23T23:05:00+00:00");
+    expect(next(new Date("2026-07-01T23:00:00Z"))).toBe("2026-07-02T11:05:00+00:00");
+  });
+
+  it("shows a run that never ended as cut off", () => {
+    const at = new Date("2026-12-23T20:00:00Z");
+    const run = asked([{ id: 4 } as Run], new Date("2026-12-23T12:05:00Z"));
+    expect(run.id).toBe(5);
+    expect(runs({ runs: [run] }, at)[0].status).toBe("stopped");
+    expect(runs({ runs: [run] }, new Date("2026-12-23T13:00:00Z"))[0].status).toBe("running");
+    expect(runs(null, at)).toEqual([]);
+  });
+
+  it("starts the workflow on GitHub", async () => {
+    let asked = "";
+    const ok = await start("me/app", "t", (async (u: string, init: RequestInit) => {
+      asked = `${init.method} ${u} ${init.body}`;
+      return new Response(null, { status: 204 });
+    }) as typeof fetch);
+    expect(ok).toBe(true);
+    expect(asked).toBe('POST https://api.github.com/repos/me/app/actions/workflows/publish.yml/dispatches {"ref":"main"}');
+  });
+});

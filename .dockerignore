@@ -4,6 +4,8 @@
 **/node_modules
 **/dist
 **/dist-static
+**/dist-cloud
+cloudflare
 **/.venv
 **/__pycache__
 **/*.sqlite3*

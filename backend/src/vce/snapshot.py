@@ -27,6 +27,7 @@ from . import (
     shock,
     signals,
     valuation,
+    watch,
 )
 
 MACRO_WINDOWS = (6, 12, 24, 60, 120, 300)
@@ -37,10 +38,10 @@ def _internal(key: str) -> bool:
     return key.startswith("fin_")
 
 
-def _slim(v: dict[str, Any]) -> dict[str, Any]:
+def _slim(v: dict[str, Any], detail: bool = False) -> dict[str, Any]:
     """A value without its provenance text and empty fields (the snapshot repeats these hundreds of thousands of
     times; the UI treats a missing field as empty)."""
-    return {k: x for k, x in v.items() if x is not None and k != "detail"}
+    return {k: x for k, x in v.items() if x is not None and (detail or k != "detail")}
 
 
 DIGITS = 7  # significant digits kept in a snapshot: far beyond what the pages show, and a third smaller
@@ -58,8 +59,12 @@ def rounded(x: Any) -> Any:
 
 
 def build(
-    con: sqlite3.Connection, market: valuation.Market | None = None, catalogue: macro.Catalogue | None = None
+    con: sqlite3.Connection,
+    market: valuation.Market | None = None,
+    catalogue: macro.Catalogue | None = None,
+    live: bool = False,
 ) -> dict[str, Any]:
+    """`live`: for the app on Cloudflare, which has watchlists and shows where each figure was filed."""
     rules = queries.Rules()
     chains = queries.chains(con)
     ctx: dict[str, Any] = {}  # load the data and each chain's index once for the whole snapshot
@@ -68,7 +73,7 @@ def build(
     histories = {lid: queries.link_history(con, lid, rules, ctx) for lid in links}
     for lk in links.values():
         for row in lk["companies"]:
-            row["metrics"] = {k: _slim(v) for k, v in row["metrics"].items() if not _internal(k)}
+            row["metrics"] = {k: _slim(v, live) for k, v in row["metrics"].items() if not _internal(k)}
     tickers = [r[0] for r in con.execute("SELECT DISTINCT ticker FROM membership ORDER BY ticker")]
     companies = {}
     for t in tickers:
@@ -77,9 +82,9 @@ def build(
         # only one a company page loads, so they don't slow the first load.
         # Of the closes, pages use the latest only.
         c["history"] = {
-            k: [_slim(h) for h in (hs[-1:] if k == metrics.PRICE else hs)] for k, hs in c["history"].items()
+            k: [_slim(h, live) for h in (hs[-1:] if k == metrics.PRICE else hs)] for k, hs in c["history"].items()
         }
-        c["metrics"] = {k: _slim(v) for k, v in c["metrics"].items() if not _internal(k)}
+        c["metrics"] = {k: _slim(v, live) for k, v in c["metrics"].items() if not _internal(k)}
         companies[t] = c
     index = [
         {
@@ -92,12 +97,12 @@ def build(
         for c in companies.values()
         if c["placements"]
     ]
-    live = macro.live_inputs(con, catalogue) if catalogue else None
+    inputs = macro.live_inputs(con, catalogue) if catalogue else None
     valuation_bases = {}  # the browser values companies from these (web/src/engine.ts)
     if market is not None:
         for t in tickers:
             try:
-                valuation_bases[t] = valuation.base(con, t, market, live)
+                valuation_bases[t] = valuation.base(con, t, market, inputs)
             except valuation.Unavailable:
                 continue
     shocks = shock.load(config.shocks_file())
@@ -109,7 +114,7 @@ def build(
             "status": queries.status(con),
             "health": {"report": health.latest(con)},
             "screener": {"table": screen.table(con, ctx)},
-            "scenarios": {"table": scenario.table(con, market, live)} if market is not None else {},
+            "scenarios": {"table": scenario.table(con, market, inputs)} if market is not None else {},
             "models": models,
             "profits": {cid: profit.pools(con, cid, ctx) for cid in models},
             "shocks": {cid: shock.base(con, cid, shocks, ctx) for cid in models},
@@ -125,6 +130,7 @@ def build(
             "valuation_bases": valuation_bases,
             "macro": macro.snapshot(con, catalogue, MACRO_WINDOWS) if catalogue else {},
             "macro_sectors": {s: macro.sector_strip(con, catalogue, s) for s in catalogue.sectors} if catalogue else {},
+            **(watch.snapshot(con, ctx) if live else {}),
         }
     )
 
@@ -147,6 +153,10 @@ SPLIT: dict[str, tuple[tuple[str, ...], int]] = {
     "h": (("health",), 1),
     "x": (("screener",), 1),
     "v": (("scenarios",), 1),
+    # watchlists, in the app on Cloudflare only
+    "w": (("watch",), 32),
+    "g": (("watch_links",), 8),
+    "f": (("watch_info",), 1),
 }
 PER_COMPANY = SPLIT["c"][0]
 
