@@ -474,6 +474,7 @@ When the computer was off at that time, it catches up as soon as it runs again. 
 | Step | What it brings | Asked for |
 | --- | --- | --- |
 | SEC filings | The SEC's index of each day, and on the same day those of the companies you follow. Companies with a new annual or quarterly report are loaded again, with their segments, customers and revenue by region | every time |
+| Revenue by region | Read from the latest annual report of companies that have none yet, as in a database from an earlier version. The first time takes a while; a report that can't be read is tried five times | every time |
 | Share prices | The closes of the days missing, splits, market caps and multiples | every time |
 | Macro series | FRED and Damodaran's monthly premium | once a day |
 | Damodaran's datasets | Industry averages and ratings | every 30 days |

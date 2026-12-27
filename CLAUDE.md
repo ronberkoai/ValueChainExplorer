@@ -10,7 +10,7 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
   `MASSIVE_API_KEY=... uv run vce prices` (closes, splits, market cap, EV, multiples) · `vce quarters` (quarters alone) ·
   `vce closes` (daily closes; first run 1 h 45 min, later ones only new days) · `vce signals` (early signals, after new quarters) · `uv run vce check` (data check) ·
   `uv run vce macro` (FRED and Damodaran monthly ERP series; `backend/data/macro.yaml` lists them)
-- Live: `uv run vce live` (serve + scheduled refreshes) · `vce refresh [steps]` (once: filings closes macro damodaran signals check)
+- Live: `uv run vce live` (serve + scheduled refreshes) · `vce refresh [steps]` (once: filings regions closes macro damodaran signals check)
 - Cloudflare (from `cloudflare/`): `npm install` · `npm test` · `npm run typecheck` · `npm run dev` (README, On Cloudflare)
 - Serve: `uv run vce serve` (API on :8000, plus `web/dist` when built)
 - Web (from `web/`): `npm install` · dev `npm run dev` (proxies /api to :8000) · `npm test` · `npm run typecheck`

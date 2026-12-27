@@ -24,6 +24,8 @@ from . import filings, geography, metrics, queries, segments
 from .geography import Place, atlas
 
 KEY = "geography"  # the company attribute
+FAILED = "geography_failed"  # how often `fill` could not read a company's report
+TRIES = 5  # times `fill` asks for one before it leaves it alone, until the company files its next annual report
 SOURCE = "sec-geo"  # of the observations: `vce ingest` leaves them alone
 METRICS = {"geo_us": "us", "geo_emea": "emea", "geo_asia": "asia", "geo_china": "china"}
 Share = float | list[float]  # known, or [at least, at most]
@@ -97,6 +99,37 @@ def fetch(
             if got["years"]:
                 progress(f"{t}: {len(got['years'][0]['items'])} places ({got['form']} {got['period']}, {got['basis']})")
     derive(con, list(ciks))
+    return failed
+
+
+def missing(con: sqlite3.Connection) -> list[str]:
+    """Companies with filed figures whose annual report has not been read for places, as in a database from before this."""
+    return [
+        r[0]
+        for r in con.execute(
+            """SELECT ticker FROM company c WHERE EXISTS (SELECT 1 FROM observation o WHERE
+                 o.entity_type='company' AND o.entity_id=c.ticker AND o.source IN ('sec','sec-ltm'))
+               AND NOT EXISTS (SELECT 1 FROM attribute a WHERE a.entity_type='company' AND a.entity_id=c.ticker
+                 AND (a.key=? OR (a.key=? AND CAST(a.value AS INTEGER) >= ?))) ORDER BY 1""",
+            (KEY, FAILED, TRIES),
+        )
+    ]
+
+
+def fill(con: sqlite3.Connection, client: EdgarClient, tickers: list[str], **kw: Any) -> dict[str, str]:
+    """`fetch` for the companies `missing` names, counting the failures. Returns {ticker: error}."""
+    from . import ingest
+
+    failed = fetch(con, client, tickers, **kw)
+    con.executemany(
+        "DELETE FROM attribute WHERE entity_type='company' AND entity_id=? AND key=?",
+        [(t, FAILED) for t in tickers if t not in failed],
+    )
+    for t in failed:
+        q = "SELECT value FROM attribute WHERE entity_type='company' AND entity_id=? AND key=?"
+        before = con.execute(q, (t, FAILED)).fetchone()
+        ingest.set_attribute(con, t, FAILED, (json.loads(before[0]) if before else 0) + 1)
+    con.commit()
     return failed
 
 

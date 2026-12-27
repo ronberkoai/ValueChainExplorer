@@ -27,7 +27,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-from . import closes, config, health, macro, market, newfilings, signals, track, user
+from . import closes, config, exposure, health, macro, market, newfilings, signals, track, user
 
 log = logging.getLogger(__name__)
 OK, PARTIAL, RUNNING, STOPPED = "ok", "partial", "running", "stopped"
@@ -76,7 +76,7 @@ def _plural(n: int, one: str, many: str | None = None) -> str:
 # --------------------------------------------------------------------------- steps
 
 
-def _filings(job: Job) -> str:
+def _sec(job: Job) -> Any:
     if job.client is None:
         from finkit.edgar import EdgarClient, check_user_agent
 
@@ -84,14 +84,28 @@ def _filings(job: Job) -> str:
         if check_user_agent(agent):
             raise RuntimeError("Set SEC_USER_AGENT to a name and an email address, which the SEC asks for.")
         job.client = EdgarClient(agent, cache_dir=config.cache_dir())
-    new, no_details = newfilings.scan(job.con, job.client, job.today, job.at, job.follow, progress=job.progress)
-    done, failed = newfilings.load_figures(job.con, job.client, progress=job.progress)
+    return job.client
+
+
+def _filings(job: Job) -> str:
+    client = _sec(job)
+    new, no_details = newfilings.scan(job.con, client, job.today, job.at, job.follow, progress=job.progress)
+    done, failed = newfilings.load_figures(job.con, client, progress=job.progress)
     text = f"{_plural(new, 'new filing')}, figures of {_plural(len(done), 'company', 'companies')} loaded"
     if failed:
         text += f"; {len(failed)} could not be loaded ({_names(failed)})"
     if no_details:
         text += f"; details of {_plural(len(no_details), 'company', 'companies')} come with the next run"
     return text + "."
+
+
+def _regions(job: Job) -> str:
+    """Revenue by place for companies loaded before the app read it; `filings` keeps the others current."""
+    if not (todo := exposure.missing(job.con)):
+        raise Skip("Every company's annual report has been read.")
+    failed = exposure.fill(job.con, _sec(job), todo, progress=job.progress)
+    text = f"Annual reports of {_plural(len(todo) - len(failed), 'company', 'companies')} read"
+    return text + (f"; {len(failed)} could not be read ({_names(failed)})." if failed else ".")
 
 
 def _closes(job: Job) -> str:
@@ -173,6 +187,7 @@ def _check(job: Job) -> str:
 
 STEPS: list[tuple[str, str, Callable[[Job], str]]] = [
     ("filings", "SEC filings", _filings),
+    ("regions", "Revenue by region", _regions),
     ("closes", "Share prices", _closes),
     ("macro", "Macro series", _macro),
     ("damodaran", "Damodaran's datasets", _damodaran),

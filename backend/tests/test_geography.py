@@ -1,11 +1,13 @@
 """Revenue by place: reading it from XBRL (geography.py), and storing and serving it (exposure.py)."""
 
+from datetime import date
+
 import pytest
 from conftest import DATA
 from fastapi.testclient import TestClient
 from test_customers import filing
 
-from vce import exposure, geography, ingest, queries, shock, snapshot
+from vce import exposure, geography, ingest, queries, refresh, shock, snapshot
 from vce.api import create_app
 from vce.geography import Item, atlas, place_of
 
@@ -290,6 +292,33 @@ def test_fetch_stores_and_keeps_going_after_a_bad_report(con, monkeypatch):
     )
 
 
+def test_refresh_fills_in_what_an_older_database_lacks_and_gives_up_on_bad_reports(con, monkeypatch):
+    a, b = first_two(con)
+    con.executemany(
+        "INSERT OR REPLACE INTO observation (entity_type, entity_id, metric_key, period_end, value, source) "
+        "VALUES ('company', ?, 'revenue', '2025-12-31', 1, 'sec')",
+        [(a,), (b,)],
+    )
+    asked = []
+
+    def read(client, cik, f):
+        asked.append(cik)
+        return filing(*table(2025, 50, 20, 30)) if cik == 1 else b"<broken"
+
+    monkeypatch.setattr(ingest, "find_cik", lambda con, client, t: {a: 1, b: 2}[t])
+    monkeypatch.setattr(ingest, "load_predecessors", dict)
+    monkeypatch.setattr(exposure.filings, "read_instance", read)
+    job = refresh.Job(con, "2026-12-27T12:00:00+00:00", date(2026, 12, 27), client=Client(), progress=lambda s: None)
+    assert exposure.missing(con) == sorted([a, b])  # not the companies with sample values only
+    assert refresh._regions(job) == f"Annual reports of 1 company read; 1 could not be read ({b})."
+    for _ in range(exposure.TRIES - 1):
+        assert exposure.missing(con) == [b]
+        refresh._regions(job)
+    with pytest.raises(refresh.Skip):
+        refresh._regions(job)
+    assert sorted(asked) == [1] + [2] * exposure.TRIES
+
+
 # ---- shocks in one region
 
 
@@ -322,4 +351,4 @@ def test_api_and_snapshot_have_it(con, tmp_path):
     got = c.get("/api/chains/ai/geography").json()
     assert got["id"] == "ai" and [v["id"] for v in got["views"]] == list(atlas().views)
     assert c.get("/api/chains/nope/geography").status_code == 404
-    assert "geographies" in {k for keys, _ in snapshot.SPLIT.values() for k in keys}
+    assert {"geographies", "watch_links"} <= {k for keys, _ in snapshot.SPLIT.values() for k in keys}

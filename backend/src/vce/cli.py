@@ -387,7 +387,9 @@ def main(argv: list[str] | None = None) -> None:
         s.add_argument("--proxy", metavar="IPS", help="trust X-Forwarded-* from these addresses ('*' for any)")
         s.set_defaults(fn=fn)
     s = sub.add_parser("refresh", help="bring in new filings, closes and macro series, once")
-    s.add_argument("steps", nargs="*", help="only these: filings closes macro damodaran signals check (default: all)")
+    s.add_argument(
+        "steps", nargs="*", help="only these: filings regions closes macro damodaran signals check (default: all)"
+    )
     s.add_argument("--cause", default="command", help=argparse.SUPPRESS)
     s.set_defaults(fn=cmd_refresh)
     s = sub.add_parser("snapshot", help="write every API answer for the static build")

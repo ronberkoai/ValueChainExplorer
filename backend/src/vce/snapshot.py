@@ -150,7 +150,7 @@ SPLIT: dict[str, tuple[tuple[str, ...], int]] = {
     "t": (("link_quarters", "link_closes"), 32),
     "p": (("profits", "shocks"), 16),
     "e": (("signals",), 16),
-    "g": (("geographies",), 16),
+    "r": (("geographies",), 16),
     "m": (("macro",), 16),
     "s": (("macro_sectors",), 1),
     "h": (("health",), 1),
