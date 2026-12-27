@@ -13,6 +13,7 @@
 //   /scenarios?in=&s=&from=   a segment, or every segment of a chain, valued under a scenario
 //   /macro?r=&focus=          macro & markets (window in months, highlighted series)
 //   /watchlist?list=&since=   what changed in the companies and segments you follow (live app only)
+//   /brief?issue=&v=          the weekly brief on them, and the alerts (live app only)
 //   /saved                    valuations saved in this browser
 //   /health?show=&new=&q=     data check: missing, out-of-date or implausible figures
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";

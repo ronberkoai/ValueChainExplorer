@@ -13,10 +13,11 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool, StrictInt
 
 from . import (
     auth,
+    brief,
     closes,
     config,
     db,
@@ -57,6 +58,16 @@ class ValuationBody(BaseModel):
 
 class ListBody(BaseModel):
     name: str
+
+
+class BriefBody(BaseModel):
+    """What the brief's settings hold (brief.DEFAULTS); all optional."""
+
+    day: StrictInt | None = None
+    weekly: StrictBool | None = None
+    alerts: StrictBool | None = None
+    kinds: list[str] | None = None
+    move: float | None = None
 
 
 def create_app(
@@ -255,6 +266,26 @@ def create_app(
     def mark_seen():
         guard(watch.mark_seen, mine)
         return answer()
+
+    # ---- the weekly brief and the alerts, made by the last step of each refresh
+
+    @app.get("/api/brief")
+    def the_brief():
+        return guard(lambda _: brief.view(mine))
+
+    @app.get("/api/brief/unread")
+    def unread_alerts():
+        return {"alerts": guard(lambda _: brief.unread(mine))}
+
+    @app.put("/api/brief/settings")
+    def brief_settings(body: BriefBody):
+        guard(lambda _: brief.change_settings(mine, body.model_dump(exclude_none=True)))
+        return the_brief()
+
+    @app.post("/api/brief/seen")
+    def alerts_seen():
+        guard(lambda _: brief.mark_seen(mine))
+        return unread_alerts()
 
     # ---- refreshes of the data
 
