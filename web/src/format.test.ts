@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Aggregate, MetricDef } from "./api";
-import { aggValue, compact, delta, exposure, fmt, heat, heatInk, isOutlier, marginSource, pct, chainNoun, reportedSplit, shareSource } from "./format";
+import { aggValue, axisPos, compact, delta, exposure, fmt, heat, heatInk, isOutlier, marginSource, multipleAxis, pct, premium, chainNoun, reportedSplit, shareSource } from "./format";
 
 const def = (unit: string, axis: [number, number] = [0, 1]): MetricDef => ({
   key: "k",
@@ -147,5 +147,33 @@ describe("periodLabel", () => {
     expect(periodLabel("2026-03-31", true)).toBe("LTM Q1'26");
     expect(periodLabel("2026-10-25", "sec")).toBe("FY2026");
     expect(periodLabel(null)).toBe("");
+  });
+});
+
+describe("multiples against a segment", () => {
+  const m = def("multiple", [0, 40]);
+  const agg = (p25: number, value: number, p75: number): Aggregate => ({ mode: "median", basis: "core", value, p25, p75, n: 6, sample: false });
+  it("gives the distance as a premium or discount", () => {
+    expect(premium(m, 27, 20)).toBe("+35%");
+    expect(premium(m, 15, 20)).toBe("−25%");
+    expect(premium(m, 20, 20)).toBe("+0%");
+    expect(premium(m, 19.99, 20)).toBe("+0%"); // never "−0%"
+  });
+  it("gives the plain difference where a percentage means nothing", () => {
+    expect(premium(m, -1.5, 2)).toBe("−3.5x"); // negative enterprise value
+    expect(premium(m, 2, -1)).toBe("+3.0x");
+  });
+  it("fits the axis to the segment, not to the company", () => {
+    const low = multipleAxis(m, agg(1, 2, 4));
+    expect([low.axis_min, low.axis_max]).toEqual([0, 10]);
+    expect(axisPos(low, 2)).toBe(20);
+    expect(axisPos(low, 300)).toBe(100); // held at the edge, and marked as an outlier
+    expect(isOutlier(low, 300)).toBe(true);
+    expect(m.axis_max).toBe(40);
+  });
+  it("keeps the usual axis without a median or a positive range", () => {
+    expect(multipleAxis(m, undefined)).toBe(m);
+    expect(multipleAxis(m, { mode: "figures", basis: "all", n: 2 })).toBe(m);
+    expect(multipleAxis(m, agg(-3, -2, -1))).toBe(m);
   });
 });

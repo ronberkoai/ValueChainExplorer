@@ -3,7 +3,7 @@ import type { CompanyView, LinkHistory, Model } from "./api";
 import { companyLine, segmentLine } from "./Compare";
 import {
   applyFilters, commonStart, compareUrl, filtersParam, indexed, metricGroups, ordinal, parseFilters, parseItems, percentile, PRESETS, rankText, readBound,
-  Screen, screenCsv, segmentRank, sectorKeys, showBound, sortRows, type ScreenCompany, type ScreenTable,
+  Screen, screenCsv, segmentRank, sectorKeys, segmentMultiples, showBound, sortRows, type ScreenCompany, type ScreenTable,
 } from "./screen";
 
 const co = (ticker: string, at: [string, number][], om: number | null, pe: number | null = null, more: Partial<ScreenCompany> = {}): ScreenCompany => ({
@@ -155,6 +155,11 @@ describe("the figures that fit a sector", () => {
     expect(of({ revenue_growth: 6, roe: 6, ffo_margin: 5, operating_margin: 6 })).toEqual(["revenue_growth", "ffo_margin", "operating_margin", "roe"]);
     expect(of({ revenue_growth: 6, roe: 6, loss_ratio: 5, operating_margin: 6 })).toEqual(["revenue_growth", "loss_ratio", "operating_margin", "roe"]);
     expect(of({ revenue_growth: 6, roe: 6 })).toEqual(["revenue_growth", "roe"]);
+  });
+  it("compares multiples that suit the sector", () => {
+    expect(segmentMultiples(null)).toEqual(["ev_revenue", "ev_ebitda", "ev_ebit", "pe", "pb"]);
+    expect(segmentMultiples(["revenue_growth", "roe", "nim"])).toEqual(["pe", "pb"]); // enterprise value means little for a bank
+    expect(segmentMultiples(["revenue_growth", "ffo_margin"])).toEqual(["p_ffo", "pb", "ev_ebitda"]);
   });
   it("leaves other sectors as they are", () => {
     expect(of({ revenue_growth: 9, roe: 9, operating_margin: 9 })).toBeNull();

@@ -138,6 +138,8 @@ details.subs summary{cursor:pointer;font-weight:600}
 details.subs ul{margin:8px 0 0;padding-left:18px;columns:2;column-gap:24px}
 details.subs li{break-inside:avoid;margin-bottom:6px}
 .cmp{display:grid;gap:12px;margin-top:6px}
+.cmph{font-size:15px;margin:18px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+.cmph .muted{font-weight:400;font-size:13px}
 .cm .lab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:13.5px}
 .cm .lab b{font:600 15px "Space Grotesk",sans-serif}
 .track{position:relative;height:22px;margin-top:3px}
