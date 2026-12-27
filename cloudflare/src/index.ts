@@ -1,6 +1,7 @@
-// The app on Cloudflare: the built web app and its data as static files, behind a login, with the user's watchlists.
+// The app on Cloudflare: the built web app and its data as static files, behind a login, with the user's watchlists and portfolios.
 // The figures come from the backend, which runs on GitHub twice a day (README, "On Cloudflare").
 import { DurableObject } from "cloudflare:workers";
+import { changeHoldings, MAX_BODY, portfolios, setUpHoldings, type Portfolios } from "./holdings";
 import { all, change, followed, get, put, Refused, setUp, type Sql, type Watch } from "./lists";
 import { cookieOf, keyFor, page, rightPassword, safeNext, sameSite, setCookie, token, TRIES, valid, WINDOW } from "./login";
 import { asked, next, runs, start, type Run } from "./refreshes";
@@ -15,13 +16,14 @@ export interface Env {
   REFRESH_TOKEN?: string;
 }
 
-/** What belongs to the user: watchlists, their last look, and the wrong passwords tried. One object for the whole app. */
+/** What belongs to the user: watchlists, their last look, portfolios, and the wrong passwords tried. One object for the whole app. */
 export class Mine extends DurableObject<Env> {
   private sql: Sql;
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.sql = (q, ...args) => ctx.storage.sql.exec(q, ...args).toArray() as ReturnType<Sql>;
     setUp(this.sql);
+    setUpHoldings(this.sql);
   }
 
   lists(): Watch {
@@ -47,6 +49,20 @@ export class Mine extends DurableObject<Env> {
       }
     }
     return { status: 200, body: JSON.stringify(answer) };
+  }
+
+  portfolios(): Portfolios {
+    return portfolios(this.sql);
+  }
+
+  /** As change(), for the portfolios. Nothing of them leaves this object but the answer. */
+  changeHoldings(method: string, path: string, body: Record<string, unknown>): { status: number; body: string } {
+    try {
+      return { status: 200, body: JSON.stringify(this.ctx.storage.transactionSync(() => changeHoldings(this.sql, method, path, body))) };
+    } catch (e) {
+      if (e instanceof Refused) return { status: e.status, body: JSON.stringify({ detail: e.message }) };
+      throw e;
+    }
   }
 
   /** The random part of the key that signs cookies. */
@@ -105,15 +121,19 @@ export default {
     if (path === "/logout" && request.method === "POST") return go("/login", { "Set-Cookie": setCookie("", secure) });
 
     if (path === "/api/watch" && read) return json(await mine.lists());
-    if (path.startsWith("/api/watch/") && !read) {
+    if (path === "/api/portfolio" && read) return json(await mine.portfolios());
+    const holdings = /^\/api\/portfolio(\/|$)/.test(path);
+    if ((holdings || path.startsWith("/api/watch/")) && !read) {
       let body: unknown = {};
       const text = await request.text();
+      if (text.length > MAX_BODY) return json({ detail: "That is too much at once." }, 413);
       try {
         body = text ? JSON.parse(text) : {};
       } catch {
         return json({ detail: "Not JSON" }, 422);
       }
-      const a = await mine.change(request.method, path, body && typeof body === "object" ? (body as Record<string, unknown>) : {});
+      const asked = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+      const a = await (holdings ? mine.changeHoldings(request.method, path, asked) : mine.change(request.method, path, asked));
       return new Response(a.body, { status: a.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
     }
     if (path === "/api/refresh") {

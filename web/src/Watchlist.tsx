@@ -82,6 +82,7 @@ export default function Watchlist() {
     <section className="band wpage">
       <div className="head">
         <h1>Watchlist</h1>
+        <Link className="chip" to="/portfolio">Your portfolio</Link>
         <RefreshStatus />
       </div>
 

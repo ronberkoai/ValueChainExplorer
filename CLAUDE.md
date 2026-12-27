@@ -78,6 +78,9 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 - `backend/src/vce/user.py` - watchlists, in a database of their own (`user.sqlite3`); `watch.py` - what changed (`/api/watch/...`); `auth.py` - the login
   (`VCE_PASSWORD`) and the refusal of requests from other sites. `web/src/watch.ts` has the shared state and the wording, `Watchlist.tsx` the page,
   `Follow.tsx` the button, `Refresh.tsx` the refresh status. All of it is hidden in static snapshots.
+- `backend/src/vce/holdings.py` - portfolios, in the user database (`/api/portfolio`); `cloudflare/src/holdings.ts` has the same rules: change both. Holdings are
+  private: request bodies only, never in a URL, a log, KV, the snapshot or a test's real data. `web/src/portfolio.ts` works out everything about them (stages,
+  customers, regions, shocks) from the other pages' data, `portfolioimport.ts` reads pasted lines and broker files, `Portfolio.tsx` is the page.
 - `cloudflare/` - the Worker of the app on Cloudflare: login (`login.ts`, as `auth.py`), watchlists (`lists.ts`, as `user.py`), refresh status. The pages are
   the static build in mode `cloud` (`OWN` in `static.ts`: the user's own app, not a shared snapshot) with `vce snapshot --live`. `cloud.py` keeps the
   database in Workers KV between the runs of `.github/workflows/publish.yml`. `web/src/watchlocal.ts` is the browser's copy of `watch.py`: change both

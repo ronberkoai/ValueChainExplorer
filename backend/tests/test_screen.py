@@ -41,6 +41,7 @@ def mini(tmp_path):
     put(con, "NEW", "roic", "2023-12-31", 0.3)  # not reported since
     put(con, "NEW", "market_cap", "2024-12-31", 9000, "USD", "massive")
     put(con, "NEW", "market_cap", "2026-12-11", 5000, "USD", "massive")
+    put(con, "NEW", "price", "2026-12-11", 50, "USD", "massive")
     put(con, "NEW", "ev_revenue", "2026-12-11", 5.0, "x", "massive")
     put(con, "NEW", "pe", "2024-12-31", 12.0, "x", "massive")  # a loss since: no P/E today
     put(con, "EU", "revenue", "2025-12-31", 100, "EUR")

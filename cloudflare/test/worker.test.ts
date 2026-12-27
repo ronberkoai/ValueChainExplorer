@@ -1,5 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
+import { changeHoldings, portfolios, setUpHoldings } from "../src/holdings";
 import { all, change, followed, Refused, setUp, type Sql } from "../src/lists";
 import { keyFor, rightPassword, safeNext, sameSite, token, valid } from "../src/login";
 import { asked, next, runs, start, type Run } from "../src/refreshes";
@@ -101,5 +102,34 @@ describe("refreshes", () => {
     }) as typeof fetch);
     expect(ok).toBe(true);
     expect(asked).toBe('POST https://api.github.com/repos/me/app/actions/workflows/publish.yml/dispatches {"ref":"main"}');
+  });
+});
+
+describe("portfolios", () => {
+  it("adds, changes and deletes as the backend does", () => {
+    setUpHoldings(sql);
+    expect(portfolios(sql)).toEqual({ portfolios: [] });
+    const { id, portfolios: made } = changeHoldings(sql, "POST", "/api/portfolio", { name: "  Long  term " });
+    expect(made).toEqual([{ id, name: "Long term", cash: 0, holdings: [] }]);
+    const path = `/api/portfolio/${id}`;
+    const [p] = changeHoldings(sql, "PATCH", path, { cash: 500, set: [{ ticker: "NVDA", shares: 10, cost: 90 }, { ticker: "SPY", value: 1000 }] }).portfolios;
+    expect(p).toEqual({ id, name: "Long term", cash: 500, holdings: [{ ticker: "NVDA", shares: 10, value: null, cost: 90 }, { ticker: "SPY", shares: null, value: 1000, cost: null }] });
+    const [q] = changeHoldings(sql, "PATCH", path, { set: [{ ticker: "NVDA", shares: 12 }], remove: ["SPY"] }).portfolios;
+    expect(q.holdings).toEqual([{ ticker: "NVDA", shares: 12, value: null, cost: null }]);
+    expect(changeHoldings(sql, "PATCH", path, { replace: true, set: [{ ticker: "BRK-B", shares: 1 }] }).portfolios[0].holdings.map((h) => h.ticker)).toEqual(["BRK-B"]);
+    refused(422, () => changeHoldings(sql, "POST", "/api/portfolio", { name: "LONG term" }));
+    expect(followed(sql)).toEqual([]); // what is held is not among what the workflow is told
+    expect(changeHoldings(sql, "DELETE", path, {})).toEqual({ portfolios: [] });
+    refused(404, () => changeHoldings(sql, "DELETE", path, {}));
+  });
+
+  it("refuses what the backend refuses", () => {
+    setUpHoldings(sql);
+    const { id } = changeHoldings(sql, "POST", "/api/portfolio", { name: "P" });
+    const many = Array.from({ length: 1001 }, (_, i) => ({ ticker: `T${i}`, shares: 1 }));
+    for (const body of [{ set: [{ ticker: "NVDA" }] }, { set: [{ ticker: "nvda", shares: 1 }] }, { set: [{ ticker: "<b>", shares: 1 }] }, { set: [{ ticker: "NVDA", shares: -1 }] }, { set: [{ ticker: "NVDA", shares: "1" }] }, { set: ["NVDA"] }, { set: "NVDA" }, { cash: -1 }, { name: " " }, { set: many }])
+      refused(422, () => changeHoldings(sql, "PATCH", `/api/portfolio/${id}`, body));
+    // what is held never goes in an address
+    refused(404, () => changeHoldings(sql, "PUT", `/api/portfolio/${id}/NVDA`, {}));
   });
 });

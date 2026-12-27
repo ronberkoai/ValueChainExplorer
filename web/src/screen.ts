@@ -12,6 +12,8 @@ export type ScreenCompany = {
   period?: string;
   ltm?: boolean;
   close?: string;
+  /** the close itself, in US dollars */
+  price?: number;
   stale?: boolean;
   sample?: boolean;
   /** an error the data check found: shown with a mark, and left out of the percentiles */

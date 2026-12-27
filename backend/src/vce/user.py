@@ -1,4 +1,4 @@
-"""What belongs to the app's one user: watchlists, and when they last looked. A small database of its own
+"""What belongs to the app's one user: watchlists, when they last looked, and portfolios (`holdings.py`). A small database of its own
 (`config.user_db_path`), so that a rebuilt or replaced market database leaves it alone."""
 
 from __future__ import annotations
@@ -24,6 +24,19 @@ CREATE TABLE IF NOT EXISTS watch_item (
 CREATE TABLE IF NOT EXISTS setting (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL              -- JSON
+);
+CREATE TABLE IF NOT EXISTS portfolio (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  cash REAL NOT NULL DEFAULT 0     -- USD
+);
+CREATE TABLE IF NOT EXISTS holding (
+  portfolio_id INTEGER NOT NULL REFERENCES portfolio(id) ON DELETE CASCADE,
+  ticker TEXT NOT NULL,            -- as the user has it; it need not be a company of the app
+  shares REAL,
+  value REAL,                      -- USD, for a holding without shares or without a price here
+  cost REAL,                       -- USD paid per share
+  PRIMARY KEY (portfolio_id, ticker)
 );
 """
 FIRST_LIST = "My watchlist"

@@ -14,6 +14,7 @@
 //   /scenarios?in=&s=&from=   a segment, or every segment of a chain, valued under a scenario
 //   /macro?r=&focus=          macro & markets (window in months, highlighted series)
 //   /watchlist?list=&since=   what changed in the companies and segments you follow (live app only)
+//   /portfolio?p=&v=&chain=&level=&e=   what you hold and what that exposes you to (live app only); never holdings in the URL
 //   /saved                    valuations saved in this browser
 //   /health?show=&new=&q=     data check: missing, out-of-date or implausible figures
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";

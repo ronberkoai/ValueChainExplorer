@@ -85,6 +85,7 @@ def table(con: sqlite3.Connection, ctx: dict[str, Any] | None = None) -> dict[st
             "period": rev["period"] if rev else None,
             "ltm": bool(rev) and rev["source"] == "sec-ltm",
             "close": close,
+            "price": ms["price"]["value"] if close and "price" in ms and ms["price"]["period"] == close else None,
             "stale": data.stale(t),
             "sample": any(v["source"] == "sample" for v in ms.values()),
             "issue": issues.get(t),

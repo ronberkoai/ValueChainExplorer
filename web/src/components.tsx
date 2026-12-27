@@ -62,6 +62,7 @@ export function TopBar(p: {
             <NewCount />
           </NavLink>
         )}
+        {OWN && <NavLink to="/portfolio">Portfolio</NavLink>}
         <NavLink to="/saved">Saved</NavLink>
         <NavLink to="/health">Data health</NavLink>
       </nav>
