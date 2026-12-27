@@ -199,3 +199,78 @@ def changes(
         "tracked_since": first,  # figures from before are not known
         "items": out,
     }
+
+
+# --------------------------------------------------------------------------- for the browser
+
+HISTORY_DAYS = 400  # of closes and filings: a last look further back shows no price change
+BADGE_DAYS = 90  # of filings counted in the header
+
+
+def snapshot(con: sqlite3.Connection, ctx: dict[str, Any], today: date | None = None) -> dict[str, dict[str, Any]]:
+    """What `changes` and `lists` need, for the app on Cloudflare: its browser works them out itself (web/src/watchlocal.ts,
+    checked against this module by tests/watch_cases.py). Keyed for the shards of snapshot.py."""
+    today = today or date.today()
+    data = queries._data(con, ctx)
+    start = str(today - timedelta(days=HISTORY_DAYS))
+    prices, reported = closes._load(con, ctx=ctx), quarters._load(con, ctx=ctx)
+    filed: dict[str, list[sqlite3.Row]] = {}
+    for r in con.execute("SELECT * FROM filing WHERE filed >= ? ORDER BY filed DESC, accession DESC", (start,)):
+        filed.setdefault(r["ticker"], []).append(r)
+    # only figures that ever changed: one that was noted once has nothing to tell
+    figures: dict[tuple[str, str], dict[str, list[Any]]] = {}
+    for r in con.execute("SELECT * FROM figure_change ORDER BY at"):
+        figures.setdefault((r["kind"], r["id"]), {}).setdefault(r["metric"], []).append(
+            [r["at"], r["value"], r["period"]]
+        )
+
+    def changed(kind: str, id_: str) -> dict[str, list[Any]]:
+        return {m: rows for m, rows in figures.get((kind, id_), {}).items() if len(rows) > 1}
+
+    companies = {}
+    for t, name in data.names.items():
+        days, px = prices.get(t, ([], []))
+        i = next((i for i, d in enumerate(days) if d >= start), len(days))
+        found = {r["accession"]: r["found"] for r in filed.get(t, [])}
+        result = None
+        if rows := reported.get(t):
+            ever = {"at": "", "day": "", "seen": False}
+            result = (_results(rows, {}, ever) or {}) | {"found": found.get(rows[-1][0]["accn"])}
+        companies[t] = {
+            "name": name,
+            # a share that stopped trading before the window keeps its last close
+            "days": days[i:] or days[-1:],
+            "closes": px[i:] or px[-1:],
+            "filings": [
+                {k: r[k] for k in ("accession", "form", "filed", "found", "period", "url", "figures")}
+                | {"items": [x for x in (r["items"] or "").split(",") if x]}
+                for r in filed.get(t, [])
+            ],
+            "results": result,
+            "figures": changed(user.COMPANY, t),
+        }
+    links, names = {}, {}
+    for lid, chain in con.execute("SELECT id, chain_id FROM link").fetchall():
+        idx = queries._index(con, chain, ctx)
+        shares = idx.shares(lid)
+        seg = queries.segment(data, shares, queries.Rules())
+        names[lid] = [idx.links[lid]["name"], chain]
+        links[lid] = {
+            "name": idx.links[lid]["name"],
+            "chain": idx.chain["name"],
+            "chain_id": chain,
+            "core": {t: bool(seg["companies"][t]["core"]) for t in shares},
+            "figures": changed(user.SEGMENT, lid),
+        }
+    recent = str(today - timedelta(days=BADGE_DAYS))
+    info = {
+        "names": names,
+        "as_of": closes.newest(con),
+        "tracked_since": con.execute("SELECT MIN(at) FROM figure_change").fetchone()[0],
+        "recent": {
+            t: [[r["accession"], r["filed"], r["found"]] for r in rs if r["filed"] >= recent]
+            for t, rs in filed.items()
+            if t in data.names and rs[0]["filed"] >= recent
+        },
+    }
+    return {"watch": companies, "watch_links": links, "watch_info": {"all": info}}

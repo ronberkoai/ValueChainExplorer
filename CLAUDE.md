@@ -11,6 +11,7 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
   `vce closes` (daily closes; first run 1 h 45 min, later ones only new days) · `vce signals` (early signals, after new quarters) · `uv run vce check` (data check) ·
   `uv run vce macro` (FRED and Damodaran monthly ERP series; `backend/data/macro.yaml` lists them)
 - Live: `uv run vce live` (serve + scheduled refreshes) · `vce refresh [steps]` (once: filings closes macro damodaran signals check)
+- Cloudflare (from `cloudflare/`): `npm install` · `npm test` · `npm run typecheck` · `npm run dev` (README, On Cloudflare)
 - Serve: `uv run vce serve` (API on :8000, plus `web/dist` when built)
 - Web (from `web/`): `npm install` · dev `npm run dev` (proxies /api to :8000) · `npm test` · `npm run typecheck`
 
@@ -73,6 +74,10 @@ company panels, full tree; adjustable resolution and exposure rules. README.md h
 - `backend/src/vce/user.py` - watchlists, in a database of their own (`user.sqlite3`); `watch.py` - what changed (`/api/watch/...`); `auth.py` - the login
   (`VCE_PASSWORD`) and the refusal of requests from other sites. `web/src/watch.ts` has the shared state and the wording, `Watchlist.tsx` the page,
   `Follow.tsx` the button, `Refresh.tsx` the refresh status. All of it is hidden in static snapshots.
+- `cloudflare/` - the Worker of the app on Cloudflare: login (`login.ts`, as `auth.py`), watchlists (`lists.ts`, as `user.py`), refresh status. The pages are
+  the static build in mode `cloud` (`OWN` in `static.ts`: the user's own app, not a shared snapshot) with `vce snapshot --live`. `cloud.py` keeps the
+  database in Workers KV between the runs of `.github/workflows/publish.yml`. `web/src/watchlocal.ts` is the browser's copy of `watch.py`: change both
+  and regenerate `tests/watch_cases.py`.
 - `Dockerfile`, `compose.yaml`, `.env.example` - the live app on a server (README, Live app).
 - `web/src/shell.tsx` - top bar, trail, settings; `MarketMap.tsx`, `Explorer.tsx` (chain view), `Tree.tsx`.
   `flows.ts` (roll-up, routes, layout of the network), `FlowStrip.tsx` (before/after strip), `Network.tsx`, `Hex.tsx`.

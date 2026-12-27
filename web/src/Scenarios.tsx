@@ -14,7 +14,7 @@ import {
 import type { Screen, ScreenLink } from "./screen";
 import { useScreen } from "./Screener";
 import { chainUrl, usePageLabel, useShell } from "./shell";
-import { STATIC } from "./static";
+import { OWN, STATIC } from "./static";
 import { useData } from "./useData";
 import { addSaved, encodeOverrides, loadSaved, money, storeSaved } from "./valuation";
 
@@ -355,7 +355,7 @@ function Share({ name, value, cap }: { name: string; value: number; cap: number 
   const [done, setDone] = useState<{ copied?: string; saved?: string }>({});
   return (
     <>
-      {!STATIC && ( // a shared snapshot runs in a frame, whose own address opens nothing
+      {OWN && ( // a shared snapshot runs in a frame, whose own address opens nothing
         <button className="chip" onClick={() => navigator.clipboard?.writeText(window.location.href).then(() => setDone((d) => ({ ...d, copied: key })), () => undefined)}>
           {done.copied === key ? "Link copied" : "Copy link"}
         </button>
@@ -493,7 +493,7 @@ function Companies({ rows, m, s, from, book, segment }: { rows: Row[]; m: Member
     <section className="panel">
       <div className="shead">
         <h3>Companies</h3>
-        {!STATIC && (
+        {OWN && (
           <button className="chip" onClick={download}>
             Download CSV
           </button>
@@ -656,7 +656,7 @@ function Method({ t, from }: { t: ScenarioTable; from: Start }) {
       The model is the app's 10-year cash-flow valuation; banks, insurers and property companies are valued from their return on equity (ROE) instead, property companies with funds from operations as the income. What rates do to a bank's own lending margin is not guessed. Prices as of {t.as_of ?? "the latest close"}; 10-year Treasury {pct(rf.value, 2)}
       {rf.date ? ` (${showDate(rf.date)})` : ` (${t.dataset})`}, equity risk premium {pct(erp.value, 2)}
       {erp.date ? ` (${showDate(erp.date)})` : ` (${t.dataset})`}. The implied growth is an even rate over five years, with the same number of points added to every company's growth. An equity value below zero counts as zero.
-      {STATIC && " This snapshot runs the model in your browser."}
+      {STATIC && " The model runs in your browser."}
     </p>
   );
 }

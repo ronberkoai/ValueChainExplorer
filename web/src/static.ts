@@ -26,9 +26,15 @@ export type Snapshot = {
 };
 
 export const STATIC = import.meta.env.VITE_STATIC === "1";
+/** The app on Cloudflare (vite --mode cloud): static answers, with a small server for the login and the watchlists. */
+export const CLOUD = import.meta.env.VITE_CLOUD === "1";
+/** Whether this copy is the user's own app, with watchlists and refreshes, and not a snapshot to share. */
+export const OWN = !STATIC || CLOUD;
+const ROOT = CLOUD ? "/" : ""; // a shared snapshot may lie in any folder
 
 const json = (path: string) =>
   fetch(path).then((r) => {
+    if (CLOUD && r.redirected) window.location.reload(); // the login has run out, and asks for it
     if (!r.ok) throw new Error(`Snapshot file ${path} missing (${r.status})`);
     return r.json();
   });
@@ -36,7 +42,7 @@ const json = (path: string) =>
 let snap: Promise<Snapshot> | null = null;
 /** The core of the snapshot (the whole of a single-file one). */
 export function snapshot(): Promise<Snapshot> {
-  snap ??= fetch("data/core.json").then((r) => (r.ok ? (r.json() as Promise<Snapshot>) : (json("data.json") as Promise<Snapshot>)));
+  snap ??= fetch(`${ROOT}data/core.json`).then((r) => (r.ok ? (r.json() as Promise<Snapshot>) : (json(`${ROOT}data.json`) as Promise<Snapshot>)));
   return snap;
 }
 
@@ -53,7 +59,7 @@ export async function part<T>(key: string, id: string): Promise<T | undefined> {
   const s = await snapshot();
   const ix = s.split?.[key];
   if (!ix) return (s as unknown as Record<string, Record<string, T> | undefined>)[key]?.[id];
-  const file = `data/${ix.group}${String(shard(id, ix.shards)).padStart(2, "0")}.json`;
+  const file = `${ROOT}data/${ix.group}${String(shard(id, ix.shards)).padStart(2, "0")}.json`;
   let p = shards.get(file);
   if (!p) {
     p = json(file);

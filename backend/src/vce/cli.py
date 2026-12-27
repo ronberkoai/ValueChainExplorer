@@ -267,7 +267,7 @@ def cmd_snapshot(args) -> None:
     except valuation.Unavailable as e:
         market = None
         print(f"No valuations in the snapshot: {e}")
-    data = snapshot.build(db.connect(config.db_path()), market, macro.load_catalogue(config.macro_file()))
+    data = snapshot.build(db.connect(config.db_path()), market, macro.load_catalogue(config.macro_file()), args.live)
     out = Path(args.out)
     files = {out.name: data} if out.suffix == ".json" else snapshot.split(data)
     folder = out.parent if out.suffix == ".json" else out
@@ -283,6 +283,15 @@ def cmd_snapshot(args) -> None:
     )
     if market is not None and not data["valuation_bases"]:
         print("No company could be valued: run `vce ingest` again so it stores the base-year financials.")
+
+
+def cmd_cloud(args) -> None:
+    from . import cloud
+
+    try:
+        print(cloud.command(args.what))
+    except cloud.CloudError as e:
+        sys.exit(str(e))
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -357,7 +366,11 @@ def main(argv: list[str] | None = None) -> None:
     s.set_defaults(fn=cmd_refresh)
     s = sub.add_parser("snapshot", help="write every API answer for the static build")
     s.add_argument("out", help="a folder (core.json plus shards loaded on demand: faster), or one .json file")
+    s.add_argument("--live", action="store_true", help="with watchlist data and sources, for the app on Cloudflare")
     s.set_defaults(fn=cmd_snapshot)
+    s = sub.add_parser("cloud", help="the app on Cloudflare: keep its data between refreshes (see README)")
+    s.add_argument("what", choices=("pull", "push", "config", "started", "finished", "failed"))
+    s.set_defaults(fn=cmd_cloud)
     args = p.parse_args(argv)
     args.fn(args)
 

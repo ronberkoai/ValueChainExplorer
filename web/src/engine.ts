@@ -537,7 +537,7 @@ export const INVALID_NOTE = "No valid value: check that terminal cost of capital
 export const INVALID_EQUITY_NOTE = "No valid value: check that the terminal cost of equity stays above terminal growth.";
 export const MAX_RUNS = 50_000;
 export const STATIC_INDUSTRY =
-  "Changing the industry needs the app's server: this snapshot was valued at its suggested industry.";
+  "This copy of the app values each company at its suggested industry only.";
 
 const num = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? null : x);
 
