@@ -1,0 +1,231 @@
+# Geography for revenue by region (src/vce/geography.py): which countries a region has, and how filers write them.
+#
+# countries: by group, `CODE: names`. Names are matched without spaces and case in XBRL members such as
+#   `co:EuropeMiddleEastAndAfricaExcludingGermanyMember`. Codes are ISO 3166; territories that filers count with a country
+#   (Puerto Rico, Guam) are listed as names of it.
+# regions: wider areas, as groups or other regions, and their names.
+# views: the regions a page can be about, in this order.
+#   in     its countries (codes, groups or regions)
+#   with   may come along: "Greater China" counts as China though it includes Taiwan
+#   core   when what a company reports inside the region covers these, its share of the region is known
+countries:
+  north:
+    US: [united states, united states of america, usa, us, u s, u s a, uniited states, unitesstates, united state, puerto rico, guam, us virgin islands]
+    CA: [canada, canaada]
+    MX: [mexico, mexicos]
+  latin:
+    BR: [brazil]
+    AR: [argentina, argentine]
+    CL: [chile]
+    CO: [colombia]
+    PE: [peru]
+    PA: [panama]
+    EC: [ecuador]
+    UY: [uruguay]
+    PY: [paraguay]
+    BO: [bolivia]
+    VE: [venezuela]
+    CR: [costa rica]
+    GT: [guatemala]
+    HN: [honduras]
+    SV: [el salvador]
+    NI: [nicaragua]
+    BZ: [belize]
+    DO: [dominican republic]
+    JM: [jamaica]
+    TT: [trinidad and tobago, trinidad]
+    BS: [bahamas, the bahamas]
+    BB: [barbados]
+    BM: [bermuda]
+    KY: [cayman islands]
+    VG: [british virgin islands]
+    GY: [guyana]
+    SR: [suriname]
+    CU: [cuba]
+    HT: [haiti]
+    AW: [aruba]
+    CW: [curacao]
+    GP: [guadeloupe]
+    MQ: [martinique]
+    LC: [saint lucia]
+  europe:
+    GB: [north sea, united kingdom, great britain, uk, u k, england, scotland]
+    DE: [germany]
+    FR: [france]
+    IT: [italy]
+    ES: [spain]
+    NL: [netherlands, the netherlands]
+    BE: [belgium]
+    LU: [luxembourg]
+    CH: [switzerland, swiss]
+    AT: [austria]
+    IE: [ireland, republic of ireland]
+    SE: [sweden]
+    "NO": [norway]
+    DK: [denmark]
+    FI: [finland]
+    IS: [iceland]
+    PT: [portugal]
+    GR: [greece]
+    CY: [cyprus]
+    MT: [malta]
+    PL: [poland]
+    CZ: [czech republic, czechia]
+    SK: [slovakia, slovak republic]
+    HU: [hungary]
+    RO: [romania]
+    BG: [bulgaria]
+    SI: [slovenia]
+    HR: [croatia]
+    RS: [serbia]
+    BA: [bosnia and herzegovina]
+    MK: [north macedonia]
+    AL: [albania]
+    ME: [montenegro]
+    EE: [estonia]
+    LV: [latvia]
+    LT: [lithuania]
+    MD: [moldova]
+    UA: [ukraine]
+    BY: [belarus]
+    RU: [russia, russian federation]
+    JE: [jersey]
+    GG: [guernsey]
+    IM: [isle of man]
+    GI: [gibraltar]
+    MC: [monaco]
+    GL: [greenland]
+  mideast:
+    IL: [israel]
+    SA: [saudi arabia]
+    AE: [united arab emirates, uae]
+    QA: [qatar]
+    KW: [kuwait]
+    BH: [bahrain]
+    OM: [oman]
+    JO: [jordan]
+    LB: [lebanon]
+    IQ: [iraq]
+    IR: [iran]
+    YE: [yemen]
+    TR: [turkey, turkish, turkiye]
+  africa:
+    ZA: [south africa]
+    EG: [egypt]
+    MA: [morocco]
+    DZ: [algeria]
+    TN: [tunisia]
+    LY: [libya]
+    NG: [nigeria]
+    GH: [ghana]
+    AO: [angola]
+    MZ: [mozambique]
+    KE: [kenya]
+    TZ: [tanzania]
+    UG: [uganda]
+    ZM: [zambia]
+    ZW: [zimbabwe]
+    BW: [botswana]
+    NA: [namibia]
+    CI: [cote d ivoire, ivory coast]
+    SN: [senegal]
+    CM: [cameroon]
+    GA: [gabon]
+    GQ: [equatorial guinea]
+    CG: [congo, republic of the congo]
+    CD: [democratic republic of the congo]
+    ML: [mali]
+    NE: [niger]
+    GW: [guinea bissau]
+    BF: [burkina faso]
+    MR: [mauritania]
+    MU: [mauritius]
+    MG: [madagascar]
+    RW: [rwanda]
+    ET: [ethiopia]
+  asia:
+    CN: [china, mainland china, china mainland, peoples republic of china, prc, chinese]
+    HK: [hong kong, hong kong sar]
+    MO: [macau, macao, macau sar]
+    TW: [taiwan]
+    JP: [japan]
+    KR: [south korea, korea, republic of korea, korea republic of]
+    IN: [india]
+    SG: [singapore]
+    MY: [malaysia]
+    TH: [thailand]
+    VN: [vietnam, viet nam]
+    ID: [indonesia]
+    PH: [philippines, the philippines]
+    KH: [cambodia]
+    LA: [laos]
+    MM: [myanmar]
+    BN: [brunei]
+    BD: [bangladesh]
+    PK: [pakistan]
+    LK: [sri lanka]
+    NP: [nepal]
+    MN: [mongolia]
+    KZ: [kazakhstan]
+    UZ: [uzbekistan]
+    AZ: [azerbaijan]
+    GE: [georgia country]
+    AM: [armenia]
+  oceania:
+    AU: [australia]
+    NZ: [new zealand]
+    TL: [timor leste]
+    PG: [papua new guinea]
+    FJ: [fiji]
+    NC: [new caledonia]
+regions:
+  world: {in: [north, latin, europe, mideast, africa, asia, oceania], names: [worldwide, global, consolidated total, total geographical area, total net sales, world, all locations]}
+  north_america: {in: [north], names: [north america, nam]}
+  latin_america: {in: [latin, MX], names: [latin america, lacc, lac, central and south america, south and central america, south and central amercia, south and latin america, caribbean central and south america, central america and south america]}
+  south_america: {in: [BR, AR, CL, CO, PE, EC, UY, PY, BO, VE, GY, SR], names: [south america]}
+  central_america: {in: [PA, CR, GT, HN, SV, NI, BZ], names: [central america]}
+  caribbean: {in: [DO, JM, TT, BS, BB, BM, KY, VG, CU, HT, AW, CW, GP, MQ, LC], names: [caribbean, the caribbean]}
+  americas: {in: [north, latin], names: [americas, america, north and south america, western hemisphere]}
+  emea: {in: [europe, mideast, africa], names: [emea, eme]}
+  emeai: {in: [emea, IN], names: [emeai, emeia]}
+  europe: {in: [europe], names: [europe, european, european union, european countries, european union countries, euro currency countries, eurasia]}
+  western_europe: {in: [GB, DE, FR, IT, ES, NL, BE, LU, CH, AT, IE, SE, "NO", DK, FI, IS, PT, GR], names: [western europe, western european]}
+  eastern_europe: {in: [PL, CZ, SK, HU, RO, BG, SI, HR, RS, UA, BY, RU, EE, LV, LT, MD], names: [eastern europe, central and eastern europe, central europe]}
+  southern_europe: {in: [IT, ES, PT, GR, MT, CY], names: [southern europe]}
+  scandinavia: {in: [SE, "NO", DK], names: [scandinavia, nordics]}
+  cis: {in: [RU, UA, BY, KZ, UZ, AZ, AM, MD, GE], names: [cis, commonwealth of independent states]}
+  mideast: {in: [mideast], names: [middle east, miiddle east, gulf states]}
+  africa: {in: [africa], names: [africa, sub saharan africa, sub sahara africa, west africa, east and central africa]}
+  north_africa: {in: [EG, MA, DZ, TN, LY], names: [north africa]}
+  mena: {in: [mideast, north_africa], names: [mena]}
+  asia: {in: [asia], names: [asia, asian, asian countries]}
+  asia_pacific: {in: [asia, oceania], names: [asia pacific, asia and pacific, asiia paciific, apac, apj, apa, pacific rim, asia pacific apac]}
+  apla: {in: [asia_pacific, latin_america], names: [apla]}
+  east_asia: {in: [CN, HK, MO, TW, JP, KR, MN], names: [east asia, north asia, north east asia, northeast asia]}
+  southeast_asia: {in: [SG, MY, TH, VN, ID, PH, KH, LA, MM, BN], names: [southeast asia, south east asia]}
+  south_asia: {in: [IN, PK, BD, LK, NP], names: [south asia]}
+  greater_china: {in: [CN, HK, MO, TW], names: [greater china]}
+  oceania: {in: [oceania], names: [oceania, australasia]}
+# parts of the United States that filers list on their own (also every state's name, below)
+us_parts: [lower 48, gulf coast, gulf of mexico, gulf of america, north east, northeast, northeastern, midwest, mid west, southeast, south east, southwest, south west, northwest, north west, mid
+  atlantic, middle atlantic, south atlantic, west south central, east south central, west north central, east north central, south central, new england, great lakes, sunbelt, permian basin, permian, eagle ford, bakken,
+  haynesville, marcellus, utica, appalachia, appalachian, rockies, midcon, seattle, boston, miami, chicago, los angeles, san francisco, san diego, san jose, dallas, houston, austin, atlanta, phoenix, denver,
+  new york city, new york, washington d c, washington dc, philadelphia, orlando, tampa, nashville, charlotte, las vegas, new jersey, texas, california, florida, ohio, illinois, georgia, virginia, north carolina,
+  south carolina, tennessee, colorado, arizona, nevada, pennsylvania, michigan, wisconsin, minnesota, missouri, louisiana, oklahoma, kansas, alabama, mississippi, arkansas, kentucky, indiana, iowa, nebraska,
+  utah, oregon, washington, massachusetts, connecticut, maryland, new mexico, north dakota, south dakota, idaho, montana, wyoming, west virginia, hawaii, alaska, maine, vermont, new hampshire, rhode island, delaware,
+  other states, all other states, pacific, atlantic, mountain, west, east, north, south, southern, northern, eastern, western, northern new jersey, orange county, jacksonville, san antonio, new orleans,
+  louisville, charleston, portland, maui, oahu, minneapolis, st paul, bay area]
+views:
+  us: {name: United States, in: [US], core: [US]}
+  canada: {name: Canada, in: [CA], core: [CA]}
+  mexico: {name: Mexico, in: [MX], core: [MX]}
+  latam: {name: Latin America, in: [latin_america], core: [BR, MX]}
+  emea: {name: "Europe, Middle East and Africa", in: [emea], core: [DE, FR, IT, ES]}
+  uk: {name: United Kingdom, in: [GB], core: [GB]}
+  germany: {name: Germany, in: [DE], core: [DE]}
+  asia: {name: Asia-Pacific, in: [asia_pacific], core: [CN, JP, KR]}
+  china: {name: China, in: [CN, HK, MO], with: [TW], core: [CN]}
+  taiwan: {name: Taiwan, in: [TW], core: [TW]}
+  japan: {name: Japan, in: [JP], core: [JP]}
+  korea: {name: South Korea, in: [KR], core: [KR]}
+  india: {name: India, in: [IN], core: [IN]}

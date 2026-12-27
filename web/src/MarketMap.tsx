@@ -9,7 +9,7 @@ import { AvgPicker } from "./components";
 import { chainUrl, useShell, usePageLabel } from "./shell";
 import { useData } from "./useData";
 
-const COLOR_BY = ["operating_margin", "gross_margin", "roe", "revenue_growth", "fcf_margin", "capex_pct_revenue"];
+const COLOR_BY = ["operating_margin", "gross_margin", "roe", "revenue_growth", "fcf_margin", "capex_pct_revenue", "geo_us", "geo_china"];
 
 /** Colour scale top for a metric: about two thirds of its display axis. */
 const topOf = (d: MetricDef) => Math.max(0.05, (d.axis_max ?? 1) * 0.65);
@@ -53,7 +53,9 @@ export default function MarketMap() {
   const title =
     key === "operating_margin"
       ? `Richest margins in the ${chainNoun(m.name)}: ${lead.s.name}`
-      : `Leads on ${def.label.toLowerCase()}: ${lead.s.name}`;
+      : key.startsWith("geo_")
+        ? `Most ${def.label[0].toLowerCase()}${def.label.slice(1)}: ${lead.s.name}`
+        : `Leads on ${def.label.toLowerCase()}: ${lead.s.name}`;
 
   return (
     <>

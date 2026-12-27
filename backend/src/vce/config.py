@@ -50,6 +50,10 @@ def customers_file() -> Path:
     return BACKEND / "data" / "customers.yaml"
 
 
+def regions_file() -> Path:
+    return BACKEND / "data" / "regions.yaml"
+
+
 def fx_file() -> Path:
     return BACKEND / "data" / "fx.yaml"
 

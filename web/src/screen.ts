@@ -363,6 +363,8 @@ export const segmentKeys = (metrics: Record<string, Aggregate>) =>
   });
 /** Price multiples that suit those companies: enterprise value means little where debt is raw material. */
 export const sectorMultiples = (keys: string[]) => (keys.includes("ffo_margin") ? ["p_ffo", "pb", "ev_ebitda"] : ["pe", "pb"]);
+/** The multiples a company is compared with its segment on; `keys` as from sectorKeys. */
+export const segmentMultiples = (keys: string[] | null | undefined) => (keys ? sectorMultiples(keys) : ["ev_revenue", "ev_ebitda", "ev_ebit", "pe", "pb"]);
 
 // ---- table and comparison
 
@@ -375,6 +377,7 @@ export const GROUPS: { label: string; keys: string[] }[] = [
   { label: "Returns and capital", keys: ["roic", "roe", "net_debt_ebitda", "capex_pct_revenue", "capex_to_depreciation", "owc_pct_revenue", "inventory_days"] },
   { label: "Multiples", keys: ["ev_revenue", "ev_ebitda", "ev_ebit", "pe", "pb", "p_ffo"] },
   { label: "Banks, insurers and property", keys: ["nim", "efficiency_ratio", "combined_ratio", "loss_ratio", "ffo_margin"] },
+  { label: "Where it sells", keys: ["geo_us", "geo_emea", "geo_asia", "geo_china"] },
   { label: "Spending", keys: ["rd_pct_revenue", "sbc_pct_revenue"] },
 ];
 
