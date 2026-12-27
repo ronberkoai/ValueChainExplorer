@@ -1,0 +1,8 @@
+# Companies the SEC's ticker list has dropped, usually because they were bought or left the exchange. Their filings are
+# still there under the CIK. A database that loaded them earlier remembers it; a new one takes it from here.
+#
+# TICKER: CIK
+AES: 874761  # AES Corp ended its SEC registration on 2026-12-14
+AHT: 1232582  # Ashford Hospitality Trust: the list now has its common shares as AHTR (OTC)
+BNT: 1837429  # Brookfield Wealth Solutions ended its SEC registration on 2026-12-23
+VAL: 314808  # Valaris ended its SEC registration on 2026-12-11

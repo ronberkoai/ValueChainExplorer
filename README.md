@@ -400,6 +400,7 @@ with an error when there are errors). When a finding turns out to be right as fi
   filings start at the reorganization (ExxonMobil Holdings Corp took the XOM ticker in July 2026 with no 10-K yet).
   `backend/data/predecessors.yaml` names the earlier CIK; `vce ingest` pools both (finkit `xbrl.merge_facts`) and
   `vce segments` reads the predecessor's latest annual report until the new one files its own.
+  A company the SEC's ticker list has dropped (bought, or off the exchange) keeps its filings: `backend/data/ciks.yaml` has its CIK.
 - **Revenue for banks, utilities and IFRS filers.** Revenue is the first concept a filer reports in finkit's list;
   for banks that tag no total it is net interest income + noninterest income, for utilities regulated operating
   revenue, and for IFRS filers with no total (Novartis, Sanofi) net sales. Pre-revenue companies (Lithium Americas)
