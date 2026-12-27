@@ -147,7 +147,7 @@ export default function Valuation({ ticker, close }: { ticker: string; close?: {
           Base year {v.base_year} from SEC
           filings; industry data {v.damodaran.dataset}; market-wide inputs{" "}
           {v.market_inputs?.mode === "live" ? "from today's markets (see above)" : `from Damodaran (${v.damodaran.as_of})`}. Figures in millions of {v.currency} unless
-          stated.{STATIC && " This snapshot runs the model in your browser; changing the industry needs the app's server."}
+          stated.{STATIC && " The model runs in your browser, at the industry suggested for each company."}
         </p>
       </div>
     </div>

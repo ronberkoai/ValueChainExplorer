@@ -11,7 +11,7 @@ import {
   readBound, Screen, screenCsv, sectorKeys, sectorMultiples, showBound, sortRows, type Basis, type Filters, type Range, type ScreenCompany, type ScreenLink, type ScreenTable, type Sort,
 } from "./screen";
 import { usePageLabel } from "./shell";
-import { STATIC } from "./static";
+import { OWN } from "./static";
 import { useData } from "./useData";
 
 const PAGE = 100;
@@ -155,7 +155,7 @@ function Page({ s, defs, chains }: { s: Screen; defs: Map<string, MetricDef>; ch
             </div>
             {rank && <PeerPicker basis={basis} onBasis={(b) => set({ peers: b === "industry" ? null : b })} />}
             <ColumnPicker keys={keys} defs={defs} cols={chosen} onCols={(c) => set({ cols: c.join(",") || "name" })} />
-            {!STATIC && (
+            {OWN && (
               <button className="chip" onClick={download} disabled={!rows.length}>
                 Download CSV
               </button>
