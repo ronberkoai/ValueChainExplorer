@@ -1,7 +1,7 @@
 name: live
 
 # Checks against the real sources the offline tests replace with fixtures: SEC EDGAR and Damodaran's datasets,
-# and the secrets of the publish workflow.
+# the secrets of the publish workflow, and the published app.
 # Run it from the Actions tab (Run workflow). Needs the repository secret SEC_USER_AGENT ("Name you@domain").
 on:
   workflow_dispatch:
@@ -40,6 +40,26 @@ jobs:
           ask "Massive" "https://api.massive.com/v3/reference/splits?limit=1" "$MASSIVE_API_KEY"
           rm -f answer.json
           exit $bad
+
+  # The published app, opened and logged in to as its user does (cloudflare/check.mjs). Changes nothing there.
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cloudflare
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1
+      - env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          VCE_PASSWORD: ${{ secrets.VCE_PASSWORD }}
+        run: |
+          name=$(curl -sf -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r .result.subdomain)
+          node check.mjs "https://value-chain-explorer.$name.workers.dev"
 
   live:
     runs-on: ubuntu-latest

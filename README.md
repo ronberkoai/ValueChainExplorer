@@ -534,6 +534,9 @@ its suggested industry. The database lives in Workers KV between runs (`vce clou
 what changed in a watchlist (`web/src/watchlocal.ts`, checked against `watch.py`). The Actions log of a public repository is public: it shows
 company tickers and counts, never the watchlists or secrets.
 
+The *live* workflow (run it by hand) checks that the secrets work, and logs in to the published app to see that its figures and pages are there
+(`cloudflare/check.mjs`).
+
 To try it on a computer: `npm run build:cloud` in `web/`, `uv run vce snapshot --live ../web/dist-cloud/data` in `backend/`, a line `VCE_PASSWORD=...` in
 `cloudflare/.dev.vars`, and `npm run dev` in `cloudflare/`.
 
