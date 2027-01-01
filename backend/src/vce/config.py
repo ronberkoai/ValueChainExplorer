@@ -38,6 +38,10 @@ def predecessors_file() -> Path:
     return BACKEND / "data" / "predecessors.yaml"
 
 
+def ciks_file() -> Path:
+    return BACKEND / "data" / "ciks.yaml"
+
+
 def corrections_file() -> Path:
     return BACKEND / "data" / "corrections.yaml"
 

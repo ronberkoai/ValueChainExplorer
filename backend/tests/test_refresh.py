@@ -152,6 +152,14 @@ def test_company_never_loaded_is_pending(one):
     assert newfilings.pending(one) == ["AMD"]
 
 
+def test_failed_company_is_tried_again_once_its_cik_is_known(one, monkeypatch):
+    one.execute("DELETE FROM observation WHERE entity_id = 'AMD'")
+    ingest.set_attribute(one, "AMD", "ingest_error", "not found")
+    assert newfilings.pending(one) == []
+    monkeypatch.setattr(ingest, "load_ciks", lambda: {"AMD": 2488})
+    assert newfilings.pending(one) == ["AMD"]
+
+
 def test_new_quarter_folder_may_be_missing(one):
     class NewYear(Sec):
         def get_json(self, url, **kw):

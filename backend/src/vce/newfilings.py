@@ -188,18 +188,16 @@ def scan(
 
 
 def pending(con: sqlite3.Connection) -> list[str]:
-    """Companies with a report whose figures are not loaded, and those never loaded (new in the chains)."""
-    return [
-        r[0]
-        for r in con.execute(
-            """SELECT ticker FROM filing WHERE figures='pending' AND tries < ?
-               UNION SELECT ticker FROM company c WHERE NOT EXISTS (SELECT 1 FROM observation o WHERE
-                 o.entity_type='company' AND o.entity_id=c.ticker AND o.source IN ('sec','sec-ltm'))
-                 AND NOT EXISTS (SELECT 1 FROM attribute a WHERE a.entity_type='company' AND a.entity_id=c.ticker
-                 AND a.key='ingest_error') ORDER BY 1""",
-            (TRIES,),
-        )
-    ]
+    """Companies with a report whose figures are not loaded, and those without any filed figure: new in the chains, or
+    failed earlier and since given a CIK in data/ciks.yaml or data/predecessors.yaml."""
+    waiting = {r[0] for r in con.execute("SELECT ticker FROM filing WHERE figures='pending' AND tries < ?", (TRIES,))}
+    helped = ingest.load_ciks().keys() | ingest.load_predecessors().keys()
+    never = con.execute(
+        """SELECT ticker, EXISTS (SELECT 1 FROM attribute a WHERE a.entity_type='company' AND a.entity_id=c.ticker
+             AND a.key='ingest_error') FROM company c WHERE NOT EXISTS (SELECT 1 FROM observation o WHERE
+             o.entity_type='company' AND o.entity_id=c.ticker AND o.source IN ('sec','sec-ltm'))"""
+    )
+    return sorted(waiting | {t for t, failed in never if not failed or t in helped})
 
 
 def forget(client: EdgarClient, ciks: Iterable[int]) -> None:

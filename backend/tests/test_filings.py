@@ -145,6 +145,8 @@ def test_ticker_dropped_from_the_sec_list_keeps_its_cik(con):
     assert ingest.find_cik(con, FakeClient({}), "GONE") == 77
     with pytest.raises(NotFound):
         ingest.find_cik(con, FakeClient({}), "NEVER")
+    # a new database never saw it in the list: data/ciks.yaml has it
+    assert ingest.find_cik(con, FakeClient({}), "AES") == 874761
 
 
 def test_new_listing_has_a_market_cap_before_its_first_annual_report(con):

@@ -98,6 +98,15 @@ def load_predecessors(path: str | Path | None = None) -> dict[str, list[int]]:
     return {str(t): [int(c) for c in ciks] for t, ciks in data.items()}
 
 
+def load_ciks(path: str | Path | None = None) -> dict[str, int]:
+    """{ticker: CIK} for companies the SEC's ticker list has dropped (data/ciks.yaml)."""
+    import yaml
+
+    p = Path(path) if path is not None else config.ciks_file()
+    data = (yaml.safe_load(p.read_text()) if p.exists() else None) or {}
+    return {str(t): int(cik) for t, cik in data.items()}
+
+
 def company_facts(client: EdgarClient, cik: int, predecessors: list[int] = ()) -> dict:
     """A company's XBRL facts, pooled with its predecessor registrants' (see data/predecessors.yaml)."""
     try:
@@ -118,13 +127,15 @@ def set_attribute(con: sqlite3.Connection, ticker: str, key: str, value: object)
 
 
 def find_cik(con: sqlite3.Connection, client: EdgarClient, ticker: str) -> int:
-    """A ticker's CIK from the SEC's list, or the one stored earlier when the list has dropped the ticker."""
+    """A ticker's CIK from the SEC's list; when the list has dropped the ticker, the one stored earlier or in data/ciks.yaml."""
     try:
         return client.lookup_cik(ticker)[0]
     except NotFound:
         r = con.execute("SELECT cik FROM company WHERE ticker=?", (ticker,)).fetchone()
         if r and r[0]:
             return r[0]
+        if cik := load_ciks().get(ticker):
+            return cik
         raise
 
 
