@@ -192,12 +192,18 @@ def pending(con: sqlite3.Connection) -> list[str]:
     failed earlier and since given a CIK in data/ciks.yaml or data/predecessors.yaml."""
     waiting = {r[0] for r in con.execute("SELECT ticker FROM filing WHERE figures='pending' AND tries < ?", (TRIES,))}
     helped = ingest.load_ciks().keys() | ingest.load_predecessors().keys()
-    never = con.execute(
-        """SELECT ticker, EXISTS (SELECT 1 FROM attribute a WHERE a.entity_type='company' AND a.entity_id=c.ticker
-             AND a.key='ingest_error') FROM company c WHERE NOT EXISTS (SELECT 1 FROM observation o WHERE
-             o.entity_type='company' AND o.entity_id=c.ticker AND o.source IN ('sec','sec-ltm'))"""
-    )
-    return sorted(waiting | {t for t, failed in never if not failed or t in helped})
+    # a company that failed can still have a filed share count, so its error says that its figures are missing
+    errors = {
+        r[0] for r in con.execute("SELECT entity_id FROM attribute WHERE entity_type='company' AND key='ingest_error'")
+    }
+    never = {
+        r[0]
+        for r in con.execute(
+            """SELECT ticker FROM company c WHERE NOT EXISTS (SELECT 1 FROM observation o WHERE
+                 o.entity_type='company' AND o.entity_id=c.ticker AND o.source IN ('sec','sec-ltm'))"""
+        )
+    }
+    return sorted(waiting | (never - errors) | (errors & helped))
 
 
 def forget(client: EdgarClient, ciks: Iterable[int]) -> None:

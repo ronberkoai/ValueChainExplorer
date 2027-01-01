@@ -153,8 +153,8 @@ def test_company_never_loaded_is_pending(one):
 
 
 def test_failed_company_is_tried_again_once_its_cik_is_known(one, monkeypatch):
-    one.execute("DELETE FROM observation WHERE entity_id = 'AMD'")
-    ingest.set_attribute(one, "AMD", "ingest_error", "not found")
+    # its filed share count stays, as for a company that moved to a registrant without an annual report (BEP)
+    ingest.set_attribute(one, "AMD", "ingest_error", "no annual figures found")
     assert newfilings.pending(one) == []
     monkeypatch.setattr(ingest, "load_ciks", lambda: {"AMD": 2488})
     assert newfilings.pending(one) == ["AMD"]
