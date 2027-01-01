@@ -469,6 +469,21 @@ or the box on the page itself), on as many lists as you like. It needs a server 
   are followed under the default exposure rules.
 - **Where it is kept**: lists are in `user.sqlite3` beside the database (`VCE_USER_DB`), so replacing the database keeps them.
 
+## Portfolio
+
+`/portfolio` takes what you hold and shows what that exposes you to. Like the watchlist it needs a server (`vce live`, or the app on Cloudflare).
+
+- **Holdings**: ticker, number of shares and, if you like, the cost per share; one at a time, pasted as lines, or a broker's CSV file, which is read in
+  the browser. Shares are valued at the latest close. Funds and other tickers the app doesn't have are kept at the dollar value you enter; what a fund
+  holds is not looked into. Several portfolios are possible. Long positions in dollars only.
+- **Value chain**: the portfolio split over the stages of any chain by each holding's revenue there, next to every company in the app by market value.
+- **Customers**: customers that annual reports name, added up over the holdings; the holdings with one large customer; and which stages buy from them (an estimate).
+- **Regions**: sales by country and region, as a range where a report only gives something wider.
+- **Shocks**: the events of the shock simulator on the whole portfolio, as the change in your part of the companies' yearly operating profit. It is not a
+  forecast of share prices. Holdings without an operating profit figure (many banks) or outside the chain are named and left out.
+- **Privacy**: holdings are in `user.sqlite3` or the Worker's own storage, and go in request bodies, never in an address that a server logs. They are not in
+  the published data, Workers KV or the runs on GitHub. All the figures about them are worked out in the browser (`web/src/portfolio.ts`).
+
 ## Live app
 
 `uv run vce live` serves the app and keeps its data up to date, at 07:00 and 18:00 New York time (`VCE_REFRESH_AT`, `VCE_REFRESH_TZ`).

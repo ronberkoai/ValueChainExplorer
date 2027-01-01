@@ -7,11 +7,11 @@ import threading
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -22,6 +22,7 @@ from . import (
     db,
     exposure,
     health,
+    holdings,
     macro,
     profit,
     quarters,
@@ -261,6 +262,30 @@ def create_app(
     def mark_seen():
         guard(watch.mark_seen, mine)
         return answer()
+
+    # ---- portfolios: what is held comes in the body, never in the address, which servers log
+
+    def held(ok: bool = True, **more):
+        if not ok:
+            raise HTTPException(404, "Not found: that portfolio")
+        body = {**more, "portfolios": guard(lambda _: holdings.portfolios(mine))}
+        return JSONResponse(body, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/portfolio")
+    def portfolios():
+        return held()
+
+    @app.post("/api/portfolio")
+    def new_portfolio(body: dict[str, Any]):
+        return held(id=guard(lambda _: holdings.add(mine, body.get("name"))))
+
+    @app.patch("/api/portfolio/{pid}")
+    def change_portfolio(pid: int, body: dict[str, Any]):
+        return held(guard(lambda _: holdings.change(mine, pid, body)))
+
+    @app.delete("/api/portfolio/{pid}")
+    def delete_portfolio(pid: int):
+        return held(guard(lambda _: holdings.delete(mine, pid)))
 
     # ---- refreshes of the data
 

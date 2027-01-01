@@ -9,6 +9,7 @@ import Geography from "./Geography";
 import Macro from "./Macro";
 import MarketMap from "./MarketMap";
 import Network from "./Network";
+import Portfolio from "./Portfolio";
 import Profit from "./Profit";
 import Saved from "./Saved";
 import Scenarios from "./Scenarios";
@@ -44,6 +45,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/scenarios" element={<Scenarios />} />
           <Route path="/macro" element={<Macro />} />
           {OWN && <Route path="/watchlist" element={<Watchlist />} />}
+          {OWN && <Route path="/portfolio" element={<Portfolio />} />}
           <Route path="/saved" element={<Saved />} />
           <Route path="/health" element={<DataHealth />} />
           <Route path="*" element={<Navigate to="/" replace />} />

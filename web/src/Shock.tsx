@@ -21,7 +21,7 @@ import { useData } from "./useData";
 
 const PAD = 40;
 const SEEN = 0.0005;
-const KINDS: { id: Kind; label: string; min: number; max: number }[] = [
+export const KINDS: { id: Kind; label: string; min: number; max: number }[] = [
   { id: "demand", label: "Customers buy", min: -0.8, max: 0.8 },
   { id: "spending", label: "It spends with suppliers", min: -0.8, max: 0.8 },
   { id: "price", label: "Its prices", min: -0.8, max: 1 },
@@ -35,14 +35,14 @@ const SHOW = [
 ] as const;
 type Show = (typeof SHOW)[number][0];
 
-const signed = (v: number, digits = 1) => `${v > 0 ? "+" : ""}${pct(v, digits)}`;
+export const signed = (v: number, digits = 1) => `${v > 0 ? "+" : ""}${pct(v, digits)}`;
 const points = (v: number) => {
   const s = Math.abs(v * 100).toFixed(1);
   return s === "0.0" ? "0 pts" : `${v > 0 ? "+" : "−"}${s} pts`;
 };
-const dollars = (v: number | null) => (v == null ? "–" : `${v > 0 ? "+" : ""}${usd(v)}`);
-const tone = (v: number | null | undefined, floor = 0) => (v == null || Math.abs(v) <= floor ? "" : v < 0 ? "neg" : "pos");
-const sizeText = (e: Pick<ShockEvent, "unit">, v: number) => (e.unit === "pt" ? `${v > 0 ? "+" : v < 0 ? "−" : ""}${Number(Math.abs(v * 100).toFixed(2))} ${Math.abs(v) === 0.01 ? "pt" : "pts"}` : signed(v, 0));
+export const dollars = (v: number | null) => (v == null ? "–" : `${v > 0 ? "+" : ""}${usd(v)}`);
+export const tone = (v: number | null | undefined, floor = 0) => (v == null || Math.abs(v) <= floor ? "" : v < 0 ? "neg" : "pos");
+export const sizeText = (e: Pick<ShockEvent, "unit">, v: number) => (e.unit === "pt" ? `${v > 0 ? "+" : v < 0 ? "−" : ""}${Number(Math.abs(v * 100).toFixed(2))} ${Math.abs(v) === 0.01 ? "pt" : "pts"}` : signed(v, 0));
 
 /** Red for worse, teal for better, from a neutral grey at zero; `top` gets the full colour. */
 export function tint(v: number | null, top: number): { fill: string; ink: string } {
@@ -190,7 +190,8 @@ function Simulator({ m, base, geo }: { m: Model; base: ShockBase; geo: Geography
 // ---- what happens
 
 type Index = ReturnType<typeof modelIndex>;
-function Controls({ regions, b, ix, picked, level, onChange }: { regions: GeoView[]; b: ShockBase; ix: Index; picked: Picked; level: number; onChange: (p: Picked, replace?: boolean) => void }) {
+/** The events picked, with sliders, and the menus to add more; the Portfolio page uses it too. */
+export function Controls({ regions, b, ix, picked, level, onChange }: { regions: GeoView[]; b: ShockBase; ix: Index; picked: Picked; level: number; onChange: (p: Picked, replace?: boolean) => void }) {
   const groups = [...new Set(b.events.map((e) => e.group))];
   const left = b.events.filter((e) => !picked.events.some((p) => p.id === e.id));
   const segments = [...ix.byId.values()].filter((l) => l.level === level).sort((x, y) => x.name.localeCompare(y.name));

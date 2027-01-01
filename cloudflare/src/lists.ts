@@ -1,7 +1,7 @@
 // The user's watchlists, kept in the storage of the Worker's one Durable Object. The same rules as the backend's user.py.
 export type Row = Record<string, string | number | null>;
 /** Run one statement and give its rows back. */
-export type Sql = (query: string, ...args: (string | number)[]) => Row[];
+export type Sql = (query: string, ...args: (string | number | null)[]) => Row[];
 
 export type Kind = "company" | "segment";
 export type Look = { at: string; close: string | null };
