@@ -499,6 +499,7 @@ When the computer was off at that time, it catches up as soon as it runs again. 
 | Damodaran's datasets | Industry averages and ratings | every 30 days |
 | Early signals | Tested again when there are new quarters | once a week |
 | What changed | Figures that differ from before, and the data check | every time |
+| Weekly brief and alerts | What happened to the companies and segments you follow, and the emails about it | every time; a brief once a week |
 
 A step that fails (no internet, a missing key) leaves the others alone, is tried again after an hour, up to three times, and else with the next refresh.
 All sources are free. Massive's plans for individuals are for personal use, so keep the app behind its login.
@@ -526,6 +527,23 @@ docker compose cp vce.sqlite3 app:/data/vce.sqlite3 && docker compose restart ap
 Caddy gets the HTTPS certificate for `VCE_SITE`; ports 80 and 443 must be open. The database is in the volume `data`.
 To update the app: `git pull && docker compose up -d --build`.
 
+### Weekly brief and alerts
+
+The *Brief* page sums up each week for the companies and segments on your watchlists: results, filings, share prices against the S&P 500, moves in
+margins and multiples, the same for their direct suppliers and customers, and what the early signals say about them, with how sure each lead is.
+Between two briefs, *Alerts* lists the few events that can't wait. The day of the week, what counts as an alert and what is emailed are set on the page.
+A brief starts where the one before it ended. An alert on a margin or multiple compares with its level at the last alert, so slow drift counts too.
+
+For emails, set these (environment variables for `vce live`, repository secrets on Cloudflare); without them everything shows in the app only:
+
+| Setting | What |
+| --- | --- |
+| `MAIL_USER`, `MAIL_PASSWORD` | For Gmail: your address and an [app password](https://support.google.com/mail/answer/185833) (needs 2-Step Verification). The emails go from you to yourself |
+| `MAIL_TO` | Optional: another reader |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM` | For another mail service with SMTP. Port 465 unless set |
+
+On your own server, `VCE_URL` is the app's address for the links in the emails (`VCE_SITE` is used when it is set).
+
 ### On Cloudflare
 
 The free way to have the app always on, on any device. GitHub Actions refreshes the data at 07:05 and 18:05 New York time and publishes the
@@ -540,6 +558,7 @@ Set it up once: add these repository secrets on GitHub, then run the *publish* w
 | `CLOUDFLARE_ACCOUNT_ID` | Shown in the Cloudflare dashboard |
 | `VCE_PASSWORD` | The password for the app's login |
 | `SEC_USER_AGENT`, `MASSIVE_API_KEY`, `FINKIT_TOKEN` | As for `vce live` |
+| `MAIL_USER`, `MAIL_PASSWORD` | Optional: the brief and the alerts by email, see above |
 | `REFRESH_TOKEN` | Optional: a fine-grained GitHub token for this repository with *Actions: read and write*. With it *Refresh now* works in the app; without it the button opens GitHub |
 
 The first run loads everything and takes a few hours, mostly for two years of share prices. A step that fails is tried again with the next refresh.
@@ -548,7 +567,8 @@ A push to `main` publishes the new version of the app with the data as it is. Th
 How it differs from `vce live`: the pages read a snapshot (`vce snapshot --live`), so the exposure rules are the defaults and a valuation uses
 its suggested industry. The database lives in Workers KV between runs (`vce cloud pull` and `push`, with one earlier copy kept). The browser works out
 what changed in a watchlist (`web/src/watchlocal.ts`, checked against `watch.py`). The Actions log of a public repository is public: it shows
-company tickers and counts, never the watchlists or secrets.
+company tickers and counts, never the watchlists, the brief or secrets. The brief is made after the pages are published (`vce cloud brief`), from what the
+Worker notes in Workers KV about what you follow, so a company followed today is in it from the next refresh on.
 
 The *live* workflow (run it by hand) checks that the secrets work, and logs in to the published app to see that its figures and pages are there
 (`cloudflare/check.mjs`).

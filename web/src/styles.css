@@ -1048,6 +1048,29 @@ a.chip{color:inherit;text-decoration:none}a.chip:hover{border-color:var(--co2)}
 .wfig thead th{color:var(--mute);font-size:13px}
 @media(max-width:760px){.wadd{flex:1 1 200px}.wadd input{width:100%}.wsince p{flex:1 1 180px}.wlrow{grid-template-columns:minmax(0,1fr) auto}.wwhat{grid-column:1/-1}.wbar .seg{max-width:100%;overflow-x:auto}.wfig th,.wfig td{padding-right:10px}}
 .wlinks{display:flex;gap:18px}.wlinks a{color:var(--co2)}
+/* the weekly brief and the alerts (Brief.tsx) */
+.bspan{margin:0 0 14px;color:var(--mute)}
+.btop{margin-bottom:8px}.btop .blines{margin-top:10px}
+.bhead{font-size:20px;margin:30px 0 4px}
+.blines{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.blines li{display:grid;grid-template-columns:18px minmax(0,1fr);max-width:92ch}
+.blines li>span{font-size:12px;line-height:1.9}
+.blines p{margin:0}
+.blines .up{color:var(--pos)}.blines .down{color:var(--neg)}
+.blines a,.bpage .note a{color:var(--co2);text-decoration:none}.blines a:hover,.bpage .note a:hover{text-decoration:underline}
+.blines .bname{color:inherit;font-weight:600}
+.btag{color:var(--mute);font-size:13.5px}.btag.strong,.btag.new{color:var(--co2);font-weight:600}
+.bpage .seg .wcount{margin-left:6px}
+.bset{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;align-items:start}
+.bset fieldset{margin:0;border:0;border-radius:16px;background:var(--zone);padding:16px;display:grid;gap:4px}
+.bset legend{float:left;font:600 18px "Space Grotesk",Inter,sans-serif;margin-bottom:6px}.bset legend+*{clear:both}
+.bset label{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:40px}
+.bset label>span{flex:1}
+.bset small{display:block;color:var(--mute);font-size:13px}
+.bset input{width:18px;height:18px;accent-color:var(--co)}
+.bset select{height:36px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:16px Inter,sans-serif;padding:0 8px}
+.bset p{margin:4px 0 0}
+@media(min-width:901px) and (max-width:1600px){.primary{overflow-x:auto;scrollbar-width:none}.primary a{padding:0 8px}}
 /* revenue by region */
 .georeg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .geobar{display:flex;height:8px;background:var(--zone);border-radius:4px;overflow:hidden;min-width:60px}

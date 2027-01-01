@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { api, type Aggregate, type ChainSummary, type MetricDef, type Rules, type SearchHit, type Value } from "./api";
 import { aggValue, AVGS, barWidth, exposure, fmt, isOutlier, LEVEL_NAMES, pct, periodLabel, shareSource, type Avg } from "./format";
+import { AlertCount } from "./Brief";
 import { NewCount } from "./Follow";
 import { OWN, STATIC } from "./static";
 
@@ -63,6 +64,12 @@ export function TopBar(p: {
           </NavLink>
         )}
         {OWN && <NavLink to="/portfolio">Portfolio</NavLink>}
+        {OWN && (
+          <NavLink to="/brief">
+            Brief
+            <AlertCount />
+          </NavLink>
+        )}
         <NavLink to="/saved">Saved</NavLink>
         <NavLink to="/health">Data health</NavLink>
       </nav>

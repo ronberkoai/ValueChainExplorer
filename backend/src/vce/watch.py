@@ -122,7 +122,20 @@ def changes(
     if items is None:
         raise queries.NotFound(f"list {list_id}")
     s = since(mine, window, today)
-    ctx: dict[str, Any] = {}
+    first = con.execute("SELECT MIN(at) FROM figure_change").fetchone()[0]
+    return {
+        "list_id": list_id,
+        "window": window,
+        "since": s["at"],
+        "marked": s["seen"],
+        "as_of": closes.newest(con),
+        "tracked_since": first,  # figures from before are not known
+        "items": report(con, items, s, {}),
+    }
+
+
+def report(con: sqlite3.Connection, items: list[dict[str, Any]], s: Since, ctx: dict[str, Any]) -> list[dict[str, Any]]:
+    """What changed in each of these companies and segments (`kind`, `id`, `added`) since `s`."""
     data = queries._data(con, ctx)
     chain_of = {r[0]: r[1] for r in con.execute("SELECT id, chain_id FROM link")}
     segments = {
@@ -189,16 +202,7 @@ def changes(
         known = i["id"] in data.names if i["kind"] == user.COMPANY else i["id"] in segments
         body = (company if i["kind"] == user.COMPANY else segment)(i["id"]) if known else {"name": None}
         out.append({"kind": i["kind"], "id": i["id"], "added": i["added"], **body})
-    first = con.execute("SELECT MIN(at) FROM figure_change").fetchone()[0]
-    return {
-        "list_id": list_id,
-        "window": window,
-        "since": s["at"],
-        "marked": s["seen"],
-        "as_of": closes.newest(con),
-        "tracked_since": first,  # figures from before are not known
-        "items": out,
-    }
+    return out
 
 
 # --------------------------------------------------------------------------- for the browser

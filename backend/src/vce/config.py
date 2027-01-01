@@ -92,6 +92,12 @@ def password() -> str | None:
     return os.environ.get("VCE_PASSWORD") or None
 
 
+def app_url() -> str | None:
+    """Where the app is reached, for the links in emails."""
+    site = os.environ.get("VCE_SITE")
+    return os.environ.get("VCE_URL") or (f"https://{site}" if site else None)
+
+
 def refresh_at() -> str:
     """Times of day of the scheduled refreshes, comma-separated, in `refresh_tz`."""
     return os.environ.get("VCE_REFRESH_AT", "07:00,18:00")
