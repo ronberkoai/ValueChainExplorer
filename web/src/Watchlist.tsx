@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, type MetricDef, type SearchHit } from "./api";
+import { AlertCount } from "./Brief";
 import { companyUrl } from "./Company";
 import { NameForm } from "./Follow";
 import RefreshStatus from "./Refresh";
@@ -170,6 +171,10 @@ export default function Watchlist() {
         </>
       )}
       <p className="note wlinks">
+        <Link to="/brief">
+          Weekly brief and alerts
+          <AlertCount />
+        </Link>{" "}
         <Link to="/saved">Saved valuations</Link> <Link to="/health">Data health and refreshes</Link>
       </p>
     </section>

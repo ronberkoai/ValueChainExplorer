@@ -1,8 +1,9 @@
 """The app on Cloudflare's free plan, refreshed by GitHub Actions (`vce cloud`, .github/workflows/publish.yml).
 
 A runner starts empty each time, so the database and Damodaran's files are kept in Workers KV between runs: `pull` brings
-them, `push` stores them. The same namespace carries what the Worker (cloudflare/) shows of the refreshes, and the tickers
-the user follows, which it writes there for the SEC step. The watchlists themselves live in the Worker's own storage.
+them, `push` stores them. The same namespace carries what the Worker (cloudflare/) shows of the refreshes and the brief, and
+what the user follows with the brief's settings (MINE), which it writes there for the SEC step and for `brief`. The watchlists
+themselves live in the Worker's own storage. The log of a run is public: nothing here prints what is followed.
 """
 
 from __future__ import annotations
@@ -20,12 +21,13 @@ from typing import Any
 
 import httpx
 
-from . import config, db, refresh, user
+from . import brief, config, db, mail, refresh, user
 
 API = "https://api.cloudflare.com/client/v4"
 NAMESPACE = "value-chain-explorer"
 CHUNK = 20 * 1024 * 1024  # a KV value holds at most 25 MiB
-STATE, REFRESH, FOLLOW = "state", "refresh", "follow"  # keys
+STATE, REFRESH, MINE, BRIEF = "state", "refresh", "mine", "brief"  # keys
+FOLLOW = "follow"  # the followed tickers alone, as the Worker wrote them before there was MINE
 DB, DAMODARAN = "vce.sqlite3", "damodaran/"  # names in the archive
 
 
@@ -139,11 +141,34 @@ def pull(kv: KV, db_path: Path, damodaran: Path) -> str:
     return f"Loaded the data stored at {copy['at']}."
 
 
-def follow(kv: KV, mine: sqlite3.Connection) -> None:
-    """The followed companies, for `vce refresh`, which asks the SEC about them directly."""
+def follow(kv: KV, mine: sqlite3.Connection) -> str | None:
+    """What the user follows, on one list, and the brief's settings. `vce refresh` asks the SEC about the companies directly.
+    Returns the app's address, when the Worker has noted it."""
+    noted = kv.json(MINE) or {"items": [[user.COMPANY, t] for t in kv.json(FOLLOW) or []]}
     lid = user.lists(mine)[0]["id"]
-    for t in kv.json(FOLLOW) or []:
-        user.follow(mine, lid, user.COMPANY, t)
+    for kind, id_ in noted["items"]:
+        user.follow(mine, lid, kind, id_)
+    if noted.get("brief"):
+        brief.change_settings(mine, noted["brief"])
+    return noted.get("url")
+
+
+def make_brief(kv: KV, con: sqlite3.Connection, send: Callable[..., None] = mail.send, at: str | None = None) -> str:
+    """Bring the brief and the alerts up to date, and send what is due. Run once the pages with the new figures are out, so
+    that the links in an email lead to them."""
+    mine = user.connect(":memory:")
+    url = follow(kv, mine)
+    if state := kv.json(BRIEF):
+        user.put(mine, brief.STATE, state)
+    store = lambda: kv.put(BRIEF, json.dumps(user.get(mine, brief.STATE)).encode())  # noqa: E731
+    brief.run(con, mine, at)
+    store()  # before sending: an email that fails must not lose the brief
+    try:
+        return mail.deliver(mine, url, post=send, at=at)
+    except mail.NotSent as e:
+        return f"::warning::The email was not sent. {e}"
+    finally:
+        store()
 
 
 # --------------------------------------------------------------------------- what the app shows of the refreshes
@@ -198,6 +223,13 @@ def command(what: str) -> str:
         made = wrangler_config(kv.id, os.environ.get("GITHUB_REPOSITORY", ""), template)
         (folder / "wrangler.deploy.json").write_text(json.dumps(made, indent=2), encoding="utf-8")
         return "Wrote cloudflare/wrangler.deploy.json."
+    if what == "brief":
+        try:
+            return make_brief(kv, db.connect(config.db_path()))
+        except CloudError:
+            raise
+        except Exception as e:  # its text could name what is followed
+            raise CloudError(f"The brief could not be made ({type(e).__name__}).") from None
     if what == "started":
         started(
             kv,

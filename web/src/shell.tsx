@@ -15,6 +15,7 @@
 //   /macro?r=&focus=          macro & markets (window in months, highlighted series)
 //   /watchlist?list=&since=   what changed in the companies and segments you follow (live app only)
 //   /portfolio?p=&v=&chain=&level=&e=   what you hold and what that exposes you to (live app only); never holdings in the URL
+//   /brief?issue=&v=          the weekly brief on them, and the alerts (live app only)
 //   /saved                    valuations saved in this browser
 //   /health?show=&new=&q=     data check: missing, out-of-date or implausible figures
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";

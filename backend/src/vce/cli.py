@@ -263,12 +263,13 @@ def cmd_refresh(args) -> None:
     con = db.connect(config.db_path())
     mine = user.connect(config.user_db_path())
     follow = user.followed(mine, user.COMPANY)
-    mine.close()
-    job = refresh.Job(con, user.now(), date.today(), follow)
+    job = refresh.Job(con, user.now(), date.today(), follow, mine)
     known = {key for key, _, _ in refresh.STEPS}
     if unknown := set(args.steps) - known:
         sys.exit(f"Unknown step {', '.join(sorted(unknown))}. There are: {', '.join(k for k, _, _ in refresh.STEPS)}")
     steps = [s for s in refresh.STEPS if not args.steps or s[0] in args.steps]
+    if args.no_brief:
+        steps = [s for s in steps if s[0] != "brief"]
     try:
         status = refresh.run(job, args.cause, steps)
     except refresh.Busy as e:
@@ -388,8 +389,9 @@ def main(argv: list[str] | None = None) -> None:
         s.set_defaults(fn=fn)
     s = sub.add_parser("refresh", help="bring in new filings, closes and macro series, once")
     s.add_argument(
-        "steps", nargs="*", help="only these: filings regions closes macro damodaran signals check (default: all)"
+        "steps", nargs="*", help="only these: filings regions closes macro damodaran signals check brief (default: all)"
     )
+    s.add_argument("--no-brief", action="store_true", help="leave the brief and its emails to vce cloud brief")
     s.add_argument("--cause", default="command", help=argparse.SUPPRESS)
     s.set_defaults(fn=cmd_refresh)
     s = sub.add_parser("snapshot", help="write every API answer for the static build")
@@ -397,7 +399,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--live", action="store_true", help="with watchlist data and sources, for the app on Cloudflare")
     s.set_defaults(fn=cmd_snapshot)
     s = sub.add_parser("cloud", help="the app on Cloudflare: keep its data between refreshes (see README)")
-    s.add_argument("what", choices=("pull", "push", "config", "started", "finished", "failed"))
+    s.add_argument("what", choices=("pull", "push", "config", "brief", "started", "finished", "failed"))
     s.set_defaults(fn=cmd_cloud)
     args = p.parse_args(argv)
     args.fn(args)

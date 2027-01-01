@@ -1,8 +1,9 @@
 // The app on Cloudflare: the built web app and its data as static files, behind a login, with the user's watchlists and portfolios.
 // The figures come from the backend, which runs on GitHub twice a day (README, "On Cloudflare").
 import { DurableObject } from "cloudflare:workers";
+import { changeSettings, markSeen, noted, unread, view } from "./brief";
 import { changeHoldings, MAX_BODY, portfolios, setUpHoldings, type Portfolios } from "./holdings";
-import { all, change, followed, get, put, Refused, setUp, type Sql, type Watch } from "./lists";
+import { all, change, get, put, Refused, setUp, type Sql, type Watch } from "./lists";
 import { cookieOf, keyFor, page, rightPassword, safeNext, sameSite, setCookie, token, TRIES, valid, WINDOW } from "./login";
 import { asked, next, runs, start, type Run } from "./refreshes";
 
@@ -26,13 +27,40 @@ export class Mine extends DurableObject<Env> {
     setUpHoldings(this.sql);
   }
 
-  lists(): Watch {
+  async lists(origin: string): Promise<Watch> {
+    await this.note(origin);
     return all(this.sql);
   }
 
+  /** The brief, the alerts and their settings; `path` is the part of the address after /api/brief. */
+  async brief(method: string, path: string, body: Record<string, unknown>, origin: string): Promise<{ status: number; body: string }> {
+    try {
+      if (method === "PUT" && path === "/settings") changeSettings(this.sql, body);
+      else if (method === "POST" && path === "/seen") markSeen(this.sql);
+      else if (method !== "GET" || (path !== "" && path !== "/unread")) throw new Refused(404, "Not found");
+    } catch (e) {
+      if (e instanceof Refused) return { status: e.status, body: JSON.stringify({ detail: e.message }) };
+      throw e;
+    }
+    await this.note(origin);
+    const state = await this.env.KV.get<Parameters<typeof view>[1]>("brief", "json");
+    return { status: 200, body: JSON.stringify((path === "/unread" || path === "/seen" ? unread : view)(this.sql, state)) };
+  }
+
+  /** Leave what is followed, and the brief's settings, where the next refresh finds them; only when they changed. */
+  private async note(origin: string) {
+    const text = JSON.stringify(noted(this.sql, origin));
+    if (get<string>(this.sql, "noted") === text) return;
+    try {
+      await this.env.KV.put("mine", text);
+      put(this.sql, "noted", text);
+    } catch (e) {
+      console.error("What is followed could not be noted for the refresh", e); // the lists are saved; the next request tries again
+    }
+  }
+
   /** The answer to a change (JSON), or why it was refused. */
-  async change(method: string, path: string, body: Record<string, unknown>): Promise<{ status: number; body: string }> {
-    const before = followed(this.sql).join();
+  async change(method: string, path: string, body: Record<string, unknown>, origin: string): Promise<{ status: number; body: string }> {
     let answer;
     try {
       answer = this.ctx.storage.transactionSync(() => change(this.sql, method, path, body));
@@ -40,14 +68,7 @@ export class Mine extends DurableObject<Env> {
       if (e instanceof Refused) return { status: e.status, body: JSON.stringify({ detail: e.message }) };
       throw e;
     }
-    const after = followed(this.sql);
-    if (after.join() !== before) {
-      try {
-        await this.env.KV.put("follow", JSON.stringify(after)); // the next refresh asks the SEC about these directly
-      } catch (e) {
-        console.error("The followed companies could not be noted for the refresh", e); // the list itself is saved
-      }
-    }
+    await this.note(origin);
     return { status: 200, body: JSON.stringify(answer) };
   }
 
@@ -120,10 +141,11 @@ export default {
     }
     if (path === "/logout" && request.method === "POST") return go("/login", { "Set-Cookie": setCookie("", secure) });
 
-    if (path === "/api/watch" && read) return json(await mine.lists());
+    if (path === "/api/watch" && read) return json(await mine.lists(url.origin));
     if (path === "/api/portfolio" && read) return json(await mine.portfolios());
-    const holdings = /^\/api\/portfolio(\/|$)/.test(path);
-    if ((holdings || path.startsWith("/api/watch/")) && !read) {
+    const ofHoldings = /^\/api\/portfolio(\/|$)/.test(path);
+    const ofBrief = path === "/api/brief" || path.startsWith("/api/brief/");
+    if (((ofHoldings || path.startsWith("/api/watch/")) && !read) || ofBrief) {
       let body: unknown = {};
       const text = await request.text();
       if (text.length > MAX_BODY) return json({ detail: "That is too much at once." }, 413);
@@ -132,8 +154,12 @@ export default {
       } catch {
         return json({ detail: "Not JSON" }, 422);
       }
-      const asked = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
-      const a = await (holdings ? mine.changeHoldings(request.method, path, asked) : mine.change(request.method, path, asked));
+      const given = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+      const a = await (ofBrief
+        ? mine.brief(request.method, path.slice("/api/brief".length), given, url.origin)
+        : ofHoldings
+          ? mine.changeHoldings(request.method, path, given)
+          : mine.change(request.method, path, given, url.origin));
       return new Response(a.body, { status: a.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
     }
     if (path === "/api/refresh") {

@@ -27,7 +27,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-from . import closes, config, exposure, health, macro, market, newfilings, signals, track, user
+from . import brief, closes, config, exposure, health, macro, mail, market, newfilings, signals, track, user
 
 log = logging.getLogger(__name__)
 OK, PARTIAL, RUNNING, STOPPED = "ok", "partial", "running", "stopped"
@@ -57,6 +57,7 @@ class Job:
     at: str
     today: date
     follow: list[str] = field(default_factory=list)
+    mine: sqlite3.Connection | None = None  # the user's own database, for the brief
     client: Any = None
     get: Callable[..., Any] = httpx.get
     macro_get: Callable[[str], bytes] = macro.http_get
@@ -185,6 +186,16 @@ def _check(job: Job) -> str:
     return f"{_plural(n, 'figure')} changed; the data check has {_plural(errors, 'error')}."
 
 
+def _brief(job: Job) -> str:
+    if job.mine is None:
+        raise Skip("Not asked for.")
+    new = brief.run(job.con, job.mine)
+    text = f"{_plural(new['briefs'], 'new brief')}, {_plural(new['alerts'], 'new alert')}. "
+    return text + mail.deliver(
+        job.mine, config.app_url()
+    )  # one that can't be sent fails the step, so it is tried again
+
+
 STEPS: list[tuple[str, str, Callable[[Job], str]]] = [
     ("filings", "SEC filings", _filings),
     ("regions", "Revenue by region", _regions),
@@ -193,6 +204,7 @@ STEPS: list[tuple[str, str, Callable[[Job], str]]] = [
     ("damodaran", "Damodaran's datasets", _damodaran),
     ("signals", "Early signals", _signals),
     ("check", "What changed, and the data check", _check),
+    ("brief", "Weekly brief and alerts", _brief),  # after `check`, which notes the changes it reads
 ]
 
 

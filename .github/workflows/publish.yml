@@ -2,7 +2,8 @@ name: publish
 
 # The app on Cloudflare (README, "On Cloudflare"): refreshes the data twice a day and publishes the app with it.
 # A push to main publishes the app with the data as it is. Needs the repository secrets CLOUDFLARE_ACCOUNT_ID,
-# CLOUDFLARE_API_TOKEN, VCE_PASSWORD, SEC_USER_AGENT, MASSIVE_API_KEY and FINKIT_TOKEN; REFRESH_TOKEN is optional.
+# CLOUDFLARE_API_TOKEN, VCE_PASSWORD, SEC_USER_AGENT, MASSIVE_API_KEY and FINKIT_TOKEN; REFRESH_TOKEN is optional, and so are
+# MAIL_USER and MAIL_PASSWORD (with MAIL_HOST, MAIL_PORT, MAIL_FROM and MAIL_TO) for the brief by email.
 on:
   schedule:
     - cron: "5 7,18 * * *"
@@ -92,7 +93,7 @@ jobs:
         run: |
           uv run --no-dev vce cloud started
           # a step that failed is shown in the app, and tried again next time: the rest is still worth publishing
-          uv run --no-dev vce refresh --cause "$CAUSE" || echo "::warning::A refresh step failed. Data health in the app says which."
+          uv run --no-dev vce refresh --no-brief --cause "$CAUSE" || echo "::warning::A refresh step failed. Data health in the app says which."
 
       - name: Store the data
         id: store
@@ -121,6 +122,21 @@ jobs:
           jq -n 'env | {VCE_PASSWORD} + (if .REFRESH_TOKEN != "" then {REFRESH_TOKEN} else {} end)' > "$RUNNER_TEMP/secrets.json"
           trap 'rm -f "$RUNNER_TEMP/secrets.json"' EXIT
           cd cloudflare && npx wrangler deploy --config wrangler.deploy.json --secrets-file "$RUNNER_TEMP/secrets.json"
+
+      - name: Weekly brief and alerts
+        # after publishing, so that the links in an email lead to the new figures; prints nothing about what is followed
+        if: steps.publish.outcome == 'success'
+        continue-on-error: true
+        working-directory: backend
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          MAIL_HOST: ${{ secrets.MAIL_HOST }}
+          MAIL_PORT: ${{ secrets.MAIL_PORT }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: uv run --no-dev vce cloud brief
 
       - name: Say how it went
         if: always() && steps.refresh.outcome != 'skipped' && steps.pull.outcome == 'success'

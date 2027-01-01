@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { changeHoldings, portfolios, setUpHoldings } from "../src/holdings";
+import { changeSettings, noted, settings, unread, view, markSeen } from "../src/brief";
 import { all, change, followed, Refused, setUp, type Sql } from "../src/lists";
 import { keyFor, rightPassword, safeNext, sameSite, token, valid } from "../src/login";
 import { asked, next, runs, start, type Run } from "../src/refreshes";
@@ -30,7 +31,7 @@ describe("watchlists", () => {
     const out = change(sql, "PUT", `${base}/segment/f-ai-x`, {});
     expect(out.lists[0].items.map((i) => [i.kind, i.id])).toEqual([["company", "BRK-B"], ["segment", "f-ai-x"]]);
     expect(change(sql, "PUT", `${base}/company/BRK-B`, {})).toEqual(out); // twice changes nothing
-    expect(followed(sql)).toEqual(["BRK-B"]);
+    expect(followed(sql)).toEqual([["company", "BRK-B"], ["segment", "f-ai-x"]]);
     const made = change(sql, "POST", "/api/watch/lists", { name: "  Power  names " });
     expect(made.lists[1]).toEqual({ id: made.id, name: "Power names", items: [] });
     refused(422, () => change(sql, "POST", "/api/watch/lists", { name: "power NAMES" }));
@@ -39,7 +40,7 @@ describe("watchlists", () => {
     expect(change(sql, "PATCH", `/api/watch/lists/${made.id}`, { name: "Power Names" }).lists[1].name).toBe("Power Names");
     change(sql, "PUT", `/api/watch/lists/${made.id}/company/VRT`, {});
     expect(change(sql, "DELETE", `/api/watch/lists/${made.id}`, {}).lists).toHaveLength(1);
-    expect(followed(sql)).toEqual(["BRK-B"]);
+    expect(followed(sql)).toHaveLength(2);
     expect(change(sql, "DELETE", `${base}/company/BRK-B`, {}).lists[0].items).toHaveLength(1);
   });
 
@@ -55,6 +56,34 @@ describe("watchlists", () => {
     expect(w.close).toBe("2026-12-22");
     expect(w.seen).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00$/);
     expect(change(sql, "POST", "/api/watch/seen", { close: "<b>" }).close).toBeNull();
+  });
+});
+
+describe("the brief", () => {
+  it("keeps the settings, checked as the backend checks them", () => {
+    expect(settings(sql)).toEqual({ day: 5, weekly: true, alerts: true, kinds: ["results", "news", "price", "margins", "multiples", "signals"], move: 0.1 });
+    changeSettings(sql, { day: 0, kinds: ["price", "results"], move: 0.05, other: 1 });
+    expect(settings(sql)).toEqual({ day: 0, weekly: true, alerts: true, kinds: ["results", "price"], move: 0.05 });
+    for (const bad of [{ day: 7 }, { day: true }, { day: 1.5 }, { kinds: ["x"] }, { kinds: "price" }, { move: 0.2 }, { weekly: "yes" }]) refused(422, () => changeSettings(sql, bad));
+    expect(settings(sql).day).toBe(0);
+  });
+
+  it("notes what is followed for the refresh, without the names of the lists", () => {
+    all(sql);
+    change(sql, "POST", "/api/watch/lists", { name: "Private name" });
+    change(sql, "PUT", "/api/watch/lists/2/company/NVDA", {});
+    const n = noted(sql, "https://app.test");
+    expect(n).toMatchObject({ items: [["company", "NVDA"]], url: "https://app.test" });
+    expect(JSON.stringify(n)).not.toContain("Private");
+  });
+
+  it("shows only what is for the page, and counts the alerts since the last look", () => {
+    const state = { marks: { a: 1 }, shown: { alerts: [{ at: "2020-01-01T00:00:00+00:00" }, { at: "2999-01-01T00:00:00+00:00" }] } };
+    expect(view(sql, null)).toMatchObject({ seen: null, brief: null });
+    expect(JSON.stringify(view(sql, state))).not.toContain("marks");
+    expect(unread(sql, state)).toEqual({ alerts: 2 });
+    markSeen(sql);
+    expect(unread(sql, state)).toEqual({ alerts: 1 });
   });
 });
 

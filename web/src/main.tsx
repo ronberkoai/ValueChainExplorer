@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import Brief from "./Brief";
 import Company from "./Company";
 import Compare from "./Compare";
 import DataHealth from "./DataHealth";
@@ -46,6 +47,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/macro" element={<Macro />} />
           {OWN && <Route path="/watchlist" element={<Watchlist />} />}
           {OWN && <Route path="/portfolio" element={<Portfolio />} />}
+          {OWN && <Route path="/brief" element={<Brief />} />}
           <Route path="/saved" element={<Saved />} />
           <Route path="/health" element={<DataHealth />} />
           <Route path="*" element={<Navigate to="/" replace />} />

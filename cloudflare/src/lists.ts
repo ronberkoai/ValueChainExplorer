@@ -48,7 +48,8 @@ export function all(sql: Sql): Watch {
   return { lists, seen: seen?.at ?? null, close: seen?.close ?? null, new: 0 }; // the browser counts what is new
 }
 
-export const followed = (sql: Sql) => sql("SELECT DISTINCT id FROM watch_item WHERE kind='company' ORDER BY id").map((r) => r.id as string);
+/** Everything followed on any list, without the names of the lists. */
+export const followed = (sql: Sql) => sql("SELECT DISTINCT kind, id FROM watch_item ORDER BY kind, id").map((r): [Kind, string] => [r.kind as Kind, r.id as string]);
 
 function nameFor(sql: Sql, name: unknown, id = 0): string {
   const n = typeof name === "string" ? name.split(/\s+/).filter(Boolean).join(" ") : "";

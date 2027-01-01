@@ -76,6 +76,8 @@ const pages = [
   ["/scenarios", /scenario/i],
   ["/macro", /10Y/i],
   ["/watchlist", /Watchlist/],
+  ["/portfolio", /Portfolio/],
+  ["/brief", /Brief/],
   ["/health", /Data health/i],
 ];
 for (const [path, must] of pages) {
